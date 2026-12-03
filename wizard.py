@@ -160,7 +160,7 @@ class Wizard:
                 if p['path']:put(request.setdefault('body',{}),p['path'],value)
                 else:request['body']=value
             return self.advance()
-        except Problem as e:return self.a.reply(e.message,details=e.details,choices=self.choices(p.get('schema',{}),spec),collecting=True,blocked=True)
+        except Problem as e:return self.a.reply(e.message,code=e.code,status=e.status,details=e.details,choices=self.choices(p.get('schema',{}),spec),collecting=True,blocked=True)
     def finish(self):
         wizard=self.w.context['wizard'];op=self.w.catalog.get(wizard['operation_id']);request=copy.deepcopy(wizard['request']);data={'operation_id':op['id'],**request}
         # Preparing is deterministic and performs full contract validation before any write.

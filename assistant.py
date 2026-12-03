@@ -178,4 +178,4 @@ class Assistant:
                 result=self.w.read(data);self.w.context.clear();return self.reply('Read completed with HTTP '+str(result['status'])+'.',result=result)
             if intent['action']=='read':raise Problem('The model requested a read using a write action. Nothing was submitted.',422)
             return self.wizard.start(op['id'],request)
-        except Problem as e:return self.reply(e.message,blocked=True,details=e.details)
+        except Problem as e:return self.reply(e.message,blocked=True,code=e.code,status=e.status,details=e.details)

@@ -20,7 +20,7 @@ const button=(selector)=>{const b=w.document.querySelector(selector);assert(b,se
  const servedDOM=new JSDOM(await livePage.text());const scripts=[...servedDOM.window.document.querySelectorAll('script[src]')].map(n=>n.getAttribute('src'));assert.deepEqual(scripts,['/app.js']);checks++;
  const asset=await fetch(new URL(scripts[0],base));assert.equal(asset.status,200);checks++;
  const appSource=await asset.text();assert(appSource.includes('function fieldDefinitionView('));checks++;servedDOM.window.close();
- w.eval(appSource+'\nwindow.__uiTest={api,openFeature,selectOperation,startAction,ask,startWorkflow,fieldCard,fieldDefinitionView,setReadOnly:value=>{S.session.read_only=value;}};');
+ w.eval(appSource+'\nwindow.__uiTest={api,openFeature,selectOperation,startAction,ask,startWorkflow,fieldCard,fieldDefinitionView,genericResultView,miniResponse,renderResult,setReadOnly:value=>{S.session.read_only=value;}};');
  await until(()=>w.document.querySelectorAll('.feature-card').length>0);
  const all=await w.__uiTest.api('/api/catalog',{});
  assert.equal(all.summary.total,325);checks++;
@@ -103,6 +103,27 @@ const button=(selector)=>{const b=w.document.querySelector(selector);assert(b,se
 
  const missing=w.__uiTest.fieldCard({id:'unknown',label:'Unknown'},'job');assert.match(missing.textContent,/Status not provided/);checks++;
  assert.equal(missing.querySelectorAll('[data-edit-field]').length,0);checks++;
+
+ const nested={id:'job-fixture',title:'Synthetic Job',properties:[{id:'field-x',value:{id:'x',label:'Finance'}}],location:{city:'Test City',country:'Test Country'},actions:{details:{method:'GET',url:'https://example.invalid'}}};
+ const rendered=w.__uiTest.genericResultView({data:nested});
+ assert.match(rendered.textContent,/Synthetic Job/);checks++;
+ assert.match(rendered.textContent,/Properties/);checks++;
+ assert.match(rendered.textContent,/Test City/);checks++;
+ assert(!rendered.textContent.includes('{"'));checks++;
+ assert.equal(rendered.querySelectorAll('a').length,0);checks++;
+ assert([...rendered.querySelectorAll('details')].every(x=>!x.open));checks++;
+ const wide=w.__uiTest.miniResponse({operation:{title:'Synthetic read',method:'GET',path:'/fixture'},data:{totalFound:21,items:[{id:'test',name:'Synthetic group',one:1,two:2,three:3,four:4,lastColumn:'Previously hidden',criteria:{department:['Finance','IT']}}]}});
+ assert.match(wide.textContent,/Previously hidden/);checks++;
+ assert.match(wide.textContent,/All details/);checks++;
+ assert.match(wide.textContent,/1 of 21 matching records/);checks++;
+ assert(!wide.textContent.includes('{"'));checks++;
+ const empty=w.__uiTest.genericResultView({data:{content:[]}});assert.match(empty.textContent,/request succeeded/);checks++;
+ assert.match(empty.textContent,/IDs and filters/);checks++;
+ const wrapped=w.__uiTest.genericResultView({data:{users:[{id:'user-fixture',name:'Synthetic User'}]}});assert.match(wrapped.textContent,/Synthetic User/);checks++;
+ const hostile=w.__uiTest.genericResultView({data:{name:'<img src=x onerror=alert(1)>'}});assert.equal(hostile.querySelectorAll('img').length,0);checks++;
+ const many=w.__uiTest.miniResponse({data:{content:Array.from({length:20},(_,i)=>({id:'synthetic-'+i,name:'Record '+i}))}});assert.equal(many.querySelectorAll('tbody tr').length,20);checks++;assert.match(many.textContent,/Show more returned records \(8\)/);checks++;
+ const raw=w.document.querySelector('#raw-response');raw.open=true;
+ w.__uiTest.renderResult({status:200,mode:'demo',data:nested});assert.equal(raw.open,false);checks++;
  w.__uiTest.setReadOnly(false);
  console.log(JSON.stringify({status:'passed',checks,feature_boxes:all.features.length,operation_renderings:all.operations.length,conversational_creation:true}));
  dom.window.close();
