@@ -1,0 +1,6921 @@
+{
+  "summary": {
+    "total": 325,
+    "available": 273,
+    "reads": 137,
+    "changes": 136,
+    "reference": 52,
+    "families": 31,
+    "features": 59,
+    "snapshot": "2026-12-03",
+    "tenant_verified": false
+  },
+  "features": [
+    {
+      "id": "job_fields",
+      "name": "Job fields",
+      "description": "Find, create and maintain job-field definitions and choices.",
+      "icon": "fields",
+      "count": 22,
+      "available": 20,
+      "methods": [
+        "GET",
+        "POST",
+        "PUT",
+        "PATCH",
+        "DELETE"
+      ],
+      "families": [
+        "configuration"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "jobs",
+      "name": "Jobs",
+      "description": "Search, create and update jobs, positions and job ads.",
+      "icon": "briefcase",
+      "count": 5,
+      "available": 5,
+      "methods": [
+        "GET",
+        "POST",
+        "PUT",
+        "PATCH"
+      ],
+      "families": [
+        "jobs"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "application_fields",
+      "name": "Application fields",
+      "description": "Read candidate-field definitions and maintain available choices.",
+      "icon": "fields",
+      "count": 7,
+      "available": 7,
+      "methods": [
+        "GET",
+        "POST",
+        "PUT",
+        "DELETE"
+      ],
+      "families": [
+        "configuration"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "candidates",
+      "name": "Candidate details",
+      "description": "Find, create and update candidate profiles.",
+      "icon": "people",
+      "count": 5,
+      "available": 5,
+      "methods": [
+        "GET",
+        "POST",
+        "PATCH",
+        "DELETE"
+      ],
+      "families": [
+        "candidates"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "offer_fields",
+      "name": "Offer fields",
+      "description": "Read the offer-field definitions exposed by the API.",
+      "icon": "fields",
+      "count": 1,
+      "available": 1,
+      "methods": [
+        "GET"
+      ],
+      "families": [
+        "configuration"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "offers",
+      "name": "Offers",
+      "description": "Read offers, approval information and offer documents.",
+      "icon": "document",
+      "count": 6,
+      "available": 6,
+      "methods": [
+        "GET"
+      ],
+      "families": [
+        "offers"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "users",
+      "name": "Users",
+      "description": "Users, roles, activation and group membership.",
+      "icon": "people",
+      "count": 14,
+      "available": 14,
+      "methods": [
+        "GET",
+        "POST",
+        "PUT",
+        "PATCH",
+        "DELETE"
+      ],
+      "families": [
+        "users"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "departments",
+      "name": "Departments",
+      "description": "Read and create company departments.",
+      "icon": "building",
+      "count": 3,
+      "available": 3,
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "families": [
+        "configuration"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "locations",
+      "name": "Locations",
+      "description": "Manage predefined job locations.",
+      "icon": "pin",
+      "count": 6,
+      "available": 6,
+      "methods": [
+        "GET",
+        "POST",
+        "PUT",
+        "DELETE"
+      ],
+      "families": [
+        "configuration"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "hiring_processes",
+      "name": "Hiring processes",
+      "description": "Read hiring processes and their steps.",
+      "icon": "flow",
+      "count": 2,
+      "available": 2,
+      "methods": [
+        "GET"
+      ],
+      "families": [
+        "configuration"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "access_groups",
+      "name": "Access groups",
+      "description": "Manage configured groups and their criteria.",
+      "icon": "shield",
+      "count": 5,
+      "available": 5,
+      "methods": [
+        "GET",
+        "POST",
+        "PUT",
+        "DELETE"
+      ],
+      "families": [
+        "configuration"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "application_values",
+      "name": "Application field values",
+      "description": "Read and update values on a candidate\u2019s application.",
+      "icon": "fields",
+      "count": 5,
+      "available": 2,
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "families": [
+        "candidates"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "application_status",
+      "name": "Application status",
+      "description": "Read status history and update supported application status.",
+      "icon": "activity",
+      "count": 4,
+      "available": 2,
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "families": [
+        "candidates"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "apply",
+      "name": "Applications",
+      "description": "Application configuration, submission and status.",
+      "icon": "document",
+      "count": 3,
+      "available": 3,
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "families": [
+        "apply"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "approvals",
+      "name": "Approvals",
+      "description": "Requests, comments and supported approval decisions.",
+      "icon": "check",
+      "count": 7,
+      "available": 7,
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "families": [
+        "approvals"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "assessments",
+      "name": "Assessments",
+      "description": "Read assessment orders for an application.",
+      "icon": "check",
+      "count": 1,
+      "available": 1,
+      "methods": [
+        "GET"
+      ],
+      "families": [
+        "assessments"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "audit",
+      "name": "Audit events",
+      "description": "Read authorized company audit events.",
+      "icon": "activity",
+      "count": 1,
+      "available": 1,
+      "methods": [
+        "GET"
+      ],
+      "families": [
+        "audit"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "candidate_applications",
+      "name": "Candidate applications",
+      "description": "Create and read candidate applications on jobs.",
+      "icon": "document",
+      "count": 4,
+      "available": 4,
+      "methods": [
+        "GET",
+        "POST",
+        "PUT",
+        "DELETE"
+      ],
+      "families": [
+        "candidates"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "candidate_consents",
+      "name": "Candidate consent",
+      "description": "Read consent decisions and send supported requests.",
+      "icon": "shield",
+      "count": 3,
+      "available": 3,
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "families": [
+        "candidates"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "candidate_files",
+      "name": "Candidate files",
+      "description": "Read, upload and remove candidate attachments.",
+      "icon": "document",
+      "count": 7,
+      "available": 5,
+      "methods": [
+        "GET",
+        "POST",
+        "DELETE"
+      ],
+      "families": [
+        "candidates"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "sources",
+      "name": "Candidate sources",
+      "description": "Read sources and resolve recruiter sources.",
+      "icon": "link",
+      "count": 5,
+      "available": 5,
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "families": [
+        "configuration"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "candidate_tags",
+      "name": "Candidate tags",
+      "description": "Read and maintain candidate tags.",
+      "icon": "list",
+      "count": 4,
+      "available": 4,
+      "methods": [
+        "GET",
+        "POST",
+        "PUT",
+        "DELETE"
+      ],
+      "families": [
+        "candidates"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "candidate_status",
+      "name": "Candidate-facing status",
+      "description": "Read a candidate-facing application status.",
+      "icon": "activity",
+      "count": 1,
+      "available": 1,
+      "methods": [
+        "GET"
+      ],
+      "families": [
+        "candidate_status"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "career_sites",
+      "name": "Career sites",
+      "description": "Read career-site configuration.",
+      "icon": "globe",
+      "count": 2,
+      "available": 2,
+      "methods": [
+        "GET"
+      ],
+      "families": [
+        "configuration"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "company",
+      "name": "Company settings",
+      "description": "Read company information and supported configuration.",
+      "icon": "building",
+      "count": 3,
+      "available": 3,
+      "methods": [
+        "GET"
+      ],
+      "families": [
+        "configuration"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "custom_scopes",
+      "name": "Country data scopes",
+      "description": "Manage custom country data scopes.",
+      "icon": "globe",
+      "count": 4,
+      "available": 4,
+      "methods": [
+        "GET",
+        "POST",
+        "PUT",
+        "DELETE"
+      ],
+      "families": [
+        "configuration"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "hiring_teams",
+      "name": "Hiring teams",
+      "description": "Read and maintain job hiring-team members.",
+      "icon": "people",
+      "count": 3,
+      "available": 3,
+      "methods": [
+        "GET",
+        "POST",
+        "DELETE"
+      ],
+      "families": [
+        "jobs"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "interview_templates",
+      "name": "Interview templates",
+      "description": "Templates, preferences and interviewer pools.",
+      "icon": "calendar",
+      "count": 24,
+      "available": 15,
+      "methods": [
+        "GET",
+        "POST",
+        "PUT",
+        "PATCH",
+        "DELETE"
+      ],
+      "families": [
+        "interview_templates"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "interviews",
+      "name": "Interviews",
+      "description": "Create and maintain interviews, slots and attendance.",
+      "icon": "calendar",
+      "count": 16,
+      "available": 15,
+      "methods": [
+        "GET",
+        "POST",
+        "PUT",
+        "PATCH",
+        "DELETE"
+      ],
+      "families": [
+        "interviews"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "job_ads",
+      "name": "Job ads",
+      "description": "Read, create, update and publish job ads.",
+      "icon": "document",
+      "count": 7,
+      "available": 7,
+      "methods": [
+        "GET",
+        "POST",
+        "PUT",
+        "DELETE"
+      ],
+      "families": [
+        "jobs"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "job_applications",
+      "name": "Job applications",
+      "description": "Read applications, consents and supported actions.",
+      "icon": "document",
+      "count": 4,
+      "available": 4,
+      "methods": [
+        "GET",
+        "POST",
+        "DELETE"
+      ],
+      "families": [
+        "job_applications"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "job_approvals",
+      "name": "Job approval status",
+      "description": "Read the latest job approval request.",
+      "icon": "check",
+      "count": 1,
+      "available": 1,
+      "methods": [
+        "GET"
+      ],
+      "families": [
+        "jobs"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "job_headcount",
+      "name": "Job headcount",
+      "description": "Update supported job headcount.",
+      "icon": "people",
+      "count": 1,
+      "available": 1,
+      "methods": [
+        "PATCH"
+      ],
+      "families": [
+        "jobs"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "job_notes",
+      "name": "Job notes",
+      "description": "Read and update job notes.",
+      "icon": "document",
+      "count": 2,
+      "available": 2,
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "families": [
+        "jobs"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "positions",
+      "name": "Job positions",
+      "description": "Create and maintain positions on a job.",
+      "icon": "briefcase",
+      "count": 5,
+      "available": 5,
+      "methods": [
+        "GET",
+        "POST",
+        "PUT",
+        "DELETE"
+      ],
+      "families": [
+        "jobs"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "job_publishing",
+      "name": "Job publishing",
+      "description": "Publish, unpublish and schedule unpublishing.",
+      "icon": "globe",
+      "count": 6,
+      "available": 6,
+      "methods": [
+        "GET",
+        "POST",
+        "DELETE"
+      ],
+      "families": [
+        "jobs"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "job_status",
+      "name": "Job status",
+      "description": "Read status history and update job status.",
+      "icon": "activity",
+      "count": 2,
+      "available": 2,
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "families": [
+        "jobs"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "job_ad_fields",
+      "name": "Job-ad fields",
+      "description": "Read and update job-ad field configuration.",
+      "icon": "fields",
+      "count": 2,
+      "available": 2,
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "families": [
+        "configuration"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "message_templates",
+      "name": "Message templates",
+      "description": "Manage reusable message templates.",
+      "icon": "chat",
+      "count": 5,
+      "available": 5,
+      "methods": [
+        "GET",
+        "POST",
+        "PUT",
+        "DELETE"
+      ],
+      "families": [
+        "message_templates"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "messages",
+      "name": "Messages",
+      "description": "Read messages and prepare supported sharing.",
+      "icon": "chat",
+      "count": 3,
+      "available": 3,
+      "methods": [
+        "GET",
+        "POST",
+        "DELETE"
+      ],
+      "families": [
+        "messages"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "notifications",
+      "name": "Notifications",
+      "description": "Supported notification types and preferences.",
+      "icon": "bell",
+      "count": 8,
+      "available": 8,
+      "methods": [
+        "GET",
+        "POST",
+        "PATCH"
+      ],
+      "families": [
+        "notifications"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "smartonboard",
+      "name": "Onboarding",
+      "description": "Read hires, processes, assignments and submitted forms.",
+      "icon": "people",
+      "count": 9,
+      "available": 9,
+      "methods": [
+        "GET"
+      ],
+      "families": [
+        "smartonboard"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "onboarding_status",
+      "name": "Onboarding status",
+      "description": "Read and set candidate onboarding status.",
+      "icon": "activity",
+      "count": 4,
+      "available": 2,
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "families": [
+        "candidates"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "posting",
+      "name": "Public job postings",
+      "description": "Published jobs and public company information.",
+      "icon": "globe",
+      "count": 3,
+      "available": 3,
+      "methods": [
+        "GET"
+      ],
+      "families": [
+        "posting"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "event_management",
+      "name": "Recruiting events",
+      "description": "Events, sessions, interviewers and applicants.",
+      "icon": "calendar",
+      "count": 16,
+      "available": 16,
+      "methods": [
+        "GET",
+        "POST",
+        "PUT",
+        "DELETE"
+      ],
+      "families": [
+        "event_management"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "reporting",
+      "name": "Reports",
+      "description": "Generate reports, inspect status and download files.",
+      "icon": "chart",
+      "count": 8,
+      "available": 8,
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "families": [
+        "reporting"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "resume_parsing",
+      "name": "Resume parsing",
+      "description": "Parse resumes and create supported candidate records.",
+      "icon": "document",
+      "count": 3,
+      "available": 3,
+      "methods": [
+        "POST"
+      ],
+      "families": [
+        "candidates"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "reviews",
+      "name": "Reviews",
+      "description": "Review feedback and job scorecard criteria.",
+      "icon": "star",
+      "count": 6,
+      "available": 6,
+      "methods": [
+        "GET",
+        "POST",
+        "PATCH",
+        "DELETE"
+      ],
+      "families": [
+        "reviews"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "screening_answers",
+      "name": "Screening answers",
+      "description": "Read submitted screening-question answers.",
+      "icon": "check",
+      "count": 1,
+      "available": 1,
+      "methods": [
+        "GET"
+      ],
+      "families": [
+        "candidates"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "self_scheduling",
+      "name": "Self-scheduling",
+      "description": "Candidate scheduling, slots and rescheduling.",
+      "icon": "calendar",
+      "count": 12,
+      "available": 12,
+      "methods": [
+        "GET",
+        "POST",
+        "PUT",
+        "DELETE"
+      ],
+      "families": [
+        "self_scheduling"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "url_shortener",
+      "name": "Short URLs",
+      "description": "Create a supported SmartRecruiters short link.",
+      "icon": "link",
+      "count": 1,
+      "available": 1,
+      "methods": [
+        "POST"
+      ],
+      "families": [
+        "url_shortener"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "common_elements",
+      "name": "Standard job choices",
+      "description": "Industry, function, experience and employment types.",
+      "icon": "list",
+      "count": 4,
+      "available": 4,
+      "methods": [
+        "GET"
+      ],
+      "families": [
+        "common_elements"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "webhooks",
+      "name": "Webhooks",
+      "description": "Subscriptions, activation, secrets and delivery logs.",
+      "icon": "plug",
+      "count": 8,
+      "available": 8,
+      "methods": [
+        "GET",
+        "POST",
+        "PUT",
+        "DELETE"
+      ],
+      "families": [
+        "webhooks"
+      ],
+      "reference_only": false
+    },
+    {
+      "id": "apps_integrations",
+      "name": "Apps Integrations API",
+      "description": "Published partner or legacy contract.",
+      "icon": "plug",
+      "count": 1,
+      "available": 0,
+      "methods": [],
+      "families": [
+        "apps_integrations"
+      ],
+      "reference_only": true
+    },
+    {
+      "id": "assessment_partner",
+      "name": "Assessment Partner API",
+      "description": "Published partner or legacy contract.",
+      "icon": "plug",
+      "count": 5,
+      "available": 0,
+      "methods": [],
+      "families": [
+        "assessment_partner"
+      ],
+      "reference_only": true
+    },
+    {
+      "id": "assessment_partner_application",
+      "name": "Assessment Partner Application",
+      "description": "Published partner or legacy contract.",
+      "icon": "plug",
+      "count": 7,
+      "available": 0,
+      "methods": [],
+      "families": [
+        "assessment_partner_application"
+      ],
+      "reference_only": true
+    },
+    {
+      "id": "feed",
+      "name": "Feed",
+      "description": "Published partner or legacy contract.",
+      "icon": "plug",
+      "count": 3,
+      "available": 0,
+      "methods": [],
+      "families": [
+        "feed"
+      ],
+      "reference_only": true
+    },
+    {
+      "id": "users_deprecated",
+      "name": "Users API (Deprecated)",
+      "description": "Published partner or legacy contract.",
+      "icon": "plug",
+      "count": 10,
+      "available": 0,
+      "methods": [],
+      "families": [
+        "users_deprecated"
+      ],
+      "reference_only": true
+    },
+    {
+      "id": "partners_public_deprecated",
+      "name": "partners-public-api (deprecated)",
+      "description": "Published partner or legacy contract.",
+      "icon": "plug",
+      "count": 5,
+      "available": 0,
+      "methods": [],
+      "families": [
+        "partners_public_deprecated"
+      ],
+      "reference_only": true
+    }
+  ],
+  "operations": [
+    {
+      "id": "configuration:configuration.access-group.create",
+      "family": "configuration",
+      "feature": "access_groups",
+      "title": "Create access group",
+      "method": "POST",
+      "path": "/configuration/access-groups",
+      "scopes": [
+        "configuration_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "configuration:configuration.access-group.delete",
+      "family": "configuration",
+      "feature": "access_groups",
+      "title": "Delete access group",
+      "method": "DELETE",
+      "path": "/configuration/access-groups/{accessGroupId}",
+      "scopes": [
+        "configuration_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Delete / deactivate"
+    },
+    {
+      "id": "configuration:configuration.access-group.get",
+      "family": "configuration",
+      "feature": "access_groups",
+      "title": "Get access group",
+      "method": "GET",
+      "path": "/configuration/access-groups/{accessGroupId}",
+      "scopes": [
+        "configuration_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "configuration:configuration.access-group.list",
+      "family": "configuration",
+      "feature": "access_groups",
+      "title": "List access groups",
+      "method": "GET",
+      "path": "/configuration/access-groups",
+      "scopes": [
+        "configuration_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "configuration:configuration.access-group.update",
+      "family": "configuration",
+      "feature": "access_groups",
+      "title": "Update access group",
+      "method": "PUT",
+      "path": "/configuration/access-groups/{accessGroupId}",
+      "scopes": [
+        "configuration_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "configuration:configuration.candidate-properties.values.create",
+      "family": "configuration",
+      "feature": "application_fields",
+      "title": "Create candidate property value",
+      "method": "POST",
+      "path": "/configuration/candidate-properties/{id}/values",
+      "scopes": [
+        "configuration_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "configuration:configuration.candidate-properties.values.get",
+      "family": "configuration",
+      "feature": "application_fields",
+      "title": "Get Candidate Property value by id",
+      "method": "GET",
+      "path": "/configuration/candidate-properties/{id}/values/{valueId}",
+      "scopes": [
+        "configuration_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "configuration:configuration.candidate-properties.values.all",
+      "family": "configuration",
+      "feature": "application_fields",
+      "title": "Get Candidate Property values",
+      "method": "GET",
+      "path": "/configuration/candidate-properties/{id}/values",
+      "scopes": [
+        "configuration_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "configuration:configuration.candidate-properties.all",
+      "family": "configuration",
+      "feature": "application_fields",
+      "title": "Get a list of available candidate properties",
+      "method": "GET",
+      "path": "/configuration/candidate-properties",
+      "scopes": [
+        "configuration_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "configuration:configuration.candidate-properties.get",
+      "family": "configuration",
+      "feature": "application_fields",
+      "title": "Get candidate property by id",
+      "method": "GET",
+      "path": "/configuration/candidate-properties/{id}",
+      "scopes": [
+        "configuration_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "configuration:configuration.candidate-properties.values.delete",
+      "family": "configuration",
+      "feature": "application_fields",
+      "title": "Remove candidate property value",
+      "method": "DELETE",
+      "path": "/configuration/candidate-properties/{id}/values/{valueId}",
+      "scopes": [
+        "configuration_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Delete / deactivate"
+    },
+    {
+      "id": "configuration:configuration.candidate-properties.values.update",
+      "family": "configuration",
+      "feature": "application_fields",
+      "title": "Update candidate property value label",
+      "method": "PUT",
+      "path": "/configuration/candidate-properties/{id}/values/{valueId}",
+      "scopes": [
+        "configuration_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "candidates:candidates.status.history.getForJob",
+      "family": "candidates",
+      "feature": "application_status",
+      "title": "Get candidate's status history for a candidate's job",
+      "method": "GET",
+      "path": "/candidates/{id}/jobs/{jobId}/status/history",
+      "scopes": [
+        "candidate_status_read",
+        "candidates_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "candidates:candidates.status.update",
+      "family": "candidates",
+      "feature": "application_status",
+      "title": "Update a candidate's status",
+      "method": "PUT",
+      "path": "/candidates/{id}/jobs/{jobId}/status",
+      "scopes": [
+        "candidates_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "candidates:candidates.properties.values.batchUpdateForJob",
+      "family": "candidates",
+      "feature": "application_values",
+      "title": "Add/update candidate properties values",
+      "method": "PUT",
+      "path": "/candidates/{id}/jobs/{jobId}/properties",
+      "scopes": [
+        "candidates_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "candidates:candidates.properties.getForJob",
+      "family": "candidates",
+      "feature": "application_values",
+      "title": "Get candidate property values for a candidate's job",
+      "method": "GET",
+      "path": "/candidates/{id}/jobs/{jobId}/properties",
+      "scopes": [
+        "candidates_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "apply:createCandidate",
+      "family": "apply",
+      "feature": "apply",
+      "title": "Create a New Candidate Application",
+      "method": "POST",
+      "path": "/postings/{uuid}/candidates",
+      "scopes": [
+        "candidate_applications_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "apply:getApplyConfigurationForPosting",
+      "family": "apply",
+      "feature": "apply",
+      "title": "Get application configuration for posting",
+      "method": "GET",
+      "path": "/postings/{uuid}/configuration",
+      "scopes": [
+        "candidate_applications_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "apply:getApplicationStatus",
+      "family": "apply",
+      "feature": "apply",
+      "title": "Get candidate status",
+      "method": "GET",
+      "path": "/postings/{uuid}/candidates/{candidateId}/status",
+      "scopes": [
+        "candidate_applications_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "approvals:approvals.comments.create",
+      "family": "approvals",
+      "feature": "approvals",
+      "title": "Add comment to given approval request",
+      "method": "POST",
+      "path": "/approvals-api/v201910/approvals/{approvalRequestId}/comments",
+      "scopes": [
+        "approvals_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "approvals:approvals.approve",
+      "family": "approvals",
+      "feature": "approvals",
+      "title": "Approve the approval request by id",
+      "method": "POST",
+      "path": "/approvals-api/v201910/approvals/{approvalRequestId}/approve-decisions",
+      "scopes": [
+        "approvals_decide",
+        "approvals_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "approvals:approvals.create",
+      "family": "approvals",
+      "feature": "approvals",
+      "title": "Create approval request",
+      "method": "POST",
+      "path": "/approvals-api/v201910/approvals",
+      "scopes": [
+        "approvals_create"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "approvals:approvals.getById",
+      "family": "approvals",
+      "feature": "approvals",
+      "title": "Get approval request by id",
+      "method": "GET",
+      "path": "/approvals-api/v201910/approvals/{approvalRequestId}",
+      "scopes": [
+        "approvals_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "approvals:approvals.comments.get",
+      "family": "approvals",
+      "feature": "approvals",
+      "title": "Get comments for given approval request",
+      "method": "GET",
+      "path": "/approvals-api/v201910/approvals/{approvalRequestId}/comments",
+      "scopes": [
+        "approvals_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "approvals:approvals.get",
+      "family": "approvals",
+      "feature": "approvals",
+      "title": "Get pending approvals requests where you are an approver.",
+      "method": "GET",
+      "path": "/approvals-api/v201910/approvals",
+      "scopes": [
+        "approvals_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "approvals:approvals.reject",
+      "family": "approvals",
+      "feature": "approvals",
+      "title": "Reject the approval request by id",
+      "method": "POST",
+      "path": "/approvals-api/v201910/approvals/{approvalRequestId}/reject-decisions",
+      "scopes": [
+        "approvals_decide",
+        "approvals_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "assessments:orders.getList",
+      "family": "assessments",
+      "feature": "assessments",
+      "title": "Retrieves all assessment orders for specified application",
+      "method": "GET",
+      "path": "/assessment-api/v202107/assessment-orders",
+      "scopes": [
+        "assessment_orders_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "audit:audit.get",
+      "family": "audit",
+      "feature": "audit",
+      "title": "List audit events",
+      "method": "GET",
+      "path": "/audit-api/v201910/audit-events",
+      "scopes": [
+        "audit_events_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "candidates:candidates.addToJob",
+      "family": "candidates",
+      "feature": "candidate_applications",
+      "title": "Create a new candidate and assign to a job",
+      "method": "POST",
+      "path": "/jobs/{jobId}/candidates",
+      "scopes": [
+        "candidates_create"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "candidates:candidates.deleteApplication",
+      "family": "candidates",
+      "feature": "candidate_applications",
+      "title": "Delete candidate's application to a job",
+      "method": "DELETE",
+      "path": "/candidates/{id}/jobs/{jobId}",
+      "scopes": [
+        "candidates_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Delete / deactivate"
+    },
+    {
+      "id": "candidates:candidates.getApplication",
+      "family": "candidates",
+      "feature": "candidate_applications",
+      "title": "Get details of a candidate's application to a job",
+      "method": "GET",
+      "path": "/candidates/{id}/jobs/{jobId}",
+      "scopes": [
+        "candidates_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "candidates:candidates.source.update",
+      "family": "candidates",
+      "feature": "candidate_applications",
+      "title": "Update a candidate's source",
+      "method": "PUT",
+      "path": "/candidates/{id}/jobs/{jobId}/source",
+      "scopes": [
+        "candidates_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "candidates:candidates.consent.decisions",
+      "family": "candidates",
+      "feature": "candidate_consents",
+      "title": "Candidate consent decisions",
+      "method": "GET",
+      "path": "/candidates/{id}/consents",
+      "scopes": [
+        "candidates_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "candidates:candidates.consent.request.batch",
+      "family": "candidates",
+      "feature": "candidate_consents",
+      "title": "Request consent from multiple candidates",
+      "method": "POST",
+      "path": "/candidates/consent-requests",
+      "scopes": [
+        "candidates_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "candidates:candidates.consent.status",
+      "family": "candidates",
+      "feature": "candidate_consents",
+      "title": "Status of candidate consent",
+      "method": "GET",
+      "path": "/candidates/{id}/consent",
+      "scopes": [
+        "candidates_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "candidates:candidates.attachments.addForJob",
+      "family": "candidates",
+      "feature": "candidate_files",
+      "title": "Attach file to candidate in context of given job.",
+      "method": "POST",
+      "path": "/candidates/{id}/jobs/{jobId}/attachments",
+      "scopes": [
+        "candidates_create"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "candidates:candidates.attachments.deleteForJob",
+      "family": "candidates",
+      "feature": "candidate_files",
+      "title": "Delete attachment.",
+      "method": "DELETE",
+      "path": "/candidates/attachments/{attachmentId}",
+      "scopes": [
+        "candidates_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Delete / deactivate"
+    },
+    {
+      "id": "candidates:candidates.attachments.getForJob",
+      "family": "candidates",
+      "feature": "candidate_files",
+      "title": "Get candidate's attachment.",
+      "method": "GET",
+      "path": "/candidates/attachments/{attachmentId}",
+      "scopes": [
+        "candidates_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "candidates:candidates.attachments.list",
+      "family": "candidates",
+      "feature": "candidate_files",
+      "title": "Get list candidate's attachments.",
+      "method": "GET",
+      "path": "/candidates/{id}/attachments",
+      "scopes": [
+        "candidates_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "candidates:candidates.attachments.listForJob",
+      "family": "candidates",
+      "feature": "candidate_files",
+      "title": "Get list of candidate's attachments in context of given job.",
+      "method": "GET",
+      "path": "/candidates/{id}/jobs/{jobId}/attachments",
+      "scopes": [
+        "candidates_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "candidate_status:getStatus",
+      "family": "candidate_status",
+      "feature": "candidate_status",
+      "title": "Get candidate status",
+      "method": "GET",
+      "path": "/candidate-status-api/status/{applicationUuid}",
+      "scopes": [
+        "candidate_view_application_status_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "candidates:candidates.tags.add",
+      "family": "candidates",
+      "feature": "candidate_tags",
+      "title": "Add tags to a candidate",
+      "method": "POST",
+      "path": "/candidates/{id}/tags",
+      "scopes": [
+        "candidates_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "candidates:candidates.tags.delete",
+      "family": "candidates",
+      "feature": "candidate_tags",
+      "title": "Delete tags for a candidate",
+      "method": "DELETE",
+      "path": "/candidates/{id}/tags",
+      "scopes": [
+        "candidates_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Delete / deactivate"
+    },
+    {
+      "id": "candidates:candidates.tags.get",
+      "family": "candidates",
+      "feature": "candidate_tags",
+      "title": "Get tags for a candidate",
+      "method": "GET",
+      "path": "/candidates/{id}/tags",
+      "scopes": [
+        "candidates_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "candidates:candidates.tags.replace",
+      "family": "candidates",
+      "feature": "candidate_tags",
+      "title": "Update tags for a candidate",
+      "method": "PUT",
+      "path": "/candidates/{id}/tags",
+      "scopes": [
+        "candidates_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "candidates:candidates.add",
+      "family": "candidates",
+      "feature": "candidates",
+      "title": "Create a new candidate and assign to a Talent Pool",
+      "method": "POST",
+      "path": "/candidates",
+      "scopes": [
+        "candidates_create"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "candidates:candidates.delete",
+      "family": "candidates",
+      "feature": "candidates",
+      "title": "Delete Candidate",
+      "method": "DELETE",
+      "path": "/candidates/{id}",
+      "scopes": [
+        "candidates_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Delete / deactivate"
+    },
+    {
+      "id": "candidates:candidates.get",
+      "family": "candidates",
+      "feature": "candidates",
+      "title": "Get details of a candidate",
+      "method": "GET",
+      "path": "/candidates/{id}",
+      "scopes": [
+        "candidates_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "candidates:candidates.all",
+      "family": "candidates",
+      "feature": "candidates",
+      "title": "Search candidates",
+      "method": "GET",
+      "path": "/candidates",
+      "scopes": [
+        "candidates_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "candidates:candidates.update",
+      "family": "candidates",
+      "feature": "candidates",
+      "title": "Update candidate personal information",
+      "method": "PATCH",
+      "path": "/candidates/{id}",
+      "scopes": [
+        "candidates_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update"
+    },
+    {
+      "id": "configuration:configuration.careersites.get",
+      "family": "configuration",
+      "feature": "career_sites",
+      "title": "Get details of career site configuration",
+      "method": "GET",
+      "path": "/configuration/career-sites/{careerSiteId}",
+      "scopes": [
+        "configuration_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "configuration:configuration.careersites.list",
+      "family": "configuration",
+      "feature": "career_sites",
+      "title": "List career sites configurations",
+      "method": "GET",
+      "path": "/configuration/career-sites",
+      "scopes": [
+        "configuration_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "common_elements:common.typesOfEmployment",
+      "family": "common_elements",
+      "feature": "common_elements",
+      "title": "List employment types",
+      "method": "GET",
+      "path": "/v1/typesOfEmployment",
+      "scopes": [],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "common_elements:common.levels",
+      "family": "common_elements",
+      "feature": "common_elements",
+      "title": "List experience levels",
+      "method": "GET",
+      "path": "/v1/levels",
+      "scopes": [],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "common_elements:common.functions",
+      "family": "common_elements",
+      "feature": "common_elements",
+      "title": "List functions",
+      "method": "GET",
+      "path": "/v1/functions",
+      "scopes": [],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "common_elements:common.industries",
+      "family": "common_elements",
+      "feature": "common_elements",
+      "title": "List industries",
+      "method": "GET",
+      "path": "/v1/industries",
+      "scopes": [],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "configuration:configuration.company.my",
+      "family": "configuration",
+      "feature": "company",
+      "title": "Get company information",
+      "method": "GET",
+      "path": "/configuration/company",
+      "scopes": [
+        "company_read",
+        "configuration_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "configuration:configuration.reasons.rejection.all",
+      "family": "configuration",
+      "feature": "company",
+      "title": "Get rejection reasons",
+      "method": "GET",
+      "path": "/configuration/rejection-reasons",
+      "scopes": [
+        "configuration_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "configuration:configuration.reasons.withdrawal.all",
+      "family": "configuration",
+      "feature": "company",
+      "title": "Get withdrawal reasons",
+      "method": "GET",
+      "path": "/configuration/withdrawal-reasons",
+      "scopes": [
+        "configuration_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "configuration:configuration.countries.custom-scopes.create",
+      "family": "configuration",
+      "feature": "custom_scopes",
+      "title": "Create a custom data scope",
+      "method": "POST",
+      "path": "/configuration/countries/custom-scopes",
+      "scopes": [
+        "configuration_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "configuration:configuration.countries.custom-scopes.delete",
+      "family": "configuration",
+      "feature": "custom_scopes",
+      "title": "Delete a custom data scope",
+      "method": "DELETE",
+      "path": "/configuration/countries/custom-scopes/{id}",
+      "scopes": [
+        "configuration_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Delete / deactivate"
+    },
+    {
+      "id": "configuration:configuration.countries.custom-scopes.list",
+      "family": "configuration",
+      "feature": "custom_scopes",
+      "title": "List custom data scopes",
+      "method": "GET",
+      "path": "/configuration/countries/{countryCode}/custom-scopes",
+      "scopes": [
+        "configuration_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "configuration:configuration.countries.custom-scopes.replace",
+      "family": "configuration",
+      "feature": "custom_scopes",
+      "title": "Replace a custom data scope",
+      "method": "PUT",
+      "path": "/configuration/countries/custom-scopes/{id}",
+      "scopes": [
+        "configuration_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "configuration:configuration.department.create",
+      "family": "configuration",
+      "feature": "departments",
+      "title": "Creates department",
+      "method": "POST",
+      "path": "/configuration/departments",
+      "scopes": [
+        "configuration_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "configuration:configuration.department.get",
+      "family": "configuration",
+      "feature": "departments",
+      "title": "Get department",
+      "method": "GET",
+      "path": "/configuration/departments/{id}",
+      "scopes": [
+        "configuration_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "configuration:configuration.department.all",
+      "family": "configuration",
+      "feature": "departments",
+      "title": "Get departments",
+      "method": "GET",
+      "path": "/configuration/departments",
+      "scopes": [
+        "configuration_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "event_management:addApplicantsToSession",
+      "family": "event_management",
+      "feature": "event_management",
+      "title": "Add applicants from event pool to session",
+      "method": "POST",
+      "path": "/event-management-api/events/{eventId}/sessions/{sessionId}/applicants",
+      "scopes": [
+        "event_management_write"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "event_management:addApplicantsToEvent",
+      "family": "event_management",
+      "feature": "event_management",
+      "title": "Add applicants to event pool",
+      "method": "POST",
+      "path": "/event-management-api/events/{eventId}/applicants",
+      "scopes": [
+        "event_management_write"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "event_management:addInterviewersToSession",
+      "family": "event_management",
+      "feature": "event_management",
+      "title": "Add interviewers to event's session",
+      "method": "PUT",
+      "path": "/event-management-api/events/{eventId}/sessions/{sessionId}/interviewers",
+      "scopes": [
+        "event_management_write"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "event_management:createEvent",
+      "family": "event_management",
+      "feature": "event_management",
+      "title": "Create event",
+      "method": "POST",
+      "path": "/event-management-api/events",
+      "scopes": [
+        "event_management_write"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "event_management:deleteEvent",
+      "family": "event_management",
+      "feature": "event_management",
+      "title": "Delete event",
+      "method": "DELETE",
+      "path": "/event-management-api/events/{eventId}",
+      "scopes": [
+        "event_management_write"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Delete / deactivate"
+    },
+    {
+      "id": "event_management:deleteSession",
+      "family": "event_management",
+      "feature": "event_management",
+      "title": "Delete event's session",
+      "method": "DELETE",
+      "path": "/event-management-api/events/{eventId}/sessions/{sessionId}",
+      "scopes": [
+        "event_management_write"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Delete / deactivate"
+    },
+    {
+      "id": "event_management:getAllApplicants",
+      "family": "event_management",
+      "feature": "event_management",
+      "title": "Get all applicants (both event-applicants-pool and session-applicants) for specified event",
+      "method": "GET",
+      "path": "/event-management-api/events/{eventId}/applicants",
+      "scopes": [
+        "event_management_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "event_management:getEventsForApplication",
+      "family": "event_management",
+      "feature": "event_management",
+      "title": "Get application events",
+      "method": "GET",
+      "path": "/event-management-api/events/applications/{applicationId}",
+      "scopes": [
+        "event_management_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "event_management:getEventsForCandidate",
+      "family": "event_management",
+      "feature": "event_management",
+      "title": "Get candidate events",
+      "method": "GET",
+      "path": "/event-management-api/events/candidates/{profileId}",
+      "scopes": [
+        "event_management_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "event_management:getApplicantsByEventId",
+      "family": "event_management",
+      "feature": "event_management",
+      "title": "Get event's applicants",
+      "method": "GET",
+      "path": "/event-management-api/events/{eventId}/pool-applicants",
+      "scopes": [
+        "event_management_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "event_management:getEventDetails",
+      "family": "event_management",
+      "feature": "event_management",
+      "title": "Get event's details",
+      "method": "GET",
+      "path": "/event-management-api/events/{eventId}",
+      "scopes": [
+        "event_management_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "event_management:getSessionDetails",
+      "family": "event_management",
+      "feature": "event_management",
+      "title": "Get event's session details",
+      "method": "GET",
+      "path": "/event-management-api/events/{eventId}/sessions/{sessionId}",
+      "scopes": [
+        "event_management_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "event_management:getEvents",
+      "family": "event_management",
+      "feature": "event_management",
+      "title": "Get job's events",
+      "method": "GET",
+      "path": "/event-management-api/events",
+      "scopes": [
+        "event_management_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "event_management:moveApplicantsToSession",
+      "family": "event_management",
+      "feature": "event_management",
+      "title": "Move applicants from session to session",
+      "method": "PUT",
+      "path": "/event-management-api/events/{eventId}/sessions/{sessionId}/applicants",
+      "scopes": [
+        "event_management_write"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "event_management:removeInterviewersFromSession",
+      "family": "event_management",
+      "feature": "event_management",
+      "title": "Remove interviewers from event's session",
+      "method": "DELETE",
+      "path": "/event-management-api/events/{eventId}/sessions/{sessionId}/interviewers",
+      "scopes": [
+        "event_management_write"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Delete / deactivate"
+    },
+    {
+      "id": "event_management:updateEvent",
+      "family": "event_management",
+      "feature": "event_management",
+      "title": "Update event",
+      "method": "PUT",
+      "path": "/event-management-api/events/{eventId}",
+      "scopes": [
+        "event_management_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "configuration:configuration.hiring-process.get",
+      "family": "configuration",
+      "feature": "hiring_processes",
+      "title": "Get hiring process",
+      "method": "GET",
+      "path": "/configuration/hiring-processes/{id}",
+      "scopes": [
+        "configuration_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "configuration:configuration.hiring-process.all",
+      "family": "configuration",
+      "feature": "hiring_processes",
+      "title": "Get list of hiring process",
+      "method": "GET",
+      "path": "/configuration/hiring-processes",
+      "scopes": [
+        "configuration_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "jobs:jobs.hiring-team.add",
+      "family": "jobs",
+      "feature": "hiring_teams",
+      "title": "Add hiring team member of a job with a given id.",
+      "method": "POST",
+      "path": "/jobs/{jobId}/hiring-team",
+      "scopes": [
+        "jobs_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "jobs:jobs.hiring-team.get",
+      "family": "jobs",
+      "feature": "hiring_teams",
+      "title": "Get hiring team of a job with a given id.",
+      "method": "GET",
+      "path": "/jobs/{jobId}/hiring-team",
+      "scopes": [
+        "jobs_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "jobs:jobs.hiring-team.remove",
+      "family": "jobs",
+      "feature": "hiring_teams",
+      "title": "Removes hiring team member of a job with a given id.",
+      "method": "DELETE",
+      "path": "/jobs/{jobId}/hiring-team/{userId}",
+      "scopes": [
+        "jobs_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Delete / deactivate"
+    },
+    {
+      "id": "interview_templates:createTemplate",
+      "family": "interview_templates",
+      "feature": "interview_templates",
+      "title": "Create a interview template.",
+      "method": "POST",
+      "path": "/interview-templates/templates",
+      "scopes": [
+        "interview_templates_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "interview_templates:getSchedulePreferences",
+      "family": "interview_templates",
+      "feature": "interview_templates",
+      "title": "Find schedule preferences",
+      "method": "GET",
+      "path": "/interview-templates/schedule/preferences/users/{userId}",
+      "scopes": [
+        "schedule_preferences_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "interview_templates:searchJobTemplateByJobApplicationIds",
+      "family": "interview_templates",
+      "feature": "interview_templates",
+      "title": "Finds job level interview templates by job application IDs",
+      "method": "POST",
+      "path": "/interview-templates/job-templates/jobs/{jobId}/search",
+      "scopes": [
+        "interview_templates_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "interview_templates:findJobTemplateByApplicationId",
+      "family": "interview_templates",
+      "feature": "interview_templates",
+      "title": "Finds job level interview templates by job application id",
+      "method": "GET",
+      "path": "/interview-templates/job-templates/job-applications/{applicationId}",
+      "scopes": [
+        "interview_templates_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "interview_templates:findJobTemplatesByJobId",
+      "family": "interview_templates",
+      "feature": "interview_templates",
+      "title": "Finds job level interview templates for a job",
+      "method": "GET",
+      "path": "/interview-templates/job-templates/jobs/{jobId}",
+      "scopes": [
+        "interview_templates_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "interview_templates:findJobTemplateByHiringState",
+      "family": "interview_templates",
+      "feature": "interview_templates",
+      "title": "Finds job level interview templates for job id, hiring step and hiring stage.",
+      "method": "GET",
+      "path": "/interview-templates/job-templates/jobs/{jobId}/hiringStages/{hiringStage}",
+      "scopes": [
+        "interview_templates_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "interview_templates:getTemplateById",
+      "family": "interview_templates",
+      "feature": "interview_templates",
+      "title": "Get interview template by id.",
+      "method": "GET",
+      "path": "/interview-templates/templates/{id}",
+      "scopes": [
+        "interview_templates_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "interview_templates:getTemplates",
+      "family": "interview_templates",
+      "feature": "interview_templates",
+      "title": "Get interview templates for the current company.",
+      "method": "GET",
+      "path": "/interview-templates/templates",
+      "scopes": [
+        "interview_templates_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "interview_templates:getJobManagedSteps",
+      "family": "interview_templates",
+      "feature": "interview_templates",
+      "title": "Get managed hiring process steps for the job.",
+      "method": "GET",
+      "path": "/interview-templates/managed-steps/jobs/{jobId}",
+      "scopes": [
+        "interview_templates_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "interview_templates:patchJobTemplateInterviewers",
+      "family": "interview_templates",
+      "feature": "interview_templates",
+      "title": "Patches job level interview template's interviewers pool.",
+      "method": "PATCH",
+      "path": "/interview-templates/job-templates/{jobInterviewTemplateId}",
+      "scopes": [
+        "interview_templates_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update"
+    },
+    {
+      "id": "interview_templates:deleteTemplate",
+      "family": "interview_templates",
+      "feature": "interview_templates",
+      "title": "Removes interview template.",
+      "method": "DELETE",
+      "path": "/interview-templates/templates/{id}",
+      "scopes": [
+        "interview_templates_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Delete / deactivate"
+    },
+    {
+      "id": "interview_templates:upsertJobTemplate",
+      "family": "interview_templates",
+      "feature": "interview_templates",
+      "title": "Save / replace job level interview templates for job id, hiring step and hiring stage.",
+      "method": "PUT",
+      "path": "/interview-templates/job-templates/jobs/{jobId}/hiringStages/{hiringStage}",
+      "scopes": [
+        "interview_templates_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "interview_templates:updateTemplate",
+      "family": "interview_templates",
+      "feature": "interview_templates",
+      "title": "Update interview template.",
+      "method": "PUT",
+      "path": "/interview-templates/templates/{id}",
+      "scopes": [
+        "interview_templates_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "interview_templates:updateJobTemplate",
+      "family": "interview_templates",
+      "feature": "interview_templates",
+      "title": "Update job level interview template.",
+      "method": "PUT",
+      "path": "/interview-templates/job-templates/{jobInterviewTemplateId}",
+      "scopes": [
+        "interview_templates_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "interview_templates:updateJobManagedSteps",
+      "family": "interview_templates",
+      "feature": "interview_templates",
+      "title": "Update managed steps for the job.",
+      "method": "PUT",
+      "path": "/interview-templates/managed-steps/jobs/{jobId}",
+      "scopes": [
+        "interview_templates_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "interviews:types.update",
+      "family": "interviews",
+      "feature": "interviews",
+      "title": "Adds interview types to already existing ones",
+      "method": "PATCH",
+      "path": "/interviews-api/v201904/interview-types",
+      "scopes": [
+        "interview_types_write"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update"
+    },
+    {
+      "id": "interviews:statuses.timeslot-candidate.put",
+      "family": "interviews",
+      "feature": "interviews",
+      "title": "Changes a candidate's status in given timeslot",
+      "method": "PUT",
+      "path": "/interviews-api/v201904/interviews/{interviewId}/timeslots/{timeslotId}/candidateStatus",
+      "scopes": [
+        "interviews_write"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "interviews:statuses.interviewer.put",
+      "family": "interviews",
+      "feature": "interviews",
+      "title": "Changes a interviewer's status in given timeslot",
+      "method": "PUT",
+      "path": "/interviews-api/v201904/interviews/{interviewId}/timeslots/{timeslotId}/interviewers/{userId}/status",
+      "scopes": [
+        "interviews_write"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "interviews:timeslots.patch-noshow",
+      "family": "interviews",
+      "feature": "interviews",
+      "title": "Changes no-show value in a timeslot",
+      "method": "PATCH",
+      "path": "/interviews-api/v201904/interviews/{interviewId}/timeslots/{timeslotId}/noshow",
+      "scopes": [
+        "interviews_write"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update"
+    },
+    {
+      "id": "interviews:timeslots.create",
+      "family": "interviews",
+      "feature": "interviews",
+      "title": "Creates a timeslot",
+      "method": "POST",
+      "path": "/interviews-api/v201904/interviews/{interviewId}/timeslots",
+      "scopes": [
+        "interviews_write"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "interviews:interviews.create",
+      "family": "interviews",
+      "feature": "interviews",
+      "title": "Creates an interview",
+      "method": "POST",
+      "path": "/interviews-api/v201904/interviews",
+      "scopes": [
+        "interviews_write"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "interviews:timeslots.delete",
+      "family": "interviews",
+      "feature": "interviews",
+      "title": "Deletes a timeslot",
+      "method": "DELETE",
+      "path": "/interviews-api/v201904/interviews/{interviewId}/timeslots/{timeslotId}",
+      "scopes": [
+        "interviews_write"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Delete / deactivate"
+    },
+    {
+      "id": "interviews:interviews.delete",
+      "family": "interviews",
+      "feature": "interviews",
+      "title": "Deletes an interview",
+      "method": "DELETE",
+      "path": "/interviews-api/v201904/interviews/{interviewId}",
+      "scopes": [
+        "interviews_write"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Delete / deactivate"
+    },
+    {
+      "id": "interviews:timeslots.update",
+      "family": "interviews",
+      "feature": "interviews",
+      "title": "Modifies a timeslot",
+      "method": "PATCH",
+      "path": "/interviews-api/v201904/interviews/{interviewId}/timeslots/{timeslotId}",
+      "scopes": [
+        "interviews_write"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update"
+    },
+    {
+      "id": "interviews:interviews.update",
+      "family": "interviews",
+      "feature": "interviews",
+      "title": "Modifies an interview",
+      "method": "PATCH",
+      "path": "/interviews-api/v201904/interviews/{interviewId}",
+      "scopes": [
+        "interviews_write"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update"
+    },
+    {
+      "id": "interviews:types.delete",
+      "family": "interviews",
+      "feature": "interviews",
+      "title": "Removes interview type with given name",
+      "method": "DELETE",
+      "path": "/interviews-api/v201904/interview-types/{interviewType}",
+      "scopes": [
+        "interview_types_write"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Delete / deactivate"
+    },
+    {
+      "id": "interviews:interviews.get-list",
+      "family": "interviews",
+      "feature": "interviews",
+      "title": "Retrieves a list of interviews",
+      "method": "GET",
+      "path": "/interviews-api/v201904/interviews",
+      "scopes": [
+        "interviews_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "interviews:timeslots.get",
+      "family": "interviews",
+      "feature": "interviews",
+      "title": "Retrieves a timeslot",
+      "method": "GET",
+      "path": "/interviews-api/v201904/interviews/{interviewId}/timeslots/{timeslotId}",
+      "scopes": [
+        "interviews_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "interviews:interviews.get",
+      "family": "interviews",
+      "feature": "interviews",
+      "title": "Retrieves an interview",
+      "method": "GET",
+      "path": "/interviews-api/v201904/interviews/{interviewId}",
+      "scopes": [
+        "interviews_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "interviews:types.get",
+      "family": "interviews",
+      "feature": "interviews",
+      "title": "Retrieves interview types",
+      "method": "GET",
+      "path": "/interviews-api/v201904/interview-types",
+      "scopes": [
+        "interview_types_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "configuration:configuration.job-ad-fields.get",
+      "family": "configuration",
+      "feature": "job_ad_fields",
+      "title": "Get job ad fields configuration",
+      "method": "GET",
+      "path": "/configuration/job-ad-fields",
+      "scopes": [
+        "configuration_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "configuration:configuration.job-ad-fields.update",
+      "family": "configuration",
+      "feature": "job_ad_fields",
+      "title": "Update job ad fields configuration",
+      "method": "PUT",
+      "path": "/configuration/job-ad-fields",
+      "scopes": [
+        "configuration_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "jobs:jobs.jobads.create",
+      "family": "jobs",
+      "feature": "job_ads",
+      "title": "Create a new job ad",
+      "method": "POST",
+      "path": "/jobs/{jobId}/jobads",
+      "scopes": [
+        "jobs_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "jobs:jobs.jobads.all",
+      "family": "jobs",
+      "feature": "job_ads",
+      "title": "Find and list job ads for a given job",
+      "method": "GET",
+      "path": "/jobs/{jobId}/jobads",
+      "scopes": [
+        "jobs_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "jobs:jobs.jobads.get",
+      "family": "jobs",
+      "feature": "job_ads",
+      "title": "Get a job ad",
+      "method": "GET",
+      "path": "/jobs/{jobId}/jobads/{jobAdId}",
+      "scopes": [
+        "jobs_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "jobs:jobs.jobads.postings.all",
+      "family": "jobs",
+      "feature": "job_ads",
+      "title": "List publications for a job ad",
+      "method": "GET",
+      "path": "/jobs/{jobId}/jobads/{jobAdId}/postings",
+      "scopes": [
+        "jobs_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "jobs:jobs.jobads.postings.create",
+      "family": "jobs",
+      "feature": "job_ads",
+      "title": "Publishes a job ad",
+      "method": "POST",
+      "path": "/jobs/{jobId}/jobads/{jobAdId}/postings",
+      "scopes": [
+        "jobs_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "jobs:jobs.jobads.postings.unpublish",
+      "family": "jobs",
+      "feature": "job_ads",
+      "title": "Unpublish a job ad",
+      "method": "DELETE",
+      "path": "/jobs/{jobId}/jobads/{jobAdId}/postings",
+      "scopes": [
+        "jobs_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Delete / deactivate"
+    },
+    {
+      "id": "jobs:jobs.jobads.update",
+      "family": "jobs",
+      "feature": "job_ads",
+      "title": "Update a job ad",
+      "method": "PUT",
+      "path": "/jobs/{jobId}/jobads/{jobAdId}",
+      "scopes": [
+        "jobs_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "job_applications:job-applications.deleteById",
+      "family": "job_applications",
+      "feature": "job_applications",
+      "title": "Delete a job application",
+      "method": "DELETE",
+      "path": "/job-applications-api/v202112/job-applications/{jobApplicationId}",
+      "scopes": [
+        "job_applications_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Delete / deactivate"
+    },
+    {
+      "id": "job_applications:job-applications.getById",
+      "family": "job_applications",
+      "feature": "job_applications",
+      "title": "Get a job application",
+      "method": "GET",
+      "path": "/job-applications-api/v202112/job-applications/{jobApplicationId}",
+      "scopes": [
+        "job_applications_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "job_applications:job-applications.getConsentDecision",
+      "family": "job_applications",
+      "feature": "job_applications",
+      "title": "Get consent decisions",
+      "method": "GET",
+      "path": "/job-applications-api/v202112/job-applications/{jobApplicationId}/consents",
+      "scopes": [
+        "job_applications_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "job_applications:job-applications.postConsentRequest",
+      "family": "job_applications",
+      "feature": "job_applications",
+      "title": "Request consent for a job application",
+      "method": "POST",
+      "path": "/job-applications-api/v202112/job-applications/{jobApplicationId}/consent-request",
+      "scopes": [
+        "job_applications_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "jobs:jobs.approvals.latest",
+      "family": "jobs",
+      "feature": "job_approvals",
+      "title": "Get latest approval request for given job",
+      "method": "GET",
+      "path": "/jobs/{jobId}/approvals/latest",
+      "scopes": [
+        "jobs_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "configuration:configuration.job-properties.activate",
+      "family": "configuration",
+      "feature": "job_fields",
+      "title": "Activate a job property",
+      "method": "PUT",
+      "path": "/configuration/job-properties/{id}/activation",
+      "scopes": [
+        "configuration_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "configuration:configuration.job-properties.values.translations.patch",
+      "family": "configuration",
+      "feature": "job_fields",
+      "title": "Add a job property value's translations",
+      "method": "PATCH",
+      "path": "/configuration/job-properties/{id}/values/{valueId}/translations",
+      "scopes": [
+        "configuration_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update"
+    },
+    {
+      "id": "configuration:configuration.job-properties.translations.patch",
+      "family": "configuration",
+      "feature": "job_fields",
+      "title": "Add a job property's translations",
+      "method": "PATCH",
+      "path": "/configuration/job-properties/{id}/translations",
+      "scopes": [
+        "configuration_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update"
+    },
+    {
+      "id": "configuration:configuration.job-properties.dependents.values.add",
+      "family": "configuration",
+      "feature": "job_fields",
+      "title": "Add job property's dependent value",
+      "method": "POST",
+      "path": "/configuration/job-properties/{id}/values/{valueId}/dependents/{dependentId}/values",
+      "scopes": [
+        "configuration_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "configuration:configuration.job-properties.values.archive",
+      "family": "configuration",
+      "feature": "job_fields",
+      "title": "Archive a job property value",
+      "method": "PUT",
+      "path": "/configuration/job-properties/{id}/archive-values/{valueId}",
+      "scopes": [
+        "configuration_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "configuration:configuration.job-properties.create",
+      "family": "configuration",
+      "feature": "job_fields",
+      "title": "Create a job property",
+      "method": "POST",
+      "path": "/configuration/job-properties",
+      "scopes": [
+        "configuration_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "configuration:configuration.job-properties.values.create",
+      "family": "configuration",
+      "feature": "job_fields",
+      "title": "Create a job property value",
+      "method": "POST",
+      "path": "/configuration/job-properties/{id}/values",
+      "scopes": [
+        "configuration_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "configuration:configuration.job-properties.dependents.create",
+      "family": "configuration",
+      "feature": "job_fields",
+      "title": "Create job property dependents",
+      "method": "POST",
+      "path": "/configuration/job-properties/{id}/dependents",
+      "scopes": [
+        "configuration_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "configuration:configuration.job-properties.deactivate",
+      "family": "configuration",
+      "feature": "job_fields",
+      "title": "Deactivate a job property",
+      "method": "DELETE",
+      "path": "/configuration/job-properties/{id}/activation",
+      "scopes": [
+        "configuration_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Delete / deactivate"
+    },
+    {
+      "id": "configuration:configuration.job-properties.all",
+      "family": "configuration",
+      "feature": "job_fields",
+      "title": "Get a list of available job properties",
+      "method": "GET",
+      "path": "/configuration/job-properties",
+      "scopes": [
+        "configuration_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "configuration:configuration.job-properties.values.get",
+      "family": "configuration",
+      "feature": "job_fields",
+      "title": "Get available job property values",
+      "method": "GET",
+      "path": "/configuration/job-properties/{id}/values",
+      "scopes": [
+        "configuration_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "configuration:configuration.job-properties.dependents.values.all",
+      "family": "configuration",
+      "feature": "job_fields",
+      "title": "Get dependent job property's values",
+      "method": "GET",
+      "path": "/configuration/job-properties/{id}/dependents/{dependentId}/values",
+      "scopes": [
+        "configuration_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "configuration:configuration.job-properties.get",
+      "family": "configuration",
+      "feature": "job_fields",
+      "title": "Get job property by id",
+      "method": "GET",
+      "path": "/configuration/job-properties/{id}",
+      "scopes": [
+        "configuration_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "configuration:configuration.job-properties.dependents.values.get",
+      "family": "configuration",
+      "feature": "job_fields",
+      "title": "Get job property's dependent values",
+      "method": "GET",
+      "path": "/configuration/job-properties/{id}/values/{valueId}/dependents/{dependentId}/values",
+      "scopes": [
+        "configuration_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "configuration:configuration.job-properties.dependents.all",
+      "family": "configuration",
+      "feature": "job_fields",
+      "title": "Get job property's dependents",
+      "method": "GET",
+      "path": "/configuration/job-properties/{id}/dependents",
+      "scopes": [
+        "configuration_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "configuration:configuration.job-properties.dependents.remove",
+      "family": "configuration",
+      "feature": "job_fields",
+      "title": "Remove job property's dependent",
+      "method": "DELETE",
+      "path": "/configuration/job-properties/{id}/dependents/{dependentId}",
+      "scopes": [
+        "configuration_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Delete / deactivate"
+    },
+    {
+      "id": "configuration:configuration.job-properties.dependents.values.remove",
+      "family": "configuration",
+      "feature": "job_fields",
+      "title": "Remove job property's dependent values relationship",
+      "method": "DELETE",
+      "path": "/configuration/job-properties/{id}/values/{valueId}/dependents/{dependentId}/values/{dependentValueId}",
+      "scopes": [
+        "configuration_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Delete / deactivate"
+    },
+    {
+      "id": "configuration:configuration.job-properties.values.unarchive",
+      "family": "configuration",
+      "feature": "job_fields",
+      "title": "Unarchive a job property value",
+      "method": "DELETE",
+      "path": "/configuration/job-properties/{id}/archive-values/{valueId}",
+      "scopes": [
+        "configuration_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Delete / deactivate"
+    },
+    {
+      "id": "configuration:configuration.job-properties.update",
+      "family": "configuration",
+      "feature": "job_fields",
+      "title": "Update a job property",
+      "method": "PATCH",
+      "path": "/configuration/job-properties/{id}",
+      "scopes": [
+        "configuration_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update"
+    },
+    {
+      "id": "configuration:configuration.job-properties.values.update",
+      "family": "configuration",
+      "feature": "job_fields",
+      "title": "Update a job property value",
+      "method": "PATCH",
+      "path": "/configuration/job-properties/{id}/values/{valueId}",
+      "scopes": [
+        "configuration_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update"
+    },
+    {
+      "id": "jobs:jobs.headcount.update",
+      "family": "jobs",
+      "feature": "job_headcount",
+      "title": "Update job headcount.",
+      "method": "PATCH",
+      "path": "/jobs/{jobId}/headcount",
+      "scopes": [
+        "jobs_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update"
+    },
+    {
+      "id": "jobs:jobs.notes.get",
+      "family": "jobs",
+      "feature": "job_notes",
+      "title": "Get note of a job.",
+      "method": "GET",
+      "path": "/jobs/{jobId}/note",
+      "scopes": [
+        "jobs_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "jobs:jobs.notes.update",
+      "family": "jobs",
+      "feature": "job_notes",
+      "title": "Update note of a job.",
+      "method": "PUT",
+      "path": "/jobs/{jobId}/note",
+      "scopes": [
+        "jobs_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "jobs:jobs.unpublishOn.delete",
+      "family": "jobs",
+      "feature": "job_publishing",
+      "title": "Cancel scheduled auto-unpublish for a job",
+      "method": "DELETE",
+      "path": "/jobs/{jobId}/unpublishOn",
+      "scopes": [
+        "jobs_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Delete / deactivate"
+    },
+    {
+      "id": "jobs:jobs.publication.all",
+      "family": "jobs",
+      "feature": "job_publishing",
+      "title": "Find and list publications for a job",
+      "method": "GET",
+      "path": "/jobs/{jobId}/publication",
+      "scopes": [
+        "jobs_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "jobs:jobs.unpublishOn.get",
+      "family": "jobs",
+      "feature": "job_publishing",
+      "title": "Get scheduled auto-unpublish date for a job",
+      "method": "GET",
+      "path": "/jobs/{jobId}/unpublishOn",
+      "scopes": [
+        "jobs_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "jobs:jobs.publication.create",
+      "family": "jobs",
+      "feature": "job_publishing",
+      "title": "Publishes a default job ad",
+      "method": "POST",
+      "path": "/jobs/{jobId}/publication",
+      "scopes": [
+        "jobs_publications_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "jobs:jobs.unpublishOn.set",
+      "family": "jobs",
+      "feature": "job_publishing",
+      "title": "Set scheduled auto-unpublish date for a job",
+      "method": "POST",
+      "path": "/jobs/{jobId}/unpublishOn",
+      "scopes": [
+        "jobs_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "jobs:jobs.publication.unpublish",
+      "family": "jobs",
+      "feature": "job_publishing",
+      "title": "Unpublishes a job from all sources",
+      "method": "DELETE",
+      "path": "/jobs/{jobId}/publication",
+      "scopes": [
+        "jobs_publications_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Delete / deactivate"
+    },
+    {
+      "id": "jobs:jobs.status.history.get",
+      "family": "jobs",
+      "feature": "job_status",
+      "title": "Job status history",
+      "method": "GET",
+      "path": "/jobs/{jobId}/status/history",
+      "scopes": [
+        "jobs_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "jobs:jobs.status.update",
+      "family": "jobs",
+      "feature": "job_status",
+      "title": "Updates job status",
+      "method": "PUT",
+      "path": "/jobs/{jobId}/status",
+      "scopes": [
+        "jobs_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "jobs:jobs.create",
+      "family": "jobs",
+      "feature": "jobs",
+      "title": "Create a new job",
+      "method": "POST",
+      "path": "/jobs",
+      "scopes": [
+        "jobs_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "jobs:jobs.get",
+      "family": "jobs",
+      "feature": "jobs",
+      "title": "Get content of a job with a given id.",
+      "method": "GET",
+      "path": "/jobs/{jobId}",
+      "scopes": [
+        "jobs_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "jobs:jobs.all",
+      "family": "jobs",
+      "feature": "jobs",
+      "title": "Search jobs",
+      "method": "GET",
+      "path": "/jobs",
+      "scopes": [
+        "jobs_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "jobs:jobs.patch",
+      "family": "jobs",
+      "feature": "jobs",
+      "title": "Update a job",
+      "method": "PATCH",
+      "path": "/jobs/{jobId}",
+      "scopes": [
+        "jobs_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update"
+    },
+    {
+      "id": "jobs:jobs.update",
+      "family": "jobs",
+      "feature": "jobs",
+      "title": "Updates job",
+      "method": "PUT",
+      "path": "/jobs/{jobId}",
+      "scopes": [
+        "jobs_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "configuration:configuration.predefined-locations.createOne",
+      "family": "configuration",
+      "feature": "locations",
+      "title": "Create predefined location",
+      "method": "POST",
+      "path": "/configuration/predefined-locations",
+      "scopes": [
+        "configuration_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "configuration:configuration.predefined-locations.getMany",
+      "family": "configuration",
+      "feature": "locations",
+      "title": "Get list of predefined locations",
+      "method": "GET",
+      "path": "/configuration/predefined-locations",
+      "scopes": [
+        "configuration_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "configuration:configuration.predefined-locations.getOne",
+      "family": "configuration",
+      "feature": "locations",
+      "title": "Get predefined location by id",
+      "method": "GET",
+      "path": "/configuration/predefined-locations/{id}",
+      "scopes": [
+        "configuration_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "configuration:configuration.predefined-locations.deleteMany",
+      "family": "configuration",
+      "feature": "locations",
+      "title": "Remove multiple predefined locations",
+      "method": "DELETE",
+      "path": "/configuration/predefined-locations",
+      "scopes": [
+        "configuration_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Delete / deactivate"
+    },
+    {
+      "id": "configuration:configuration.predefined-locations.deleteOne",
+      "family": "configuration",
+      "feature": "locations",
+      "title": "Remove predefined location",
+      "method": "DELETE",
+      "path": "/configuration/predefined-locations/{id}",
+      "scopes": [
+        "configuration_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Delete / deactivate"
+    },
+    {
+      "id": "configuration:configuration.predefined-locations.updateOne",
+      "family": "configuration",
+      "feature": "locations",
+      "title": "Update predefined location",
+      "method": "PUT",
+      "path": "/configuration/predefined-locations/{id}",
+      "scopes": [
+        "configuration_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "message_templates:createMessageTemplate",
+      "family": "message_templates",
+      "feature": "message_templates",
+      "title": "Create Message Template",
+      "method": "POST",
+      "path": "/message-templates-api/message-templates",
+      "scopes": [
+        "message_templates_write"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "message_templates:getMessageTemplates",
+      "family": "message_templates",
+      "feature": "message_templates",
+      "title": "Get Message Templates",
+      "method": "GET",
+      "path": "/message-templates-api/message-templates",
+      "scopes": [
+        "message_templates_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "message_templates:getMessageTemplate",
+      "family": "message_templates",
+      "feature": "message_templates",
+      "title": "Get a message template by id.",
+      "method": "GET",
+      "path": "/message-templates-api/message-templates/{messageTemplateId}",
+      "scopes": [
+        "message_templates_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "message_templates:removeMessageTemplate",
+      "family": "message_templates",
+      "feature": "message_templates",
+      "title": "Remove a message template by id.",
+      "method": "DELETE",
+      "path": "/message-templates-api/message-templates/{messageTemplateId}",
+      "scopes": [
+        "message_templates_write"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Delete / deactivate"
+    },
+    {
+      "id": "message_templates:updateMessageTemplate",
+      "family": "message_templates",
+      "feature": "message_templates",
+      "title": "Update Message Template",
+      "method": "PUT",
+      "path": "/message-templates-api/message-templates/{messageTemplateId}",
+      "scopes": [
+        "message_templates_write"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "messages:messages.shares.delete",
+      "family": "messages",
+      "feature": "messages",
+      "title": "Delete a message",
+      "method": "DELETE",
+      "path": "/messages/shares/{id}",
+      "scopes": [
+        "messages_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Delete / deactivate"
+    },
+    {
+      "id": "messages:messages.fetch",
+      "family": "messages",
+      "feature": "messages",
+      "title": "Fetch messages",
+      "method": "GET",
+      "path": "/messages",
+      "scopes": [
+        "messages_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "messages:messages.shares.create",
+      "family": "messages",
+      "feature": "messages",
+      "title": "Shares new messages on Hireloop with Users, Hiring Teams or Everyone and sends emails.",
+      "method": "POST",
+      "path": "/messages/shares",
+      "scopes": [
+        "messages_write"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "notifications:upsertEmployeePreferences",
+      "family": "notifications",
+      "feature": "notifications",
+      "title": "Activate or deactivate employee notification preferences for hiring roles and notification channels in bulk.",
+      "method": "PATCH",
+      "path": "/notification-preferences/employee-preferences",
+      "scopes": [
+        "notification_preferences:manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update"
+    },
+    {
+      "id": "notifications:upsertGlobalPreferences",
+      "family": "notifications",
+      "feature": "notifications",
+      "title": "Activate or deactivate global notification preferences for hiring roles and notification channels in bulk.",
+      "method": "PATCH",
+      "path": "/notification-preferences/global-preferences",
+      "scopes": [
+        "notification_preferences:manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update"
+    },
+    {
+      "id": "notifications:findAllNotificationTypes",
+      "family": "notifications",
+      "feature": "notifications",
+      "title": "Find all supported notification types along with applicable roles and channels they can be delivered.",
+      "method": "GET",
+      "path": "/notification-preferences/notification-types",
+      "scopes": [
+        "notification_preferences:read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "notifications:findGlobalPreferences",
+      "family": "notifications",
+      "feature": "notifications",
+      "title": "Find global notification preferences.",
+      "method": "GET",
+      "path": "/notification-preferences/global-preferences",
+      "scopes": [
+        "notification_preferences:read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "notifications:getAllEmployeePreferences",
+      "family": "notifications",
+      "feature": "notifications",
+      "title": "Get list of all employee notifications preferences.",
+      "method": "GET",
+      "path": "/notification-preferences/employee-preferences/all",
+      "scopes": [
+        "notification_preferences:read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "notifications:getEmployeePreferences",
+      "family": "notifications",
+      "feature": "notifications",
+      "title": "Get list of employee notifications preferences for a specific channel.",
+      "method": "GET",
+      "path": "/notification-preferences/employee-preferences",
+      "scopes": [
+        "notification_preferences:read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "notifications:saveEmployeePreferences",
+      "family": "notifications",
+      "feature": "notifications",
+      "title": "Save employee notifications preferences.",
+      "method": "POST",
+      "path": "/notification-preferences/employee-preferences",
+      "scopes": [
+        "notification_preferences:manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "notifications:updateEmployeePreferences",
+      "family": "notifications",
+      "feature": "notifications",
+      "title": "Update employee notifications preferences.",
+      "method": "PATCH",
+      "path": "/notification-preferences/employee-preferences/preferences/{preferenceId}",
+      "scopes": [
+        "notification_preferences:manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update"
+    },
+    {
+      "id": "configuration:configuration.offer-properties.all",
+      "family": "configuration",
+      "feature": "offer_fields",
+      "title": "Get a list of available offer properties",
+      "method": "GET",
+      "path": "/configuration/offer-properties",
+      "scopes": [
+        "configuration_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "offers:offers.documents.getDocument",
+      "family": "offers",
+      "feature": "offers",
+      "title": "Get a given document in a given sent offer",
+      "method": "GET",
+      "path": "/offers/{offerId}/documents/{documentId}",
+      "scopes": [
+        "candidates_offers_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "offers:offers.documents.getDocumentsList",
+      "family": "offers",
+      "feature": "offers",
+      "title": "Get a list of documents related to sent offer.",
+      "method": "GET",
+      "path": "/offers/{offerId}/documents",
+      "scopes": [
+        "candidates_offers_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "offers:candidates.offers.get",
+      "family": "offers",
+      "feature": "offers",
+      "title": "Get candidate's offer",
+      "method": "GET",
+      "path": "/candidates/{id}/jobs/{jobId}/offers/{offerId}",
+      "scopes": [
+        "candidates_offers_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "offers:candidates.offers.all",
+      "family": "offers",
+      "feature": "offers",
+      "title": "Get candidate's offers",
+      "method": "GET",
+      "path": "/candidates/{id}/jobs/{jobId}/offers",
+      "scopes": [
+        "candidates_offers_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "offers:candidates.offers.approvals.latest",
+      "family": "offers",
+      "feature": "offers",
+      "title": "Get latest approval request for candidate's offer",
+      "method": "GET",
+      "path": "/candidates/{id}/jobs/{jobId}/offers/{offerId}/approvals/latest",
+      "scopes": [
+        "candidates_offers_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "offers:candidates.offers.find",
+      "family": "offers",
+      "feature": "offers",
+      "title": "Search offers",
+      "method": "GET",
+      "path": "/offers",
+      "scopes": [
+        "candidates_offers_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "candidates:candidates.onboarding.getForJob",
+      "family": "candidates",
+      "feature": "onboarding_status",
+      "title": "Get Onboarding Status for a candidate associated with given job",
+      "method": "GET",
+      "path": "/candidates/{id}/jobs/{jobId}/onboardingStatus",
+      "scopes": [
+        "candidates_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "candidates:candidates.onboarding.updateForJob",
+      "family": "candidates",
+      "feature": "onboarding_status",
+      "title": "Sets Onboarding Status for a candidate associated with given job",
+      "method": "PUT",
+      "path": "/candidates/{id}/jobs/{jobId}/onboardingStatus",
+      "scopes": [
+        "candidates_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "jobs:jobs.positions.create",
+      "family": "jobs",
+      "feature": "positions",
+      "title": "Create a new position for a job",
+      "method": "POST",
+      "path": "/jobs/{jobId}/positions",
+      "scopes": [
+        "jobs_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "jobs:jobs.positions.remove",
+      "family": "jobs",
+      "feature": "positions",
+      "title": "Delete position",
+      "method": "DELETE",
+      "path": "/jobs/{jobId}/positions/{positionId}",
+      "scopes": [
+        "jobs_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Delete / deactivate"
+    },
+    {
+      "id": "jobs:jobs.positions.get",
+      "family": "jobs",
+      "feature": "positions",
+      "title": "Get a single position",
+      "method": "GET",
+      "path": "/jobs/{jobId}/positions/{positionId}",
+      "scopes": [
+        "jobs_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "jobs:jobs.positions.all",
+      "family": "jobs",
+      "feature": "positions",
+      "title": "Positions for a job",
+      "method": "GET",
+      "path": "/jobs/{jobId}/positions",
+      "scopes": [
+        "jobs_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "jobs:jobs.positions.update",
+      "family": "jobs",
+      "feature": "positions",
+      "title": "Update position",
+      "method": "PUT",
+      "path": "/jobs/{jobId}/positions/{positionId}",
+      "scopes": [
+        "jobs_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "posting:v1.getPosting",
+      "family": "posting",
+      "feature": "posting",
+      "title": "Get posting by posting id or uuid for given company",
+      "method": "GET",
+      "path": "/v1/companies/{companyIdentifier}/postings/{postingId}",
+      "scopes": [
+        "internal_postings_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "posting:v1.listDepartments",
+      "family": "posting",
+      "feature": "posting",
+      "title": "List departments for given company",
+      "method": "GET",
+      "path": "/v1/companies/{companyIdentifier}/departments",
+      "scopes": [],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "posting:v1.listPostings",
+      "family": "posting",
+      "feature": "posting",
+      "title": "Lists active postings published by given company",
+      "method": "GET",
+      "path": "/v1/companies/{companyIdentifier}/postings",
+      "scopes": [
+        "internal_postings_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "reporting:downloadMostRecentReportFile",
+      "family": "reporting",
+      "feature": "reporting",
+      "title": "Download most recent report file",
+      "method": "GET",
+      "path": "/reporting-api/v201804/reports/{reportId}/files/recent/data",
+      "scopes": [
+        "reporting_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "reporting:downloadReportFile",
+      "family": "reporting",
+      "feature": "reporting",
+      "title": "Download report file",
+      "method": "GET",
+      "path": "/reporting-api/v201804/files/{reportFileId}/data",
+      "scopes": [
+        "reporting_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "reporting:generateAdHocReport",
+      "family": "reporting",
+      "feature": "reporting",
+      "title": "Generate ad-hoc report",
+      "method": "POST",
+      "path": "/reporting-api/v201804/reports/{reportId}/files",
+      "scopes": [
+        "reporting_write"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "reporting:getMostRecentReportFile",
+      "family": "reporting",
+      "feature": "reporting",
+      "title": "Get most recent report file",
+      "method": "GET",
+      "path": "/reporting-api/v201804/reports/{reportId}/files/recent",
+      "scopes": [
+        "reporting_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "reporting:getReport",
+      "family": "reporting",
+      "feature": "reporting",
+      "title": "Get report",
+      "method": "GET",
+      "path": "/reporting-api/v201804/reports/{reportId}",
+      "scopes": [
+        "reporting_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "reporting:getReportFile",
+      "family": "reporting",
+      "feature": "reporting",
+      "title": "Get report file",
+      "method": "GET",
+      "path": "/reporting-api/v201804/files/{reportFileId}",
+      "scopes": [
+        "reporting_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "reporting:getReportFiles",
+      "family": "reporting",
+      "feature": "reporting",
+      "title": "Get report files",
+      "method": "GET",
+      "path": "/reporting-api/v201804/reports/{reportId}/files",
+      "scopes": [
+        "reporting_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "reporting:getReports",
+      "family": "reporting",
+      "feature": "reporting",
+      "title": "Get reports",
+      "method": "GET",
+      "path": "/reporting-api/v201804/reports",
+      "scopes": [
+        "reporting_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "candidates:candidates.resume.parse",
+      "family": "candidates",
+      "feature": "resume_parsing",
+      "title": "Parse a resume",
+      "method": "POST",
+      "path": "/candidates/cv/parse",
+      "scopes": [
+        "candidates_parse_resume"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "candidates:candidates.resume.add",
+      "family": "candidates",
+      "feature": "resume_parsing",
+      "title": "Parse a resume, create a candidate and assign to a Talent Pool.",
+      "method": "POST",
+      "path": "/candidates/cv",
+      "scopes": [
+        "candidates_create"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "candidates:candidates.resume.addToJob",
+      "family": "candidates",
+      "feature": "resume_parsing",
+      "title": "Parse a resume, create a candidate and assign to a job.",
+      "method": "POST",
+      "path": "/jobs/{jobId}/candidates/cv",
+      "scopes": [
+        "candidates_create"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "reviews:reviews.create",
+      "family": "reviews",
+      "feature": "reviews",
+      "title": "Creates a review",
+      "method": "POST",
+      "path": "/reviews-api/v201910/reviews",
+      "scopes": [
+        "reviews_write"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "reviews:reviews.delete",
+      "family": "reviews",
+      "feature": "reviews",
+      "title": "Deletes a review",
+      "method": "DELETE",
+      "path": "/reviews-api/v201910/reviews/{reviewId}",
+      "scopes": [
+        "reviews_write"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Delete / deactivate"
+    },
+    {
+      "id": "reviews:reviews.get",
+      "family": "reviews",
+      "feature": "reviews",
+      "title": "Retrieves a review",
+      "method": "GET",
+      "path": "/reviews-api/v201910/reviews/{reviewId}",
+      "scopes": [
+        "reviews_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "reviews:scorecards.criteria.getByJobId",
+      "family": "reviews",
+      "feature": "reviews",
+      "title": "Retrieves all criteria for specified job",
+      "method": "GET",
+      "path": "/reviews-api/v201910/jobs/{jobId}/criteria",
+      "scopes": [
+        "jobs_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "reviews:reviews.getList",
+      "family": "reviews",
+      "feature": "reviews",
+      "title": "Retrieves all reviews for specified candidate and job",
+      "method": "GET",
+      "path": "/reviews-api/v201910/reviews",
+      "scopes": [
+        "reviews_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "reviews:reviews.update",
+      "family": "reviews",
+      "feature": "reviews",
+      "title": "Updates a review",
+      "method": "PATCH",
+      "path": "/reviews-api/v201910/reviews/{reviewId}",
+      "scopes": [
+        "reviews_write"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update"
+    },
+    {
+      "id": "candidates:candidates.screening-answers.get",
+      "family": "candidates",
+      "feature": "screening_answers",
+      "title": "Get candidate screening answers for a candidate's job",
+      "method": "GET",
+      "path": "/candidates/{id}/jobs/{jobId}/screening-answers",
+      "scopes": [
+        "candidates_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "self_scheduling:cancelSelfSchedule",
+      "family": "self_scheduling",
+      "feature": "self_scheduling",
+      "title": "Cancels self schedule",
+      "method": "DELETE",
+      "path": "/self-scheduling/self-schedules/{id}",
+      "scopes": [
+        "self_schedules_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Delete / deactivate"
+    },
+    {
+      "id": "self_scheduling:createSelfScheduleInterview",
+      "family": "self_scheduling",
+      "feature": "self_scheduling",
+      "title": "Create a self schedule interview",
+      "method": "POST",
+      "path": "/self-scheduling/self-schedules/{id}/application/{applicationUuid}/interview",
+      "scopes": [
+        "self_schedules_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "self_scheduling:automatedSelfScheduling",
+      "family": "self_scheduling",
+      "feature": "self_scheduling",
+      "title": "Creates automated self schedule.",
+      "method": "POST",
+      "path": "/self-scheduling/automated-self-schedules",
+      "scopes": [
+        "self_schedules_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "self_scheduling:availableSlotsForApplication",
+      "family": "self_scheduling",
+      "feature": "self_scheduling",
+      "title": "Get self-schedule slots for application",
+      "method": "GET",
+      "path": "/self-scheduling/self-schedules/{id}/application/{applicationUuid}/slots",
+      "scopes": [
+        "self_schedules_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "self_scheduling:getSelfSchedule",
+      "family": "self_scheduling",
+      "feature": "self_scheduling",
+      "title": "Gets self schedule by id",
+      "method": "GET",
+      "path": "/self-scheduling/self-schedules/{id}",
+      "scopes": [
+        "self_schedules_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "self_scheduling:updateSelfScheduleInvite",
+      "family": "self_scheduling",
+      "feature": "self_scheduling",
+      "title": "Requests invite update for automated self-schedule",
+      "method": "POST",
+      "path": "/self-scheduling/automated-self-schedules/update-invite",
+      "scopes": [
+        "self_schedules_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "self_scheduling:requestSelfReschedule",
+      "family": "self_scheduling",
+      "feature": "self_scheduling",
+      "title": "Requests self reschedule for candidate for automated self-schedule.",
+      "method": "POST",
+      "path": "/self-scheduling/automated-self-schedules/reschedule",
+      "scopes": [
+        "self_schedules_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "self_scheduling:getApplicationSelfSchedule",
+      "family": "self_scheduling",
+      "feature": "self_scheduling",
+      "title": "Retrieve application-related details for a self-scheduling instance",
+      "method": "GET",
+      "path": "/self-scheduling/self-schedules/{id}/application/{applicationUuid}",
+      "scopes": [
+        "self_schedules_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "self_scheduling:getSelfScheduledInterview",
+      "family": "self_scheduling",
+      "feature": "self_scheduling",
+      "title": "Returns self-scheduled interview",
+      "method": "GET",
+      "path": "/self-scheduling/self-schedules/{id}/application/{applicationUuid}/interview",
+      "scopes": [
+        "self_schedules_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "self_scheduling:getAutomatedSchedulesAvailableSlotsCountByInterviewerWithRoles",
+      "family": "self_scheduling",
+      "feature": "self_scheduling",
+      "title": "Returns the automated schedule available slots count based on interviewers availability and specified date params.",
+      "method": "POST",
+      "path": "/self-scheduling/automated-self-schedules/{scheduleType}/application/{applicationUuid}/slots/count/by-role",
+      "scopes": [],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "self_scheduling:searchSelfSchedules",
+      "family": "self_scheduling",
+      "feature": "self_scheduling",
+      "title": "Search for a self-scheduling instances",
+      "method": "GET",
+      "path": "/self-scheduling/self-schedules",
+      "scopes": [
+        "self_schedules_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "self_scheduling:updateSelfScheduleInterview",
+      "family": "self_scheduling",
+      "feature": "self_scheduling",
+      "title": "Update a self schedule interview",
+      "method": "PUT",
+      "path": "/self-scheduling/self-schedules/{id}/application/{applicationUuid}/interview",
+      "scopes": [
+        "self_schedules_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "smartonboard:onboarding-processes.assignments.get",
+      "family": "smartonboard",
+      "feature": "smartonboard",
+      "title": "Returns Assignments associated with a single Onboarding Process",
+      "method": "GET",
+      "path": "/smartonboard-api/v202205/onboarding-processes/{onboardingProcessId}/assignments",
+      "scopes": [
+        "assignments_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "smartonboard:fillable-pdf-form-assignments.form-answers.get",
+      "family": "smartonboard",
+      "feature": "smartonboard",
+      "title": "Returns answers submitted for a single Fillable PDF Form Assignment",
+      "method": "GET",
+      "path": "/smartonboard-api/v202205/fillable-pdf-form-assignments/{fillablePdfFormAssignmentId}/form-answers",
+      "scopes": [
+        "assignments_submissions_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "smartonboard:web-form-assignments.form-answers.get",
+      "family": "smartonboard",
+      "feature": "smartonboard",
+      "title": "Returns answers submitted for a single Web Form Assignment",
+      "method": "GET",
+      "path": "/smartonboard-api/v202205/web-form-assignments/{webFormAssignmentId}/form-answers",
+      "scopes": [
+        "assignments_submissions_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "smartonboard:new-hires.get",
+      "family": "smartonboard",
+      "feature": "smartonboard",
+      "title": "Returns details for a single New Hire",
+      "method": "GET",
+      "path": "/smartonboard-api/v202205/new-hires/{newHireId}",
+      "scopes": [
+        "new_hires_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "smartonboard:onboarding-processes.get",
+      "family": "smartonboard",
+      "feature": "smartonboard",
+      "title": "Returns details of a single Onboarding Process",
+      "method": "GET",
+      "path": "/smartonboard-api/v202205/onboarding-processes/{onboardingProcessId}",
+      "scopes": [
+        "onboarding_processes_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "smartonboard:activity-assignments.attachments.get",
+      "family": "smartonboard",
+      "feature": "smartonboard",
+      "title": "Returns list of Attachments submitted for a single Activity Assignment",
+      "method": "GET",
+      "path": "/smartonboard-api/v202205/activity-assignments/{activityAssignmentId}/attachments",
+      "scopes": [
+        "assignments_submissions_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "smartonboard:web-form-assignments.fields-metadata.get",
+      "family": "smartonboard",
+      "feature": "smartonboard",
+      "title": "Returns metadata for the fields that belong to a single Web Form Assignment",
+      "method": "GET",
+      "path": "/smartonboard-api/v202205/web-form-assignments/{webFormAssignmentId}/fields-metadata",
+      "scopes": [
+        "assignments_submissions_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "smartonboard:activity-assignments.attachments.getById",
+      "family": "smartonboard",
+      "feature": "smartonboard",
+      "title": "Returns single Attachment for specific Activity Assignment",
+      "method": "GET",
+      "path": "/smartonboard-api/v202205/activity-assignments/{activityAssignmentId}/attachments/{attachmentId}",
+      "scopes": [
+        "assignments_submissions_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "smartonboard:onboarding-processes.assignment.get",
+      "family": "smartonboard",
+      "feature": "smartonboard",
+      "title": "Returns specific Assignment associated with a single Onboarding Process",
+      "method": "GET",
+      "path": "/smartonboard-api/v202205/onboarding-processes/{onboardingProcessId}/assignments/{assignmentId}",
+      "scopes": [
+        "assignments_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "configuration:configuration.source.values.single",
+      "family": "configuration",
+      "feature": "sources",
+      "title": "Get a candidate source",
+      "method": "GET",
+      "path": "/configuration/sources/{sourceType}/values/{sourceValueId}",
+      "scopes": [
+        "configuration_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "configuration:configuration.source.values.singleByIdentifier",
+      "family": "configuration",
+      "feature": "sources",
+      "title": "Get a candidate source by identifier.",
+      "method": "GET",
+      "path": "/configuration/sources/{sourceIdentifier}",
+      "scopes": [
+        "configuration_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "configuration:configuration.source.values.recruiterSourceByName",
+      "family": "configuration",
+      "feature": "sources",
+      "title": "Get recruiter source by name",
+      "method": "PUT",
+      "path": "/configuration/sources/recruiters/resolve",
+      "scopes": [
+        "recruiter_sources_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "configuration:configuration.source.types",
+      "family": "configuration",
+      "feature": "sources",
+      "title": "List candidate source types with subtypes",
+      "method": "GET",
+      "path": "/configuration/sources",
+      "scopes": [
+        "configuration_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "configuration:configuration.source.values.all",
+      "family": "configuration",
+      "feature": "sources",
+      "title": "List candidate sources",
+      "method": "GET",
+      "path": "/configuration/sources/{sourceType}/values",
+      "scopes": [
+        "configuration_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "url_shortener:publicShorten",
+      "family": "url_shortener",
+      "feature": "url_shortener",
+      "title": "Shorten URL",
+      "method": "POST",
+      "path": "/url-shortener/shorten",
+      "scopes": [
+        "url_shortener_write"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "users:users.activation.activate",
+      "family": "users",
+      "feature": "users",
+      "title": "Activate a user",
+      "method": "PUT",
+      "path": "/user-api/v201804/users/{id}/activation",
+      "scopes": [
+        "users_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "users:access-groups.users.assign",
+      "family": "users",
+      "feature": "users",
+      "title": "Assign users to access group",
+      "method": "POST",
+      "path": "/user-api/v201804/access-groups/{accessGroupId}/users",
+      "scopes": [
+        "users_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "users:users.create",
+      "family": "users",
+      "feature": "users",
+      "title": "Create a new user.",
+      "method": "POST",
+      "path": "/user-api/v201804/users",
+      "scopes": [
+        "users_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "users:users.activation.deactivate",
+      "family": "users",
+      "feature": "users",
+      "title": "Deactivate a user",
+      "method": "DELETE",
+      "path": "/user-api/v201804/users/{id}/activation",
+      "scopes": [
+        "users_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Delete / deactivate"
+    },
+    {
+      "id": "users:users.get",
+      "family": "users",
+      "feature": "users",
+      "title": "Get details of a user with given id",
+      "method": "GET",
+      "path": "/user-api/v201804/users/{id}",
+      "scopes": [
+        "users_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "users:users.me",
+      "family": "users",
+      "feature": "users",
+      "title": "Get details of my user",
+      "method": "GET",
+      "path": "/user-api/v201804/users/me",
+      "scopes": [
+        "user_me_read",
+        "users_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "users:access-groups.all",
+      "family": "users",
+      "feature": "users",
+      "title": "List access groups configured in your company",
+      "method": "GET",
+      "path": "/user-api/v201804/access-groups",
+      "scopes": [
+        "users_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "users:system-roles.all",
+      "family": "users",
+      "feature": "users",
+      "title": "List system roles",
+      "method": "GET",
+      "path": "/user-api/v201804/system-roles",
+      "scopes": [
+        "users_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "users:users.all",
+      "family": "users",
+      "feature": "users",
+      "title": "List users of your company",
+      "method": "GET",
+      "path": "/user-api/v201804/users",
+      "scopes": [
+        "users_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "users:access-groups.users.remove",
+      "family": "users",
+      "feature": "users",
+      "title": "Remove user from access group",
+      "method": "DELETE",
+      "path": "/user-api/v201804/access-groups/{accessGroupId}/users/{id}",
+      "scopes": [
+        "users_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Delete / deactivate"
+    },
+    {
+      "id": "users:users.password.reset",
+      "family": "users",
+      "feature": "users",
+      "title": "Send a password reset email to a user",
+      "method": "POST",
+      "path": "/user-api/v201804/users/{id}/reset-password",
+      "scopes": [
+        "users_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": true,
+      "action": "Create / send"
+    },
+    {
+      "id": "users:users.activation.email.send",
+      "family": "users",
+      "feature": "users",
+      "title": "Send an activation email to a user",
+      "method": "POST",
+      "path": "/user-api/v201804/users/{id}/activation-email",
+      "scopes": [
+        "users_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "users:users.update",
+      "family": "users",
+      "feature": "users",
+      "title": "Update a user",
+      "method": "PATCH",
+      "path": "/user-api/v201804/users/{id}",
+      "scopes": [
+        "users_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update"
+    },
+    {
+      "id": "users:users.avatar.update",
+      "family": "users",
+      "feature": "users",
+      "title": "Update user avatar",
+      "method": "PUT",
+      "path": "/user-api/v201804/users/{id}/avatar",
+      "scopes": [
+        "users_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "webhooks:subscriptions.activate",
+      "family": "webhooks",
+      "feature": "webhooks",
+      "title": "Activate webhook subscription.",
+      "method": "PUT",
+      "path": "/webhooks-api/v201907/subscriptions/{id}/activation",
+      "scopes": [
+        "webhooks_manage",
+        "webhooks_write"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "webhooks:subscriptions.delete",
+      "family": "webhooks",
+      "feature": "webhooks",
+      "title": "Delete webhook subscription.",
+      "method": "DELETE",
+      "path": "/webhooks-api/v201907/subscriptions/{id}",
+      "scopes": [
+        "webhooks_delete",
+        "webhooks_manage"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Delete / deactivate"
+    },
+    {
+      "id": "webhooks:subscriptions.generateSecretKey",
+      "family": "webhooks",
+      "feature": "webhooks",
+      "title": "Generate a secret key for a webhook subscription.",
+      "method": "POST",
+      "path": "/webhooks-api/v201907/subscriptions/{id}/secret-key",
+      "scopes": [
+        "webhooks_manage",
+        "webhooks_write"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": true,
+      "action": "Create / send"
+    },
+    {
+      "id": "webhooks:subscriptions.searchCallbackLog",
+      "family": "webhooks",
+      "feature": "webhooks",
+      "title": "Retrieve callback request details starting from the newest.",
+      "method": "GET",
+      "path": "/webhooks-api/v201907/subscriptions/{id}/callbacks-log",
+      "scopes": [
+        "webhooks_manage",
+        "webhooks_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "webhooks:subscriptions.get",
+      "family": "webhooks",
+      "feature": "webhooks",
+      "title": "Retrieve single webhook subscription.",
+      "method": "GET",
+      "path": "/webhooks-api/v201907/subscriptions/{id}",
+      "scopes": [
+        "webhooks_manage",
+        "webhooks_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "webhooks:subscriptions.getSecretKey",
+      "family": "webhooks",
+      "feature": "webhooks",
+      "title": "Retrieve subscription secret key",
+      "method": "GET",
+      "path": "/webhooks-api/v201907/subscriptions/{id}/secret-key",
+      "scopes": [
+        "webhooks_manage",
+        "webhooks_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": true,
+      "action": "View / find"
+    },
+    {
+      "id": "webhooks:subscriptions.getAll",
+      "family": "webhooks",
+      "feature": "webhooks",
+      "title": "Retrieve webhook subscriptions.",
+      "method": "GET",
+      "path": "/webhooks-api/v201907/subscriptions",
+      "scopes": [
+        "webhooks_manage",
+        "webhooks_read"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "webhooks:subscriptions.create",
+      "family": "webhooks",
+      "feature": "webhooks",
+      "title": "Subscribe to a webhook.",
+      "method": "POST",
+      "path": "/webhooks-api/v201907/subscriptions",
+      "scopes": [
+        "webhooks_manage",
+        "webhooks_write"
+      ],
+      "deprecated": false,
+      "partner": false,
+      "executable": true,
+      "blocked": [],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "candidates:candidates.status.history.get",
+      "family": "candidates",
+      "feature": "application_status",
+      "title": "Get candidate's status history",
+      "method": "GET",
+      "path": "/candidates/{id}/status/history",
+      "scopes": [
+        "candidate_status_read",
+        "candidates_read"
+      ],
+      "deprecated": true,
+      "partner": false,
+      "executable": false,
+      "blocked": [
+        "Deprecated API; shown for reference only."
+      ],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "candidates:candidates.status.updatePrimary",
+      "family": "candidates",
+      "feature": "application_status",
+      "title": "Update a candidate's status on primary assignment",
+      "method": "PUT",
+      "path": "/candidates/{id}/status",
+      "scopes": [
+        "candidates_manage"
+      ],
+      "deprecated": true,
+      "partner": false,
+      "executable": false,
+      "blocked": [
+        "Deprecated API; shown for reference only."
+      ],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "candidates:candidates.properties.values.update",
+      "family": "candidates",
+      "feature": "application_values",
+      "title": "Add/update candidate property value",
+      "method": "PUT",
+      "path": "/candidates/{id}/properties/{propertyId}",
+      "scopes": [
+        "candidates_manage"
+      ],
+      "deprecated": true,
+      "partner": false,
+      "executable": false,
+      "blocked": [
+        "Deprecated API; shown for reference only."
+      ],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "candidates:candidates.properties.values.updateForJob",
+      "family": "candidates",
+      "feature": "application_values",
+      "title": "Add/update candidate property value",
+      "method": "PUT",
+      "path": "/candidates/{id}/jobs/{jobId}/properties/{propertyId}",
+      "scopes": [
+        "candidates_manage"
+      ],
+      "deprecated": true,
+      "partner": false,
+      "executable": false,
+      "blocked": [
+        "Deprecated API; shown for reference only."
+      ],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "candidates:candidates.properties.get",
+      "family": "candidates",
+      "feature": "application_values",
+      "title": "Get candidate property values for a candidate",
+      "method": "GET",
+      "path": "/candidates/{id}/properties",
+      "scopes": [
+        "candidates_read"
+      ],
+      "deprecated": true,
+      "partner": false,
+      "executable": false,
+      "blocked": [
+        "Deprecated API; shown for reference only."
+      ],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "apps_integrations:enableIntegration",
+      "family": "apps_integrations",
+      "feature": "apps_integrations",
+      "title": "Enables integration",
+      "method": "POST",
+      "path": "/apps-integrations/partner-api/integrations",
+      "scopes": [
+        "partner_integrations_manage"
+      ],
+      "deprecated": false,
+      "partner": true,
+      "executable": false,
+      "blocked": [
+        "Partner integration contract: separate partner onboarding or a callback service is required."
+      ],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "assessment_partner:addAttachmentToOrder",
+      "family": "assessment_partner",
+      "feature": "assessment_partner",
+      "title": "add attachment to order",
+      "method": "POST",
+      "path": "/assessment-api/v202010/orders/{orderId}/results/attachment",
+      "scopes": [],
+      "deprecated": false,
+      "partner": true,
+      "executable": false,
+      "blocked": [
+        "Partner integration contract: separate partner onboarding or a callback service is required."
+      ],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "assessment_partner:setUpIntegration",
+      "family": "assessment_partner",
+      "feature": "assessment_partner",
+      "title": "enable the company integration",
+      "method": "POST",
+      "path": "/assessment-api/v202010/integration/company/{companyId}",
+      "scopes": [
+        "partner_configuration_manage"
+      ],
+      "deprecated": false,
+      "partner": true,
+      "executable": false,
+      "blocked": [
+        "Partner integration contract: separate partner onboarding or a callback service is required."
+      ],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "assessment_partner:getPartnerConfig",
+      "family": "assessment_partner",
+      "feature": "assessment_partner",
+      "title": "get partner configuration",
+      "method": "GET",
+      "path": "/assessment-api/v202010/partner/configuration",
+      "scopes": [
+        "partner_configuration_manage"
+      ],
+      "deprecated": false,
+      "partner": true,
+      "executable": false,
+      "blocked": [
+        "Partner integration contract: separate partner onboarding or a callback service is required."
+      ],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "assessment_partner:savePartnerConfig",
+      "family": "assessment_partner",
+      "feature": "assessment_partner",
+      "title": "saves configuration for partner",
+      "method": "PUT",
+      "path": "/assessment-api/v202010/partner/configuration",
+      "scopes": [
+        "partner_configuration_manage"
+      ],
+      "deprecated": false,
+      "partner": true,
+      "executable": false,
+      "blocked": [
+        "Partner integration contract: separate partner onboarding or a callback service is required."
+      ],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "assessment_partner:packageResultUpdate",
+      "family": "assessment_partner",
+      "feature": "assessment_partner",
+      "title": "updates package result",
+      "method": "PATCH",
+      "path": "/assessment-api/v202010/orders/{orderId}/results",
+      "scopes": [
+        "assessment_result_manage"
+      ],
+      "deprecated": false,
+      "partner": true,
+      "executable": false,
+      "blocked": [
+        "Partner integration contract: separate partner onboarding or a callback service is required."
+      ],
+      "write": true,
+      "sensitive": false,
+      "action": "Update"
+    },
+    {
+      "id": "assessment_partner_application:getToken",
+      "family": "assessment_partner_application",
+      "feature": "assessment_partner_application",
+      "title": "Exchange credentials for an access token",
+      "method": "POST",
+      "path": "/oauth/token",
+      "scopes": [],
+      "deprecated": false,
+      "partner": true,
+      "executable": false,
+      "blocked": [
+        "Partner integration contract: separate partner onboarding or a callback service is required.",
+        "This contract targets a partner-hosted server."
+      ],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "assessment_partner_application:ordersAssessmentPackage",
+      "family": "assessment_partner_application",
+      "feature": "assessment_partner_application",
+      "title": "Orders assessment package for candidate",
+      "method": "POST",
+      "path": "/packages/orders",
+      "scopes": [
+        "orders_modify"
+      ],
+      "deprecated": false,
+      "partner": true,
+      "executable": false,
+      "blocked": [
+        "Partner integration contract: separate partner onboarding or a callback service is required.",
+        "This contract targets a partner-hosted server."
+      ],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "assessment_partner_application:ordersInlineAssessmentPackage",
+      "family": "assessment_partner_application",
+      "feature": "assessment_partner_application",
+      "title": "Orders inline assessment package for candidate",
+      "method": "POST",
+      "path": "/packages/inline/orders",
+      "scopes": [
+        "orders_modify"
+      ],
+      "deprecated": false,
+      "partner": true,
+      "executable": false,
+      "blocked": [
+        "Partner integration contract: separate partner onboarding or a callback service is required.",
+        "This contract targets a partner-hosted server."
+      ],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "assessment_partner_application:deleteIntegration",
+      "family": "assessment_partner_application",
+      "feature": "assessment_partner_application",
+      "title": "Removes integration on partner side",
+      "method": "DELETE",
+      "path": "/integrations/companies/{companyId}",
+      "scopes": [],
+      "deprecated": false,
+      "partner": true,
+      "executable": false,
+      "blocked": [
+        "Partner integration contract: separate partner onboarding or a callback service is required.",
+        "This contract targets a partner-hosted server."
+      ],
+      "write": true,
+      "sensitive": false,
+      "action": "Delete / deactivate"
+    },
+    {
+      "id": "assessment_partner_application:listPackages",
+      "family": "assessment_partner_application",
+      "feature": "assessment_partner_application",
+      "title": "Retrieves a list of packages",
+      "method": "GET",
+      "path": "/packages",
+      "scopes": [
+        "packages_view"
+      ],
+      "deprecated": false,
+      "partner": true,
+      "executable": false,
+      "blocked": [
+        "Partner integration contract: separate partner onboarding or a callback service is required.",
+        "This contract targets a partner-hosted server."
+      ],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "assessment_partner_application:getPackageById",
+      "family": "assessment_partner_application",
+      "feature": "assessment_partner_application",
+      "title": "Retrieves a package by id",
+      "method": "GET",
+      "path": "/packages/{assessmentPackageId}",
+      "scopes": [
+        "packages_view"
+      ],
+      "deprecated": false,
+      "partner": true,
+      "executable": false,
+      "blocked": [
+        "Partner integration contract: separate partner onboarding or a callback service is required.",
+        "This contract targets a partner-hosted server."
+      ],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "assessment_partner_application:askForConsent",
+      "family": "assessment_partner_application",
+      "feature": "assessment_partner_application",
+      "title": "Shows consent form on partner side",
+      "method": "GET",
+      "path": "/integration",
+      "scopes": [],
+      "deprecated": false,
+      "partner": true,
+      "executable": false,
+      "blocked": [
+        "Partner integration contract: separate partner onboarding or a callback service is required.",
+        "This contract targets a partner-hosted server."
+      ],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "candidates:candidates.attachments.add",
+      "family": "candidates",
+      "feature": "candidate_files",
+      "title": "Attach files to a candidate.",
+      "method": "POST",
+      "path": "/candidates/{id}/attachments",
+      "scopes": [
+        "candidates_create"
+      ],
+      "deprecated": true,
+      "partner": false,
+      "executable": false,
+      "blocked": [
+        "Deprecated API; shown for reference only."
+      ],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "candidates:candidates.attachments.get",
+      "family": "candidates",
+      "feature": "candidate_files",
+      "title": "Get a candidate's attachment.",
+      "method": "GET",
+      "path": "/candidates/{id}/attachments/{attachmentId}",
+      "scopes": [
+        "candidates_read"
+      ],
+      "deprecated": true,
+      "partner": false,
+      "executable": false,
+      "blocked": [
+        "Deprecated API; shown for reference only."
+      ],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "feed:postingsJSONStream",
+      "family": "feed",
+      "feature": "feed",
+      "title": "Get a list of postings",
+      "method": "GET",
+      "path": "/feed/publications",
+      "scopes": [],
+      "deprecated": false,
+      "partner": true,
+      "executable": false,
+      "blocked": [
+        "Partner integration contract: separate partner onboarding or a callback service is required."
+      ],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "feed:findPostingUsingJson",
+      "family": "feed",
+      "feature": "feed",
+      "title": "Get posting by id",
+      "method": "GET",
+      "path": "/feed/publications/{postingId}",
+      "scopes": [],
+      "deprecated": false,
+      "partner": true,
+      "executable": false,
+      "blocked": [
+        "Partner integration contract: separate partner onboarding or a callback service is required."
+      ],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "feed:updatePostingUsingJson",
+      "family": "feed",
+      "feature": "feed",
+      "title": "Update posting information",
+      "method": "PUT",
+      "path": "/feed/publications/{postingId}",
+      "scopes": [],
+      "deprecated": false,
+      "partner": true,
+      "executable": false,
+      "blocked": [
+        "Partner integration contract: separate partner onboarding or a callback service is required."
+      ],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "interview_templates:createInterviewTemplate",
+      "family": "interview_templates",
+      "feature": "interview_templates",
+      "title": "Create interview template.",
+      "method": "POST",
+      "path": "/interview-templates/interview/templates",
+      "scopes": [
+        "interview_templates_manage"
+      ],
+      "deprecated": true,
+      "partner": false,
+      "executable": false,
+      "blocked": [
+        "Deprecated API; shown for reference only."
+      ],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "interview_templates:getJobApplicationInterviewTemplates",
+      "family": "interview_templates",
+      "feature": "interview_templates",
+      "title": "Find interview templates for job application id.",
+      "method": "GET",
+      "path": "/interview-templates/interview/templates/job-applications/{applicationId}",
+      "scopes": [
+        "interview_templates_read"
+      ],
+      "deprecated": true,
+      "partner": false,
+      "executable": false,
+      "blocked": [
+        "Deprecated API; shown for reference only."
+      ],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "interview_templates:getJobInterviewTemplates",
+      "family": "interview_templates",
+      "feature": "interview_templates",
+      "title": "Find interview templates for the job",
+      "method": "GET",
+      "path": "/interview-templates/interview/templates/jobs/{jobId}",
+      "scopes": [
+        "interview_templates_read"
+      ],
+      "deprecated": true,
+      "partner": false,
+      "executable": false,
+      "blocked": [
+        "Deprecated API; shown for reference only."
+      ],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "interview_templates:getInterviewTemplateById",
+      "family": "interview_templates",
+      "feature": "interview_templates",
+      "title": "Get interview template by id.",
+      "method": "GET",
+      "path": "/interview-templates/interview/templates/{id}",
+      "scopes": [
+        "interview_templates_read"
+      ],
+      "deprecated": true,
+      "partner": false,
+      "executable": false,
+      "blocked": [
+        "Deprecated API; shown for reference only."
+      ],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "interview_templates:deleteInterviewTemplate",
+      "family": "interview_templates",
+      "feature": "interview_templates",
+      "title": "Remove interview template by id.",
+      "method": "DELETE",
+      "path": "/interview-templates/interview/templates/{id}",
+      "scopes": [
+        "interview_templates_manage"
+      ],
+      "deprecated": true,
+      "partner": false,
+      "executable": false,
+      "blocked": [
+        "Deprecated API; shown for reference only."
+      ],
+      "write": true,
+      "sensitive": false,
+      "action": "Delete / deactivate"
+    },
+    {
+      "id": "interview_templates:searchInterviewTemplates",
+      "family": "interview_templates",
+      "feature": "interview_templates",
+      "title": "Search for all interview templates.",
+      "method": "GET",
+      "path": "/interview-templates/interview/templates",
+      "scopes": [
+        "interview_templates_read"
+      ],
+      "deprecated": true,
+      "partner": false,
+      "executable": false,
+      "blocked": [
+        "Deprecated API; shown for reference only."
+      ],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "interview_templates:updateInterviewTemplate",
+      "family": "interview_templates",
+      "feature": "interview_templates",
+      "title": "Update interview template by id.",
+      "method": "PUT",
+      "path": "/interview-templates/interview/templates/{id}",
+      "scopes": [
+        "interview_templates_manage"
+      ],
+      "deprecated": true,
+      "partner": false,
+      "executable": false,
+      "blocked": [
+        "Deprecated API; shown for reference only."
+      ],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "interview_templates:updateJobInterviewTemplateInterviewers",
+      "family": "interview_templates",
+      "feature": "interview_templates",
+      "title": "Update interviewers selection for job interview template.",
+      "method": "PATCH",
+      "path": "/interview-templates/interview/templates/job/{jobInterviewTemplateId}",
+      "scopes": [
+        "interview_templates_manage"
+      ],
+      "deprecated": true,
+      "partner": false,
+      "executable": false,
+      "blocked": [
+        "Deprecated API; shown for reference only."
+      ],
+      "write": true,
+      "sensitive": false,
+      "action": "Update"
+    },
+    {
+      "id": "interview_templates:updateJobInterviewTemplate",
+      "family": "interview_templates",
+      "feature": "interview_templates",
+      "title": "Update job interview template.",
+      "method": "PUT",
+      "path": "/interview-templates/interview/templates/job/{jobInterviewTemplateId}",
+      "scopes": [
+        "interview_templates_manage"
+      ],
+      "deprecated": true,
+      "partner": false,
+      "executable": false,
+      "blocked": [
+        "Deprecated API; shown for reference only."
+      ],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "interviews:statuses.candidate.put",
+      "family": "interviews",
+      "feature": "interviews",
+      "title": "Changes a candidate's status.",
+      "method": "PUT",
+      "path": "/interviews-api/v201904/interviews/{interviewId}/candidate/status",
+      "scopes": [
+        "interviews_write"
+      ],
+      "deprecated": true,
+      "partner": false,
+      "executable": false,
+      "blocked": [
+        "Deprecated API; shown for reference only."
+      ],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "configuration:configuration.job-properties.values.deprecatedArchive",
+      "family": "configuration",
+      "feature": "job_fields",
+      "title": "Archive a job property value",
+      "method": "DELETE",
+      "path": "/configuration/job-properties/{id}/values/{valueId}",
+      "scopes": [
+        "configuration_manage"
+      ],
+      "deprecated": true,
+      "partner": false,
+      "executable": false,
+      "blocked": [
+        "Deprecated API; shown for reference only."
+      ],
+      "write": true,
+      "sensitive": false,
+      "action": "Delete / deactivate"
+    },
+    {
+      "id": "configuration:configuration.job-properties.values.deprecatedUnarchive",
+      "family": "configuration",
+      "feature": "job_fields",
+      "title": "Unarchive a job property value",
+      "method": "PUT",
+      "path": "/configuration/job-properties/{id}/values/{valueId}",
+      "scopes": [
+        "configuration_manage"
+      ],
+      "deprecated": true,
+      "partner": false,
+      "executable": false,
+      "blocked": [
+        "Deprecated API; shown for reference only."
+      ],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "candidates:candidates.onboarding.get",
+      "family": "candidates",
+      "feature": "onboarding_status",
+      "title": "Get Onboarding Status for a candidate",
+      "method": "GET",
+      "path": "/candidates/{id}/onboardingStatus",
+      "scopes": [
+        "candidates_read"
+      ],
+      "deprecated": true,
+      "partner": false,
+      "executable": false,
+      "blocked": [
+        "Deprecated API; shown for reference only."
+      ],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "candidates:candidates.onboarding.update",
+      "family": "candidates",
+      "feature": "onboarding_status",
+      "title": "Set Onboarding Status for a candidate",
+      "method": "PUT",
+      "path": "/candidates/{id}/onboardingStatus",
+      "scopes": [
+        "candidates_manage"
+      ],
+      "deprecated": true,
+      "partner": false,
+      "executable": false,
+      "blocked": [
+        "Deprecated API; shown for reference only."
+      ],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "partners_public_deprecated:addConfig",
+      "family": "partners_public_deprecated",
+      "feature": "partners_public_deprecated",
+      "title": "Add new config",
+      "method": "POST",
+      "path": "/v1/configs",
+      "scopes": [],
+      "deprecated": true,
+      "partner": true,
+      "executable": false,
+      "blocked": [
+        "Partner integration contract: separate partner onboarding or a callback service is required.",
+        "Deprecated API; shown for reference only.",
+        "The published request format needs a dedicated adapter."
+      ],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "partners_public_deprecated:getConfigs",
+      "family": "partners_public_deprecated",
+      "feature": "partners_public_deprecated",
+      "title": "Fetch list of vendor configs",
+      "method": "GET",
+      "path": "/v1/configs",
+      "scopes": [],
+      "deprecated": true,
+      "partner": true,
+      "executable": false,
+      "blocked": [
+        "Partner integration contract: separate partner onboarding or a callback service is required.",
+        "Deprecated API; shown for reference only."
+      ],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "partners_public_deprecated:getConfig",
+      "family": "partners_public_deprecated",
+      "feature": "partners_public_deprecated",
+      "title": "Get config for vendor",
+      "method": "GET",
+      "path": "/v1/configs/{configId}",
+      "scopes": [],
+      "deprecated": true,
+      "partner": true,
+      "executable": false,
+      "blocked": [
+        "Partner integration contract: separate partner onboarding or a callback service is required.",
+        "Deprecated API; shown for reference only."
+      ],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "partners_public_deprecated:searchOffers",
+      "family": "partners_public_deprecated",
+      "feature": "partners_public_deprecated",
+      "title": "Search offers by criteria",
+      "method": "GET",
+      "path": "/v1/offers",
+      "scopes": [],
+      "deprecated": true,
+      "partner": true,
+      "executable": false,
+      "blocked": [
+        "Partner integration contract: separate partner onboarding or a callback service is required.",
+        "Deprecated API; shown for reference only."
+      ],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "partners_public_deprecated:updateConfig",
+      "family": "partners_public_deprecated",
+      "feature": "partners_public_deprecated",
+      "title": "Update config",
+      "method": "POST",
+      "path": "/v1/configs/{configId}",
+      "scopes": [],
+      "deprecated": true,
+      "partner": true,
+      "executable": false,
+      "blocked": [
+        "Partner integration contract: separate partner onboarding or a callback service is required.",
+        "Deprecated API; shown for reference only.",
+        "The published request format needs a dedicated adapter."
+      ],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "users_deprecated:users.activation.activate",
+      "family": "users_deprecated",
+      "feature": "users_deprecated",
+      "title": "Activate a user",
+      "method": "PUT",
+      "path": "/users/{id}/activation",
+      "scopes": [
+        "users_manage"
+      ],
+      "deprecated": true,
+      "partner": false,
+      "executable": false,
+      "blocked": [
+        "Deprecated API; shown for reference only."
+      ],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    },
+    {
+      "id": "users_deprecated:users.create",
+      "family": "users_deprecated",
+      "feature": "users_deprecated",
+      "title": "Create a new user",
+      "method": "POST",
+      "path": "/users",
+      "scopes": [
+        "users_manage"
+      ],
+      "deprecated": true,
+      "partner": false,
+      "executable": false,
+      "blocked": [
+        "Deprecated API; shown for reference only."
+      ],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "users_deprecated:users.activation.delete",
+      "family": "users_deprecated",
+      "feature": "users_deprecated",
+      "title": "Deactivate a user",
+      "method": "DELETE",
+      "path": "/users/{id}",
+      "scopes": [
+        "users_manage"
+      ],
+      "deprecated": true,
+      "partner": false,
+      "executable": false,
+      "blocked": [
+        "Deprecated API; shown for reference only."
+      ],
+      "write": true,
+      "sensitive": false,
+      "action": "Delete / deactivate"
+    },
+    {
+      "id": "users_deprecated:users.activation.deactivate",
+      "family": "users_deprecated",
+      "feature": "users_deprecated",
+      "title": "Deactivate a user",
+      "method": "DELETE",
+      "path": "/users/{id}/activation",
+      "scopes": [
+        "users_manage"
+      ],
+      "deprecated": true,
+      "partner": false,
+      "executable": false,
+      "blocked": [
+        "Deprecated API; shown for reference only."
+      ],
+      "write": true,
+      "sensitive": false,
+      "action": "Delete / deactivate"
+    },
+    {
+      "id": "users_deprecated:users.get",
+      "family": "users_deprecated",
+      "feature": "users_deprecated",
+      "title": "Get details of a user with given id",
+      "method": "GET",
+      "path": "/users/{id}",
+      "scopes": [
+        "users_read"
+      ],
+      "deprecated": true,
+      "partner": false,
+      "executable": false,
+      "blocked": [
+        "Deprecated API; shown for reference only."
+      ],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "users_deprecated:users.me",
+      "family": "users_deprecated",
+      "feature": "users_deprecated",
+      "title": "Get details of my user",
+      "method": "GET",
+      "path": "/users/me",
+      "scopes": [
+        "users_read"
+      ],
+      "deprecated": true,
+      "partner": false,
+      "executable": false,
+      "blocked": [
+        "Deprecated API; shown for reference only."
+      ],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "users_deprecated:users.all",
+      "family": "users_deprecated",
+      "feature": "users_deprecated",
+      "title": "List users of your company",
+      "method": "GET",
+      "path": "/users",
+      "scopes": [
+        "users_read"
+      ],
+      "deprecated": true,
+      "partner": false,
+      "executable": false,
+      "blocked": [
+        "Deprecated API; shown for reference only."
+      ],
+      "write": false,
+      "sensitive": false,
+      "action": "View / find"
+    },
+    {
+      "id": "users_deprecated:users.activation.email.send",
+      "family": "users_deprecated",
+      "feature": "users_deprecated",
+      "title": "Send an activation email to a user",
+      "method": "POST",
+      "path": "/users/{id}/activation-email",
+      "scopes": [
+        "users_manage"
+      ],
+      "deprecated": true,
+      "partner": false,
+      "executable": false,
+      "blocked": [
+        "Deprecated API; shown for reference only."
+      ],
+      "write": true,
+      "sensitive": false,
+      "action": "Create / send"
+    },
+    {
+      "id": "users_deprecated:users.update",
+      "family": "users_deprecated",
+      "feature": "users_deprecated",
+      "title": "Update a user",
+      "method": "PATCH",
+      "path": "/users/{id}",
+      "scopes": [
+        "users_manage"
+      ],
+      "deprecated": true,
+      "partner": false,
+      "executable": false,
+      "blocked": [
+        "Deprecated API; shown for reference only."
+      ],
+      "write": true,
+      "sensitive": false,
+      "action": "Update"
+    },
+    {
+      "id": "users_deprecated:users.avatar.update",
+      "family": "users_deprecated",
+      "feature": "users_deprecated",
+      "title": "Update user avatar",
+      "method": "PUT",
+      "path": "/users/{id}/avatar",
+      "scopes": [
+        "users_manage"
+      ],
+      "deprecated": true,
+      "partner": false,
+      "executable": false,
+      "blocked": [
+        "Deprecated API; shown for reference only."
+      ],
+      "write": true,
+      "sensitive": false,
+      "action": "Update / replace"
+    }
+  ]
+}

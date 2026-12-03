@@ -1,0 +1,152 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Url shortener API",
+    "description": "Url shortener Api",
+    "contact": {
+      "name": "SmartRecruiters",
+      "url": "https://developers.smartrecruiters.com"
+    },
+    "version": "v1"
+  },
+  "servers": [
+    {
+      "url": "https://api.smartrecruiters.com/url-shortener"
+    }
+  ],
+  "tags": [
+    {
+      "name": "shortener",
+      "description": "Public API url-shortener"
+    }
+  ],
+  "paths": {
+    "/shorten": {
+      "post": {
+        "tags": [
+          "shortener"
+        ],
+        "summary": "Shorten URL",
+        "description": "    Shorten provided long url and returns new url as json.\n    Allows to shorten only URLs with smartrecruiters.com domain.\n",
+        "operationId": "publicShorten",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Url"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Created a new shortened url",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Url"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "When provided URL is not valid, or URL domain is not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiBadRequestSchema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedErrorSchema"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "url_shortener_write"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "PublicApiBadRequestSchema": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "UnauthorizedErrorSchema": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Error message",
+            "example": "Invalid or expired token"
+          },
+          "required_scopes": {
+            "type": "array",
+            "description": "List of missing OAuth2 scopes",
+            "nullable": true,
+            "items": {
+              "type": "string",
+              "description": "List of missing OAuth2 scopes",
+              "nullable": true
+            }
+          }
+        }
+      },
+      "Url": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "oauth": {
+        "type": "oauth2",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+            "scopes": {
+              "url_shortener_write": "Create shortened urls"
+            }
+          },
+          "authorizationCode": {
+            "authorizationUrl": "https://www.smartrecruiters.com/identity/oauth/allow",
+            "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+            "scopes": {
+              "url_shortener_write": "Create shortened urls"
+            }
+          }
+        }
+      },
+      "key": {
+        "type": "apiKey",
+        "name": "x-smarttoken",
+        "in": "header"
+      }
+    }
+  }
+}

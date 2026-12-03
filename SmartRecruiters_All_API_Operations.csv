@@ -1,0 +1,326 @@
+Feature,API family,Method,Endpoint,Operation,Availability,OAuth scopes,Reason,Operation ID
+Access groups,configuration,POST,/configuration/access-groups,Create access group,Current customer,configuration_manage,,configuration:configuration.access-group.create
+Access groups,configuration,DELETE,/configuration/access-groups/{accessGroupId},Delete access group,Current customer,configuration_manage,,configuration:configuration.access-group.delete
+Access groups,configuration,GET,/configuration/access-groups/{accessGroupId},Get access group,Current customer,configuration_read,,configuration:configuration.access-group.get
+Access groups,configuration,GET,/configuration/access-groups,List access groups,Current customer,configuration_read,,configuration:configuration.access-group.list
+Access groups,configuration,PUT,/configuration/access-groups/{accessGroupId},Update access group,Current customer,configuration_manage,,configuration:configuration.access-group.update
+Application fields,configuration,POST,/configuration/candidate-properties/{id}/values,Create candidate property value,Current customer,configuration_manage,,configuration:configuration.candidate-properties.values.create
+Application fields,configuration,GET,/configuration/candidate-properties/{id}/values/{valueId},Get Candidate Property value by id,Current customer,configuration_read,,configuration:configuration.candidate-properties.values.get
+Application fields,configuration,GET,/configuration/candidate-properties/{id}/values,Get Candidate Property values,Current customer,configuration_read,,configuration:configuration.candidate-properties.values.all
+Application fields,configuration,GET,/configuration/candidate-properties,Get a list of available candidate properties,Current customer,configuration_read,,configuration:configuration.candidate-properties.all
+Application fields,configuration,GET,/configuration/candidate-properties/{id},Get candidate property by id,Current customer,configuration_read,,configuration:configuration.candidate-properties.get
+Application fields,configuration,DELETE,/configuration/candidate-properties/{id}/values/{valueId},Remove candidate property value,Current customer,configuration_manage,,configuration:configuration.candidate-properties.values.delete
+Application fields,configuration,PUT,/configuration/candidate-properties/{id}/values/{valueId},Update candidate property value label,Current customer,configuration_manage,,configuration:configuration.candidate-properties.values.update
+Application status,candidates,GET,/candidates/{id}/jobs/{jobId}/status/history,Get candidate's status history for a candidate's job,Current customer,"candidate_status_read, candidates_read",,candidates:candidates.status.history.getForJob
+Application status,candidates,PUT,/candidates/{id}/jobs/{jobId}/status,Update a candidate's status,Current customer,candidates_manage,,candidates:candidates.status.update
+Application field values,candidates,PUT,/candidates/{id}/jobs/{jobId}/properties,Add/update candidate properties values,Current customer,candidates_manage,,candidates:candidates.properties.values.batchUpdateForJob
+Application field values,candidates,GET,/candidates/{id}/jobs/{jobId}/properties,Get candidate property values for a candidate's job,Current customer,candidates_read,,candidates:candidates.properties.getForJob
+Applications,apply,POST,/postings/{uuid}/candidates,Create a New Candidate Application,Current customer,candidate_applications_manage,,apply:createCandidate
+Applications,apply,GET,/postings/{uuid}/configuration,Get application configuration for posting,Current customer,candidate_applications_manage,,apply:getApplyConfigurationForPosting
+Applications,apply,GET,/postings/{uuid}/candidates/{candidateId}/status,Get candidate status,Current customer,candidate_applications_manage,,apply:getApplicationStatus
+Approvals,approvals,POST,/approvals-api/v201910/approvals/{approvalRequestId}/comments,Add comment to given approval request,Current customer,approvals_read,,approvals:approvals.comments.create
+Approvals,approvals,POST,/approvals-api/v201910/approvals/{approvalRequestId}/approve-decisions,Approve the approval request by id,Current customer,"approvals_decide, approvals_read",,approvals:approvals.approve
+Approvals,approvals,POST,/approvals-api/v201910/approvals,Create approval request,Current customer,approvals_create,,approvals:approvals.create
+Approvals,approvals,GET,/approvals-api/v201910/approvals/{approvalRequestId},Get approval request by id,Current customer,approvals_read,,approvals:approvals.getById
+Approvals,approvals,GET,/approvals-api/v201910/approvals/{approvalRequestId}/comments,Get comments for given approval request,Current customer,approvals_read,,approvals:approvals.comments.get
+Approvals,approvals,GET,/approvals-api/v201910/approvals,Get pending approvals requests where you are an approver.,Current customer,approvals_read,,approvals:approvals.get
+Approvals,approvals,POST,/approvals-api/v201910/approvals/{approvalRequestId}/reject-decisions,Reject the approval request by id,Current customer,"approvals_decide, approvals_read",,approvals:approvals.reject
+Assessments,assessments,GET,/assessment-api/v202107/assessment-orders,Retrieves all assessment orders for specified application,Current customer,assessment_orders_read,,assessments:orders.getList
+Audit events,audit,GET,/audit-api/v201910/audit-events,List audit events,Current customer,audit_events_read,,audit:audit.get
+Candidate applications,candidates,POST,/jobs/{jobId}/candidates,Create a new candidate and assign to a job,Current customer,candidates_create,,candidates:candidates.addToJob
+Candidate applications,candidates,DELETE,/candidates/{id}/jobs/{jobId},Delete candidate's application to a job,Current customer,candidates_manage,,candidates:candidates.deleteApplication
+Candidate applications,candidates,GET,/candidates/{id}/jobs/{jobId},Get details of a candidate's application to a job,Current customer,candidates_read,,candidates:candidates.getApplication
+Candidate applications,candidates,PUT,/candidates/{id}/jobs/{jobId}/source,Update a candidate's source,Current customer,candidates_manage,,candidates:candidates.source.update
+Candidate consent,candidates,GET,/candidates/{id}/consents,Candidate consent decisions,Current customer,candidates_read,,candidates:candidates.consent.decisions
+Candidate consent,candidates,POST,/candidates/consent-requests,Request consent from multiple candidates,Current customer,candidates_manage,,candidates:candidates.consent.request.batch
+Candidate consent,candidates,GET,/candidates/{id}/consent,Status of candidate consent,Current customer,candidates_read,,candidates:candidates.consent.status
+Candidate files,candidates,POST,/candidates/{id}/jobs/{jobId}/attachments,Attach file to candidate in context of given job.,Current customer,candidates_create,,candidates:candidates.attachments.addForJob
+Candidate files,candidates,DELETE,/candidates/attachments/{attachmentId},Delete attachment.,Current customer,candidates_manage,,candidates:candidates.attachments.deleteForJob
+Candidate files,candidates,GET,/candidates/attachments/{attachmentId},Get candidate's attachment.,Current customer,candidates_read,,candidates:candidates.attachments.getForJob
+Candidate files,candidates,GET,/candidates/{id}/attachments,Get list candidate's attachments.,Current customer,candidates_read,,candidates:candidates.attachments.list
+Candidate files,candidates,GET,/candidates/{id}/jobs/{jobId}/attachments,Get list of candidate's attachments in context of given job.,Current customer,candidates_read,,candidates:candidates.attachments.listForJob
+Candidate-facing status,candidate_status,GET,/candidate-status-api/status/{applicationUuid},Get candidate status,Current customer,candidate_view_application_status_read,,candidate_status:getStatus
+Candidate tags,candidates,POST,/candidates/{id}/tags,Add tags to a candidate,Current customer,candidates_manage,,candidates:candidates.tags.add
+Candidate tags,candidates,DELETE,/candidates/{id}/tags,Delete tags for a candidate,Current customer,candidates_manage,,candidates:candidates.tags.delete
+Candidate tags,candidates,GET,/candidates/{id}/tags,Get tags for a candidate,Current customer,candidates_read,,candidates:candidates.tags.get
+Candidate tags,candidates,PUT,/candidates/{id}/tags,Update tags for a candidate,Current customer,candidates_manage,,candidates:candidates.tags.replace
+Candidate details,candidates,POST,/candidates,Create a new candidate and assign to a Talent Pool,Current customer,candidates_create,,candidates:candidates.add
+Candidate details,candidates,DELETE,/candidates/{id},Delete Candidate,Current customer,candidates_manage,,candidates:candidates.delete
+Candidate details,candidates,GET,/candidates/{id},Get details of a candidate,Current customer,candidates_read,,candidates:candidates.get
+Candidate details,candidates,GET,/candidates,Search candidates,Current customer,candidates_read,,candidates:candidates.all
+Candidate details,candidates,PATCH,/candidates/{id},Update candidate personal information,Current customer,candidates_manage,,candidates:candidates.update
+Career sites,configuration,GET,/configuration/career-sites/{careerSiteId},Get details of career site configuration,Current customer,configuration_read,,configuration:configuration.careersites.get
+Career sites,configuration,GET,/configuration/career-sites,List career sites configurations,Current customer,configuration_read,,configuration:configuration.careersites.list
+Standard job choices,common_elements,GET,/v1/typesOfEmployment,List employment types,Current customer,,,common_elements:common.typesOfEmployment
+Standard job choices,common_elements,GET,/v1/levels,List experience levels,Current customer,,,common_elements:common.levels
+Standard job choices,common_elements,GET,/v1/functions,List functions,Current customer,,,common_elements:common.functions
+Standard job choices,common_elements,GET,/v1/industries,List industries,Current customer,,,common_elements:common.industries
+Company settings,configuration,GET,/configuration/company,Get company information,Current customer,"company_read, configuration_read",,configuration:configuration.company.my
+Company settings,configuration,GET,/configuration/rejection-reasons,Get rejection reasons,Current customer,configuration_read,,configuration:configuration.reasons.rejection.all
+Company settings,configuration,GET,/configuration/withdrawal-reasons,Get withdrawal reasons,Current customer,configuration_read,,configuration:configuration.reasons.withdrawal.all
+Country data scopes,configuration,POST,/configuration/countries/custom-scopes,Create a custom data scope,Current customer,configuration_manage,,configuration:configuration.countries.custom-scopes.create
+Country data scopes,configuration,DELETE,/configuration/countries/custom-scopes/{id},Delete a custom data scope,Current customer,configuration_manage,,configuration:configuration.countries.custom-scopes.delete
+Country data scopes,configuration,GET,/configuration/countries/{countryCode}/custom-scopes,List custom data scopes,Current customer,configuration_read,,configuration:configuration.countries.custom-scopes.list
+Country data scopes,configuration,PUT,/configuration/countries/custom-scopes/{id},Replace a custom data scope,Current customer,configuration_manage,,configuration:configuration.countries.custom-scopes.replace
+Departments,configuration,POST,/configuration/departments,Creates department,Current customer,configuration_manage,,configuration:configuration.department.create
+Departments,configuration,GET,/configuration/departments/{id},Get department,Current customer,configuration_read,,configuration:configuration.department.get
+Departments,configuration,GET,/configuration/departments,Get departments,Current customer,configuration_read,,configuration:configuration.department.all
+Recruiting events,event_management,POST,/event-management-api/events/{eventId}/sessions/{sessionId}/applicants,Add applicants from event pool to session,Current customer,event_management_write,,event_management:addApplicantsToSession
+Recruiting events,event_management,POST,/event-management-api/events/{eventId}/applicants,Add applicants to event pool,Current customer,event_management_write,,event_management:addApplicantsToEvent
+Recruiting events,event_management,PUT,/event-management-api/events/{eventId}/sessions/{sessionId}/interviewers,Add interviewers to event's session,Current customer,event_management_write,,event_management:addInterviewersToSession
+Recruiting events,event_management,POST,/event-management-api/events,Create event,Current customer,event_management_write,,event_management:createEvent
+Recruiting events,event_management,DELETE,/event-management-api/events/{eventId},Delete event,Current customer,event_management_write,,event_management:deleteEvent
+Recruiting events,event_management,DELETE,/event-management-api/events/{eventId}/sessions/{sessionId},Delete event's session,Current customer,event_management_write,,event_management:deleteSession
+Recruiting events,event_management,GET,/event-management-api/events/{eventId}/applicants,Get all applicants (both event-applicants-pool and session-applicants) for specified event,Current customer,event_management_read,,event_management:getAllApplicants
+Recruiting events,event_management,GET,/event-management-api/events/applications/{applicationId},Get application events,Current customer,event_management_read,,event_management:getEventsForApplication
+Recruiting events,event_management,GET,/event-management-api/events/candidates/{profileId},Get candidate events,Current customer,event_management_read,,event_management:getEventsForCandidate
+Recruiting events,event_management,GET,/event-management-api/events/{eventId}/pool-applicants,Get event's applicants,Current customer,event_management_read,,event_management:getApplicantsByEventId
+Recruiting events,event_management,GET,/event-management-api/events/{eventId},Get event's details,Current customer,event_management_read,,event_management:getEventDetails
+Recruiting events,event_management,GET,/event-management-api/events/{eventId}/sessions/{sessionId},Get event's session details,Current customer,event_management_read,,event_management:getSessionDetails
+Recruiting events,event_management,GET,/event-management-api/events,Get job's events,Current customer,event_management_read,,event_management:getEvents
+Recruiting events,event_management,PUT,/event-management-api/events/{eventId}/sessions/{sessionId}/applicants,Move applicants from session to session,Current customer,event_management_write,,event_management:moveApplicantsToSession
+Recruiting events,event_management,DELETE,/event-management-api/events/{eventId}/sessions/{sessionId}/interviewers,Remove interviewers from event's session,Current customer,event_management_write,,event_management:removeInterviewersFromSession
+Recruiting events,event_management,PUT,/event-management-api/events/{eventId},Update event,Current customer,event_management_read,,event_management:updateEvent
+Hiring processes,configuration,GET,/configuration/hiring-processes/{id},Get hiring process,Current customer,configuration_read,,configuration:configuration.hiring-process.get
+Hiring processes,configuration,GET,/configuration/hiring-processes,Get list of hiring process,Current customer,configuration_read,,configuration:configuration.hiring-process.all
+Hiring teams,jobs,POST,/jobs/{jobId}/hiring-team,Add hiring team member of a job with a given id.,Current customer,jobs_manage,,jobs:jobs.hiring-team.add
+Hiring teams,jobs,GET,/jobs/{jobId}/hiring-team,Get hiring team of a job with a given id.,Current customer,jobs_read,,jobs:jobs.hiring-team.get
+Hiring teams,jobs,DELETE,/jobs/{jobId}/hiring-team/{userId},Removes hiring team member of a job with a given id.,Current customer,jobs_manage,,jobs:jobs.hiring-team.remove
+Interview templates,interview_templates,POST,/interview-templates/templates,Create a interview template.,Current customer,interview_templates_manage,,interview_templates:createTemplate
+Interview templates,interview_templates,GET,/interview-templates/schedule/preferences/users/{userId},Find schedule preferences,Current customer,schedule_preferences_read,,interview_templates:getSchedulePreferences
+Interview templates,interview_templates,POST,/interview-templates/job-templates/jobs/{jobId}/search,Finds job level interview templates by job application IDs,Current customer,interview_templates_manage,,interview_templates:searchJobTemplateByJobApplicationIds
+Interview templates,interview_templates,GET,/interview-templates/job-templates/job-applications/{applicationId},Finds job level interview templates by job application id,Current customer,interview_templates_manage,,interview_templates:findJobTemplateByApplicationId
+Interview templates,interview_templates,GET,/interview-templates/job-templates/jobs/{jobId},Finds job level interview templates for a job,Current customer,interview_templates_manage,,interview_templates:findJobTemplatesByJobId
+Interview templates,interview_templates,GET,/interview-templates/job-templates/jobs/{jobId}/hiringStages/{hiringStage},"Finds job level interview templates for job id, hiring step and hiring stage.",Current customer,interview_templates_manage,,interview_templates:findJobTemplateByHiringState
+Interview templates,interview_templates,GET,/interview-templates/templates/{id},Get interview template by id.,Current customer,interview_templates_manage,,interview_templates:getTemplateById
+Interview templates,interview_templates,GET,/interview-templates/templates,Get interview templates for the current company.,Current customer,interview_templates_manage,,interview_templates:getTemplates
+Interview templates,interview_templates,GET,/interview-templates/managed-steps/jobs/{jobId},Get managed hiring process steps for the job.,Current customer,interview_templates_read,,interview_templates:getJobManagedSteps
+Interview templates,interview_templates,PATCH,/interview-templates/job-templates/{jobInterviewTemplateId},Patches job level interview template's interviewers pool.,Current customer,interview_templates_manage,,interview_templates:patchJobTemplateInterviewers
+Interview templates,interview_templates,DELETE,/interview-templates/templates/{id},Removes interview template.,Current customer,interview_templates_manage,,interview_templates:deleteTemplate
+Interview templates,interview_templates,PUT,/interview-templates/job-templates/jobs/{jobId}/hiringStages/{hiringStage},"Save / replace job level interview templates for job id, hiring step and hiring stage.",Current customer,interview_templates_manage,,interview_templates:upsertJobTemplate
+Interview templates,interview_templates,PUT,/interview-templates/templates/{id},Update interview template.,Current customer,interview_templates_manage,,interview_templates:updateTemplate
+Interview templates,interview_templates,PUT,/interview-templates/job-templates/{jobInterviewTemplateId},Update job level interview template.,Current customer,interview_templates_manage,,interview_templates:updateJobTemplate
+Interview templates,interview_templates,PUT,/interview-templates/managed-steps/jobs/{jobId},Update managed steps for the job.,Current customer,interview_templates_manage,,interview_templates:updateJobManagedSteps
+Interviews,interviews,PATCH,/interviews-api/v201904/interview-types,Adds interview types to already existing ones,Current customer,interview_types_write,,interviews:types.update
+Interviews,interviews,PUT,/interviews-api/v201904/interviews/{interviewId}/timeslots/{timeslotId}/candidateStatus,Changes a candidate's status in given timeslot,Current customer,interviews_write,,interviews:statuses.timeslot-candidate.put
+Interviews,interviews,PUT,/interviews-api/v201904/interviews/{interviewId}/timeslots/{timeslotId}/interviewers/{userId}/status,Changes a interviewer's status in given timeslot,Current customer,interviews_write,,interviews:statuses.interviewer.put
+Interviews,interviews,PATCH,/interviews-api/v201904/interviews/{interviewId}/timeslots/{timeslotId}/noshow,Changes no-show value in a timeslot,Current customer,interviews_write,,interviews:timeslots.patch-noshow
+Interviews,interviews,POST,/interviews-api/v201904/interviews/{interviewId}/timeslots,Creates a timeslot,Current customer,interviews_write,,interviews:timeslots.create
+Interviews,interviews,POST,/interviews-api/v201904/interviews,Creates an interview,Current customer,interviews_write,,interviews:interviews.create
+Interviews,interviews,DELETE,/interviews-api/v201904/interviews/{interviewId}/timeslots/{timeslotId},Deletes a timeslot,Current customer,interviews_write,,interviews:timeslots.delete
+Interviews,interviews,DELETE,/interviews-api/v201904/interviews/{interviewId},Deletes an interview,Current customer,interviews_write,,interviews:interviews.delete
+Interviews,interviews,PATCH,/interviews-api/v201904/interviews/{interviewId}/timeslots/{timeslotId},Modifies a timeslot,Current customer,interviews_write,,interviews:timeslots.update
+Interviews,interviews,PATCH,/interviews-api/v201904/interviews/{interviewId},Modifies an interview,Current customer,interviews_write,,interviews:interviews.update
+Interviews,interviews,DELETE,/interviews-api/v201904/interview-types/{interviewType},Removes interview type with given name,Current customer,interview_types_write,,interviews:types.delete
+Interviews,interviews,GET,/interviews-api/v201904/interviews,Retrieves a list of interviews,Current customer,interviews_read,,interviews:interviews.get-list
+Interviews,interviews,GET,/interviews-api/v201904/interviews/{interviewId}/timeslots/{timeslotId},Retrieves a timeslot,Current customer,interviews_read,,interviews:timeslots.get
+Interviews,interviews,GET,/interviews-api/v201904/interviews/{interviewId},Retrieves an interview,Current customer,interviews_read,,interviews:interviews.get
+Interviews,interviews,GET,/interviews-api/v201904/interview-types,Retrieves interview types,Current customer,interview_types_read,,interviews:types.get
+Job-ad fields,configuration,GET,/configuration/job-ad-fields,Get job ad fields configuration,Current customer,configuration_read,,configuration:configuration.job-ad-fields.get
+Job-ad fields,configuration,PUT,/configuration/job-ad-fields,Update job ad fields configuration,Current customer,configuration_manage,,configuration:configuration.job-ad-fields.update
+Job ads,jobs,POST,/jobs/{jobId}/jobads,Create a new job ad,Current customer,jobs_manage,,jobs:jobs.jobads.create
+Job ads,jobs,GET,/jobs/{jobId}/jobads,Find and list job ads for a given job,Current customer,jobs_read,,jobs:jobs.jobads.all
+Job ads,jobs,GET,/jobs/{jobId}/jobads/{jobAdId},Get a job ad,Current customer,jobs_read,,jobs:jobs.jobads.get
+Job ads,jobs,GET,/jobs/{jobId}/jobads/{jobAdId}/postings,List publications for a job ad,Current customer,jobs_read,,jobs:jobs.jobads.postings.all
+Job ads,jobs,POST,/jobs/{jobId}/jobads/{jobAdId}/postings,Publishes a job ad,Current customer,jobs_manage,,jobs:jobs.jobads.postings.create
+Job ads,jobs,DELETE,/jobs/{jobId}/jobads/{jobAdId}/postings,Unpublish a job ad,Current customer,jobs_manage,,jobs:jobs.jobads.postings.unpublish
+Job ads,jobs,PUT,/jobs/{jobId}/jobads/{jobAdId},Update a job ad,Current customer,jobs_manage,,jobs:jobs.jobads.update
+Job applications,job_applications,DELETE,/job-applications-api/v202112/job-applications/{jobApplicationId},Delete a job application,Current customer,job_applications_manage,,job_applications:job-applications.deleteById
+Job applications,job_applications,GET,/job-applications-api/v202112/job-applications/{jobApplicationId},Get a job application,Current customer,job_applications_read,,job_applications:job-applications.getById
+Job applications,job_applications,GET,/job-applications-api/v202112/job-applications/{jobApplicationId}/consents,Get consent decisions,Current customer,job_applications_read,,job_applications:job-applications.getConsentDecision
+Job applications,job_applications,POST,/job-applications-api/v202112/job-applications/{jobApplicationId}/consent-request,Request consent for a job application,Current customer,job_applications_manage,,job_applications:job-applications.postConsentRequest
+Job approval status,jobs,GET,/jobs/{jobId}/approvals/latest,Get latest approval request for given job,Current customer,jobs_read,,jobs:jobs.approvals.latest
+Job fields,configuration,PUT,/configuration/job-properties/{id}/activation,Activate a job property,Current customer,configuration_manage,,configuration:configuration.job-properties.activate
+Job fields,configuration,PATCH,/configuration/job-properties/{id}/values/{valueId}/translations,Add a job property value's translations,Current customer,configuration_manage,,configuration:configuration.job-properties.values.translations.patch
+Job fields,configuration,PATCH,/configuration/job-properties/{id}/translations,Add a job property's translations,Current customer,configuration_manage,,configuration:configuration.job-properties.translations.patch
+Job fields,configuration,POST,/configuration/job-properties/{id}/values/{valueId}/dependents/{dependentId}/values,Add job property's dependent value,Current customer,configuration_manage,,configuration:configuration.job-properties.dependents.values.add
+Job fields,configuration,PUT,/configuration/job-properties/{id}/archive-values/{valueId},Archive a job property value,Current customer,configuration_manage,,configuration:configuration.job-properties.values.archive
+Job fields,configuration,POST,/configuration/job-properties,Create a job property,Current customer,configuration_manage,,configuration:configuration.job-properties.create
+Job fields,configuration,POST,/configuration/job-properties/{id}/values,Create a job property value,Current customer,configuration_manage,,configuration:configuration.job-properties.values.create
+Job fields,configuration,POST,/configuration/job-properties/{id}/dependents,Create job property dependents,Current customer,configuration_manage,,configuration:configuration.job-properties.dependents.create
+Job fields,configuration,DELETE,/configuration/job-properties/{id}/activation,Deactivate a job property,Current customer,configuration_manage,,configuration:configuration.job-properties.deactivate
+Job fields,configuration,GET,/configuration/job-properties,Get a list of available job properties,Current customer,configuration_read,,configuration:configuration.job-properties.all
+Job fields,configuration,GET,/configuration/job-properties/{id}/values,Get available job property values,Current customer,configuration_read,,configuration:configuration.job-properties.values.get
+Job fields,configuration,GET,/configuration/job-properties/{id}/dependents/{dependentId}/values,Get dependent job property's values,Current customer,configuration_read,,configuration:configuration.job-properties.dependents.values.all
+Job fields,configuration,GET,/configuration/job-properties/{id},Get job property by id,Current customer,configuration_read,,configuration:configuration.job-properties.get
+Job fields,configuration,GET,/configuration/job-properties/{id}/values/{valueId}/dependents/{dependentId}/values,Get job property's dependent values,Current customer,configuration_read,,configuration:configuration.job-properties.dependents.values.get
+Job fields,configuration,GET,/configuration/job-properties/{id}/dependents,Get job property's dependents,Current customer,configuration_read,,configuration:configuration.job-properties.dependents.all
+Job fields,configuration,DELETE,/configuration/job-properties/{id}/dependents/{dependentId},Remove job property's dependent,Current customer,configuration_manage,,configuration:configuration.job-properties.dependents.remove
+Job fields,configuration,DELETE,/configuration/job-properties/{id}/values/{valueId}/dependents/{dependentId}/values/{dependentValueId},Remove job property's dependent values relationship,Current customer,configuration_manage,,configuration:configuration.job-properties.dependents.values.remove
+Job fields,configuration,DELETE,/configuration/job-properties/{id}/archive-values/{valueId},Unarchive a job property value,Current customer,configuration_manage,,configuration:configuration.job-properties.values.unarchive
+Job fields,configuration,PATCH,/configuration/job-properties/{id},Update a job property,Current customer,configuration_manage,,configuration:configuration.job-properties.update
+Job fields,configuration,PATCH,/configuration/job-properties/{id}/values/{valueId},Update a job property value,Current customer,configuration_manage,,configuration:configuration.job-properties.values.update
+Job headcount,jobs,PATCH,/jobs/{jobId}/headcount,Update job headcount.,Current customer,jobs_manage,,jobs:jobs.headcount.update
+Job notes,jobs,GET,/jobs/{jobId}/note,Get note of a job.,Current customer,jobs_read,,jobs:jobs.notes.get
+Job notes,jobs,PUT,/jobs/{jobId}/note,Update note of a job.,Current customer,jobs_manage,,jobs:jobs.notes.update
+Job publishing,jobs,DELETE,/jobs/{jobId}/unpublishOn,Cancel scheduled auto-unpublish for a job,Current customer,jobs_manage,,jobs:jobs.unpublishOn.delete
+Job publishing,jobs,GET,/jobs/{jobId}/publication,Find and list publications for a job,Current customer,jobs_read,,jobs:jobs.publication.all
+Job publishing,jobs,GET,/jobs/{jobId}/unpublishOn,Get scheduled auto-unpublish date for a job,Current customer,jobs_read,,jobs:jobs.unpublishOn.get
+Job publishing,jobs,POST,/jobs/{jobId}/publication,Publishes a default job ad,Current customer,jobs_publications_manage,,jobs:jobs.publication.create
+Job publishing,jobs,POST,/jobs/{jobId}/unpublishOn,Set scheduled auto-unpublish date for a job,Current customer,jobs_manage,,jobs:jobs.unpublishOn.set
+Job publishing,jobs,DELETE,/jobs/{jobId}/publication,Unpublishes a job from all sources,Current customer,jobs_publications_manage,,jobs:jobs.publication.unpublish
+Job status,jobs,GET,/jobs/{jobId}/status/history,Job status history,Current customer,jobs_read,,jobs:jobs.status.history.get
+Job status,jobs,PUT,/jobs/{jobId}/status,Updates job status,Current customer,jobs_manage,,jobs:jobs.status.update
+Jobs,jobs,POST,/jobs,Create a new job,Current customer,jobs_manage,,jobs:jobs.create
+Jobs,jobs,GET,/jobs/{jobId},Get content of a job with a given id.,Current customer,jobs_read,,jobs:jobs.get
+Jobs,jobs,GET,/jobs,Search jobs,Current customer,jobs_read,,jobs:jobs.all
+Jobs,jobs,PATCH,/jobs/{jobId},Update a job,Current customer,jobs_manage,,jobs:jobs.patch
+Jobs,jobs,PUT,/jobs/{jobId},Updates job,Current customer,jobs_manage,,jobs:jobs.update
+Locations,configuration,POST,/configuration/predefined-locations,Create predefined location,Current customer,configuration_manage,,configuration:configuration.predefined-locations.createOne
+Locations,configuration,GET,/configuration/predefined-locations,Get list of predefined locations,Current customer,configuration_read,,configuration:configuration.predefined-locations.getMany
+Locations,configuration,GET,/configuration/predefined-locations/{id},Get predefined location by id,Current customer,configuration_read,,configuration:configuration.predefined-locations.getOne
+Locations,configuration,DELETE,/configuration/predefined-locations,Remove multiple predefined locations,Current customer,configuration_manage,,configuration:configuration.predefined-locations.deleteMany
+Locations,configuration,DELETE,/configuration/predefined-locations/{id},Remove predefined location,Current customer,configuration_manage,,configuration:configuration.predefined-locations.deleteOne
+Locations,configuration,PUT,/configuration/predefined-locations/{id},Update predefined location,Current customer,configuration_manage,,configuration:configuration.predefined-locations.updateOne
+Message templates,message_templates,POST,/message-templates-api/message-templates,Create Message Template,Current customer,message_templates_write,,message_templates:createMessageTemplate
+Message templates,message_templates,GET,/message-templates-api/message-templates,Get Message Templates,Current customer,message_templates_read,,message_templates:getMessageTemplates
+Message templates,message_templates,GET,/message-templates-api/message-templates/{messageTemplateId},Get a message template by id.,Current customer,message_templates_read,,message_templates:getMessageTemplate
+Message templates,message_templates,DELETE,/message-templates-api/message-templates/{messageTemplateId},Remove a message template by id.,Current customer,message_templates_write,,message_templates:removeMessageTemplate
+Message templates,message_templates,PUT,/message-templates-api/message-templates/{messageTemplateId},Update Message Template,Current customer,message_templates_write,,message_templates:updateMessageTemplate
+Messages,messages,DELETE,/messages/shares/{id},Delete a message,Current customer,messages_manage,,messages:messages.shares.delete
+Messages,messages,GET,/messages,Fetch messages,Current customer,messages_read,,messages:messages.fetch
+Messages,messages,POST,/messages/shares,"Shares new messages on Hireloop with Users, Hiring Teams or Everyone and sends emails.",Current customer,messages_write,,messages:messages.shares.create
+Notifications,notifications,PATCH,/notification-preferences/employee-preferences,Activate or deactivate employee notification preferences for hiring roles and notification channels in bulk.,Current customer,notification_preferences:manage,,notifications:upsertEmployeePreferences
+Notifications,notifications,PATCH,/notification-preferences/global-preferences,Activate or deactivate global notification preferences for hiring roles and notification channels in bulk.,Current customer,notification_preferences:manage,,notifications:upsertGlobalPreferences
+Notifications,notifications,GET,/notification-preferences/notification-types,Find all supported notification types along with applicable roles and channels they can be delivered.,Current customer,notification_preferences:read,,notifications:findAllNotificationTypes
+Notifications,notifications,GET,/notification-preferences/global-preferences,Find global notification preferences.,Current customer,notification_preferences:read,,notifications:findGlobalPreferences
+Notifications,notifications,GET,/notification-preferences/employee-preferences/all,Get list of all employee notifications preferences.,Current customer,notification_preferences:read,,notifications:getAllEmployeePreferences
+Notifications,notifications,GET,/notification-preferences/employee-preferences,Get list of employee notifications preferences for a specific channel.,Current customer,notification_preferences:read,,notifications:getEmployeePreferences
+Notifications,notifications,POST,/notification-preferences/employee-preferences,Save employee notifications preferences.,Current customer,notification_preferences:manage,,notifications:saveEmployeePreferences
+Notifications,notifications,PATCH,/notification-preferences/employee-preferences/preferences/{preferenceId},Update employee notifications preferences.,Current customer,notification_preferences:manage,,notifications:updateEmployeePreferences
+Offer fields,configuration,GET,/configuration/offer-properties,Get a list of available offer properties,Current customer,configuration_read,,configuration:configuration.offer-properties.all
+Offers,offers,GET,/offers/{offerId}/documents/{documentId},Get a given document in a given sent offer,Current customer,candidates_offers_read,,offers:offers.documents.getDocument
+Offers,offers,GET,/offers/{offerId}/documents,Get a list of documents related to sent offer.,Current customer,candidates_offers_read,,offers:offers.documents.getDocumentsList
+Offers,offers,GET,/candidates/{id}/jobs/{jobId}/offers/{offerId},Get candidate's offer,Current customer,candidates_offers_read,,offers:candidates.offers.get
+Offers,offers,GET,/candidates/{id}/jobs/{jobId}/offers,Get candidate's offers,Current customer,candidates_offers_read,,offers:candidates.offers.all
+Offers,offers,GET,/candidates/{id}/jobs/{jobId}/offers/{offerId}/approvals/latest,Get latest approval request for candidate's offer,Current customer,candidates_offers_read,,offers:candidates.offers.approvals.latest
+Offers,offers,GET,/offers,Search offers,Current customer,candidates_offers_read,,offers:candidates.offers.find
+Onboarding status,candidates,GET,/candidates/{id}/jobs/{jobId}/onboardingStatus,Get Onboarding Status for a candidate associated with given job,Current customer,candidates_read,,candidates:candidates.onboarding.getForJob
+Onboarding status,candidates,PUT,/candidates/{id}/jobs/{jobId}/onboardingStatus,Sets Onboarding Status for a candidate associated with given job,Current customer,candidates_manage,,candidates:candidates.onboarding.updateForJob
+Job positions,jobs,POST,/jobs/{jobId}/positions,Create a new position for a job,Current customer,jobs_manage,,jobs:jobs.positions.create
+Job positions,jobs,DELETE,/jobs/{jobId}/positions/{positionId},Delete position,Current customer,jobs_manage,,jobs:jobs.positions.remove
+Job positions,jobs,GET,/jobs/{jobId}/positions/{positionId},Get a single position,Current customer,jobs_read,,jobs:jobs.positions.get
+Job positions,jobs,GET,/jobs/{jobId}/positions,Positions for a job,Current customer,jobs_read,,jobs:jobs.positions.all
+Job positions,jobs,PUT,/jobs/{jobId}/positions/{positionId},Update position,Current customer,jobs_manage,,jobs:jobs.positions.update
+Public job postings,posting,GET,/v1/companies/{companyIdentifier}/postings/{postingId},Get posting by posting id or uuid for given company,Current customer,internal_postings_read,,posting:v1.getPosting
+Public job postings,posting,GET,/v1/companies/{companyIdentifier}/departments,List departments for given company,Current customer,,,posting:v1.listDepartments
+Public job postings,posting,GET,/v1/companies/{companyIdentifier}/postings,Lists active postings published by given company,Current customer,internal_postings_read,,posting:v1.listPostings
+Reports,reporting,GET,/reporting-api/v201804/reports/{reportId}/files/recent/data,Download most recent report file,Current customer,reporting_read,,reporting:downloadMostRecentReportFile
+Reports,reporting,GET,/reporting-api/v201804/files/{reportFileId}/data,Download report file,Current customer,reporting_read,,reporting:downloadReportFile
+Reports,reporting,POST,/reporting-api/v201804/reports/{reportId}/files,Generate ad-hoc report,Current customer,reporting_write,,reporting:generateAdHocReport
+Reports,reporting,GET,/reporting-api/v201804/reports/{reportId}/files/recent,Get most recent report file,Current customer,reporting_read,,reporting:getMostRecentReportFile
+Reports,reporting,GET,/reporting-api/v201804/reports/{reportId},Get report,Current customer,reporting_read,,reporting:getReport
+Reports,reporting,GET,/reporting-api/v201804/files/{reportFileId},Get report file,Current customer,reporting_read,,reporting:getReportFile
+Reports,reporting,GET,/reporting-api/v201804/reports/{reportId}/files,Get report files,Current customer,reporting_read,,reporting:getReportFiles
+Reports,reporting,GET,/reporting-api/v201804/reports,Get reports,Current customer,reporting_read,,reporting:getReports
+Resume parsing,candidates,POST,/candidates/cv/parse,Parse a resume,Current customer,candidates_parse_resume,,candidates:candidates.resume.parse
+Resume parsing,candidates,POST,/candidates/cv,"Parse a resume, create a candidate and assign to a Talent Pool.",Current customer,candidates_create,,candidates:candidates.resume.add
+Resume parsing,candidates,POST,/jobs/{jobId}/candidates/cv,"Parse a resume, create a candidate and assign to a job.",Current customer,candidates_create,,candidates:candidates.resume.addToJob
+Reviews,reviews,POST,/reviews-api/v201910/reviews,Creates a review,Current customer,reviews_write,,reviews:reviews.create
+Reviews,reviews,DELETE,/reviews-api/v201910/reviews/{reviewId},Deletes a review,Current customer,reviews_write,,reviews:reviews.delete
+Reviews,reviews,GET,/reviews-api/v201910/reviews/{reviewId},Retrieves a review,Current customer,reviews_read,,reviews:reviews.get
+Reviews,reviews,GET,/reviews-api/v201910/jobs/{jobId}/criteria,Retrieves all criteria for specified job,Current customer,jobs_read,,reviews:scorecards.criteria.getByJobId
+Reviews,reviews,GET,/reviews-api/v201910/reviews,Retrieves all reviews for specified candidate and job,Current customer,reviews_read,,reviews:reviews.getList
+Reviews,reviews,PATCH,/reviews-api/v201910/reviews/{reviewId},Updates a review,Current customer,reviews_write,,reviews:reviews.update
+Screening answers,candidates,GET,/candidates/{id}/jobs/{jobId}/screening-answers,Get candidate screening answers for a candidate's job,Current customer,candidates_read,,candidates:candidates.screening-answers.get
+Self-scheduling,self_scheduling,DELETE,/self-scheduling/self-schedules/{id},Cancels self schedule,Current customer,self_schedules_manage,,self_scheduling:cancelSelfSchedule
+Self-scheduling,self_scheduling,POST,/self-scheduling/self-schedules/{id}/application/{applicationUuid}/interview,Create a self schedule interview,Current customer,self_schedules_manage,,self_scheduling:createSelfScheduleInterview
+Self-scheduling,self_scheduling,POST,/self-scheduling/automated-self-schedules,Creates automated self schedule.,Current customer,self_schedules_manage,,self_scheduling:automatedSelfScheduling
+Self-scheduling,self_scheduling,GET,/self-scheduling/self-schedules/{id}/application/{applicationUuid}/slots,Get self-schedule slots for application,Current customer,self_schedules_read,,self_scheduling:availableSlotsForApplication
+Self-scheduling,self_scheduling,GET,/self-scheduling/self-schedules/{id},Gets self schedule by id,Current customer,self_schedules_read,,self_scheduling:getSelfSchedule
+Self-scheduling,self_scheduling,POST,/self-scheduling/automated-self-schedules/update-invite,Requests invite update for automated self-schedule,Current customer,self_schedules_manage,,self_scheduling:updateSelfScheduleInvite
+Self-scheduling,self_scheduling,POST,/self-scheduling/automated-self-schedules/reschedule,Requests self reschedule for candidate for automated self-schedule.,Current customer,self_schedules_manage,,self_scheduling:requestSelfReschedule
+Self-scheduling,self_scheduling,GET,/self-scheduling/self-schedules/{id}/application/{applicationUuid},Retrieve application-related details for a self-scheduling instance,Current customer,self_schedules_read,,self_scheduling:getApplicationSelfSchedule
+Self-scheduling,self_scheduling,GET,/self-scheduling/self-schedules/{id}/application/{applicationUuid}/interview,Returns self-scheduled interview,Current customer,self_schedules_read,,self_scheduling:getSelfScheduledInterview
+Self-scheduling,self_scheduling,POST,/self-scheduling/automated-self-schedules/{scheduleType}/application/{applicationUuid}/slots/count/by-role,Returns the automated schedule available slots count based on interviewers availability and specified date params.,Current customer,,,self_scheduling:getAutomatedSchedulesAvailableSlotsCountByInterviewerWithRoles
+Self-scheduling,self_scheduling,GET,/self-scheduling/self-schedules,Search for a self-scheduling instances,Current customer,self_schedules_read,,self_scheduling:searchSelfSchedules
+Self-scheduling,self_scheduling,PUT,/self-scheduling/self-schedules/{id}/application/{applicationUuid}/interview,Update a self schedule interview,Current customer,self_schedules_manage,,self_scheduling:updateSelfScheduleInterview
+Onboarding,smartonboard,GET,/smartonboard-api/v202205/onboarding-processes/{onboardingProcessId}/assignments,Returns Assignments associated with a single Onboarding Process,Current customer,assignments_read,,smartonboard:onboarding-processes.assignments.get
+Onboarding,smartonboard,GET,/smartonboard-api/v202205/fillable-pdf-form-assignments/{fillablePdfFormAssignmentId}/form-answers,Returns answers submitted for a single Fillable PDF Form Assignment,Current customer,assignments_submissions_read,,smartonboard:fillable-pdf-form-assignments.form-answers.get
+Onboarding,smartonboard,GET,/smartonboard-api/v202205/web-form-assignments/{webFormAssignmentId}/form-answers,Returns answers submitted for a single Web Form Assignment,Current customer,assignments_submissions_read,,smartonboard:web-form-assignments.form-answers.get
+Onboarding,smartonboard,GET,/smartonboard-api/v202205/new-hires/{newHireId},Returns details for a single New Hire,Current customer,new_hires_read,,smartonboard:new-hires.get
+Onboarding,smartonboard,GET,/smartonboard-api/v202205/onboarding-processes/{onboardingProcessId},Returns details of a single Onboarding Process,Current customer,onboarding_processes_read,,smartonboard:onboarding-processes.get
+Onboarding,smartonboard,GET,/smartonboard-api/v202205/activity-assignments/{activityAssignmentId}/attachments,Returns list of Attachments submitted for a single Activity Assignment,Current customer,assignments_submissions_read,,smartonboard:activity-assignments.attachments.get
+Onboarding,smartonboard,GET,/smartonboard-api/v202205/web-form-assignments/{webFormAssignmentId}/fields-metadata,Returns metadata for the fields that belong to a single Web Form Assignment,Current customer,assignments_submissions_read,,smartonboard:web-form-assignments.fields-metadata.get
+Onboarding,smartonboard,GET,/smartonboard-api/v202205/activity-assignments/{activityAssignmentId}/attachments/{attachmentId},Returns single Attachment for specific Activity Assignment,Current customer,assignments_submissions_read,,smartonboard:activity-assignments.attachments.getById
+Onboarding,smartonboard,GET,/smartonboard-api/v202205/onboarding-processes/{onboardingProcessId}/assignments/{assignmentId},Returns specific Assignment associated with a single Onboarding Process,Current customer,assignments_read,,smartonboard:onboarding-processes.assignment.get
+Candidate sources,configuration,GET,/configuration/sources/{sourceType}/values/{sourceValueId},Get a candidate source,Current customer,configuration_read,,configuration:configuration.source.values.single
+Candidate sources,configuration,GET,/configuration/sources/{sourceIdentifier},Get a candidate source by identifier.,Current customer,configuration_read,,configuration:configuration.source.values.singleByIdentifier
+Candidate sources,configuration,PUT,/configuration/sources/recruiters/resolve,Get recruiter source by name,Current customer,recruiter_sources_manage,,configuration:configuration.source.values.recruiterSourceByName
+Candidate sources,configuration,GET,/configuration/sources,List candidate source types with subtypes,Current customer,configuration_read,,configuration:configuration.source.types
+Candidate sources,configuration,GET,/configuration/sources/{sourceType}/values,List candidate sources,Current customer,configuration_read,,configuration:configuration.source.values.all
+Short URLs,url_shortener,POST,/url-shortener/shorten,Shorten URL,Current customer,url_shortener_write,,url_shortener:publicShorten
+Users,users,PUT,/user-api/v201804/users/{id}/activation,Activate a user,Current customer,users_manage,,users:users.activation.activate
+Users,users,POST,/user-api/v201804/access-groups/{accessGroupId}/users,Assign users to access group,Current customer,users_manage,,users:access-groups.users.assign
+Users,users,POST,/user-api/v201804/users,Create a new user.,Current customer,users_manage,,users:users.create
+Users,users,DELETE,/user-api/v201804/users/{id}/activation,Deactivate a user,Current customer,users_manage,,users:users.activation.deactivate
+Users,users,GET,/user-api/v201804/users/{id},Get details of a user with given id,Current customer,users_read,,users:users.get
+Users,users,GET,/user-api/v201804/users/me,Get details of my user,Current customer,"user_me_read, users_read",,users:users.me
+Users,users,GET,/user-api/v201804/access-groups,List access groups configured in your company,Current customer,users_read,,users:access-groups.all
+Users,users,GET,/user-api/v201804/system-roles,List system roles,Current customer,users_read,,users:system-roles.all
+Users,users,GET,/user-api/v201804/users,List users of your company,Current customer,users_read,,users:users.all
+Users,users,DELETE,/user-api/v201804/access-groups/{accessGroupId}/users/{id},Remove user from access group,Current customer,users_manage,,users:access-groups.users.remove
+Users,users,POST,/user-api/v201804/users/{id}/reset-password,Send a password reset email to a user,Current customer,users_manage,,users:users.password.reset
+Users,users,POST,/user-api/v201804/users/{id}/activation-email,Send an activation email to a user,Current customer,users_manage,,users:users.activation.email.send
+Users,users,PATCH,/user-api/v201804/users/{id},Update a user,Current customer,users_manage,,users:users.update
+Users,users,PUT,/user-api/v201804/users/{id}/avatar,Update user avatar,Current customer,users_manage,,users:users.avatar.update
+Webhooks,webhooks,PUT,/webhooks-api/v201907/subscriptions/{id}/activation,Activate webhook subscription.,Current customer,"webhooks_manage, webhooks_write",,webhooks:subscriptions.activate
+Webhooks,webhooks,DELETE,/webhooks-api/v201907/subscriptions/{id},Delete webhook subscription.,Current customer,"webhooks_delete, webhooks_manage",,webhooks:subscriptions.delete
+Webhooks,webhooks,POST,/webhooks-api/v201907/subscriptions/{id}/secret-key,Generate a secret key for a webhook subscription.,Current customer,"webhooks_manage, webhooks_write",,webhooks:subscriptions.generateSecretKey
+Webhooks,webhooks,GET,/webhooks-api/v201907/subscriptions/{id}/callbacks-log,Retrieve callback request details starting from the newest.,Current customer,"webhooks_manage, webhooks_read",,webhooks:subscriptions.searchCallbackLog
+Webhooks,webhooks,GET,/webhooks-api/v201907/subscriptions/{id},Retrieve single webhook subscription.,Current customer,"webhooks_manage, webhooks_read",,webhooks:subscriptions.get
+Webhooks,webhooks,GET,/webhooks-api/v201907/subscriptions/{id}/secret-key,Retrieve subscription secret key,Current customer,"webhooks_manage, webhooks_read",,webhooks:subscriptions.getSecretKey
+Webhooks,webhooks,GET,/webhooks-api/v201907/subscriptions,Retrieve webhook subscriptions.,Current customer,"webhooks_manage, webhooks_read",,webhooks:subscriptions.getAll
+Webhooks,webhooks,POST,/webhooks-api/v201907/subscriptions,Subscribe to a webhook.,Current customer,"webhooks_manage, webhooks_write",,webhooks:subscriptions.create
+Application status,candidates,GET,/candidates/{id}/status/history,Get candidate's status history,Deprecated,"candidate_status_read, candidates_read",Deprecated API; shown for reference only.,candidates:candidates.status.history.get
+Application status,candidates,PUT,/candidates/{id}/status,Update a candidate's status on primary assignment,Deprecated,candidates_manage,Deprecated API; shown for reference only.,candidates:candidates.status.updatePrimary
+Application field values,candidates,PUT,/candidates/{id}/properties/{propertyId},Add/update candidate property value,Deprecated,candidates_manage,Deprecated API; shown for reference only.,candidates:candidates.properties.values.update
+Application field values,candidates,PUT,/candidates/{id}/jobs/{jobId}/properties/{propertyId},Add/update candidate property value,Deprecated,candidates_manage,Deprecated API; shown for reference only.,candidates:candidates.properties.values.updateForJob
+Application field values,candidates,GET,/candidates/{id}/properties,Get candidate property values for a candidate,Deprecated,candidates_read,Deprecated API; shown for reference only.,candidates:candidates.properties.get
+Apps Integrations API,apps_integrations,POST,/apps-integrations/partner-api/integrations,Enables integration,Partner / integration,partner_integrations_manage,Partner integration contract: separate partner onboarding or a callback service is required.,apps_integrations:enableIntegration
+Assessment Partner API,assessment_partner,POST,/assessment-api/v202010/orders/{orderId}/results/attachment,add attachment to order,Partner / integration,,Partner integration contract: separate partner onboarding or a callback service is required.,assessment_partner:addAttachmentToOrder
+Assessment Partner API,assessment_partner,POST,/assessment-api/v202010/integration/company/{companyId},enable the company integration,Partner / integration,partner_configuration_manage,Partner integration contract: separate partner onboarding or a callback service is required.,assessment_partner:setUpIntegration
+Assessment Partner API,assessment_partner,GET,/assessment-api/v202010/partner/configuration,get partner configuration,Partner / integration,partner_configuration_manage,Partner integration contract: separate partner onboarding or a callback service is required.,assessment_partner:getPartnerConfig
+Assessment Partner API,assessment_partner,PUT,/assessment-api/v202010/partner/configuration,saves configuration for partner,Partner / integration,partner_configuration_manage,Partner integration contract: separate partner onboarding or a callback service is required.,assessment_partner:savePartnerConfig
+Assessment Partner API,assessment_partner,PATCH,/assessment-api/v202010/orders/{orderId}/results,updates package result,Partner / integration,assessment_result_manage,Partner integration contract: separate partner onboarding or a callback service is required.,assessment_partner:packageResultUpdate
+Assessment Partner Application,assessment_partner_application,POST,/oauth/token,Exchange credentials for an access token,Partner / integration,,Partner integration contract: separate partner onboarding or a callback service is required. This contract targets a partner-hosted server.,assessment_partner_application:getToken
+Assessment Partner Application,assessment_partner_application,POST,/packages/orders,Orders assessment package for candidate,Partner / integration,orders_modify,Partner integration contract: separate partner onboarding or a callback service is required. This contract targets a partner-hosted server.,assessment_partner_application:ordersAssessmentPackage
+Assessment Partner Application,assessment_partner_application,POST,/packages/inline/orders,Orders inline assessment package for candidate,Partner / integration,orders_modify,Partner integration contract: separate partner onboarding or a callback service is required. This contract targets a partner-hosted server.,assessment_partner_application:ordersInlineAssessmentPackage
+Assessment Partner Application,assessment_partner_application,DELETE,/integrations/companies/{companyId},Removes integration on partner side,Partner / integration,,Partner integration contract: separate partner onboarding or a callback service is required. This contract targets a partner-hosted server.,assessment_partner_application:deleteIntegration
+Assessment Partner Application,assessment_partner_application,GET,/packages,Retrieves a list of packages,Partner / integration,packages_view,Partner integration contract: separate partner onboarding or a callback service is required. This contract targets a partner-hosted server.,assessment_partner_application:listPackages
+Assessment Partner Application,assessment_partner_application,GET,/packages/{assessmentPackageId},Retrieves a package by id,Partner / integration,packages_view,Partner integration contract: separate partner onboarding or a callback service is required. This contract targets a partner-hosted server.,assessment_partner_application:getPackageById
+Assessment Partner Application,assessment_partner_application,GET,/integration,Shows consent form on partner side,Partner / integration,,Partner integration contract: separate partner onboarding or a callback service is required. This contract targets a partner-hosted server.,assessment_partner_application:askForConsent
+Candidate files,candidates,POST,/candidates/{id}/attachments,Attach files to a candidate.,Deprecated,candidates_create,Deprecated API; shown for reference only.,candidates:candidates.attachments.add
+Candidate files,candidates,GET,/candidates/{id}/attachments/{attachmentId},Get a candidate's attachment.,Deprecated,candidates_read,Deprecated API; shown for reference only.,candidates:candidates.attachments.get
+Feed,feed,GET,/feed/publications,Get a list of postings,Partner / integration,,Partner integration contract: separate partner onboarding or a callback service is required.,feed:postingsJSONStream
+Feed,feed,GET,/feed/publications/{postingId},Get posting by id,Partner / integration,,Partner integration contract: separate partner onboarding or a callback service is required.,feed:findPostingUsingJson
+Feed,feed,PUT,/feed/publications/{postingId},Update posting information,Partner / integration,,Partner integration contract: separate partner onboarding or a callback service is required.,feed:updatePostingUsingJson
+Interview templates,interview_templates,POST,/interview-templates/interview/templates,Create interview template.,Deprecated,interview_templates_manage,Deprecated API; shown for reference only.,interview_templates:createInterviewTemplate
+Interview templates,interview_templates,GET,/interview-templates/interview/templates/job-applications/{applicationId},Find interview templates for job application id.,Deprecated,interview_templates_read,Deprecated API; shown for reference only.,interview_templates:getJobApplicationInterviewTemplates
+Interview templates,interview_templates,GET,/interview-templates/interview/templates/jobs/{jobId},Find interview templates for the job,Deprecated,interview_templates_read,Deprecated API; shown for reference only.,interview_templates:getJobInterviewTemplates
+Interview templates,interview_templates,GET,/interview-templates/interview/templates/{id},Get interview template by id.,Deprecated,interview_templates_read,Deprecated API; shown for reference only.,interview_templates:getInterviewTemplateById
+Interview templates,interview_templates,DELETE,/interview-templates/interview/templates/{id},Remove interview template by id.,Deprecated,interview_templates_manage,Deprecated API; shown for reference only.,interview_templates:deleteInterviewTemplate
+Interview templates,interview_templates,GET,/interview-templates/interview/templates,Search for all interview templates.,Deprecated,interview_templates_read,Deprecated API; shown for reference only.,interview_templates:searchInterviewTemplates
+Interview templates,interview_templates,PUT,/interview-templates/interview/templates/{id},Update interview template by id.,Deprecated,interview_templates_manage,Deprecated API; shown for reference only.,interview_templates:updateInterviewTemplate
+Interview templates,interview_templates,PATCH,/interview-templates/interview/templates/job/{jobInterviewTemplateId},Update interviewers selection for job interview template.,Deprecated,interview_templates_manage,Deprecated API; shown for reference only.,interview_templates:updateJobInterviewTemplateInterviewers
+Interview templates,interview_templates,PUT,/interview-templates/interview/templates/job/{jobInterviewTemplateId},Update job interview template.,Deprecated,interview_templates_manage,Deprecated API; shown for reference only.,interview_templates:updateJobInterviewTemplate
+Interviews,interviews,PUT,/interviews-api/v201904/interviews/{interviewId}/candidate/status,Changes a candidate's status.,Deprecated,interviews_write,Deprecated API; shown for reference only.,interviews:statuses.candidate.put
+Job fields,configuration,DELETE,/configuration/job-properties/{id}/values/{valueId},Archive a job property value,Deprecated,configuration_manage,Deprecated API; shown for reference only.,configuration:configuration.job-properties.values.deprecatedArchive
+Job fields,configuration,PUT,/configuration/job-properties/{id}/values/{valueId},Unarchive a job property value,Deprecated,configuration_manage,Deprecated API; shown for reference only.,configuration:configuration.job-properties.values.deprecatedUnarchive
+Onboarding status,candidates,GET,/candidates/{id}/onboardingStatus,Get Onboarding Status for a candidate,Deprecated,candidates_read,Deprecated API; shown for reference only.,candidates:candidates.onboarding.get
+Onboarding status,candidates,PUT,/candidates/{id}/onboardingStatus,Set Onboarding Status for a candidate,Deprecated,candidates_manage,Deprecated API; shown for reference only.,candidates:candidates.onboarding.update
+partners-public-api (deprecated),partners_public_deprecated,POST,/v1/configs,Add new config,Deprecated,,Partner integration contract: separate partner onboarding or a callback service is required. Deprecated API; shown for reference only. The published request format needs a dedicated adapter.,partners_public_deprecated:addConfig
+partners-public-api (deprecated),partners_public_deprecated,GET,/v1/configs,Fetch list of vendor configs,Deprecated,,Partner integration contract: separate partner onboarding or a callback service is required. Deprecated API; shown for reference only.,partners_public_deprecated:getConfigs
+partners-public-api (deprecated),partners_public_deprecated,GET,/v1/configs/{configId},Get config for vendor,Deprecated,,Partner integration contract: separate partner onboarding or a callback service is required. Deprecated API; shown for reference only.,partners_public_deprecated:getConfig
+partners-public-api (deprecated),partners_public_deprecated,GET,/v1/offers,Search offers by criteria,Deprecated,,Partner integration contract: separate partner onboarding or a callback service is required. Deprecated API; shown for reference only.,partners_public_deprecated:searchOffers
+partners-public-api (deprecated),partners_public_deprecated,POST,/v1/configs/{configId},Update config,Deprecated,,Partner integration contract: separate partner onboarding or a callback service is required. Deprecated API; shown for reference only. The published request format needs a dedicated adapter.,partners_public_deprecated:updateConfig
+Users API (Deprecated),users_deprecated,PUT,/users/{id}/activation,Activate a user,Deprecated,users_manage,Deprecated API; shown for reference only.,users_deprecated:users.activation.activate
+Users API (Deprecated),users_deprecated,POST,/users,Create a new user,Deprecated,users_manage,Deprecated API; shown for reference only.,users_deprecated:users.create
+Users API (Deprecated),users_deprecated,DELETE,/users/{id},Deactivate a user,Deprecated,users_manage,Deprecated API; shown for reference only.,users_deprecated:users.activation.delete
+Users API (Deprecated),users_deprecated,DELETE,/users/{id}/activation,Deactivate a user,Deprecated,users_manage,Deprecated API; shown for reference only.,users_deprecated:users.activation.deactivate
+Users API (Deprecated),users_deprecated,GET,/users/{id},Get details of a user with given id,Deprecated,users_read,Deprecated API; shown for reference only.,users_deprecated:users.get
+Users API (Deprecated),users_deprecated,GET,/users/me,Get details of my user,Deprecated,users_read,Deprecated API; shown for reference only.,users_deprecated:users.me
+Users API (Deprecated),users_deprecated,GET,/users,List users of your company,Deprecated,users_read,Deprecated API; shown for reference only.,users_deprecated:users.all
+Users API (Deprecated),users_deprecated,POST,/users/{id}/activation-email,Send an activation email to a user,Deprecated,users_manage,Deprecated API; shown for reference only.,users_deprecated:users.activation.email.send
+Users API (Deprecated),users_deprecated,PATCH,/users/{id},Update a user,Deprecated,users_manage,Deprecated API; shown for reference only.,users_deprecated:users.update
+Users API (Deprecated),users_deprecated,PUT,/users/{id}/avatar,Update user avatar,Deprecated,users_manage,Deprecated API; shown for reference only.,users_deprecated:users.avatar.update

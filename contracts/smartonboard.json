@@ -1,0 +1,1101 @@
+{
+  "openapi": "3.0.2",
+  "info": {
+    "description": "SmartOnboard Public API",
+    "version": "1.0.0",
+    "title": "SmartOnboard",
+    "contact": {
+      "name": "SmartRecruiters",
+      "url": "https://developers.smartrecruiters.com"
+    }
+  },
+  "tags": [
+    {
+      "name": "new-hires",
+      "description": "API to manage New Hires"
+    },
+    {
+      "name": "onboarding-processes",
+      "description": "API to manage Onboarding Processes"
+    },
+    {
+      "name": "assignments",
+      "description": "API to manage New Hire Assignments"
+    },
+    {
+      "name": "assignments-submissions",
+      "description": "API to manage New Hire Assignments Submissions"
+    }
+  ],
+  "paths": {
+    "/new-hires/{newHireId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/NewHireId"
+        }
+      ],
+      "get": {
+        "responses": {
+          "200": {
+            "description": "New Hire details were retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewHire"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "With codes: * **NOT_AUTHORIZED_TO_ACCESS_RESOURCE** when caller is not authorized to access resource\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "With codes:\n* **'NEW_HIRE_NOT_FOUND'** when there is no New Hire present for given id\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "tags": [
+          "new-hires"
+        ],
+        "summary": "Returns details for a single New Hire",
+        "operationId": "new-hires.get",
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "new_hires_read"
+            ]
+          }
+        ]
+      }
+    },
+    "/onboarding-processes/{onboardingProcessId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/OnboardingProcessId"
+        }
+      ],
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Onboarding Process details were retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnboardingProcess"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "With codes: * **NOT_AUTHORIZED_TO_ACCESS_RESOURCE** when caller is not authorized to access resource\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "With codes:\n* **'ONBOARDING_PROCESS_NOT_FOUND'** when there is no Onboarding Process for given id\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "tags": [
+          "onboarding-processes"
+        ],
+        "summary": "Returns details of a single Onboarding Process",
+        "operationId": "onboarding-processes.get",
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "onboarding_processes_read"
+            ]
+          }
+        ]
+      }
+    },
+    "/web-form-assignments/{webFormAssignmentId}/form-answers": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/WebFormAssignmentId"
+        }
+      ],
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Answers submitted for Web Form Assignment were retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebFormAnswers"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "With codes: * **NOT_AUTHORIZED_TO_ACCESS_RESOURCE** when caller is not authorized to access resource\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "With codes:\n* **'WEB_FORM_ASSIGNMENT_NOT_FOUND'** when there is no Web Form Assignment for given id\n* **'WEB_FORM_ASSIGNMENT_ANSWERS_NOT_FOUND'** when there are no Web Form Assignment Answers for given id\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "tags": [
+          "assignments-submissions"
+        ],
+        "summary": "Returns answers submitted for a single Web Form Assignment",
+        "operationId": "web-form-assignments.form-answers.get",
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "assignments_submissions_read"
+            ]
+          }
+        ]
+      }
+    },
+    "/web-form-assignments/{webFormAssignmentId}/fields-metadata": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/WebFormAssignmentId"
+        }
+      ],
+      "get": {
+        "responses": {
+          "200": {
+            "description": "The metadata of the fields that belong to a single Web Form Assignment was retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebFormFieldsMetadata"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "With codes: * **NOT_AUTHORIZED_TO_ACCESS_RESOURCE** when caller is not authorized to access resource\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "With codes:\n* **'WEB_FORM_ASSIGNMENT_NOT_FOUND'** when there is no Web Form Assignment for given id\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "tags": [
+          "assignments-submissions"
+        ],
+        "summary": "Returns metadata for the fields that belong to a single Web Form Assignment",
+        "operationId": "web-form-assignments.fields-metadata.get",
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "assignments_submissions_read"
+            ]
+          }
+        ]
+      }
+    },
+    "/fillable-pdf-form-assignments/{fillablePdfFormAssignmentId}/form-answers": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/FillablePdfFormAssignmentId"
+        }
+      ],
+      "get": {
+        "responses": {
+          "200": {
+            "description": "PDF file filled with submitted answers Fillable PDF Form Assignment was retrieved",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "With codes: * **NOT_AUTHORIZED_TO_ACCESS_RESOURCE** when caller is not authorized to access resource\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "With codes:\n* **'FILLABLE_PDF_FORM_ASSIGNMENT_NOT_FOUND'** when there is no Filalble PDF Form Assignment for given id\n* **'FILLABLE_PDF_FORM_ASSIGNMENT_ANSWERS_NOT_FOUND'** when there are no Filalble PDF Form Assignment Answers for given id\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "tags": [
+          "assignments-submissions"
+        ],
+        "summary": "Returns answers submitted for a single Fillable PDF Form Assignment",
+        "operationId": "fillable-pdf-form-assignments.form-answers.get",
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "assignments_submissions_read"
+            ]
+          }
+        ]
+      }
+    },
+    "/onboarding-processes/{onboardingProcessId}/assignments": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/OnboardingProcessId"
+        },
+        {
+          "$ref": "#/components/parameters/IntegrationRelevantAssignmentsFlag"
+        }
+      ],
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Assignments associated with the given Onboarding Process were returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Assignments"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "With codes: * **NOT_AUTHORIZED_TO_ACCESS_RESOURCE** when caller is not authorized to access resource\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "With codes:\n* **'ONBOARDING_PROCESS_NOT_FOUND'** when there is no Onboarding Process for given id\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "tags": [
+          "assignments"
+        ],
+        "summary": "Returns Assignments associated with a single Onboarding Process",
+        "operationId": "onboarding-processes.assignments.get",
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "assignments_read"
+            ]
+          }
+        ]
+      }
+    },
+    "/onboarding-processes/{onboardingProcessId}/assignments/{assignmentId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/OnboardingProcessId"
+        },
+        {
+          "$ref": "#/components/parameters/AssignmentId"
+        }
+      ],
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Return the assignment with a given id for an onboarding process",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Assignment"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "With codes: * **NOT_AUTHORIZED_TO_ACCESS_RESOURCE** when caller is not authorized to access resource\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "With codes:\n* **ASSIGNMENT_NOT_FOUND** when there is no Activity with provided id for an Onboarding Process\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "tags": [
+          "assignments"
+        ],
+        "summary": "Returns specific Assignment associated with a single Onboarding Process",
+        "operationId": "onboarding-processes.assignment.get",
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "assignments_read"
+            ]
+          }
+        ]
+      }
+    },
+    "/activity-assignments/{activityAssignmentId}/attachments": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ActivityAssignmentId"
+        }
+      ],
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Attachments submitted for the given Activity Assignment were returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivityAssignmentAttachments"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "With codes: * **NOT_AUTHORIZED_TO_ACCESS_RESOURCE** when caller is not authorized to access resource\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "With codes:\n* **'ACTIVITY_ASSIGNMENT_NOT_FOUND'** when there is no Activity Assignment for given id\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "tags": [
+          "assignments-submissions"
+        ],
+        "summary": "Returns list of Attachments submitted for a single Activity Assignment",
+        "operationId": "activity-assignments.attachments.get",
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "assignments_submissions_read"
+            ]
+          }
+        ]
+      }
+    },
+    "/activity-assignments/{activityAssignmentId}/attachments/{attachmentId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ActivityAssignmentId"
+        },
+        {
+          "$ref": "#/components/parameters/AttachmentId"
+        }
+      ],
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Single Attachment submitted for the given Activity Assignment was retrieved",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "With codes: * **NOT_AUTHORIZED_TO_ACCESS_RESOURCE** when caller is not authorized to access resource\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "With codes:\n* **'ACTIVITY_ASSIGNMENT_NOT_FOUND'** when there is no Activity Assignment for given id\n* **'ATTACHMENT_NOT_FOUND'** when there is no Attachment for given id\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "tags": [
+          "assignments-submissions"
+        ],
+        "summary": "Returns single Attachment for specific Activity Assignment",
+        "operationId": "activity-assignments.attachments.getById",
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "assignments_submissions_read"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "NewHireId": {
+        "in": "path",
+        "name": "newHireId",
+        "description": "ID of the New Hire",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        }
+      },
+      "OnboardingProcessId": {
+        "in": "path",
+        "name": "onboardingProcessId",
+        "description": "ID of the Onboarding Process",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        }
+      },
+      "AssignmentId": {
+        "in": "path",
+        "name": "assignmentId",
+        "description": "ID of the Assignment",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        }
+      },
+      "WebFormAssignmentId": {
+        "in": "path",
+        "name": "webFormAssignmentId",
+        "description": "ID of the Web Form Assignment",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        }
+      },
+      "FillablePdfFormAssignmentId": {
+        "in": "path",
+        "name": "fillablePdfFormAssignmentId",
+        "description": "ID of the Fillable PDF Form Assignment",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        }
+      },
+      "ActivityAssignmentId": {
+        "in": "path",
+        "name": "activityAssignmentId",
+        "description": "ID of the Activity Assignment",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        }
+      },
+      "AttachmentId": {
+        "in": "path",
+        "name": "attachmentId",
+        "description": "ID of the Attachment",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        }
+      },
+      "IntegrationRelevantAssignmentsFlag": {
+        "in": "query",
+        "name": "integrationRelevant",
+        "required": false,
+        "schema": {
+          "type": "boolean"
+        },
+        "description": "Indicate if only assignments that have integration key defined should be fetched. By default set to false"
+      }
+    },
+    "responses": {
+      "ServerError": {
+        "description": "Unexpected error"
+      }
+    },
+    "schemas": {
+      "Uuid": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "ActivityAssignmentAttachments": {
+        "type": "object",
+        "required": [
+          "attachmentIds"
+        ],
+        "properties": {
+          "attachmentIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Uuid"
+            }
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityAssignmentAttachment"
+            }
+          }
+        }
+      },
+      "Assignments": {
+        "type": "object",
+        "required": [
+          "activityAssignments",
+          "webFormAssignments",
+          "fillablePdfFormAssignments"
+        ],
+        "properties": {
+          "activityAssignments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityAssignment"
+            }
+          },
+          "webFormAssignments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WebFormAssignment"
+            }
+          },
+          "fillablePdfFormAssignments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FillablePdfFormAssignment"
+            }
+          }
+        }
+      },
+      "Assignment": {
+        "type": "object",
+        "required": [
+          "type",
+          "id",
+          "title",
+          "description",
+          "hasSensitiveData",
+          "isHighPriority"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "ACTIVITY",
+              "FILLABLE_PDF_FORM",
+              "WEB_FORM"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "hasSensitiveData": {
+            "type": "boolean"
+          },
+          "isHighPriority": {
+            "type": "boolean"
+          }
+        },
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "ACTIVITY": "#/components/schemas/ActivityAssignment",
+            "WEB_FORM": "#/components/schemas/WebFormAssignment",
+            "FILLABLE_PDF_FORM": "#/components/schemas/FillablePdfFormAssignment"
+          }
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ActivityAssignment"
+          },
+          {
+            "$ref": "#/components/schemas/WebFormAssignment"
+          },
+          {
+            "$ref": "#/components/schemas/FillablePdfFormAssignment"
+          }
+        ]
+      },
+      "ActivityAssignment": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "type",
+          "description",
+          "isFileUploadRequired",
+          "hasSensitiveData",
+          "isHighPriority"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "isFileUploadRequired": {
+            "type": "boolean"
+          },
+          "hasSensitiveData": {
+            "type": "boolean"
+          },
+          "isHighPriority": {
+            "type": "boolean"
+          },
+          "integrationKey": {
+            "type": "string"
+          }
+        }
+      },
+      "ActivityAssignmentAttachment": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "contentType",
+          "actions"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "contentType": {
+            "type": "string"
+          },
+          "actions": {
+            "type": "object",
+            "properties": {
+              "download": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string"
+                  },
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "GET"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "WebFormAssignment": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "type",
+          "description",
+          "hasSensitiveData",
+          "isHighPriority"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "hasSensitiveData": {
+            "type": "boolean"
+          },
+          "isHighPriority": {
+            "type": "boolean"
+          },
+          "integrationKey": {
+            "type": "string"
+          }
+        }
+      },
+      "FillablePdfFormAssignment": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "type",
+          "description",
+          "hasSensitiveData",
+          "isHighPriority",
+          "fileName"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "hasSensitiveData": {
+            "type": "boolean"
+          },
+          "isHighPriority": {
+            "type": "boolean"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "integrationKey": {
+            "type": "string"
+          }
+        }
+      },
+      "WebFormFieldsMetadata": {
+        "type": "object",
+        "required": [
+          "fields"
+        ],
+        "properties": {
+          "fields": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/WebFormFieldMetadata"
+            }
+          }
+        }
+      },
+      "WebFormFieldMetadata": {
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "isRequired"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "integrationKey": {
+            "type": "string"
+          },
+          "hintText": {
+            "type": "string"
+          },
+          "isRequired": {
+            "type": "boolean"
+          }
+        }
+      },
+      "WebFormAnswers": {
+        "type": "object",
+        "required": [
+          "answers"
+        ],
+        "properties": {
+          "answers": {
+            "$ref": "#/components/schemas/WebFormAnswer"
+          }
+        }
+      },
+      "WebFormAnswer": {
+        "type": "object",
+        "required": [
+          "fieldId",
+          "answerValue"
+        ],
+        "properties": {
+          "fieldId": {
+            "type": "string"
+          },
+          "integrationKey": {
+            "type": "string"
+          },
+          "answerValue": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "NewHire": {
+        "type": "object",
+        "required": [
+          "id",
+          "firstName",
+          "lastName",
+          "email",
+          "socialMedia"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "socialMedia": {
+            "$ref": "#/components/schemas/SocialMedia"
+          }
+        }
+      },
+      "SocialMedia": {
+        "type": "object",
+        "properties": {
+          "skype": {
+            "type": "string"
+          },
+          "linkedIn": {
+            "type": "string"
+          },
+          "facebook": {
+            "type": "string"
+          },
+          "twitter": {
+            "type": "string"
+          },
+          "website": {
+            "type": "string"
+          },
+          "indeed": {
+            "type": "string"
+          }
+        }
+      },
+      "OnboardingProcess": {
+        "type": "object",
+        "required": [
+          "id",
+          "newHireId",
+          "jobId",
+          "applicationId"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "newHireId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "employmentStartDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "jobId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "applicationId": {
+            "$ref": "#/components/schemas/Uuid"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "key": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-smarttoken"
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.smartrecruiters.com/smartonboard-api/v202205"
+    }
+  ]
+}

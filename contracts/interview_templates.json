@@ -1,0 +1,4524 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Interview Templates API",
+    "description": "Interview Templates Api",
+    "contact": {
+      "name": "SmartRecruiters",
+      "url": "https://developers.smartrecruiters.com"
+    },
+    "version": "v1"
+  },
+  "servers": [
+    {
+      "url": "https://api.smartrecruiters.com/interview-templates"
+    }
+  ],
+  "paths": {
+    "/templates/{id}": {
+      "get": {
+        "tags": [
+          "interview-templates"
+        ],
+        "summary": "Get interview template by id.",
+        "description": "Returns a interview template by id.",
+        "operationId": "getTemplateById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully found interview template.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterviewTemplateDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResult"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResult"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "interview_templates_manage"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "interview-templates"
+        ],
+        "summary": "Update interview template.",
+        "description": "Update interview template.",
+        "operationId": "updateTemplate",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InterviewTemplateUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successfully updated interview template.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterviewTemplateDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResult"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResult"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Group Interview not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResult"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "interview_templates_manage"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "interview-templates"
+        ],
+        "summary": "Removes interview template.",
+        "description": "Delete interview template.",
+        "operationId": "deleteTemplate",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successfully removed interview template."
+          },
+          "400": {
+            "description": "Invalid id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResult"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResult"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "interview_templates_manage"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/managed-steps/jobs/{jobId}": {
+      "get": {
+        "tags": [
+          "interview-templates"
+        ],
+        "summary": "Get managed hiring process steps for the job.",
+        "description": "Gets managed hiring process steps for the job's hiring process.\nManaged steps are used to control whether for given hiring stage and step is is required to have an interview template assigned.\n",
+        "operationId": "getJobManagedSteps",
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "description": "The job id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns managed steps.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedStepsExternal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedStepsExternal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedStepsExternal"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Job Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedStepsExternal"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "interview_templates_read"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "interview-templates"
+        ],
+        "summary": "Update managed steps for the job.",
+        "description": "Updates managed steps for the job's hiring process.\nAllows to decide whether for given hiring stage and step it is required to have an interview template assigned.\n",
+        "operationId": "updateJobManagedSteps",
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "description": "The job id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManagedStepsExternal"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Returns managed steps.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedStepsExternal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedStepsExternal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedStepsExternal"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Job Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedStepsExternal"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "interview_templates_manage"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/job-templates/{jobInterviewTemplateId}": {
+      "put": {
+        "tags": [
+          "job-level-interview-templates"
+        ],
+        "summary": "Update job level interview template.",
+        "description": "Updates job level interview template.",
+        "operationId": "updateJobTemplate",
+        "parameters": [
+          {
+            "name": "jobInterviewTemplateId",
+            "in": "path",
+            "description": "The job level interview templates id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JobLevelInterviewTemplateUpdateExternalRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successfully updated job templates."
+          },
+          "401": {
+            "description": "Unauthorized."
+          },
+          "403": {
+            "description": "Forbidden."
+          },
+          "404": {
+            "description": "job level interview templates not found."
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "interview_templates_manage"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "job-level-interview-templates"
+        ],
+        "summary": "Patches job level interview template's interviewers pool.",
+        "description": "Patches job level interview template's interviewers pool.\n",
+        "operationId": "patchJobTemplateInterviewers",
+        "parameters": [
+          {
+            "name": "jobInterviewTemplateId",
+            "in": "path",
+            "description": "job level interview template id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JobLevelInterviewTemplatesInterviewersPatchRequestExternal"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "job level interview template's interviewers pool patched"
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResult"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResult"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "job level interview template not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResult"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "interview_templates_manage"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/job-templates/jobs/{jobId}/hiringStages/{hiringStage}": {
+      "get": {
+        "tags": [
+          "job-level-interview-templates"
+        ],
+        "summary": "Finds job level interview templates for job id, hiring step and hiring stage.",
+        "description": "Finds job level interview templates that suppose to be used for interview / group interview creation.\n",
+        "operationId": "findJobTemplateByHiringState",
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "description": "Job id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "hiringStage",
+            "in": "path",
+            "description": "Hiring stage",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hiringStep",
+            "in": "query",
+            "description": "Hiring step",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Job templates found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobLevelInterviewTemplateExternal"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Job templates not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResult"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResult"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "interview_templates_manage"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "job-level-interview-templates"
+        ],
+        "summary": "Save / replace job level interview templates for job id, hiring step and hiring stage.",
+        "description": "Save / replace job level interview templates for job id, hiring step and hiring stage.",
+        "operationId": "upsertJobTemplate",
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "description": "Job id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "hiringStage",
+            "in": "path",
+            "description": "Hiring stage",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hiringStep",
+            "in": "query",
+            "description": "Hiring step",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JobLevelInterviewTemplateRequestExternal"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Saved / replaced templates for job.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobLevelInterviewTemplateExternal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResult"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Hiring step not found for job's hiring process.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResult"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "interview_templates_manage"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/interview/templates/{id}": {
+      "get": {
+        "tags": [
+          "interview-templates"
+        ],
+        "summary": "Get interview template by id.",
+        "description": "Gets interview template by id. Deprecated: use GET /public-api/templates/{id} instead.",
+        "operationId": "getInterviewTemplateById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The interview template id.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully fetched interview template by id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterviewTemplateDetailsExternal"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterviewTemplateDetailsExternal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterviewTemplateDetailsExternal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterviewTemplateDetailsExternal"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Interview template not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterviewTemplateDetailsExternal"
+                }
+              }
+            }
+          }
+        },
+        "deprecated": true,
+        "security": [
+          {
+            "oauth": [
+              "interview_templates_read"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "interview-templates"
+        ],
+        "summary": "Update interview template by id.",
+        "description": "Updates interview template by id. Deprecated: use PUT /public-api/templates/{id} instead.",
+        "operationId": "updateInterviewTemplate",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The interview template id.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InterviewTemplateUpdateExternal"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successfully updated interview template.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterviewTemplateDetailsExternal"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterviewTemplateDetailsExternal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterviewTemplateDetailsExternal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResult"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Interview template not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterviewTemplateDetailsExternal"
+                }
+              }
+            }
+          }
+        },
+        "deprecated": true,
+        "security": [
+          {
+            "oauth": [
+              "interview_templates_manage"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "interview-templates"
+        ],
+        "summary": "Remove interview template by id.",
+        "description": "Deletes interview template by id. Deprecated: use DELETE /public-api/templates/{id}",
+        "operationId": "deleteInterviewTemplate",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The interview template id.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successfully removed interview template."
+          },
+          "400": {
+            "description": "Invalid id."
+          },
+          "401": {
+            "description": "Unauthorized."
+          },
+          "403": {
+            "description": "Forbidden."
+          }
+        },
+        "deprecated": true,
+        "security": [
+          {
+            "oauth": [
+              "interview_templates_manage"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/interview/templates/job/{jobInterviewTemplateId}": {
+      "put": {
+        "tags": [
+          "interview-templates"
+        ],
+        "summary": "Update job interview template.",
+        "description": "Updates job interview template.",
+        "operationId": "updateJobInterviewTemplate",
+        "parameters": [
+          {
+            "name": "jobInterviewTemplateId",
+            "in": "path",
+            "description": "The job interview template id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JobInterviewTemplateUpdateExternalDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successfully updated job interview template."
+          },
+          "401": {
+            "description": "Unauthorized."
+          },
+          "403": {
+            "description": "Forbidden."
+          },
+          "404": {
+            "description": "Job interview blueprint not found."
+          }
+        },
+        "deprecated": true,
+        "security": [
+          {
+            "oauth": [
+              "interview_templates_manage"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "interview-templates"
+        ],
+        "summary": "Update interviewers selection for job interview template.",
+        "description": "Updates the selection of interviewers for job interview template.",
+        "operationId": "updateJobInterviewTemplateInterviewers",
+        "parameters": [
+          {
+            "name": "jobInterviewTemplateId",
+            "in": "path",
+            "description": "The job interview template id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JobInterviewTemplateInterviewersSelectionUpdateExternal"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Job interview template interviewers selection successfully updated."
+          },
+          "401": {
+            "description": "Unauthorized."
+          },
+          "403": {
+            "description": "Forbidden."
+          },
+          "404": {
+            "description": "Job interview template not found."
+          }
+        },
+        "deprecated": true,
+        "security": [
+          {
+            "oauth": [
+              "interview_templates_manage"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/templates": {
+      "get": {
+        "tags": [
+          "interview-templates"
+        ],
+        "summary": "Get interview templates for the current company.",
+        "description": "Finds interview templates for the current company.",
+        "operationId": "getTemplates",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number beginning from 0",
+            "required": false,
+            "schema": {
+              "minimum": 0,
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "Page size default is 20",
+            "required": false,
+            "schema": {
+              "minimum": 0,
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "hiringStage",
+            "in": "query",
+            "description": "Hiring stage (if used both Hiring stage and Hiring step must be used)",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "NEW",
+                "IN_PROGRESS",
+                "INTERVIEW",
+                "OFFER"
+              ]
+            }
+          },
+          {
+            "name": "hiringStep",
+            "in": "query",
+            "description": "Hiring step (if used both Hiring stage and Hiring step must be used)",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "description": "Type of the template (if not passed in then will return all types)",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "INDIVIDUAL",
+                "GROUP"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": ""
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully found scheduling templates.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResultDTOInterviewTemplate"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResult"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "interview_templates_manage"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "interview-templates"
+        ],
+        "summary": "Create a interview template.",
+        "description": "Creates a new interview template.",
+        "operationId": "createTemplate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InterviewTemplateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successfully created interview template.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterviewTemplateDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResult"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResult"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "interview_templates_manage"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/job-templates/jobs/{jobId}/search": {
+      "post": {
+        "tags": [
+          "job-level-interview-templates"
+        ],
+        "summary": "Finds job level interview templates by job application IDs",
+        "description": "Finds job level interview templates that suppose to be used for interview / group interview creation by jobId and application IDs.\n",
+        "operationId": "searchJobTemplateByJobApplicationIds",
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "description": "Job id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JobInterviewBlueprintSearchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "List of Job templates organised by hiring state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobLevelInterviewTemplateSearch"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResult"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResult"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Job application or job not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResult"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "interview_templates_manage"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/interview/templates": {
+      "get": {
+        "tags": [
+          "interview-templates"
+        ],
+        "summary": "Search for all interview templates.",
+        "description": "Searches for all interview templates. Supports paging and case-insensitive partial search by template name.",
+        "operationId": "searchInterviewTemplates",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "The page number to retrieve.",
+            "required": false,
+            "schema": {
+              "minimum": 0,
+              "type": "integer",
+              "default": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "The number of items per page.",
+            "required": false,
+            "schema": {
+              "minimum": 0,
+              "type": "integer",
+              "default": 20
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "description": "The search query to filter the results. By default all items are returned.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully found interview templates.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchPageResponseExternal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchPageResponseExternal"
+                }
+              }
+            }
+          }
+        },
+        "deprecated": true,
+        "security": [
+          {
+            "oauth": [
+              "interview_templates_read"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "interview-templates"
+        ],
+        "summary": "Create interview template.",
+        "description": "Creates interview template. Deprecated: use POST /public-api/templates instead.",
+        "operationId": "createInterviewTemplate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InterviewTemplateRequestExternal"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successfully created interview template.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterviewTemplateDetailsExternal"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterviewTemplateDetailsExternal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterviewTemplateDetailsExternal"
+                }
+              }
+            }
+          }
+        },
+        "deprecated": true,
+        "security": [
+          {
+            "oauth": [
+              "interview_templates_manage"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/schedule/preferences/users/{userId}": {
+      "get": {
+        "tags": [
+          "schedule-preferences"
+        ],
+        "summary": "Find schedule preferences",
+        "description": "Finds schedule preferences for provided user.",
+        "operationId": "getSchedulePreferences",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "description": "Identifier of the user for which schedule preferences should be found",
+            "required": true,
+            "schema": {
+              "pattern": "^[a-fA-F0-9]{24}$",
+              "type": "string",
+              "format": "^[a-fA-F0-9]{24}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully found schedule preferences.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchedulePreferencesExternal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchedulePreferencesExternal"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "schedule_preferences_read"
+            ]
+          }
+        ]
+      }
+    },
+    "/job-templates/jobs/{jobId}": {
+      "get": {
+        "tags": [
+          "job-level-interview-templates"
+        ],
+        "summary": "Finds job level interview templates for a job",
+        "description": "Finds job level interview templates for a job, grouped and ordered by hiring stage and hiring step.\n",
+        "operationId": "findJobTemplatesByJobId",
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "description": "Job id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "job level interview templates found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobLevelInterviewTemplatesExternal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResult"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResult"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "job not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResult"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "interview_templates_manage"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/job-templates/job-applications/{applicationId}": {
+      "get": {
+        "tags": [
+          "job-level-interview-templates"
+        ],
+        "summary": "Finds job level interview templates by job application id",
+        "description": "Finds job level interview templates that suppose to be used for interview / group interview scheduling.\nFinds by job application UUID.\n",
+        "operationId": "findJobTemplateByApplicationId",
+        "parameters": [
+          {
+            "name": "applicationId",
+            "in": "path",
+            "description": "application id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Job level interview templates found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobLevelInterviewTemplateExternal"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "job level interview templates not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobLevelInterviewTemplateExternal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResult"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResult"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Job application or job not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResult"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "interview_templates_manage"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/interview/templates/jobs/{jobId}": {
+      "get": {
+        "tags": [
+          "interview-templates"
+        ],
+        "summary": "Find interview templates for the job",
+        "description": "Finds job interview templates, grouped and ordered by hiring stage and hiring step.",
+        "operationId": "getJobInterviewTemplates",
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "description": "The job id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved job interview templates.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobInterviewTemplatesExternal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobInterviewTemplatesExternal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobInterviewTemplatesExternal"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Job not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobInterviewTemplatesExternal"
+                }
+              }
+            }
+          }
+        },
+        "deprecated": true,
+        "security": [
+          {
+            "oauth": [
+              "interview_templates_read"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/interview/templates/job-applications/{applicationId}": {
+      "get": {
+        "tags": [
+          "interview-templates"
+        ],
+        "summary": "Find interview templates for job application id.",
+        "description": "Finds interview template that suppose to be used for interview creation for job associated with provided job application id.\nThe hiring stage and hiring step the job application is currently in are taken into account when searching for matching interview template.\nReturns invitations content as a part of the response.\n",
+        "operationId": "getJobApplicationInterviewTemplates",
+        "parameters": [
+          {
+            "name": "applicationId",
+            "in": "path",
+            "description": "The job application id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved interview templates for job application id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobApplicationInterviewTemplateExternal"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No interview templates found for job application id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobApplicationInterviewTemplateExternal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobApplicationInterviewTemplateExternal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobApplicationInterviewTemplateExternal"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Job application or job not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobApplicationInterviewTemplateExternal"
+                }
+              }
+            }
+          }
+        },
+        "deprecated": true,
+        "security": [
+          {
+            "oauth": [
+              "interview_templates_read"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "EmailInvitationExternal": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string",
+            "description": "Email subject",
+            "example": "Interview invitation"
+          },
+          "content": {
+            "type": "string",
+            "description": "Email content",
+            "example": "You have been invited for an interview"
+          },
+          "bccEmployeeIds": {
+            "pattern": "^[a-fA-F0-9]{24}$",
+            "type": "array",
+            "description": "List of employees who will receive a copy of this invitation",
+            "items": {
+              "pattern": "^[a-fA-F0-9]{24}$",
+              "type": "string",
+              "description": "List of employees who will receive a copy of this invitation"
+            }
+          }
+        },
+        "description": "Email invitation"
+      },
+      "InterviewTemplateDetails": {
+        "type": "object",
+        "properties": {
+          "templateId": {
+            "type": "string",
+            "description": "Template id",
+            "format": "uuid",
+            "example": "b25e81c9-be09-4f5b-a54e-67476418c7ec"
+          },
+          "templateName": {
+            "type": "string",
+            "description": "Template name",
+            "example": "First interview template"
+          },
+          "templateType": {
+            "type": "string",
+            "description": "Template type",
+            "example": "GROUP",
+            "enum": [
+              "INDIVIDUAL",
+              "GROUP"
+            ]
+          },
+          "hiringStage": {
+            "type": "string",
+            "description": "Preferred hiring stage to which the template applies",
+            "example": "INTERVIEW"
+          },
+          "hiringStep": {
+            "type": "string",
+            "description": "Preferred hiring step to which the template applies",
+            "example": "On-Site Interview"
+          },
+          "customHiringStep": {
+            "type": "boolean",
+            "description": "Custom Hiring step",
+            "example": false
+          },
+          "privateInterview": {
+            "type": "boolean",
+            "description": "Flag indicating whether the interview invitation is private",
+            "example": true
+          },
+          "hiringTeamRoleToInterviewerCount": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "description": "Required number of interviewers for given hiring team roles",
+              "format": "int32"
+            },
+            "description": "Required number of interviewers for given hiring team roles",
+            "example": {
+              "ANY": 1
+            }
+          },
+          "invitations": {
+            "type": "array",
+            "description": "List containing interview invitations",
+            "items": {
+              "$ref": "#/components/schemas/InvitationExternal"
+            }
+          },
+          "reminders": {
+            "type": "array",
+            "description": "List containing interview reminders",
+            "items": {
+              "$ref": "#/components/schemas/ReminderExternal"
+            }
+          },
+          "slotSetup": {
+            "$ref": "#/components/schemas/SlotSetupExternal"
+          },
+          "isDefault": {
+            "type": "boolean",
+            "description": "Flag indicating whether the template is one of the predefined ones",
+            "example": true
+          }
+        }
+      },
+      "InvitationExternal": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "$ref": "#/components/schemas/EmailInvitationExternal"
+          },
+          "sms": {
+            "$ref": "#/components/schemas/SmsInvitationExternal"
+          },
+          "whatsApp": {
+            "$ref": "#/components/schemas/WhatsAppInvitationExternal"
+          },
+          "line": {
+            "$ref": "#/components/schemas/LineInvitationExternal"
+          },
+          "language": {
+            "type": "string",
+            "description": "The language the invitation will be translated into",
+            "example": "en"
+          },
+          "repeat": {
+            "$ref": "#/components/schemas/RepeatExternalDto"
+          }
+        },
+        "description": "List containing interview invitations"
+      },
+      "LineInvitationExternal": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "description": "Invitation content",
+            "example": "You have been invited for an interview"
+          },
+          "confirmationMessage": {
+            "type": "string",
+            "description": "Confirmation message",
+            "example": "Thanks for the confirmation"
+          }
+        },
+        "description": "Line invitation"
+      },
+      "ReminderExternal": {
+        "type": "object",
+        "properties": {
+          "reminderChannel": {
+            "type": "string",
+            "description": "Communication method for the reminder to be sent.",
+            "enum": [
+              "SMS",
+              "WHATS_APP",
+              "LINE_ME",
+              "EMAIL"
+            ]
+          },
+          "advanceTimes": {
+            "type": "array",
+            "description": "List of delivery times indicating how many times and how many minutes before the interview the reminder should be sent.",
+            "items": {
+              "type": "integer",
+              "description": "List of delivery times indicating how many times and how many minutes before the interview the reminder should be sent.",
+              "format": "int32"
+            }
+          },
+          "message": {
+            "$ref": "#/components/schemas/ReminderMessageExternal"
+          },
+          "language": {
+            "type": "string",
+            "description": "Language in which the reminder message has been written.",
+            "example": "en"
+          }
+        },
+        "description": "List containing interview reminders"
+      },
+      "ReminderMessageExternal": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string",
+            "description": "Subject of the reminder. Applies only to email reminders.",
+            "example": "Upcoming interview reminder"
+          },
+          "content": {
+            "type": "string",
+            "description": "Content of the reminder.",
+            "example": "Hello, we would like to remind you about upcoming interview."
+          },
+          "bccEmployeeIds": {
+            "pattern": "^[a-fA-F0-9]{24}$",
+            "type": "array",
+            "description": "List of employees who will receive a copy of this reminder",
+            "items": {
+              "pattern": "^[a-fA-F0-9]{24}$",
+              "type": "string",
+              "description": "List of employees who will receive a copy of this reminder"
+            }
+          }
+        },
+        "description": "Content of the reminder message. Applies only to Sms, Line and Email reminders. WhatsApp reminders uses predefined templates which are resolved just before sending them to candidates."
+      },
+      "RepeatExternalDto": {
+        "type": "object",
+        "properties": {
+          "intervalInMinutes": {
+            "maximum": 4320,
+            "minimum": 0,
+            "type": "integer",
+            "description": "Time between invitations resends in minutes. Maximum value is 4320 minutes (3 days).",
+            "format": "int32",
+            "example": 1440
+          },
+          "count": {
+            "maximum": 5,
+            "minimum": 0,
+            "type": "integer",
+            "description": "Number of times that invitation will be sent again. Maximum value is 5.",
+            "format": "int32",
+            "example": 2
+          }
+        },
+        "description": "Repeat invitation configuration"
+      },
+      "SlotItemUniformSetupExternal": {
+        "type": "object",
+        "properties": {
+          "durationInMinutes": {
+            "type": "integer",
+            "description": "Duration of the interview",
+            "format": "int32",
+            "example": 60
+          },
+          "format": {
+            "type": "string",
+            "description": "Format of the interview",
+            "example": "PHONE",
+            "enum": [
+              "ONSITE_JOB",
+              "ONSITE",
+              "PHONE",
+              "VIDEO",
+              "VIDEO_CALENDAR",
+              "VIDEO_MEETING_ZOOM",
+              "OTHER"
+            ]
+          },
+          "location": {
+            "type": "string",
+            "description": "Location of the interview",
+            "example": "56 Tehama Street, San Francisco, CA"
+          },
+          "zoomHostId": {
+            "type": "string",
+            "description": "Identifier of the user being the zoom interview host",
+            "example": "5f7b1b3b1d7f1d0001d7f1d0"
+          },
+          "organizerId": {
+            "type": "string",
+            "description": "Identifier of the user being the zoom interview organizer",
+            "example": "5f7b1b3b1d7f1d0001d7f1d0"
+          }
+        },
+        "description": "Uniform slot setup",
+        "example": {
+          "durationInMinutes": 30,
+          "format": "OTHER",
+          "location": "Office",
+          "zoomHostId": "",
+          "organizerId": "bd5d0eee-76ea-4f4c-9b0f-07f3a32b3ca5"
+        }
+      },
+      "SlotItemVariedSetupExternal": {
+        "required": [
+          "capacity",
+          "endTime",
+          "format",
+          "repeatByWeeks",
+          "splitToMinutes",
+          "startTime"
+        ],
+        "type": "object",
+        "properties": {
+          "startTime": {
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array",
+            "description": "Start time ",
+            "example": [
+              9,
+              0
+            ],
+            "items": {
+              "type": "integer",
+              "description": "Start time ",
+              "format": "int32"
+            }
+          },
+          "endTime": {
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array",
+            "description": "End time",
+            "example": [
+              10,
+              0
+            ],
+            "items": {
+              "type": "integer",
+              "description": "End time",
+              "format": "int32"
+            }
+          },
+          "repeatByWeeks": {
+            "maximum": 13,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Repeat by weeks",
+            "format": "int32",
+            "example": 1
+          },
+          "capacity": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Capacity",
+            "format": "int32",
+            "example": 2
+          },
+          "splitToMinutes": {
+            "maximum": 1440,
+            "minimum": 10,
+            "type": "integer",
+            "description": "Split to minutes",
+            "format": "int32",
+            "example": 30
+          },
+          "format": {
+            "type": "string",
+            "description": "Location format",
+            "example": "PHONE",
+            "enum": [
+              "ONSITE_JOB",
+              "ONSITE",
+              "PHONE",
+              "VIDEO",
+              "VIDEO_CALENDAR",
+              "VIDEO_MEETING_ZOOM",
+              "OTHER"
+            ]
+          },
+          "location": {
+            "type": "string",
+            "description": "Location",
+            "example": "Online"
+          },
+          "zoomHostId": {
+            "type": "string",
+            "description": "Zoom host ID",
+            "example": "5f7b1b3b1d7f1d0001d7f1d0"
+          },
+          "organizerId": {
+            "type": "string",
+            "description": "Organizer ID",
+            "example": "5f7b1b3b1d7f1d0001d7f1d0"
+          }
+        },
+        "description": "Varied time slots setup",
+        "example": "    {\n         \"MONDAY\": [\n              {\n                \"startTime\": [9, 0],\n                \"endTime\": [10, 0],\n                \"repeatByWeeks\": 1,\n                \"capacity\": 2,\n                \"splitToMinutes\": 30,\n                \"format\": \"PHONE\",\n                \"location\": \"Online\",\n                \"zoomHostId\": \"\",\n                \"organizerId\": \"bd5d0eee-76ea-4f4c-9b0f-07f3a32b3ca5\"\n"
+      },
+      "SlotSetupExternal": {
+        "required": [
+          "ignoreInterviewersAvailability"
+        ],
+        "type": "object",
+        "properties": {
+          "ignoreInterviewersAvailability": {
+            "type": "boolean",
+            "description": "Ignore Interviewers Availability",
+            "example": false
+          },
+          "varied": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "description": "Varied time slots setup",
+              "example": "    {\n         \"MONDAY\": [\n              {\n                \"startTime\": [9, 0],\n                \"endTime\": [10, 0],\n                \"repeatByWeeks\": 1,\n                \"capacity\": 2,\n                \"splitToMinutes\": 30,\n                \"format\": \"PHONE\",\n                \"location\": \"Online\",\n                \"zoomHostId\": \"\",\n                \"organizerId\": \"bd5d0eee-76ea-4f4c-9b0f-07f3a32b3ca5\"\n",
+              "items": {
+                "$ref": "#/components/schemas/SlotItemVariedSetupExternal"
+              }
+            },
+            "description": "Varied time slots setup",
+            "example": "    {\n         \"MONDAY\": [\n              {\n                \"startTime\": [9, 0],\n                \"endTime\": [10, 0],\n                \"repeatByWeeks\": 1,\n                \"capacity\": 2,\n                \"splitToMinutes\": 30,\n                \"format\": \"PHONE\",\n                \"location\": \"Online\",\n                \"zoomHostId\": \"\",\n                \"organizerId\": \"bd5d0eee-76ea-4f4c-9b0f-07f3a32b3ca5\"\n"
+          },
+          "uniform": {
+            "$ref": "#/components/schemas/SlotItemUniformSetupExternal"
+          }
+        },
+        "description": "Slot setup view"
+      },
+      "SmsInvitationExternal": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "description": "Invitation content",
+            "example": "You have been invited for an interview"
+          },
+          "confirmationMessage": {
+            "type": "string",
+            "description": "Confirmation message",
+            "example": "Thanks for the confirmation"
+          }
+        },
+        "description": "Sms invitation"
+      },
+      "WhatsAppInvitationExternal": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "WhatsApp invitation enabled?",
+            "example": true
+          }
+        },
+        "description": "WhatsApp invitation"
+      },
+      "BaseResult": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "httpCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "VALIDATION_ERROR",
+              "ILLEGAL_ARGUMENT",
+              "PROPERTY_REQUIRED",
+              "PROPERTY_INVALID",
+              "VALUE_INVALID",
+              "RESOURCE_ALREADY_EXIST",
+              "RESOURCE_FORBIDDEN",
+              "RESOURCE_CONFLICT",
+              "NOT_AUTHORIZED_TO_ACCESS_RESOURCE",
+              "RESOURCE_NOT_FOUND",
+              "RESOURCE_INVALID_STATE",
+              "INTERNAL_ERROR",
+              "MARSHALLING_ERROR",
+              "UNMARSHALLING_ERROR",
+              "UNAUTHORIZED",
+              "BAD_REQUEST",
+              "OFFER_LIMIT_EXCEEDED",
+              "PRICE_DOES_NOT_MATCH",
+              "METHOD_NOT_ALLOWED",
+              "NOT_ACCEPTABLE",
+              "MALWARE_DETECTED"
+            ]
+          },
+          "violationCode": {
+            "type": "string",
+            "deprecated": true
+          },
+          "message": {
+            "type": "string"
+          },
+          "helpUrl": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "resultData": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "violations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Violation"
+            }
+          },
+          "genericError": {
+            "$ref": "#/components/schemas/GenericError"
+          },
+          "errorRootCause": {
+            "$ref": "#/components/schemas/ErrorRootCause"
+          }
+        }
+      },
+      "ErrorRootCause": {
+        "type": "object",
+        "properties": {
+          "httpCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "applicationName": {
+            "type": "string"
+          }
+        }
+      },
+      "GenericError": {
+        "type": "object",
+        "properties": {
+          "uid": {
+            "type": "string"
+          },
+          "exposed": {
+            "type": "boolean"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "errorContext": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Violation": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "helpUrl": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "resultData": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "EmailInvitationInputExternal": {
+        "required": [
+          "content",
+          "subject"
+        ],
+        "type": "object",
+        "properties": {
+          "subject": {
+            "minLength": 1,
+            "type": "string",
+            "description": "Email subject",
+            "example": "Interview invitation"
+          },
+          "content": {
+            "minLength": 1,
+            "type": "string",
+            "description": "Email content",
+            "example": "You have been invited for an interview"
+          },
+          "bccEmployeeIds": {
+            "pattern": "^[a-fA-F0-9]{24}$",
+            "type": "array",
+            "description": "List of employees who will receive a copy of this invitation",
+            "items": {
+              "pattern": "^[a-fA-F0-9]{24}$",
+              "type": "string",
+              "description": "List of employees who will receive a copy of this invitation"
+            }
+          }
+        },
+        "description": "Email invitation update"
+      },
+      "InterviewTemplateUpdateRequest": {
+        "required": [
+          "hiringTeamRoleToInterviewerCount",
+          "invitations",
+          "privateInterview",
+          "slotSetup",
+          "templateName",
+          "templateType"
+        ],
+        "type": "object",
+        "properties": {
+          "templateName": {
+            "minLength": 1,
+            "type": "string",
+            "description": "Template name",
+            "example": "First interview template"
+          },
+          "templateType": {
+            "type": "string",
+            "description": "Template type",
+            "example": "GROUP",
+            "enum": [
+              "INDIVIDUAL",
+              "GROUP"
+            ]
+          },
+          "hiringStage": {
+            "type": "string",
+            "description": "Preferred hiring stage to which the template applies",
+            "example": "INTERVIEW"
+          },
+          "hiringStep": {
+            "type": "string",
+            "description": "Preferred hiring step to which the template applies",
+            "example": "On-Site Interview"
+          },
+          "customHiringStep": {
+            "type": "boolean",
+            "description": "Indicates that this is a custom hiring step and can be applied to any step",
+            "example": true
+          },
+          "privateInterview": {
+            "type": "boolean",
+            "description": "Flag indicating whether the interview invitation is private",
+            "example": true
+          },
+          "hiringTeamRoleToInterviewerCount": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "description": "Required number of interviewers for given hiring team roles",
+              "format": "int32"
+            },
+            "description": "Required number of interviewers for given hiring team roles",
+            "example": "   {\n       \"HIRING_MANAGER\": 1,\n       \"bd5d0eee-76ea-4f4c-9b0f-07f3a32b3ca5\": 1,\n       \"ANY\": 2,\n   }\n"
+          },
+          "invitations": {
+            "minItems": 1,
+            "type": "array",
+            "description": "List of interview invitations",
+            "items": {
+              "$ref": "#/components/schemas/InvitationUpdateExternal"
+            }
+          },
+          "reminders": {
+            "maxItems": 5,
+            "minItems": 0,
+            "type": "array",
+            "description": "List containing interview reminders configuration",
+            "nullable": true,
+            "items": {
+              "$ref": "#/components/schemas/ReminderRequestExternal"
+            }
+          },
+          "slotSetup": {
+            "$ref": "#/components/schemas/SlotSetupRequestExternal"
+          }
+        }
+      },
+      "InvitationUpdateExternal": {
+        "required": [
+          "email"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "$ref": "#/components/schemas/EmailInvitationInputExternal"
+          },
+          "sms": {
+            "$ref": "#/components/schemas/SmsInvitationInputExternal"
+          },
+          "whatsApp": {
+            "$ref": "#/components/schemas/WhatsAppInvitationInputExternal"
+          },
+          "line": {
+            "$ref": "#/components/schemas/LineInvitationInputExternal"
+          },
+          "language": {
+            "type": "string",
+            "description": "Invitation language",
+            "example": "en"
+          },
+          "repeat": {
+            "$ref": "#/components/schemas/RepeatInputExternalDto"
+          }
+        },
+        "description": "List of interview invitations"
+      },
+      "LineInvitationInputExternal": {
+        "required": [
+          "confirmationMessage",
+          "content"
+        ],
+        "type": "object",
+        "properties": {
+          "content": {
+            "minLength": 1,
+            "type": "string",
+            "description": "Invitation content",
+            "example": "Hello, we would like to invite you to the interview"
+          },
+          "confirmationMessage": {
+            "minLength": 1,
+            "type": "string",
+            "description": "Confirmation message",
+            "example": "Thanks for the confirmation"
+          }
+        },
+        "description": "Line invitation update"
+      },
+      "ReminderMessageInputExternal": {
+        "required": [
+          "content"
+        ],
+        "type": "object",
+        "properties": {
+          "content": {
+            "maxLength": 50000,
+            "minLength": 0,
+            "type": "string",
+            "description": "Content of the reminder.",
+            "example": "Hello, we would like to remind you about upcoming interview."
+          }
+        },
+        "description": "Content of the reminder message. Applies only to Sms, Line and Email reminders. WhatsApp reminders uses predefined templates which cannot be customised."
+      },
+      "ReminderRequestExternal": {
+        "required": [
+          "channel"
+        ],
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "description": "Communication method for the reminder to be sent.",
+            "enum": [
+              "SMS",
+              "WHATS_APP",
+              "LINE_ME",
+              "EMAIL"
+            ]
+          },
+          "advanceTimes": {
+            "maxItems": 5,
+            "minItems": 0,
+            "type": "array",
+            "description": "List of delivery times indicating how many times and how many minutes before the interview the reminder should be sent.",
+            "nullable": true,
+            "items": {
+              "type": "integer",
+              "description": "List of delivery times indicating how many times and how many minutes before the interview the reminder should be sent.",
+              "format": "int32"
+            }
+          },
+          "language": {
+            "type": "string",
+            "description": "Language in which the reminder message has been written.",
+            "nullable": true,
+            "example": "en"
+          },
+          "message": {
+            "$ref": "#/components/schemas/ReminderMessageInputExternal"
+          }
+        },
+        "description": "List containing interview reminders configuration"
+      },
+      "RepeatInputExternalDto": {
+        "type": "object",
+        "properties": {
+          "intervalInMinutes": {
+            "maximum": 4320,
+            "minimum": 0,
+            "type": "integer",
+            "description": "Time between invitations resends in minutes. Maximum value is 4320 minutes (3 days).",
+            "format": "int32",
+            "example": 1440
+          },
+          "count": {
+            "maximum": 5,
+            "minimum": 0,
+            "type": "integer",
+            "description": "Number of times that invitation will be sent again. Maximum value is 5.",
+            "format": "int32",
+            "example": 2
+          }
+        },
+        "description": "Repeat invitation configuration update"
+      },
+      "SlotItemUniformSetupRequestExternal": {
+        "required": [
+          "durationInMinutes",
+          "format",
+          "organizerId"
+        ],
+        "type": "object",
+        "properties": {
+          "durationInMinutes": {
+            "maximum": 1440,
+            "minimum": 15,
+            "type": "integer",
+            "description": "Indicates whether to ignore interviewers' availability when scheduling this slot.",
+            "format": "int32"
+          },
+          "format": {
+            "type": "string",
+            "description": "The maximum number of slots that can be created for this setup.",
+            "enum": [
+              "ONSITE_JOB",
+              "ONSITE",
+              "PHONE",
+              "VIDEO",
+              "VIDEO_CALENDAR",
+              "VIDEO_MEETING_ZOOM",
+              "OTHER"
+            ]
+          },
+          "location": {
+            "type": "string",
+            "description": "Location details for the slot, if applicable.",
+            "nullable": true
+          },
+          "zoomHostId": {
+            "type": "string",
+            "description": "Zoom host ID for the slot, if applicable."
+          },
+          "organizerId": {
+            "type": "string",
+            "description": "Organizer ID for the slot, if applicable."
+          }
+        },
+        "description": "Uniform slot setup input, if applicable."
+      },
+      "SlotItemVariedSetupRequestExternal": {
+        "required": [
+          "capacity",
+          "endTime",
+          "format",
+          "organizerId",
+          "splitToMinutes",
+          "startTime"
+        ],
+        "type": "object",
+        "properties": {
+          "startTime": {
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array",
+            "description": "Start time of the slot in hours and minutes, e.g., [18, 0]",
+            "items": {
+              "type": "integer",
+              "description": "Start time of the slot in hours and minutes, e.g., [18, 0]",
+              "format": "int32"
+            }
+          },
+          "endTime": {
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array",
+            "description": "End time of the slot in hours and minutes, e.g., [20, 30]",
+            "items": {
+              "type": "integer",
+              "description": "End time of the slot in hours and minutes, e.g., [20, 30]",
+              "format": "int32"
+            }
+          },
+          "repeatByWeeks": {
+            "maximum": 13,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Indicates whether to ignore interviewers' availability when scheduling slots.",
+            "format": "int32"
+          },
+          "capacity": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer",
+            "description": "The maximum number of slots that can be created for this setup.",
+            "format": "int32"
+          },
+          "splitToMinutes": {
+            "maximum": 1440,
+            "minimum": 10,
+            "type": "integer",
+            "description": "The duration of each slot in minutes.",
+            "format": "int32"
+          },
+          "format": {
+            "type": "string",
+            "description": "Location type for the slot.",
+            "enum": [
+              "ONSITE_JOB",
+              "ONSITE",
+              "PHONE",
+              "VIDEO",
+              "VIDEO_CALENDAR",
+              "VIDEO_MEETING_ZOOM",
+              "OTHER"
+            ]
+          },
+          "location": {
+            "type": "string",
+            "description": "Location details for the slot, if applicable."
+          },
+          "zoomHostId": {
+            "type": "string",
+            "description": "Zoom host ID for the slot, if applicable."
+          },
+          "organizerId": {
+            "type": "string",
+            "description": "Organizer ID for the slot, if applicable."
+          }
+        },
+        "description": "A map of days of the week to lists of varied slot items."
+      },
+      "SlotSetupRequestExternal": {
+        "type": "object",
+        "properties": {
+          "ignoreInterviewersAvailability": {
+            "type": "boolean",
+            "description": "Indicates whether to ignore interviewers' availability when scheduling slots."
+          },
+          "varied": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "description": "A map of days of the week to lists of varied slot items.",
+              "items": {
+                "$ref": "#/components/schemas/SlotItemVariedSetupRequestExternal"
+              }
+            },
+            "description": "A map of days of the week to lists of varied slot items."
+          },
+          "uniform": {
+            "$ref": "#/components/schemas/SlotItemUniformSetupRequestExternal"
+          }
+        },
+        "description": "Slot setup view",
+        "example": "    {\n         \"ignoreInterviewersAvailability\": true,\n         \"varied\": {\n              \"MONDAY\": [\n                {\n                     \"startTime\": [9, 0],\n                     \"endTime\": [10, 0],\n                     \"repeatByWeeks\": 1,\n                     \"capacity\": 5,\n                     \"splitToMinutes\": 30,\n                     \"format\": \"VIRTUAL\",\n                     \"location\": \"Online\",\n                     \"zoomHostId\": \"5f7b1b3b1d7f1d0001d7f1d0\",\n                     \"organizerId\": \"5f7b1b3b1d7f1d0001d7f1d0\"\n                }\n              ],\n         },\n         \"uniform\": null\n    }\n"
+      },
+      "SmsInvitationInputExternal": {
+        "required": [
+          "confirmationMessage",
+          "content"
+        ],
+        "type": "object",
+        "properties": {
+          "content": {
+            "minLength": 1,
+            "type": "string",
+            "description": "Invitation content",
+            "example": "Hello, we would like to invite you to the interview"
+          },
+          "confirmationMessage": {
+            "minLength": 1,
+            "type": "string",
+            "description": "Confirmation message",
+            "example": "Thanks for the confirmation"
+          }
+        },
+        "description": "Sms invitation update"
+      },
+      "WhatsAppInvitationInputExternal": {
+        "required": [
+          "enabled"
+        ],
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "WhatsApp invitation enabled?",
+            "example": true
+          }
+        },
+        "description": "WhatsApp invitation update"
+      },
+      "ManagedStateExternal": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "type": "string",
+            "description": "Name of the hiring stage that contains managed steps",
+            "example": "INTERVIEW",
+            "enum": [
+              "NEW",
+              "IN_PROGRESS",
+              "INTERVIEW",
+              "OFFER"
+            ]
+          },
+          "steps": {
+            "type": "array",
+            "description": "List of managed steps for the hiring stage",
+            "items": {
+              "$ref": "#/components/schemas/ManagedStepStatusExternal"
+            }
+          }
+        },
+        "description": "List of managed states"
+      },
+      "ManagedStepStatusExternal": {
+        "type": "object",
+        "properties": {
+          "step": {
+            "type": "string",
+            "description": "Name of the hiring step",
+            "example": "Phone screen"
+          },
+          "templateRequired": {
+            "type": "boolean",
+            "description": "Flag indicating whether this step is required to have an interview template assigned"
+          }
+        },
+        "description": "List of managed steps for the hiring stage"
+      },
+      "ManagedStepsExternal": {
+        "type": "object",
+        "properties": {
+          "states": {
+            "type": "array",
+            "description": "List of managed states",
+            "items": {
+              "$ref": "#/components/schemas/ManagedStateExternal"
+            }
+          }
+        }
+      },
+      "BlueprintSlotSetupExternalInput": {
+        "type": "object",
+        "properties": {
+          "ignoreInterviewersAvailability": {
+            "type": "boolean",
+            "description": "Indicates whether the interviewers' availability should be ignored when scheduling interviews."
+          },
+          "varied": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "description": "Map of all days of the week to varied slot setups. Each key is a day of the week, and the value is a list of varied slot setup items for that day. days with valid slot setup details should be added",
+              "items": {
+                "$ref": "#/components/schemas/VariedItem"
+              }
+            },
+            "description": "Map of all days of the week to varied slot setups. Each key is a day of the week, and the value is a list of varied slot setup items for that day. days with valid slot setup details should be added",
+            "nullable": true
+          },
+          "uniform": {
+            "$ref": "#/components/schemas/Uniform"
+          }
+        },
+        "description": "Slot setup for the interview"
+      },
+      "JobLevelInterviewTemplateUpdateExternalRequest": {
+        "required": [
+          "hiringTeamRoleToInterviewerCount",
+          "invitations",
+          "slotSetup",
+          "templateType"
+        ],
+        "type": "object",
+        "properties": {
+          "templateType": {
+            "type": "string",
+            "description": "Interview template type",
+            "enum": [
+              "INDIVIDUAL",
+              "GROUP"
+            ]
+          },
+          "slotSetup": {
+            "$ref": "#/components/schemas/BlueprintSlotSetupExternalInput"
+          },
+          "privateInterview": {
+            "type": "boolean",
+            "description": "Flag indicating whether the interview is private",
+            "example": true
+          },
+          "hiringTeamRoleToInterviewerCount": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "description": "Map of hiring team roles to the number of interviewers required for each role",
+              "format": "int32"
+            },
+            "description": "Map of hiring team roles to the number of interviewers required for each role"
+          },
+          "invitations": {
+            "minItems": 1,
+            "type": "array",
+            "description": "Map of hiring team roles to interviewers' IDs. Each key is a hiring team role, and the value is a list of interviewer IDs associated with that role.",
+            "items": {
+              "$ref": "#/components/schemas/InvitationUpdateExternal"
+            }
+          },
+          "reminders": {
+            "maxItems": 5,
+            "minItems": 0,
+            "type": "array",
+            "description": "Interviewers' patch request for the blueprint",
+            "nullable": true,
+            "items": {
+              "$ref": "#/components/schemas/ReminderInputExternalDto"
+            }
+          }
+        },
+        "description": "Request to update a job level interview template"
+      },
+      "ReminderInputExternalDto": {
+        "required": [
+          "channel"
+        ],
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "description": "Communication method for the reminder to be sent.",
+            "enum": [
+              "SMS",
+              "WHATS_APP",
+              "LINE_ME",
+              "EMAIL"
+            ]
+          },
+          "advanceTimes": {
+            "maxItems": 5,
+            "minItems": 0,
+            "type": "array",
+            "description": "List of delivery times indicating how many times and how many minutes before the interview the reminder should be sent.",
+            "nullable": true,
+            "items": {
+              "type": "integer",
+              "description": "List of delivery times indicating how many times and how many minutes before the interview the reminder should be sent.",
+              "format": "int32"
+            }
+          },
+          "language": {
+            "type": "string",
+            "description": "Language in which the reminder message has been written.",
+            "nullable": true,
+            "example": "en"
+          },
+          "message": {
+            "$ref": "#/components/schemas/ReminderMessageInputExternal"
+          }
+        },
+        "description": "Interviewers' patch request for the blueprint"
+      },
+      "Uniform": {
+        "required": [
+          "format"
+        ],
+        "type": "object",
+        "properties": {
+          "durationInMinutes": {
+            "maximum": 1440,
+            "minimum": 15,
+            "type": "integer",
+            "description": "duration of the interview",
+            "format": "int32"
+          },
+          "format": {
+            "type": "string",
+            "description": "format of the interview, e.g., in-person, video, etc.",
+            "enum": [
+              "ONSITE_JOB",
+              "ONSITE",
+              "PHONE",
+              "VIDEO",
+              "VIDEO_CALENDAR",
+              "VIDEO_MEETING_ZOOM",
+              "OTHER"
+            ]
+          },
+          "location": {
+            "type": "string",
+            "description": "location of the interview, if applicable"
+          },
+          "meetingHostId": {
+            "type": "string",
+            "description": "ID of the meeting host, if applicable",
+            "nullable": true
+          }
+        },
+        "description": "Uniform slot setup for interviews. This is used when the same slot setup applies to all days of the week."
+      },
+      "VariedItem": {
+        "required": [
+          "capacity",
+          "endTime",
+          "format",
+          "repeatByWeeks",
+          "splitToMinutes",
+          "startTime"
+        ],
+        "type": "object",
+        "properties": {
+          "startTime": {
+            "minItems": 1,
+            "type": "array",
+            "description": "start time for the interview slots. [10,30] for 10:30 AM",
+            "items": {
+              "type": "integer",
+              "description": "start time for the interview slots. [10,30] for 10:30 AM",
+              "format": "int32"
+            }
+          },
+          "endTime": {
+            "minItems": 1,
+            "type": "array",
+            "description": "end time for the interview slots. [15,30] for 3:30 PM",
+            "items": {
+              "type": "integer",
+              "description": "end time for the interview slots. [15,30] for 3:30 PM",
+              "format": "int32"
+            }
+          },
+          "repeatByWeeks": {
+            "maximum": 13,
+            "minimum": 1,
+            "type": "integer",
+            "description": "repeat the interview by weeks",
+            "format": "int32"
+          },
+          "splitToMinutes": {
+            "maximum": 1440,
+            "minimum": 10,
+            "type": "integer",
+            "description": "split the interview into smaller slots, e.g., 30 minutes split into 15-minute slots",
+            "format": "int32"
+          },
+          "capacity": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer",
+            "description": "capacity of the interview slots, e.g., how many candidates can be interviewed in this slot",
+            "format": "int32"
+          },
+          "format": {
+            "type": "string",
+            "description": "format of the interview, e.g., in-person, video, etc.",
+            "enum": [
+              "ONSITE_JOB",
+              "ONSITE",
+              "PHONE",
+              "VIDEO",
+              "VIDEO_CALENDAR",
+              "VIDEO_MEETING_ZOOM",
+              "OTHER"
+            ]
+          },
+          "location": {
+            "type": "string",
+            "description": "location of the interview, if applicable",
+            "nullable": true
+          },
+          "meetingHostId": {
+            "type": "string",
+            "description": "ID of the meeting host, if applicable",
+            "nullable": true
+          }
+        },
+        "description": "Map of all days of the week to varied slot setups. Each key is a day of the week, and the value is a list of varied slot setup items for that day. days with valid slot setup details should be added"
+      },
+      "JobLevelInterviewTemplateRequestExternal": {
+        "type": "object",
+        "properties": {
+          "templateId": {
+            "type": "string",
+            "description": "The ID of the job level interview template",
+            "format": "uuid"
+          }
+        }
+      },
+      "JobLevelInterviewTemplateExternal": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for the interview blueprint",
+            "format": "uuid"
+          },
+          "companyId": {
+            "type": "string",
+            "description": "Company identifier associated with the job interview blueprint"
+          },
+          "jobId": {
+            "type": "string",
+            "description": "Job identifier associated with the interview blueprint",
+            "format": "uuid"
+          },
+          "hiringStage": {
+            "type": "string",
+            "description": "Hiring stage of the interview blueprint"
+          },
+          "hiringStep": {
+            "type": "string",
+            "description": "Hiring step of the interview blueprint"
+          },
+          "templateId": {
+            "type": "string",
+            "description": "Unique identifier for the template used in the interview blueprint",
+            "format": "uuid"
+          },
+          "templateType": {
+            "type": "string",
+            "description": "Type of the interview template, indicating whether it is internal or external",
+            "enum": [
+              "INDIVIDUAL",
+              "GROUP"
+            ]
+          },
+          "templateName": {
+            "type": "string",
+            "description": "Name of the interview template"
+          },
+          "slotSetup": {
+            "$ref": "#/components/schemas/JobLevelInterviewTemplateSlotSetupExternal"
+          },
+          "privateInterview": {
+            "type": "boolean",
+            "description": "Indicates whether the interview is private or not"
+          },
+          "hiringTeamRoleToInterviewers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "description": "Map of hiring team roles to their respective interviewers",
+              "items": {
+                "type": "string",
+                "description": "Map of hiring team roles to their respective interviewers"
+              }
+            },
+            "description": "Map of hiring team roles to their respective interviewers"
+          },
+          "hiringTeamRoleToInterviewerCount": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "description": "Map of hiring team roles to the count of interviewers assigned to each role",
+              "format": "int32"
+            },
+            "description": "Map of hiring team roles to the count of interviewers assigned to each role"
+          },
+          "invitations": {
+            "type": "array",
+            "description": "List of invitations associated with the interview blueprint",
+            "items": {
+              "$ref": "#/components/schemas/InvitationExternal"
+            }
+          },
+          "reminders": {
+            "type": "array",
+            "description": "List of reminders associated with the interview blueprint",
+            "items": {
+              "$ref": "#/components/schemas/ReminderExternal"
+            }
+          }
+        },
+        "description": "Represents a detailed view of a job interview blueprint including its template, slot setup, and associated hiring team roles and interviewers"
+      },
+      "JobLevelInterviewTemplateSlotSetupExternal": {
+        "type": "object",
+        "properties": {
+          "ignoreInterviewersAvailability": {
+            "type": "boolean",
+            "description": "Indicates whether the interviewers' availability should be ignored when scheduling interviews"
+          },
+          "varied": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "description": "Map of varied slot setups for different days of the week, where each day can have multiple varied slot configurations - (varied slot setup cannot be combined with uniform)",
+              "items": {
+                "$ref": "#/components/schemas/Varied"
+              }
+            },
+            "description": "Map of varied slot setups for different days of the week, where each day can have multiple varied slot configurations - (varied slot setup cannot be combined with uniform)"
+          },
+          "uniform": {
+            "$ref": "#/components/schemas/Uniform"
+          }
+        },
+        "description": "Represents the setup for interview slots in a job interview blueprint, including varied and uniform slot configurations"
+      },
+      "Varied": {
+        "type": "object",
+        "properties": {
+          "startTime": {
+            "type": "array",
+            "description": "Start time of the interview slot",
+            "items": {
+              "type": "integer",
+              "description": "Start time of the interview slot",
+              "format": "int32"
+            }
+          },
+          "endTime": {
+            "type": "array",
+            "description": "End time of the interview slot",
+            "items": {
+              "type": "integer",
+              "description": "End time of the interview slot",
+              "format": "int32"
+            }
+          },
+          "repeatByWeeks": {
+            "type": "integer",
+            "description": "Number of interviewers required for the slot",
+            "format": "int32"
+          },
+          "splitToMinutes": {
+            "type": "integer",
+            "description": "Number of minutes to split the slot into smaller intervals",
+            "format": "int32"
+          },
+          "capacity": {
+            "type": "integer",
+            "description": "Capacity of the slot, indicating how many candidates can be interviewed in this slot",
+            "format": "int32"
+          },
+          "format": {
+            "type": "string",
+            "description": "Format of the interview slot, such as ONSITE or VIDEO",
+            "enum": [
+              "ONSITE_JOB",
+              "ONSITE",
+              "PHONE",
+              "VIDEO",
+              "VIDEO_CALENDAR",
+              "VIDEO_MEETING_ZOOM",
+              "OTHER"
+            ]
+          },
+          "location": {
+            "type": "string"
+          },
+          "meetingHostId": {
+            "type": "string"
+          }
+        },
+        "description": "Map of varied slot setups for different days of the week, where each day can have multiple varied slot configurations - (varied slot setup cannot be combined with uniform)"
+      },
+      "InterviewTemplateDetailsExternal": {
+        "type": "object",
+        "properties": {
+          "templateId": {
+            "type": "string",
+            "description": "Template id",
+            "format": "uuid",
+            "example": "b25e81c9-be09-4f5b-a54e-67476418c7ec"
+          },
+          "templateName": {
+            "type": "string",
+            "description": "Template name",
+            "example": "First interview template"
+          },
+          "durationInMinutes": {
+            "type": "integer",
+            "description": "Duration of the interview",
+            "format": "int32",
+            "example": 60
+          },
+          "hiringStage": {
+            "type": "string",
+            "description": "Preferred hiring stage to which the template applies",
+            "example": "INTERVIEW"
+          },
+          "hiringStep": {
+            "type": "string",
+            "description": "Preferred hiring step to which the template applies",
+            "example": "On-Site Interview"
+          },
+          "hiringTeamRoleToInterviewerCount": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "description": "Required number of interviewers for given hiring team roles",
+              "format": "int32"
+            },
+            "description": "Required number of interviewers for given hiring team roles",
+            "example": {
+              "ANY": 1
+            }
+          },
+          "format": {
+            "type": "string",
+            "description": "Format of the interview",
+            "example": "PHONE",
+            "enum": [
+              "ONSITE_JOB",
+              "ONSITE",
+              "PHONE",
+              "VIDEO",
+              "VIDEO_CALENDAR",
+              "VIDEO_MEETING_ZOOM",
+              "OTHER"
+            ]
+          },
+          "location": {
+            "type": "string",
+            "description": "Location of the interview",
+            "example": "56 Tehama Street, San Francisco, CA"
+          },
+          "privateInterview": {
+            "type": "boolean",
+            "description": "Flag indicating whether the interview invitation is private",
+            "example": true
+          },
+          "zoomHostId": {
+            "type": "string",
+            "description": "Identifier of the user being the zoom interview host. Deprecated due to irrelevant and therefore no substitution is needed.",
+            "example": "5f7b1b3b1d7f1d0001d7f1d0",
+            "deprecated": true
+          },
+          "organizerId": {
+            "type": "string",
+            "description": "Identifier of the user being the zoom interview organizer. Deprecated due to irrelevant and therefore no substitution is needed.",
+            "example": "5f7b1b3b1d7f1d0001d7f1d0",
+            "deprecated": true
+          },
+          "invitations": {
+            "type": "array",
+            "description": "List containing interview invitations",
+            "items": {
+              "$ref": "#/components/schemas/InvitationExternal"
+            }
+          },
+          "reminders": {
+            "type": "array",
+            "description": "List containing interview reminders",
+            "items": {
+              "$ref": "#/components/schemas/ReminderExternal"
+            }
+          },
+          "isDefault": {
+            "type": "boolean",
+            "description": "Flag indicating whether the template is one of the predefined ones",
+            "example": true
+          }
+        }
+      },
+      "InterviewTemplateUpdateExternal": {
+        "required": [
+          "durationInMinutes",
+          "format",
+          "hiringTeamRoleToInterviewerCount",
+          "invitations",
+          "privateInterview",
+          "reminders",
+          "templateName"
+        ],
+        "type": "object",
+        "properties": {
+          "templateName": {
+            "minLength": 1,
+            "type": "string",
+            "description": "Template name",
+            "example": "First interview template"
+          },
+          "durationInMinutes": {
+            "maximum": 1440,
+            "minimum": 15,
+            "type": "integer",
+            "description": "Duration of the interview",
+            "format": "int32",
+            "example": 60
+          },
+          "hiringStage": {
+            "type": "string",
+            "description": "Preferred hiring stage to which the template applies",
+            "example": "INTERVIEW"
+          },
+          "hiringStep": {
+            "type": "string",
+            "description": "Preferred hiring step to which the template applies",
+            "example": "On-Site Interview"
+          },
+          "customHiringStep": {
+            "type": "boolean",
+            "description": "Indicates that this is a custom hiring step and can be applied to any step",
+            "example": true
+          },
+          "hiringTeamRoleToInterviewerCount": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "description": "Required number of interviewers for given hiring team roles",
+              "format": "int32"
+            },
+            "description": "Required number of interviewers for given hiring team roles",
+            "example": "   {\n       \"HIRING_MANAGER\": 1,\n       \"bd5d0eee-76ea-4f4c-9b0f-07f3a32b3ca5\": 1,\n       \"ANY\": 2,\n   }\n"
+          },
+          "format": {
+            "type": "string",
+            "description": "Format of the interview",
+            "example": "PHONE",
+            "enum": [
+              "ONSITE_JOB",
+              "ONSITE",
+              "PHONE",
+              "VIDEO",
+              "VIDEO_CALENDAR",
+              "VIDEO_MEETING_ZOOM",
+              "OTHER"
+            ]
+          },
+          "location": {
+            "type": "string",
+            "description": "Location of the interview",
+            "example": "56 Tehama Street, San Francisco, CA"
+          },
+          "zoomHostId": {
+            "maxLength": 24,
+            "minLength": 0,
+            "type": "string",
+            "description": "Identifier of the user being the zoom interview host. Deprecated due to irrelevant and therefore no substitution is needed.",
+            "example": "5f7b1b3b1d7f1d0001d7f1d0",
+            "deprecated": true
+          },
+          "organizerId": {
+            "pattern": "^[a-fA-F0-9]{24}$",
+            "type": "string",
+            "description": "Identifier of the user being the zoom interview organizer. Deprecated due to irrelevant and therefore no substitution is needed.",
+            "example": "5f7b1b3b1d7f1d0001d7f1d0",
+            "deprecated": true
+          },
+          "privateInterview": {
+            "type": "boolean",
+            "description": "Flag indicating whether the interview invitation is private",
+            "example": true
+          },
+          "invitations": {
+            "minItems": 1,
+            "type": "array",
+            "description": "List of interview invitations",
+            "items": {
+              "$ref": "#/components/schemas/InvitationUpdateExternal"
+            }
+          },
+          "reminders": {
+            "maxItems": 5,
+            "minItems": 0,
+            "type": "array",
+            "description": "List containing interview reminders configuration",
+            "nullable": true,
+            "items": {
+              "$ref": "#/components/schemas/ReminderRequestExternal"
+            }
+          }
+        }
+      },
+      "JobInterviewTemplateUpdateExternalDto": {
+        "required": [
+          "durationInMinutes",
+          "format",
+          "hiringTeamRoleToInterviewerCount",
+          "invitations",
+          "privateInterview",
+          "reminders"
+        ],
+        "type": "object",
+        "properties": {
+          "durationInMinutes": {
+            "maximum": 1440,
+            "minimum": 15,
+            "type": "integer",
+            "description": "Duration of the interview",
+            "format": "int32",
+            "example": 60
+          },
+          "hiringTeamRoleToInterviewerCount": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "description": "Required number of interviewers for given hiring team roles",
+              "format": "int32"
+            },
+            "description": "Required number of interviewers for given hiring team roles",
+            "example": {
+              "ANY": 4
+            }
+          },
+          "format": {
+            "type": "string",
+            "description": "Format of the interview",
+            "example": "PHONE",
+            "enum": [
+              "ONSITE_JOB",
+              "ONSITE",
+              "PHONE",
+              "VIDEO",
+              "VIDEO_CALENDAR",
+              "VIDEO_MEETING_ZOOM",
+              "OTHER"
+            ]
+          },
+          "location": {
+            "type": "string",
+            "description": "Location of the interview",
+            "example": "Tehama Street, San Francisco, CA"
+          },
+          "privateInterview": {
+            "type": "boolean",
+            "description": "Flag indicating whether the interview invitation is private",
+            "example": true
+          },
+          "zoomHostId": {
+            "maxLength": 24,
+            "minLength": 0,
+            "type": "string",
+            "description": "Identifier of the user being the zoom interview host",
+            "example": "5f7b1b3b1d7f1d0001d7f1d0"
+          },
+          "organizerId": {
+            "pattern": "^[a-fA-F0-9]{24}$",
+            "type": "string",
+            "description": "Identifier of the user being the zoom interview organizer",
+            "example": "5f7b1b3b1d7f1d0001d7f1d0"
+          },
+          "meetingHostId": {
+            "pattern": "^[a-fA-F0-9]{24}$",
+            "type": "string",
+            "description": "Identifier of the user being the interview host",
+            "example": "5f7b1b3b1d7f1d0001d7f1d0"
+          },
+          "invitations": {
+            "minItems": 1,
+            "type": "array",
+            "description": "Job interview invitation update",
+            "items": {
+              "$ref": "#/components/schemas/InvitationUpdateExternal"
+            }
+          },
+          "reminders": {
+            "maxItems": 5,
+            "minItems": 0,
+            "type": "array",
+            "description": "Reminders configuration",
+            "nullable": true,
+            "items": {
+              "$ref": "#/components/schemas/ReminderInputExternalDto"
+            }
+          }
+        }
+      },
+      "InterviewTemplateRequest": {
+        "required": [
+          "hiringTeamRoleToInterviewerCount",
+          "invitations",
+          "privateInterview",
+          "slotSetup",
+          "templateName",
+          "templateType"
+        ],
+        "type": "object",
+        "properties": {
+          "templateName": {
+            "minLength": 1,
+            "type": "string",
+            "description": "Template name",
+            "example": "First interview template"
+          },
+          "templateType": {
+            "type": "string",
+            "description": "Template type",
+            "example": "GROUP",
+            "enum": [
+              "INDIVIDUAL",
+              "GROUP"
+            ]
+          },
+          "hiringStage": {
+            "type": "string",
+            "description": "Preferred hiring stage to which the template applies",
+            "example": "INTERVIEW"
+          },
+          "hiringStep": {
+            "type": "string",
+            "description": "Preferred hiring step to which the template applies",
+            "example": "On-Site Interview"
+          },
+          "customHiringStep": {
+            "type": "boolean",
+            "description": "Indicates that this is a custom hiring step and can be applied to any step",
+            "example": true
+          },
+          "hiringTeamRoleToInterviewerCount": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "description": "Required number of interviewers for given hiring team roles",
+              "format": "int32"
+            },
+            "description": "Required number of interviewers for given hiring team roles",
+            "example": "   {\n       \"HIRING_MANAGER\": 1,\n       \"bd5d0eee-76ea-4f4c-9b0f-07f3a32b3ca5\": 1,\n       \"ANY\": 2,\n   }\n"
+          },
+          "privateInterview": {
+            "type": "boolean",
+            "description": "Flag indicating whether the interview invitation is private",
+            "example": true
+          },
+          "slotSetup": {
+            "$ref": "#/components/schemas/SlotSetupRequestExternal"
+          },
+          "invitations": {
+            "minItems": 1,
+            "type": "array",
+            "description": "List containing interview invitations",
+            "items": {
+              "$ref": "#/components/schemas/InvitationRequestExternal"
+            }
+          },
+          "reminders": {
+            "maxItems": 5,
+            "minItems": 0,
+            "type": "array",
+            "description": "List containing interview reminders configuration",
+            "nullable": true,
+            "items": {
+              "$ref": "#/components/schemas/ReminderRequestExternal"
+            }
+          }
+        }
+      },
+      "InvitationRequestExternal": {
+        "required": [
+          "email"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "$ref": "#/components/schemas/EmailInvitationInputExternal"
+          },
+          "sms": {
+            "$ref": "#/components/schemas/SmsInvitationInputExternal"
+          },
+          "whatsApp": {
+            "$ref": "#/components/schemas/WhatsAppInvitationInputExternal"
+          },
+          "line": {
+            "$ref": "#/components/schemas/LineInvitationInputExternal"
+          },
+          "language": {
+            "type": "string",
+            "description": "Invitation language",
+            "example": "en"
+          },
+          "repeat": {
+            "$ref": "#/components/schemas/RepeatInputExternalDto"
+          }
+        },
+        "description": "List containing interview invitations"
+      },
+      "JobInterviewBlueprintSearchRequest": {
+        "required": [
+          "applicationIds"
+        ],
+        "type": "object",
+        "properties": {
+          "applicationIds": {
+            "minItems": 1,
+            "uniqueItems": true,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "HiringStateExternal": {
+        "type": "object",
+        "properties": {
+          "hiringStage": {
+            "type": "string"
+          },
+          "hiringStep": {
+            "type": "string"
+          },
+          "hiringStepName": {
+            "type": "string"
+          },
+          "custom": {
+            "type": "boolean"
+          }
+        },
+        "description": "Hiring state details with stage and step information"
+      },
+      "HiringStateJobLevelInterviewTemplate": {
+        "type": "object",
+        "properties": {
+          "hiringState": {
+            "$ref": "#/components/schemas/HiringStateExternal"
+          },
+          "blueprint": {
+            "$ref": "#/components/schemas/JobLevelInterviewTemplateExternal"
+          },
+          "applicationIds": {
+            "uniqueItems": true,
+            "type": "array",
+            "description": "Set of application IDs associated with the job interview blueprint",
+            "items": {
+              "type": "string",
+              "description": "Set of application IDs associated with the job interview blueprint",
+              "format": "uuid"
+            }
+          }
+        },
+        "description": "List of hiring state job interview blueprints"
+      },
+      "JobLevelInterviewTemplateSearch": {
+        "type": "object",
+        "properties": {
+          "hiringStateBlueprints": {
+            "type": "array",
+            "description": "List of hiring state job interview blueprints",
+            "items": {
+              "$ref": "#/components/schemas/HiringStateJobLevelInterviewTemplate"
+            }
+          }
+        }
+      },
+      "InterviewTemplateRequestExternal": {
+        "required": [
+          "durationInMinutes",
+          "format",
+          "hiringTeamRoleToInterviewerCount",
+          "invitations",
+          "privateInterview",
+          "reminders",
+          "templateName"
+        ],
+        "type": "object",
+        "properties": {
+          "templateName": {
+            "minLength": 1,
+            "type": "string",
+            "description": "Template name",
+            "example": "First interview template"
+          },
+          "durationInMinutes": {
+            "maximum": 1440,
+            "minimum": 15,
+            "type": "integer",
+            "description": "Duration of the interview",
+            "format": "int32",
+            "example": 60
+          },
+          "hiringStage": {
+            "type": "string",
+            "description": "Preferred hiring stage to which the template applies",
+            "example": "INTERVIEW"
+          },
+          "hiringStep": {
+            "type": "string",
+            "description": "Preferred hiring step to which the template applies",
+            "example": "On-Site Interview"
+          },
+          "customHiringStep": {
+            "type": "boolean",
+            "description": "Indicates that this is a custom hiring step and can be applied to any step",
+            "example": true
+          },
+          "hiringTeamRoleToInterviewerCount": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "description": "Required number of interviewers for given hiring team roles",
+              "format": "int32"
+            },
+            "description": "Required number of interviewers for given hiring team roles",
+            "example": "   {\n       \"HIRING_MANAGER\": 1,\n       \"bd5d0eee-76ea-4f4c-9b0f-07f3a32b3ca5\": 1,\n       \"ANY\": 2,\n   }\n"
+          },
+          "format": {
+            "type": "string",
+            "description": "Format of the interview",
+            "example": "PHONE",
+            "enum": [
+              "ONSITE_JOB",
+              "ONSITE",
+              "PHONE",
+              "VIDEO",
+              "VIDEO_CALENDAR",
+              "VIDEO_MEETING_ZOOM",
+              "OTHER"
+            ]
+          },
+          "location": {
+            "type": "string",
+            "description": "Location of the interview",
+            "example": "56 Tehama Street, San Francisco, CA"
+          },
+          "privateInterview": {
+            "type": "boolean",
+            "description": "Flag indicating whether the interview invitation is private",
+            "example": true
+          },
+          "zoomHostId": {
+            "maxLength": 24,
+            "minLength": 0,
+            "type": "string",
+            "description": "Identifier of the user being the zoom interview host. Deprecated due to irrelevant and therefore no substitution is needed.",
+            "example": "5f7b1b3b1d7f1d0001d7f1d0",
+            "deprecated": true
+          },
+          "organizerId": {
+            "pattern": "^[a-fA-F0-9]{24}$",
+            "type": "string",
+            "description": "Identifier of the user being the zoom interview organizer. Deprecated due to irrelevant and therefore no substitution is needed.",
+            "example": "5f7b1b3b1d7f1d0001d7f1d0",
+            "deprecated": true
+          },
+          "invitations": {
+            "minItems": 1,
+            "type": "array",
+            "description": "List containing interview invitations",
+            "items": {
+              "$ref": "#/components/schemas/InvitationRequestExternal"
+            }
+          },
+          "reminders": {
+            "maxItems": 5,
+            "minItems": 0,
+            "type": "array",
+            "description": "List containing interview reminders configuration",
+            "nullable": true,
+            "items": {
+              "$ref": "#/components/schemas/ReminderRequestExternal"
+            }
+          }
+        }
+      },
+      "JobLevelInterviewTemplatesInterviewersPatchRequestExternal": {
+        "type": "object",
+        "properties": {
+          "hiringTeamRoleToInterviewers": {
+            "type": "object",
+            "additionalProperties": {
+              "uniqueItems": true,
+              "type": "array",
+              "description": "Map of hiring team roles to interviewers' IDs. Each key is a hiring team role, and the value is a set of interviewer IDs associated with that role.",
+              "items": {
+                "type": "string",
+                "description": "Map of hiring team roles to interviewers' IDs. Each key is a hiring team role, and the value is a set of interviewer IDs associated with that role."
+              }
+            },
+            "description": "Map of hiring team roles to interviewers' IDs. Each key is a hiring team role, and the value is a set of interviewer IDs associated with that role."
+          }
+        }
+      },
+      "JobInterviewTemplateInterviewersSelectionUpdateExternal": {
+        "type": "object",
+        "properties": {
+          "hiringTeamRoleToInterviewers": {
+            "type": "object",
+            "additionalProperties": {
+              "uniqueItems": true,
+              "type": "array",
+              "description": "Interviewers grouped by hiring team role selected to participate in the interview the interview template will be used to schedule",
+              "example": {
+                "HIRING_MANAGER": [
+                  "5f7b1b3b1d7f1d0001d7f1d0"
+                ],
+                "INTERVIEW_TEAM": [
+                  "5f7b1b3b1d7f1d0001d7f1d1",
+                  "5f7b1b3b1d7f1d0001d7f1d2"
+                ]
+              },
+              "items": {
+                "type": "string",
+                "description": "Interviewers grouped by hiring team role selected to participate in the interview the interview template will be used to schedule",
+                "example": "{\"HIRING_MANAGER\":[\"5f7b1b3b1d7f1d0001d7f1d0\"],\"INTERVIEW_TEAM\":[\"5f7b1b3b1d7f1d0001d7f1d1\",\"5f7b1b3b1d7f1d0001d7f1d2\"]}"
+              }
+            },
+            "description": "Interviewers grouped by hiring team role selected to participate in the interview the interview template will be used to schedule",
+            "example": {
+              "HIRING_MANAGER": [
+                "5f7b1b3b1d7f1d0001d7f1d0"
+              ],
+              "INTERVIEW_TEAM": [
+                "5f7b1b3b1d7f1d0001d7f1d1",
+                "5f7b1b3b1d7f1d0001d7f1d2"
+              ]
+            }
+          }
+        }
+      },
+      "InterviewTemplate": {
+        "required": [
+          "templateId",
+          "templateName",
+          "templateType"
+        ],
+        "type": "object",
+        "properties": {
+          "templateId": {
+            "type": "string",
+            "description": "Template id",
+            "format": "uuid",
+            "example": "b25e81c9-be09-4f5b-a54e-67476418c7ec"
+          },
+          "templateName": {
+            "type": "string",
+            "description": "Template name",
+            "example": "First interview"
+          },
+          "templateType": {
+            "type": "string",
+            "example": "GROUP",
+            "enum": [
+              "INDIVIDUAL",
+              "GROUP"
+            ]
+          },
+          "hiringStage": {
+            "type": "string",
+            "description": "Preferred hiring stage to which the template applies",
+            "example": "INTERVIEW"
+          },
+          "hiringStep": {
+            "type": "string",
+            "description": "Preferred hiring step to which the template applies",
+            "example": "On-Site Interview"
+          },
+          "customHiringStep": {
+            "type": "boolean",
+            "example": true
+          },
+          "isDefault": {
+            "type": "boolean",
+            "example": true
+          },
+          "durationInMinutes": {
+            "type": "integer",
+            "format": "int32",
+            "example": 60
+          },
+          "format": {
+            "type": "string",
+            "example": "ONSITE_JOB",
+            "enum": [
+              "ONSITE_JOB",
+              "ONSITE",
+              "PHONE",
+              "VIDEO",
+              "VIDEO_CALENDAR",
+              "VIDEO_MEETING_ZOOM",
+              "OTHER"
+            ]
+          }
+        }
+      },
+      "PageResultDTOInterviewTemplate": {
+        "required": [
+          "contents"
+        ],
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "contents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InterviewTemplate"
+            }
+          }
+        }
+      },
+      "AvailabilitySlotExternalDto": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string",
+            "description": "Start time of the availability slot in the ISO time format (HH:mm:ss), without time zone",
+            "example": "09:00:00"
+          },
+          "end": {
+            "type": "string",
+            "description": "End time of the availability slot in the ISO time format (HH:mm:ss), without time zone",
+            "example": "17:00:00"
+          }
+        },
+        "description": "Days of the week (Mo - Su) along with availability slots which define the hours when the user is available for interviews",
+        "example": {
+          "MONDAY": [
+            {
+              "start": "09:00:00",
+              "end": "17:00:00"
+            }
+          ]
+        }
+      },
+      "AvailabilitySpecificSlotExternalDto": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string",
+            "description": "Start timestamp of the availability specific slot in the ISO 8601 date time format (YYYY-MM-DDTHH:MM:SS)",
+            "format": "date-time",
+            "example": "2025-05-09T14:00:00Z"
+          },
+          "end": {
+            "type": "string",
+            "description": "End timestamp of the availability specific slot in the ISO 8601 date time format (YYYY-MM-DDTHH:MM:SS)",
+            "format": "date-time",
+            "example": "2025-05-10T14:00:00Z"
+          }
+        },
+        "description": "Start and end timestamps which define the specific availability slots for interviews",
+        "example": {
+          "start": "2024-06-10T14:00:00.000000Z",
+          "end": "2024-06-11T14:30:00.000000Z"
+        }
+      },
+      "SchedulePreferencesExternal": {
+        "type": "object",
+        "properties": {
+          "availabilityHours": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "description": "Days of the week (Mo - Su) along with availability slots which define the hours when the user is available for interviews",
+              "example": {
+                "MONDAY": [
+                  {
+                    "start": "09:00:00",
+                    "end": "17:00:00"
+                  }
+                ]
+              },
+              "items": {
+                "$ref": "#/components/schemas/AvailabilitySlotExternalDto"
+              }
+            },
+            "description": "Days of the week (Mo - Su) along with availability slots which define the hours when the user is available for interviews",
+            "example": {
+              "MONDAY": [
+                {
+                  "start": "09:00:00",
+                  "end": "17:00:00"
+                }
+              ]
+            }
+          },
+          "availabilitySpecificSlots": {
+            "type": "array",
+            "description": "Start and end timestamps which define the specific availability slots for interviews",
+            "example": {
+              "start": "2024-06-10T14:00:00.000000Z",
+              "end": "2024-06-11T14:30:00.000000Z"
+            },
+            "items": {
+              "$ref": "#/components/schemas/AvailabilitySpecificSlotExternalDto"
+            }
+          },
+          "bufferTimeInMinutes": {
+            "type": "integer",
+            "description": "The amount of time in minutes that the user needs between any two consecutive interviews",
+            "format": "int32",
+            "example": 15
+          },
+          "advanceTimeInMinutes": {
+            "type": "integer",
+            "description": "The flag indicating the minimum amount of time in minutes that the user needs to prepare for an interview",
+            "format": "int32",
+            "example": 1440
+          },
+          "dailyInterviewLimit": {
+            "type": "integer",
+            "description": "The maximum number of interviews that the user can conduct in a day",
+            "format": "int32",
+            "example": 2
+          }
+        }
+      },
+      "JobInterviewBlueprintSimpleExternal": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for the interview blueprint",
+            "format": "uuid"
+          },
+          "templateType": {
+            "type": "string",
+            "description": "Type of the interview template, indicating whether it is internal or external",
+            "enum": [
+              "INDIVIDUAL",
+              "GROUP"
+            ]
+          },
+          "templateName": {
+            "type": "string",
+            "description": "Name of the interview template"
+          },
+          "hiringTeamRoleToInterviewers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "description": "Map of hiring team roles to their respective interviewers",
+              "items": {
+                "type": "string",
+                "description": "Map of hiring team roles to their respective interviewers"
+              }
+            },
+            "description": "Map of hiring team roles to their respective interviewers"
+          },
+          "hiringTeamRoleToInterviewerCount": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "description": "Map of hiring team roles to the count of interviewers assigned to each role",
+              "format": "int32"
+            },
+            "description": "Map of hiring team roles to the count of interviewers assigned to each role"
+          }
+        },
+        "description": "Represents a simplified version of a job interview blueprint with its associated template type and hiring team roles"
+      },
+      "JobInterviewBlueprintsForStage": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "type": "string",
+            "description": "The name of the hiring stage"
+          },
+          "steps": {
+            "type": "array",
+            "description": "List of steps associated with this hiring stage",
+            "items": {
+              "$ref": "#/components/schemas/JobInterviewBlueprintsForStep"
+            }
+          }
+        },
+        "description": "Represents a stage in the job hiring process with its associated steps"
+      },
+      "JobInterviewBlueprintsForStep": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Unique identifier for the hiring step"
+          },
+          "name": {
+            "type": "string",
+            "description": "Name of the hiring step"
+          },
+          "isCustom": {
+            "type": "boolean",
+            "description": "Indicates if the hiring step is custom or not"
+          },
+          "schedulingTemplate": {
+            "$ref": "#/components/schemas/JobInterviewBlueprintSimpleExternal"
+          }
+        },
+        "description": "Represents a step in the job hiring process with its associated scheduling template"
+      },
+      "JobLevelInterviewTemplatesExternal": {
+        "type": "object",
+        "properties": {
+          "stages": {
+            "type": "array",
+            "description": "List of job hiring stages with their respective steps",
+            "items": {
+              "$ref": "#/components/schemas/JobInterviewBlueprintsForStage"
+            }
+          }
+        }
+      },
+      "SearchPageResponseExternal": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "description": "Current page number",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "description": "Current page size",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "description": "Total number of pages",
+            "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "description": "Total number of elements",
+            "format": "int64"
+          },
+          "content": {
+            "type": "array",
+            "description": "Content for current page",
+            "items": {
+              "type": "object",
+              "description": "Content for current page"
+            }
+          }
+        }
+      },
+      "JobInterviewTemplateExternal": {
+        "type": "object",
+        "properties": {
+          "templateId": {
+            "type": "string",
+            "description": "Job template id",
+            "format": "uuid",
+            "example": "b25e81c9-be09-4f5b-a54e-67476418c7ec"
+          },
+          "templateName": {
+            "type": "string",
+            "description": "Job template name",
+            "example": "First interview template"
+          },
+          "hiringTeamRoleToInterviewers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "description": "List of interviewers assignable to an interview by hiring team role",
+              "example": {
+                "ANY": [
+                  "5f7b1b3b1d7f1d0001d7f1d0",
+                  "5f7b1b3b1d7f1d0001d7f1d1"
+                ]
+              },
+              "items": {
+                "type": "string",
+                "description": "List of interviewers assignable to an interview by hiring team role",
+                "example": "{\"ANY\":[\"5f7b1b3b1d7f1d0001d7f1d0\",\"5f7b1b3b1d7f1d0001d7f1d1\"]}"
+              }
+            },
+            "description": "List of interviewers assignable to an interview by hiring team role",
+            "example": {
+              "ANY": [
+                "5f7b1b3b1d7f1d0001d7f1d0",
+                "5f7b1b3b1d7f1d0001d7f1d1"
+              ]
+            }
+          },
+          "hiringTeamRoleToInterviewerCount": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "description": "Required number of interviewers for given hiring team roles",
+              "format": "int32"
+            },
+            "description": "Required number of interviewers for given hiring team roles",
+            "example": {
+              "ANY": 1
+            }
+          }
+        },
+        "description": "Details of the interview template"
+      },
+      "JobInterviewTemplateForStepExternal": {
+        "type": "object",
+        "properties": {
+          "hiringStep": {
+            "type": "string",
+            "description": "Hiring step in which the interview will take place",
+            "example": "On-Site Interview"
+          },
+          "interviewTemplate": {
+            "$ref": "#/components/schemas/JobInterviewTemplateExternal"
+          }
+        },
+        "description": "List of all hiring steps that contain an interview template"
+      },
+      "JobInterviewTemplatesExternal": {
+        "type": "object",
+        "properties": {
+          "stages": {
+            "type": "array",
+            "description": "List of job stages containing steps with assigned interview templates",
+            "items": {
+              "$ref": "#/components/schemas/JobInterviewTemplatesForStageExternal"
+            }
+          }
+        }
+      },
+      "JobInterviewTemplatesForStageExternal": {
+        "type": "object",
+        "properties": {
+          "hiringStage": {
+            "type": "string",
+            "description": "Hiring stage of the process containing steps with assigned interview templates",
+            "example": "IN_PROGRESS"
+          },
+          "steps": {
+            "type": "array",
+            "description": "List of all hiring steps that contain an interview template",
+            "items": {
+              "$ref": "#/components/schemas/JobInterviewTemplateForStepExternal"
+            }
+          }
+        },
+        "description": "List of job stages containing steps with assigned interview templates"
+      },
+      "JobApplicationInterviewTemplateExternal": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Job interview template id",
+            "format": "uuid",
+            "example": "57db9bba-dc43-4210-abf1-7a64f550041f"
+          },
+          "hiringStage": {
+            "type": "string",
+            "description": "Hiring stage the template applies to (corresponds to current job application hiring stage)",
+            "example": "IN_PROGRESS",
+            "enum": [
+              "NEW",
+              "IN_PROGRESS",
+              "INTERVIEW",
+              "OFFER"
+            ]
+          },
+          "hiringStep": {
+            "type": "string",
+            "description": "Hiring step the template applies to (corresponds to current job application hiring step)",
+            "example": "TECHNICAL_INTERVIEW"
+          },
+          "jobId": {
+            "type": "string",
+            "description": "Job id the template is associated with",
+            "format": "uuid",
+            "example": "ff28458f-b9a2-43b0-82f9-f8894544ea7b"
+          },
+          "interviewTemplateId": {
+            "type": "string",
+            "description": "Identifier of the interview template that was initially used to bootstrap the job interview template",
+            "format": "uuid",
+            "example": "173b459f-16b4-481f-b1f1-d3425b3f91a4"
+          },
+          "templateName": {
+            "type": "string",
+            "description": "Name of the associated interview template",
+            "example": "First interview template"
+          },
+          "hiringTeamRoleToInterviewers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "description": "List of interviewers assignable to an interview by hiring team role",
+              "example": {
+                "ANY": [
+                  "5f7b1b3b1d7f1d0001d7f1d0",
+                  "5f7b1b3b1d7f1d0001d7f1d1"
+                ]
+              },
+              "items": {
+                "type": "string",
+                "description": "List of interviewers assignable to an interview by hiring team role",
+                "example": "{\"ANY\":[\"5f7b1b3b1d7f1d0001d7f1d0\",\"5f7b1b3b1d7f1d0001d7f1d1\"]}"
+              }
+            },
+            "description": "List of interviewers assignable to an interview by hiring team role",
+            "example": {
+              "ANY": [
+                "5f7b1b3b1d7f1d0001d7f1d0",
+                "5f7b1b3b1d7f1d0001d7f1d1"
+              ]
+            }
+          },
+          "hiringTeamRoleToInterviewerCount": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "description": "Required number of interviewers for given hiring team role",
+              "format": "int32"
+            },
+            "description": "Required number of interviewers for given hiring team role",
+            "example": {
+              "ANY": 1
+            }
+          },
+          "durationInMinutes": {
+            "type": "integer",
+            "description": "Duration of the interview",
+            "format": "int32",
+            "example": 60
+          },
+          "format": {
+            "type": "string",
+            "description": "Format of the interview",
+            "example": "PHONE",
+            "enum": [
+              "ONSITE_JOB",
+              "ONSITE",
+              "PHONE",
+              "VIDEO",
+              "VIDEO_CALENDAR",
+              "VIDEO_MEETING_ZOOM",
+              "OTHER"
+            ]
+          },
+          "location": {
+            "type": "string",
+            "description": "Location of the interview",
+            "example": "Tehama Street, San Francisco, CA"
+          },
+          "privateInterview": {
+            "type": "boolean",
+            "description": "Flag indicating whether the interview invitation is private",
+            "example": true
+          },
+          "invitations": {
+            "type": "array",
+            "description": "Interview invitations",
+            "items": {
+              "$ref": "#/components/schemas/InvitationExternal"
+            }
+          },
+          "reminders": {
+            "type": "array",
+            "description": "Interview reminders",
+            "items": {
+              "$ref": "#/components/schemas/ReminderExternal"
+            }
+          },
+          "zoomHostId": {
+            "type": "string",
+            "description": "Identifier of the user being the zoom interview host",
+            "example": "5f7b1b3b1d7f1d0001d7f1d0"
+          },
+          "organizerId": {
+            "type": "string",
+            "description": "Identifier of the user being the zoom interview organizer",
+            "example": "5f7b1b3b1d7f1d0001d7f1d0"
+          },
+          "meetingHostId": {
+            "type": "string",
+            "description": "Identifier of the user being the interview host",
+            "example": "5f7b1b3b1d7f1d0001d7f1d0"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "oauth": {
+        "type": "oauth2",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+            "scopes": {
+              "interview_templates_read": "Get interview templates",
+              "interview_templates_manage": "Manage interview templates",
+              "schedule_preferences_read": "Get schedule preferences"
+            }
+          },
+          "authorizationCode": {
+            "authorizationUrl": "https://www.smartrecruiters.com/identity/oauth/allow",
+            "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+            "scopes": {
+              "interview_templates_read": "Get interview templates",
+              "interview_templates_manage": "Manage interview templates",
+              "schedule_preferences_read": "Get schedule preferences"
+            }
+          }
+        }
+      },
+      "key": {
+        "type": "apiKey",
+        "name": "x-smarttoken",
+        "in": "header"
+      }
+    }
+  }
+}

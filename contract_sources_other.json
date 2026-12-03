@@ -1,0 +1,2232 @@
+{
+  "manifest_version": "4.0",
+  "generated_at": "2026-12-03T05:33:42.397170+00:00",
+  "scope": "14 assigned official SmartRecruiters contracts; current customer/public, legacy, partner and partner-hosted callback classifications preserved. No tenant calls.",
+  "official_index_url": "https://developers.smartrecruiters.com/llms.txt",
+  "verification": "Each exact spec URL is present in the current official documentation-linked Swagger initializer. Specifications downloaded using curl with valid system TLS; JSON/YAML parsed and saved as full JSON without semantic schema changes.",
+  "source_provenance": {
+    "swagger_page": "https://developers.smartrecruiters.com/page/swagger",
+    "swagger_ui": "https://smartrecruiters.github.io/public-api-docs/",
+    "swagger_initializer": "https://smartrecruiters.github.io/public-api-docs/swagger-initializer.js",
+    "local_initializer": "swagger-initializer.js",
+    "initializer_sha256": "b570138fb01f2335d18117df5632077b18a9dace1fbb34aaabda5c48ec19ff99",
+    "initializer_entry_count": 29,
+    "official_initializer_reverified_at": "2026-12-03T05:34:29.769565+00:00",
+    "live_initializer_sha256": "b570138fb01f2335d18117df5632077b18a9dace1fbb34aaabda5c48ec19ff99",
+    "matches_local_initializer": true,
+    "live_initializer_entry_count": 29,
+    "initializer_tls_verification_result": "0",
+    "all_assigned_urls_present": true,
+    "web_source_refs": [
+      "turn323305366view2",
+      "turn136194681view2",
+      "turn726289990view4"
+    ]
+  },
+  "contracts": [
+    {
+      "id": "reporting",
+      "family": "reporting",
+      "slug": "reporting",
+      "label": "Reporting API",
+      "overview": "https://developers.smartrecruiters.com/reference/reporting-api",
+      "overview_url": "https://developers.smartrecruiters.com/reference/reporting-api",
+      "documentation_url": "https://developers.smartrecruiters.com/reference/reporting-api",
+      "source_url": "https://api.smartrecruiters.com/reporting-api/v201804/api-docs",
+      "linked_source_url": "https://api.smartrecruiters.com/reporting-api/v201804/api-docs",
+      "specification_url": "https://api.smartrecruiters.com/reporting-api/v201804/api-docs",
+      "local_path": "contracts/reporting.json",
+      "local_file": "contracts/reporting.json",
+      "classification": "customer",
+      "audience": "customer",
+      "partner_only": false,
+      "deprecated": false,
+      "restricted": false,
+      "callback_only": false,
+      "execution_restriction": null,
+      "downloaded_at": "2026-12-03T05:33:05.535892+00:00",
+      "tls_verification": "curl default/system certificate verification; no insecure flags",
+      "provenance_type": "official_docs_linked_swagger_initializer",
+      "swagger_listed_name": "Reporting API",
+      "source_chain": [
+        "https://developers.smartrecruiters.com/docs/api-reference",
+        "https://developers.smartrecruiters.com/page/swagger",
+        "https://smartrecruiters.github.io/public-api-docs/",
+        "https://smartrecruiters.github.io/public-api-docs/swagger-initializer.js",
+        "https://api.smartrecruiters.com/reporting-api/v201804/api-docs"
+      ],
+      "errors": [],
+      "warnings": [
+        "Reports use CSV data downloads and asynchronous report generation; Reporting replaces deprecated Analytics."
+      ],
+      "http_status": "200",
+      "resolved_source_url": "https://api.smartrecruiters.com/reporting-api/v201804/api-docs",
+      "response_content_type": "application/json",
+      "ssl_verify_result": "0",
+      "source_format": "json",
+      "status": "downloaded_and_parsed",
+      "absolute_local_path": "<local-source-path>",
+      "title": "Reporting API",
+      "version": "201804",
+      "api_version": "201804",
+      "openapi_version": "3.0.1",
+      "servers": [
+        {
+          "url": "https://api.smartrecruiters.com/reporting-api/v201804"
+        }
+      ],
+      "path_count": 7,
+      "operation_count": 8,
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/reports/{reportId}/files",
+          "operation_id": "getReportFiles",
+          "summary": "Get report files",
+          "deprecated": false,
+          "security": [
+            {
+              "oauth": [
+                "reporting_read"
+              ]
+            },
+            {
+              "key": []
+            }
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/reports/{reportId}/files",
+          "operation_id": "generateAdHocReport",
+          "summary": "Generate ad-hoc report",
+          "deprecated": false,
+          "security": [
+            {
+              "key": []
+            },
+            {
+              "oauth": [
+                "reporting_write"
+              ]
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/reports",
+          "operation_id": "getReports",
+          "summary": "Get reports",
+          "deprecated": false,
+          "security": [
+            {
+              "oauth": [
+                "reporting_read"
+              ]
+            },
+            {
+              "key": []
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/reports/{reportId}",
+          "operation_id": "getReport",
+          "summary": "Get report",
+          "deprecated": false,
+          "security": [
+            {
+              "oauth": [
+                "reporting_read"
+              ]
+            },
+            {
+              "key": []
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/reports/{reportId}/files/recent",
+          "operation_id": "getMostRecentReportFile",
+          "summary": "Get most recent report file",
+          "deprecated": false,
+          "security": [
+            {
+              "oauth": [
+                "reporting_read"
+              ]
+            },
+            {
+              "key": []
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/reports/{reportId}/files/recent/data",
+          "operation_id": "downloadMostRecentReportFile",
+          "summary": "Download most recent report file",
+          "deprecated": false,
+          "security": [
+            {
+              "oauth": [
+                "reporting_read"
+              ]
+            },
+            {
+              "key": []
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/files/{reportFileId}",
+          "operation_id": "getReportFile",
+          "summary": "Get report file",
+          "deprecated": false,
+          "security": [
+            {
+              "oauth": [
+                "reporting_read"
+              ]
+            },
+            {
+              "key": []
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/files/{reportFileId}/data",
+          "operation_id": "downloadReportFile",
+          "summary": "Download report file",
+          "deprecated": false,
+          "security": [
+            {
+              "oauth": [
+                "reporting_read"
+              ]
+            },
+            {
+              "key": []
+            }
+          ]
+        }
+      ],
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "deprecated_operation_count": 0,
+      "security_schemes": {
+        "key": {
+          "type": "apiKey",
+          "name": "x-smarttoken",
+          "in": "header"
+        },
+        "oauth": {
+          "type": "oauth2",
+          "flows": {
+            "clientCredentials": {
+              "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+              "scopes": {
+                "reporting_read": "Get analytics reports and download report files",
+                "reporting_write": "Manage/execute analytics reports"
+              }
+            },
+            "authorizationCode": {
+              "authorizationUrl": "https://www.smartrecruiters.com/identity/oauth/allow",
+              "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+              "scopes": {
+                "reporting_read": "Get analytics reports and download report files",
+                "reporting_write": "Manage/execute analytics reports"
+              }
+            }
+          }
+        }
+      },
+      "source_bytes": 19802,
+      "local_bytes": 35184,
+      "source_sha256": "c6a3adb80a12d963a57a1439a53e93ad2a1ff705181d66bc36d0b5af7054851e",
+      "sha256": "97bc49425af18d0465f37f7a8e0b2606127e3908c87872138c32fed3295958d0",
+      "unresolved_local_references": [],
+      "external_references": [],
+      "undefined_security_schemes": [],
+      "documentation_web_source_refs": [
+        "turn323305366view0",
+        "turn136194681view0"
+      ]
+    },
+    {
+      "id": "webhooks",
+      "family": "webhooks",
+      "slug": "webhooks",
+      "label": "Webhooks API",
+      "overview": "https://developers.smartrecruiters.com/reference/webhooks-subscriptions-api",
+      "overview_url": "https://developers.smartrecruiters.com/reference/webhooks-subscriptions-api",
+      "documentation_url": "https://developers.smartrecruiters.com/reference/webhooks-subscriptions-api",
+      "source_url": "https://api.smartrecruiters.com/webhooks-api/v201907/api-docs",
+      "linked_source_url": "https://api.smartrecruiters.com/webhooks-api/v201907/api-docs",
+      "specification_url": "https://api.smartrecruiters.com/webhooks-api/v201907/api-docs",
+      "local_path": "contracts/webhooks.json",
+      "local_file": "contracts/webhooks.json",
+      "classification": "customer",
+      "audience": "customer",
+      "partner_only": false,
+      "deprecated": false,
+      "restricted": false,
+      "callback_only": false,
+      "execution_restriction": null,
+      "downloaded_at": "2026-12-03T05:33:05.536138+00:00",
+      "tls_verification": "curl default/system certificate verification; no insecure flags",
+      "provenance_type": "official_docs_linked_swagger_initializer",
+      "swagger_listed_name": "Webhooks API",
+      "source_chain": [
+        "https://developers.smartrecruiters.com/docs/api-reference",
+        "https://developers.smartrecruiters.com/page/swagger",
+        "https://smartrecruiters.github.io/public-api-docs/",
+        "https://smartrecruiters.github.io/public-api-docs/swagger-initializer.js",
+        "https://api.smartrecruiters.com/webhooks-api/v201907/api-docs"
+      ],
+      "errors": [],
+      "warnings": [
+        "Subscriptions require an activation handshake against the user-owned callback URL. OAuth requires Admin role or Manage webhooks permission."
+      ],
+      "http_status": "200",
+      "resolved_source_url": "https://api.smartrecruiters.com/webhooks-api/v201907/api-docs",
+      "response_content_type": "application/json; charset=utf-8",
+      "ssl_verify_result": "0",
+      "source_format": "json",
+      "status": "downloaded_and_parsed",
+      "absolute_local_path": "<local-source-path>",
+      "title": "Webhooks",
+      "version": "201914.79",
+      "api_version": "201914.79",
+      "openapi_version": "3.0.2",
+      "servers": [
+        {
+          "url": "https://api.smartrecruiters.com/webhooks-api/v201907"
+        }
+      ],
+      "path_count": 5,
+      "operation_count": 8,
+      "operations": [
+        {
+          "method": "POST",
+          "path": "/subscriptions",
+          "operation_id": "subscriptions.create",
+          "summary": "Subscribe to a webhook.",
+          "deprecated": false,
+          "security": [
+            {
+              "key": []
+            },
+            {
+              "oauth": [
+                "webhooks_write",
+                "webhooks_manage"
+              ]
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/subscriptions",
+          "operation_id": "subscriptions.getAll",
+          "summary": "Retrieve webhook subscriptions.",
+          "deprecated": false,
+          "security": [
+            {
+              "key": []
+            },
+            {
+              "oauth": [
+                "webhooks_read",
+                "webhooks_manage"
+              ]
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/subscriptions/{id}",
+          "operation_id": "subscriptions.get",
+          "summary": "Retrieve single webhook subscription.",
+          "deprecated": false,
+          "security": [
+            {
+              "key": []
+            },
+            {
+              "oauth": [
+                "webhooks_read",
+                "webhooks_manage"
+              ]
+            }
+          ]
+        },
+        {
+          "method": "DELETE",
+          "path": "/subscriptions/{id}",
+          "operation_id": "subscriptions.delete",
+          "summary": "Delete webhook subscription.",
+          "deprecated": false,
+          "security": [
+            {
+              "key": []
+            },
+            {
+              "oauth": [
+                "webhooks_delete",
+                "webhooks_manage"
+              ]
+            }
+          ]
+        },
+        {
+          "method": "PUT",
+          "path": "/subscriptions/{id}/activation",
+          "operation_id": "subscriptions.activate",
+          "summary": "Activate webhook subscription.",
+          "deprecated": false,
+          "security": [
+            {
+              "key": []
+            },
+            {
+              "oauth": [
+                "webhooks_write",
+                "webhooks_manage"
+              ]
+            }
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/subscriptions/{id}/secret-key",
+          "operation_id": "subscriptions.generateSecretKey",
+          "summary": "Generate a secret key for a webhook subscription.",
+          "deprecated": false,
+          "security": [
+            {
+              "key": []
+            },
+            {
+              "oauth": [
+                "webhooks_write",
+                "webhooks_manage"
+              ]
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/subscriptions/{id}/secret-key",
+          "operation_id": "subscriptions.getSecretKey",
+          "summary": "Retrieve subscription secret key",
+          "deprecated": false,
+          "security": [
+            {
+              "key": []
+            },
+            {
+              "oauth": [
+                "webhooks_read",
+                "webhooks_manage"
+              ]
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/subscriptions/{id}/callbacks-log",
+          "operation_id": "subscriptions.searchCallbackLog",
+          "summary": "Retrieve callback request details starting from the newest.",
+          "deprecated": false,
+          "security": [
+            {
+              "key": []
+            },
+            {
+              "oauth": [
+                "webhooks_read",
+                "webhooks_manage"
+              ]
+            }
+          ]
+        }
+      ],
+      "methods": [
+        "DELETE",
+        "GET",
+        "POST",
+        "PUT"
+      ],
+      "deprecated_operation_count": 0,
+      "security_schemes": {
+        "key": {
+          "type": "apiKey",
+          "in": "header",
+          "name": "x-smarttoken"
+        },
+        "oauth": {
+          "type": "oauth2",
+          "flows": {
+            "authorizationCode": {
+              "authorizationUrl": "https://www.smartrecruiters.com/identity/oauth/allow",
+              "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+              "scopes": {
+                "webhooks_read": "View webhook subscriptions",
+                "webhooks_write": "Create a new webhook subscription",
+                "webhooks_delete": "Delete webhook subscription",
+                "webhooks_manage": "View, create and delete webhook subscriptions"
+              }
+            }
+          }
+        }
+      },
+      "source_bytes": 65240,
+      "local_bytes": 111877,
+      "source_sha256": "80585cd9caa4675c8ecf0eeb15e14bd523a78ecd91cd97a35cafef1dbd8e436c",
+      "sha256": "38d60257b4ced54b9fce3a4edf2380bc12058a8c6a5d9b43c8b185324713d986",
+      "unresolved_local_references": [],
+      "external_references": [],
+      "undefined_security_schemes": []
+    },
+    {
+      "id": "posting",
+      "family": "posting",
+      "slug": "posting",
+      "label": "Posting API",
+      "overview": null,
+      "overview_url": null,
+      "documentation_url": null,
+      "source_url": "https://api.smartrecruiters.com/posting-api/v1/api-docs",
+      "linked_source_url": "https://api.smartrecruiters.com/posting-api/v1/api-docs",
+      "specification_url": "https://api.smartrecruiters.com/posting-api/v1/api-docs",
+      "local_path": "contracts/posting.json",
+      "local_file": "contracts/posting.json",
+      "classification": "public_customer",
+      "audience": "public_customer",
+      "partner_only": false,
+      "deprecated": false,
+      "restricted": false,
+      "callback_only": false,
+      "execution_restriction": null,
+      "downloaded_at": "2026-12-03T05:33:05.536230+00:00",
+      "tls_verification": "curl default/system certificate verification; no insecure flags",
+      "provenance_type": "official_docs_linked_swagger_initializer",
+      "swagger_listed_name": "Posting API",
+      "source_chain": [
+        "https://developers.smartrecruiters.com/docs/api-reference",
+        "https://developers.smartrecruiters.com/page/swagger",
+        "https://smartrecruiters.github.io/public-api-docs/",
+        "https://smartrecruiters.github.io/public-api-docs/swagger-initializer.js",
+        "https://api.smartrecruiters.com/posting-api/v1/api-docs"
+      ],
+      "errors": [],
+      "warnings": [
+        "Public postings allow unauthenticated GETs. Internal postings require authentication; OAuth uses internal_postings_read. No Overview entry in current index; exact full spec URL verified from official documentation-linked Swagger initializer."
+      ],
+      "http_status": "200",
+      "resolved_source_url": "https://api.smartrecruiters.com/posting-api/v1/api-docs",
+      "response_content_type": "text/yaml; charset=utf-8",
+      "ssl_verify_result": "0",
+      "source_format": "yaml",
+      "status": "downloaded_and_parsed",
+      "absolute_local_path": "<local-source-path>",
+      "title": "Posting API - version 1",
+      "version": "1",
+      "api_version": "1",
+      "openapi_version": "3.1.0",
+      "servers": [
+        {
+          "url": "https://api.smartrecruiters.com"
+        }
+      ],
+      "path_count": 3,
+      "operation_count": 3,
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/v1/companies/{companyIdentifier}/postings",
+          "operation_id": "v1.listPostings",
+          "summary": "Lists active postings published by given company",
+          "deprecated": false,
+          "security": [
+            {},
+            {
+              "key": []
+            },
+            {
+              "oauth": [
+                "internal_postings_read"
+              ]
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/v1/companies/{companyIdentifier}/postings/{postingId}",
+          "operation_id": "v1.getPosting",
+          "summary": "Get posting by posting id or uuid for given company",
+          "deprecated": false,
+          "security": [
+            {},
+            {
+              "key": []
+            },
+            {
+              "oauth": [
+                "internal_postings_read"
+              ]
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/v1/companies/{companyIdentifier}/departments",
+          "operation_id": "v1.listDepartments",
+          "summary": "List departments for given company",
+          "deprecated": false,
+          "security": [
+            {},
+            {
+              "key": []
+            }
+          ]
+        }
+      ],
+      "methods": [
+        "GET"
+      ],
+      "deprecated_operation_count": 0,
+      "security_schemes": {
+        "key": {
+          "type": "apiKey",
+          "in": "header",
+          "name": "x-smarttoken"
+        },
+        "oauth": {
+          "type": "oauth2",
+          "flows": {
+            "clientCredentials": {
+              "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+              "scopes": {
+                "internal_postings_read": "Access company postings"
+              }
+            }
+          }
+        }
+      },
+      "source_bytes": 17946,
+      "local_bytes": 24681,
+      "source_sha256": "50c5d1877109c00871c1435b17fc293546195c2e1186a8278ef266c76773478f",
+      "sha256": "02ff9e771df205d09f36b95a999aec9efd8b95267a5337239543152fdef9178d",
+      "unresolved_local_references": [],
+      "external_references": [],
+      "undefined_security_schemes": []
+    },
+    {
+      "id": "apply",
+      "family": "apply",
+      "slug": "apply",
+      "label": "Apply API",
+      "overview": "https://developers.smartrecruiters.com/reference/apply-api",
+      "overview_url": "https://developers.smartrecruiters.com/reference/apply-api",
+      "documentation_url": "https://developers.smartrecruiters.com/reference/apply-api",
+      "source_url": "https://api.smartrecruiters.com/postings/swagger.json",
+      "linked_source_url": "https://api.smartrecruiters.com/postings/swagger.json",
+      "specification_url": "https://api.smartrecruiters.com/postings/swagger.json",
+      "local_path": "contracts/apply.json",
+      "local_file": "contracts/apply.json",
+      "classification": "customer",
+      "audience": "customer",
+      "partner_only": false,
+      "deprecated": false,
+      "restricted": false,
+      "callback_only": false,
+      "execution_restriction": null,
+      "downloaded_at": "2026-12-03T05:33:05.536320+00:00",
+      "tls_verification": "curl default/system certificate verification; no insecure flags",
+      "provenance_type": "official_docs_linked_swagger_initializer",
+      "swagger_listed_name": "Apply API",
+      "source_chain": [
+        "https://developers.smartrecruiters.com/docs/api-reference",
+        "https://developers.smartrecruiters.com/page/swagger",
+        "https://smartrecruiters.github.io/public-api-docs/",
+        "https://smartrecruiters.github.io/public-api-docs/swagger-initializer.js",
+        "https://api.smartrecruiters.com/postings/swagger.json"
+      ],
+      "errors": [],
+      "warnings": [
+        "Career-site/job-board application flow on behalf of a candidate, distinct from the recruiter-facing Job Applications API."
+      ],
+      "http_status": "200",
+      "resolved_source_url": "https://api.smartrecruiters.com/postings/swagger.json",
+      "response_content_type": "application/json",
+      "ssl_verify_result": "0",
+      "source_format": "json",
+      "status": "downloaded_and_parsed",
+      "absolute_local_path": "<local-source-path>",
+      "title": "Apply API",
+      "version": "6.15.0-auto-created-update-deps-2624-515a89c.1",
+      "api_version": "6.15.0-auto-created-update-deps-2624-515a89c.1",
+      "openapi_version": "3.0.1",
+      "servers": [
+        {
+          "url": "https://api.smartrecruiters.com"
+        }
+      ],
+      "path_count": 3,
+      "operation_count": 3,
+      "operations": [
+        {
+          "method": "POST",
+          "path": "/postings/{uuid}/candidates",
+          "operation_id": "createCandidate",
+          "summary": "Create a New Candidate Application",
+          "deprecated": false,
+          "security": [
+            {
+              "oauth": [
+                "candidate_applications_manage"
+              ]
+            },
+            {
+              "key": []
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/postings/{uuid}/configuration",
+          "operation_id": "getApplyConfigurationForPosting",
+          "summary": "Get application configuration for posting",
+          "deprecated": false,
+          "security": [
+            {
+              "oauth": [
+                "candidate_applications_manage"
+              ]
+            },
+            {
+              "key": []
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/postings/{uuid}/candidates/{candidateId}/status",
+          "operation_id": "getApplicationStatus",
+          "summary": "Get candidate status",
+          "deprecated": false,
+          "security": [
+            {
+              "oauth": [
+                "candidate_applications_manage"
+              ]
+            },
+            {
+              "key": []
+            }
+          ]
+        }
+      ],
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "deprecated_operation_count": 0,
+      "security_schemes": {
+        "oauth": {
+          "type": "oauth2",
+          "flows": {
+            "clientCredentials": {
+              "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+              "scopes": {
+                "candidate_applications_manage": "Create application and read application status on behalf of a candidate"
+              }
+            },
+            "authorizationCode": {
+              "authorizationUrl": "https://www.smartrecruiters.com/identity/oauth/allow",
+              "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+              "scopes": {
+                "candidate_applications_manage": "Create application and read application status on behalf of a candidate"
+              }
+            }
+          }
+        },
+        "key": {
+          "type": "apiKey",
+          "name": "x-smarttoken",
+          "in": "header"
+        }
+      },
+      "source_bytes": 13476,
+      "local_bytes": 25894,
+      "source_sha256": "226317e26a292372cfa36f419f0baf1b738279053a4e88571219be3ab70b7c55",
+      "sha256": "819774e04651bac942050d3341b9cbce02b7e4fe5877ee6623c69037f46bce89",
+      "unresolved_local_references": [],
+      "external_references": [],
+      "undefined_security_schemes": []
+    },
+    {
+      "id": "job_applications",
+      "family": "job_applications",
+      "slug": "job_applications",
+      "label": "Job Applications API",
+      "overview": "https://developers.smartrecruiters.com/reference/job-applications-api",
+      "overview_url": "https://developers.smartrecruiters.com/reference/job-applications-api",
+      "documentation_url": "https://developers.smartrecruiters.com/reference/job-applications-api",
+      "source_url": "https://api.smartrecruiters.com/job-applications-api/v202112/api-docs",
+      "linked_source_url": "https://api.smartrecruiters.com/job-applications-api/v202112/api-docs",
+      "specification_url": "https://api.smartrecruiters.com/job-applications-api/v202112/api-docs",
+      "local_path": "contracts/job_applications.json",
+      "local_file": "contracts/job_applications.json",
+      "classification": "customer",
+      "audience": "customer",
+      "partner_only": false,
+      "deprecated": false,
+      "restricted": false,
+      "callback_only": false,
+      "execution_restriction": null,
+      "downloaded_at": "2026-12-03T05:33:05.536414+00:00",
+      "tls_verification": "curl default/system certificate verification; no insecure flags",
+      "provenance_type": "official_docs_linked_swagger_initializer",
+      "swagger_listed_name": "Job Applications API",
+      "source_chain": [
+        "https://developers.smartrecruiters.com/docs/api-reference",
+        "https://developers.smartrecruiters.com/page/swagger",
+        "https://smartrecruiters.github.io/public-api-docs/",
+        "https://smartrecruiters.github.io/public-api-docs/swagger-initializer.js",
+        "https://api.smartrecruiters.com/job-applications-api/v202112/api-docs"
+      ],
+      "errors": [],
+      "warnings": [],
+      "http_status": "200",
+      "resolved_source_url": "https://api.smartrecruiters.com/job-applications-api/v202112/api-docs",
+      "response_content_type": "application/json; charset=utf-8",
+      "ssl_verify_result": "0",
+      "source_format": "json",
+      "status": "downloaded_and_parsed",
+      "absolute_local_path": "<local-source-path>",
+      "title": "Job Applications API",
+      "version": "1.0.0",
+      "api_version": "1.0.0",
+      "openapi_version": "3.0.2",
+      "servers": [
+        {
+          "url": "https://api.smartrecruiters.com/job-applications-api/v202112"
+        }
+      ],
+      "path_count": 3,
+      "operation_count": 4,
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/job-applications/{jobApplicationId}",
+          "operation_id": "job-applications.getById",
+          "summary": "Get a job application",
+          "deprecated": false,
+          "security": [
+            {
+              "key": []
+            },
+            {
+              "oauth": [
+                "job_applications_read"
+              ]
+            }
+          ]
+        },
+        {
+          "method": "DELETE",
+          "path": "/job-applications/{jobApplicationId}",
+          "operation_id": "job-applications.deleteById",
+          "summary": "Delete a job application",
+          "deprecated": false,
+          "security": [
+            {
+              "key": []
+            },
+            {
+              "oauth": [
+                "job_applications_manage"
+              ]
+            }
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/job-applications/{jobApplicationId}/consent-request",
+          "operation_id": "job-applications.postConsentRequest",
+          "summary": "Request consent for a job application",
+          "deprecated": false,
+          "security": [
+            {
+              "key": []
+            },
+            {
+              "oauth": [
+                "job_applications_manage"
+              ]
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/job-applications/{jobApplicationId}/consents",
+          "operation_id": "job-applications.getConsentDecision",
+          "summary": "Get consent decisions",
+          "deprecated": false,
+          "security": [
+            {
+              "key": []
+            },
+            {
+              "oauth": [
+                "job_applications_read"
+              ]
+            }
+          ]
+        }
+      ],
+      "methods": [
+        "DELETE",
+        "GET",
+        "POST"
+      ],
+      "deprecated_operation_count": 0,
+      "security_schemes": {
+        "key": {
+          "type": "apiKey",
+          "in": "header",
+          "name": "x-smarttoken"
+        },
+        "oauth": {
+          "type": "oauth2",
+          "flows": {
+            "authorizationCode": {
+              "authorizationUrl": "https://www.smartrecruiters.com/identity/oauth/allow",
+              "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+              "scopes": {
+                "job_applications_read": "Access Job Applications",
+                "job_applications_manage": "Manage Job Applications"
+              }
+            }
+          }
+        }
+      },
+      "source_bytes": 7462,
+      "local_bytes": 11859,
+      "source_sha256": "6ae11aa5c8217e084cd3460e95e1ee322bcc21c27586c88cd751ab53d8d6577c",
+      "sha256": "c729c2c290dd733e30ab63916f4a7c07b58d32d723ea814bfcfe7137d49627f2",
+      "unresolved_local_references": [],
+      "external_references": [],
+      "undefined_security_schemes": []
+    },
+    {
+      "id": "candidate_status",
+      "family": "candidate_status",
+      "slug": "candidate_status",
+      "label": "Candidate Status API",
+      "overview": "https://developers.smartrecruiters.com/reference/overview-1",
+      "overview_url": "https://developers.smartrecruiters.com/reference/overview-1",
+      "documentation_url": "https://developers.smartrecruiters.com/reference/overview-1",
+      "source_url": "https://api.smartrecruiters.com/candidate-status-api/api-docs",
+      "linked_source_url": "https://api.smartrecruiters.com/candidate-status-api/api-docs",
+      "specification_url": "https://api.smartrecruiters.com/candidate-status-api/api-docs",
+      "local_path": "contracts/candidate_status.json",
+      "local_file": "contracts/candidate_status.json",
+      "classification": "customer",
+      "audience": "customer",
+      "partner_only": false,
+      "deprecated": false,
+      "restricted": false,
+      "callback_only": false,
+      "execution_restriction": null,
+      "downloaded_at": "2026-12-03T05:33:25.155477+00:00",
+      "tls_verification": "curl default/system certificate verification; no insecure flags",
+      "provenance_type": "official_docs_linked_swagger_initializer",
+      "swagger_listed_name": "Candidate Status API",
+      "source_chain": [
+        "https://developers.smartrecruiters.com/docs/api-reference",
+        "https://developers.smartrecruiters.com/page/swagger",
+        "https://smartrecruiters.github.io/public-api-docs/",
+        "https://smartrecruiters.github.io/public-api-docs/swagger-initializer.js",
+        "https://api.smartrecruiters.com/candidate-status-api/api-docs"
+      ],
+      "errors": [],
+      "warnings": [
+        "Candidate-perspective application status, distinct from Apply API and recruiter-facing Candidate API status."
+      ],
+      "http_status": "200",
+      "resolved_source_url": "https://api.smartrecruiters.com/candidate-status-api/api-docs",
+      "response_content_type": "application/json",
+      "ssl_verify_result": "0",
+      "source_format": "json",
+      "status": "downloaded_and_parsed",
+      "absolute_local_path": "<local-source-path>",
+      "title": "Candidate status API",
+      "version": "v1",
+      "api_version": "v1",
+      "openapi_version": "3.0.1",
+      "servers": [
+        {
+          "url": "https://api.smartrecruiters.com/candidate-status-api"
+        }
+      ],
+      "path_count": 1,
+      "operation_count": 1,
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/status/{applicationUuid}",
+          "operation_id": "getStatus",
+          "summary": "Get candidate status",
+          "deprecated": false,
+          "security": [
+            {
+              "key": []
+            },
+            {
+              "oauth": [
+                "candidate_view_application_status_read"
+              ]
+            }
+          ]
+        }
+      ],
+      "methods": [
+        "GET"
+      ],
+      "deprecated_operation_count": 0,
+      "security_schemes": {
+        "key": {
+          "type": "apiKey",
+          "name": "x-smarttoken",
+          "in": "header"
+        },
+        "oauth": {
+          "type": "oauth2",
+          "flows": {
+            "clientCredentials": {
+              "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+              "scopes": {
+                "candidate_view_application_status_read": "Retrieve candidate status"
+              }
+            },
+            "authorizationCode": {
+              "authorizationUrl": "https://www.smartrecruiters.com/identity/oauth/allow",
+              "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+              "scopes": {
+                "candidate_view_application_status_read": "Retrieve candidate status"
+              }
+            }
+          }
+        }
+      },
+      "source_bytes": 2572,
+      "local_bytes": 4484,
+      "source_sha256": "a80fbe8e8757de94b51c87595982172742bc364040eb71e41296ba13bd2e2c92",
+      "sha256": "15f3225065ee91a2009c1946c810ea425f5866b5a1e467a8a770d0e2e8353926",
+      "unresolved_local_references": [],
+      "external_references": [],
+      "undefined_security_schemes": []
+    },
+    {
+      "id": "assessments",
+      "family": "assessments",
+      "slug": "assessments",
+      "label": "Assessments API",
+      "overview": "https://developers.smartrecruiters.com/reference/assessments-api",
+      "overview_url": "https://developers.smartrecruiters.com/reference/assessments-api",
+      "documentation_url": "https://developers.smartrecruiters.com/reference/assessments-api",
+      "source_url": "https://api.smartrecruiters.com/assessment-api/v202107/api-docs",
+      "linked_source_url": "https://api.smartrecruiters.com/assessment-api/v202107/api-docs",
+      "specification_url": "https://api.smartrecruiters.com/assessment-api/v202107/api-docs",
+      "local_path": "contracts/assessments.json",
+      "local_file": "contracts/assessments.json",
+      "classification": "customer",
+      "audience": "customer",
+      "partner_only": false,
+      "deprecated": false,
+      "restricted": false,
+      "callback_only": false,
+      "execution_restriction": null,
+      "downloaded_at": "2026-12-03T05:33:25.155810+00:00",
+      "tls_verification": "curl default/system certificate verification; no insecure flags",
+      "provenance_type": "official_docs_linked_swagger_initializer",
+      "swagger_listed_name": "Assessments API",
+      "source_chain": [
+        "https://developers.smartrecruiters.com/docs/api-reference",
+        "https://developers.smartrecruiters.com/page/swagger",
+        "https://smartrecruiters.github.io/public-api-docs/",
+        "https://smartrecruiters.github.io/public-api-docs/swagger-initializer.js",
+        "https://api.smartrecruiters.com/assessment-api/v202107/api-docs"
+      ],
+      "errors": [],
+      "warnings": [
+        "Customer-facing assessment order read API; distinct from Assessment Partner integration APIs."
+      ],
+      "http_status": "200",
+      "resolved_source_url": "https://api.smartrecruiters.com/assessment-api/v202107/api-docs",
+      "response_content_type": "application/json; charset=utf-8",
+      "ssl_verify_result": "0",
+      "source_format": "json",
+      "status": "downloaded_and_parsed",
+      "absolute_local_path": "<local-source-path>",
+      "title": "Assessments API",
+      "version": "1.0.0",
+      "api_version": "1.0.0",
+      "openapi_version": "3.0.3",
+      "servers": [
+        {
+          "url": "https://api.smartrecruiters.com/assessment-api/v202107"
+        }
+      ],
+      "path_count": 1,
+      "operation_count": 1,
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/assessment-orders",
+          "operation_id": "orders.getList",
+          "summary": "Retrieves all assessment orders for specified application",
+          "deprecated": false,
+          "security": [
+            {
+              "key": []
+            },
+            {
+              "oauth": [
+                "assessment_orders_read"
+              ]
+            }
+          ]
+        }
+      ],
+      "methods": [
+        "GET"
+      ],
+      "deprecated_operation_count": 0,
+      "security_schemes": {
+        "key": {
+          "type": "apiKey",
+          "in": "header",
+          "name": "x-smarttoken"
+        },
+        "oauth": {
+          "type": "oauth2",
+          "flows": {
+            "authorizationCode": {
+              "authorizationUrl": "https://www.smartrecruiters.com/identity/oauth/allow",
+              "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+              "scopes": {
+                "assessment_orders_read": "Access Assessment Orders"
+              }
+            }
+          }
+        }
+      },
+      "source_bytes": 3187,
+      "local_bytes": 5748,
+      "source_sha256": "0ff707c8fd27d9d00336c9c0d8627f79a1c6ec1d12a21ab46e603806437eb1d6",
+      "sha256": "2f99c546d187f67eb7e7f98f588bf167fabe67305dbe9ab49a5aad9bd55b6275",
+      "unresolved_local_references": [],
+      "external_references": [],
+      "undefined_security_schemes": []
+    },
+    {
+      "id": "url_shortener",
+      "family": "url_shortener",
+      "slug": "url_shortener",
+      "label": "Url Shortener API",
+      "overview": null,
+      "overview_url": null,
+      "documentation_url": null,
+      "source_url": "https://api.smartrecruiters.com/url-shortener/api-docs",
+      "linked_source_url": "https://api.smartrecruiters.com/url-shortener/api-docs",
+      "specification_url": "https://api.smartrecruiters.com/url-shortener/api-docs",
+      "local_path": "contracts/url_shortener.json",
+      "local_file": "contracts/url_shortener.json",
+      "classification": "customer",
+      "audience": "customer",
+      "partner_only": false,
+      "deprecated": false,
+      "restricted": false,
+      "callback_only": false,
+      "execution_restriction": null,
+      "downloaded_at": "2026-12-03T05:33:25.155916+00:00",
+      "tls_verification": "curl default/system certificate verification; no insecure flags",
+      "provenance_type": "official_docs_linked_swagger_initializer",
+      "swagger_listed_name": "Url Shortener API",
+      "source_chain": [
+        "https://developers.smartrecruiters.com/docs/api-reference",
+        "https://developers.smartrecruiters.com/page/swagger",
+        "https://smartrecruiters.github.io/public-api-docs/",
+        "https://smartrecruiters.github.io/public-api-docs/swagger-initializer.js",
+        "https://api.smartrecruiters.com/url-shortener/api-docs"
+      ],
+      "errors": [],
+      "warnings": [
+        "Only URLs in the smartrecruiters.com domain may be shortened. No Overview entry in current index; exact full spec URL verified from official documentation-linked Swagger initializer."
+      ],
+      "http_status": "200",
+      "resolved_source_url": "https://api.smartrecruiters.com/url-shortener/api-docs",
+      "response_content_type": "application/json",
+      "ssl_verify_result": "0",
+      "source_format": "json",
+      "status": "downloaded_and_parsed",
+      "absolute_local_path": "<local-source-path>",
+      "title": "Url shortener API",
+      "version": "v1",
+      "api_version": "v1",
+      "openapi_version": "3.0.1",
+      "servers": [
+        {
+          "url": "https://api.smartrecruiters.com/url-shortener"
+        }
+      ],
+      "path_count": 1,
+      "operation_count": 1,
+      "operations": [
+        {
+          "method": "POST",
+          "path": "/shorten",
+          "operation_id": "publicShorten",
+          "summary": "Shorten URL",
+          "deprecated": false,
+          "security": [
+            {
+              "oauth": [
+                "url_shortener_write"
+              ]
+            },
+            {
+              "key": []
+            }
+          ]
+        }
+      ],
+      "methods": [
+        "POST"
+      ],
+      "deprecated_operation_count": 0,
+      "security_schemes": {
+        "oauth": {
+          "type": "oauth2",
+          "flows": {
+            "clientCredentials": {
+              "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+              "scopes": {
+                "url_shortener_write": "Create shortened urls"
+              }
+            },
+            "authorizationCode": {
+              "authorizationUrl": "https://www.smartrecruiters.com/identity/oauth/allow",
+              "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+              "scopes": {
+                "url_shortener_write": "Create shortened urls"
+              }
+            }
+          }
+        },
+        "key": {
+          "type": "apiKey",
+          "name": "x-smarttoken",
+          "in": "header"
+        }
+      },
+      "source_bytes": 2208,
+      "local_bytes": 3838,
+      "source_sha256": "0d66c4496b5eae78a958ee2f01075089a9549e2aeb094d868f0568149711be7f",
+      "sha256": "bc5eb59052a53905a60d63e473de304725451a2f29b7322db7d6a51bcbd0001d",
+      "unresolved_local_references": [],
+      "external_references": [],
+      "undefined_security_schemes": []
+    },
+    {
+      "id": "feed",
+      "family": "feed",
+      "slug": "feed",
+      "label": "Feed API",
+      "overview": "https://developers.smartrecruiters.com/reference/feed-api",
+      "overview_url": "https://developers.smartrecruiters.com/reference/feed-api",
+      "documentation_url": "https://developers.smartrecruiters.com/reference/feed-api",
+      "source_url": "https://api.smartrecruiters.com/feed/api-docs",
+      "linked_source_url": "https://api.smartrecruiters.com/feed/api-docs",
+      "specification_url": "https://api.smartrecruiters.com/feed/api-docs",
+      "local_path": "contracts/feed.json",
+      "local_file": "contracts/feed.json",
+      "classification": "job_board_partner",
+      "audience": "job_board_partner",
+      "partner_only": true,
+      "deprecated": false,
+      "restricted": true,
+      "callback_only": false,
+      "execution_restriction": "partner_credentials_required",
+      "downloaded_at": "2026-12-03T05:33:25.156001+00:00",
+      "tls_verification": "curl default/system certificate verification; no insecure flags",
+      "provenance_type": "official_docs_linked_swagger_initializer",
+      "swagger_listed_name": "Feed API",
+      "source_chain": [
+        "https://developers.smartrecruiters.com/docs/api-reference",
+        "https://developers.smartrecruiters.com/page/swagger",
+        "https://smartrecruiters.github.io/public-api-docs/",
+        "https://smartrecruiters.github.io/public-api-docs/swagger-initializer.js",
+        "https://api.smartrecruiters.com/feed/api-docs"
+      ],
+      "errors": [],
+      "warnings": [
+        "Partner/job-board publication lifecycle feed. Requires partner API token, distinct from customer API key despite shared X-SmartToken header. Separate from public Posting API."
+      ],
+      "http_status": "200",
+      "resolved_source_url": "https://api.smartrecruiters.com/feed/api-docs",
+      "response_content_type": "application/json",
+      "ssl_verify_result": "0",
+      "source_format": "json",
+      "status": "downloaded_and_parsed",
+      "absolute_local_path": "<local-source-path>",
+      "title": "Feed",
+      "version": "21.14.0-auto-created-update-deps-106-3017886fa.1",
+      "api_version": "21.14.0-auto-created-update-deps-106-3017886fa.1",
+      "openapi_version": "3.0.1",
+      "servers": [
+        {
+          "url": "https://api.smartrecruiters.com/feed"
+        }
+      ],
+      "path_count": 2,
+      "operation_count": 3,
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/publications/{postingId}",
+          "operation_id": "findPostingUsingJson",
+          "summary": "Get posting by id",
+          "deprecated": false,
+          "security": [
+            {
+              "key": []
+            }
+          ]
+        },
+        {
+          "method": "PUT",
+          "path": "/publications/{postingId}",
+          "operation_id": "updatePostingUsingJson",
+          "summary": "Update posting information",
+          "deprecated": false,
+          "security": [
+            {
+              "key": []
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/publications",
+          "operation_id": "postingsJSONStream",
+          "summary": "Get a list of postings",
+          "deprecated": false,
+          "security": [
+            {
+              "key": []
+            }
+          ]
+        }
+      ],
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "deprecated_operation_count": 0,
+      "security_schemes": {
+        "key": {
+          "type": "apiKey",
+          "name": "X-SmartToken",
+          "in": "header"
+        }
+      },
+      "source_bytes": 10124,
+      "local_bytes": 16891,
+      "source_sha256": "9e4b1c4398e98b1ee95bfdee127efbdc5aa20f1a25e822d402c7ee861cc2d4ca",
+      "sha256": "04b6720800389ee0ec323079d56247edf66075b19b9df78bac9a6fe82ced0622",
+      "unresolved_local_references": [],
+      "external_references": [],
+      "undefined_security_schemes": [],
+      "documentation_web_source_refs": [
+        "turn726289990view2"
+      ]
+    },
+    {
+      "id": "assessment_partner",
+      "family": "assessment_partner",
+      "slug": "assessment_partner",
+      "label": "Assessment Partner API",
+      "overview": "https://developers.smartrecruiters.com/reference/assessment-partner-overview",
+      "overview_url": "https://developers.smartrecruiters.com/reference/assessment-partner-overview",
+      "documentation_url": "https://developers.smartrecruiters.com/reference/assessment-partner-overview",
+      "source_url": "https://api.smartrecruiters.com/assessment-api/v202107/partner-api-spec",
+      "linked_source_url": "https://api.smartrecruiters.com/assessment-api/v202107/partner-api-spec",
+      "specification_url": "https://api.smartrecruiters.com/assessment-api/v202107/partner-api-spec",
+      "local_path": "contracts/assessment_partner.json",
+      "local_file": "contracts/assessment_partner.json",
+      "classification": "assessment_partner",
+      "audience": "assessment_partner",
+      "partner_only": true,
+      "deprecated": false,
+      "restricted": true,
+      "callback_only": false,
+      "execution_restriction": "partner_credentials_required",
+      "downloaded_at": "2026-12-03T05:33:25.256470+00:00",
+      "tls_verification": "curl default/system certificate verification; no insecure flags",
+      "provenance_type": "official_docs_linked_swagger_initializer",
+      "swagger_listed_name": "Assessment Partner API",
+      "source_chain": [
+        "https://developers.smartrecruiters.com/docs/api-reference",
+        "https://developers.smartrecruiters.com/page/swagger",
+        "https://smartrecruiters.github.io/public-api-docs/",
+        "https://smartrecruiters.github.io/public-api-docs/swagger-initializer.js",
+        "https://api.smartrecruiters.com/assessment-api/v202107/partner-api-spec"
+      ],
+      "errors": [],
+      "warnings": [
+        "Partner integration endpoints hosted by SmartRecruiters; partner onboarding and master/customer OAuth client credentials apply.",
+        "Official v202107 source URL currently declares server [{'url': 'https://api.smartrecruiters.com/assessment-api/v202010'}]; source retained unchanged."
+      ],
+      "http_status": "200",
+      "resolved_source_url": "https://api.smartrecruiters.com/assessment-api/v202107/partner-api-spec",
+      "response_content_type": "text/yaml; charset=UTF-8",
+      "ssl_verify_result": "0",
+      "source_format": "yaml",
+      "status": "downloaded_and_parsed",
+      "absolute_local_path": "<local-source-path>",
+      "title": "Assessment Partner API",
+      "version": "1.0",
+      "api_version": "1.0",
+      "openapi_version": "3.0.1",
+      "servers": [
+        {
+          "url": "https://api.smartrecruiters.com/assessment-api/v202010"
+        }
+      ],
+      "path_count": 4,
+      "operation_count": 5,
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/partner/configuration",
+          "operation_id": "getPartnerConfig",
+          "summary": "get partner configuration",
+          "deprecated": false,
+          "security": [
+            {
+              "oauth2_master": [
+                "partner_configuration_manage"
+              ]
+            }
+          ]
+        },
+        {
+          "method": "PUT",
+          "path": "/partner/configuration",
+          "operation_id": "savePartnerConfig",
+          "summary": "saves configuration for partner",
+          "deprecated": false,
+          "security": [
+            {
+              "oauth2_master": [
+                "partner_configuration_manage"
+              ]
+            }
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/integration/company/{companyId}",
+          "operation_id": "setUpIntegration",
+          "summary": "enable the company integration",
+          "deprecated": false,
+          "security": [
+            {
+              "oauth2_master": [
+                "partner_configuration_manage"
+              ]
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "path": "/orders/{orderId}/results",
+          "operation_id": "packageResultUpdate",
+          "summary": "updates package result",
+          "deprecated": false,
+          "security": [
+            {
+              "oauth2": [
+                "assessment_result_manage"
+              ]
+            }
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/orders/{orderId}/results/attachment",
+          "operation_id": "addAttachmentToOrder",
+          "summary": "add attachment to order",
+          "deprecated": false,
+          "security": []
+        }
+      ],
+      "methods": [
+        "GET",
+        "PATCH",
+        "POST",
+        "PUT"
+      ],
+      "deprecated_operation_count": 0,
+      "security_schemes": {
+        "oauth2_master": {
+          "type": "oauth2",
+          "flows": {
+            "clientCredentials": {
+              "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+              "scopes": {
+                "partner_configuration_manage": "Allows modification of global configuration and creation of customer level integrations"
+              }
+            }
+          }
+        },
+        "oauth2": {
+          "type": "oauth2",
+          "flows": {
+            "clientCredentials": {
+              "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+              "scopes": {
+                "jobs_read": "Allows reading job details",
+                "candidates_read": "Allows reading candidate details",
+                "assessment_result_manage": "Allows managing assessment result"
+              }
+            }
+          }
+        }
+      },
+      "source_bytes": 17989,
+      "local_bytes": 24484,
+      "source_sha256": "26d2edaaa362a2e98be626081e353b94cc8d8633edb5f1e660f7bf235c2d9eb7",
+      "sha256": "05f725bb4f5123a3936dfb85e48c5b62bc397415c3cafca54810b00493b157e4",
+      "unresolved_local_references": [],
+      "external_references": [],
+      "undefined_security_schemes": [],
+      "documentation_web_source_refs": [
+        "turn726289990view1"
+      ]
+    },
+    {
+      "id": "assessment_partner_application",
+      "family": "assessment_partner_application",
+      "slug": "assessment_partner_application",
+      "label": "Assessment Partner Application",
+      "overview": "https://developers.smartrecruiters.com/reference/assessment-partner-app-overview",
+      "overview_url": "https://developers.smartrecruiters.com/reference/assessment-partner-app-overview",
+      "documentation_url": "https://developers.smartrecruiters.com/reference/assessment-partner-app-overview",
+      "source_url": "https://api.smartrecruiters.com/assessment-api/v202107/partner-app-spec",
+      "linked_source_url": "https://api.smartrecruiters.com/assessment-api/v202107/partner-app-spec",
+      "specification_url": "https://api.smartrecruiters.com/assessment-api/v202107/partner-app-spec",
+      "local_path": "contracts/assessment_partner_application.json",
+      "local_file": "contracts/assessment_partner_application.json",
+      "classification": "partner_hosted_callback_contract",
+      "audience": "partner_hosted_callback_contract",
+      "partner_only": true,
+      "deprecated": false,
+      "restricted": true,
+      "callback_only": true,
+      "execution_restriction": "partner_hosted_contract",
+      "downloaded_at": "2026-12-03T05:33:34.437306+00:00",
+      "tls_verification": "curl default/system certificate verification; no insecure flags",
+      "provenance_type": "official_docs_linked_swagger_initializer",
+      "swagger_listed_name": "Assessment Partner Application",
+      "source_chain": [
+        "https://developers.smartrecruiters.com/docs/api-reference",
+        "https://developers.smartrecruiters.com/page/swagger",
+        "https://smartrecruiters.github.io/public-api-docs/",
+        "https://smartrecruiters.github.io/public-api-docs/swagger-initializer.js",
+        "https://api.smartrecruiters.com/assessment-api/v202107/partner-app-spec"
+      ],
+      "errors": [],
+      "warnings": [
+        "Partner-implemented endpoints called by SmartRecruiters, not SmartRecruiters-hosted customer APIs. Official server/token placeholders must not be treated as live tenant targets.",
+        "Official order operations request orders_modify while declared OAuth scope is orders_manage; retained unchanged."
+      ],
+      "http_status": "200",
+      "resolved_source_url": "https://api.smartrecruiters.com/assessment-api/v202107/partner-app-spec",
+      "response_content_type": "text/yaml; charset=UTF-8",
+      "ssl_verify_result": "0",
+      "source_format": "yaml",
+      "status": "downloaded_and_parsed",
+      "absolute_local_path": "<local-source-path>",
+      "title": "Assessment Partner Application",
+      "version": "1.0",
+      "api_version": "1.0",
+      "openapi_version": "3.0.1",
+      "servers": [
+        {
+          "url": "https://your.domain.com"
+        }
+      ],
+      "path_count": 7,
+      "operation_count": 7,
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/integration",
+          "operation_id": "askForConsent",
+          "summary": "Shows consent form on partner side",
+          "deprecated": false,
+          "security": []
+        },
+        {
+          "method": "DELETE",
+          "path": "/integrations/companies/{companyId}",
+          "operation_id": "deleteIntegration",
+          "summary": "Removes integration on partner side",
+          "deprecated": false,
+          "security": []
+        },
+        {
+          "method": "GET",
+          "path": "/packages",
+          "operation_id": "listPackages",
+          "summary": "Retrieves a list of packages",
+          "deprecated": false,
+          "security": [
+            {
+              "oauth2": [
+                "packages_view"
+              ]
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/packages/{assessmentPackageId}",
+          "operation_id": "getPackageById",
+          "summary": "Retrieves a package by id",
+          "deprecated": false,
+          "security": [
+            {
+              "oauth2": [
+                "packages_view"
+              ]
+            }
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/packages/orders",
+          "operation_id": "ordersAssessmentPackage",
+          "summary": "Orders assessment package for candidate",
+          "deprecated": false,
+          "security": [
+            {
+              "oauth2": [
+                "orders_modify"
+              ]
+            }
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/packages/inline/orders",
+          "operation_id": "ordersInlineAssessmentPackage",
+          "summary": "Orders inline assessment package for candidate",
+          "deprecated": false,
+          "security": [
+            {
+              "oauth2": [
+                "orders_modify"
+              ]
+            }
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/oauth/token",
+          "operation_id": "getToken",
+          "summary": "Exchange credentials for an access token",
+          "deprecated": false,
+          "security": []
+        }
+      ],
+      "methods": [
+        "DELETE",
+        "GET",
+        "POST"
+      ],
+      "deprecated_operation_count": 0,
+      "security_schemes": {
+        "oauth2": {
+          "type": "oauth2",
+          "flows": {
+            "clientCredentials": {
+              "tokenUrl": "https://www.partner.com/identity/oauth/token",
+              "scopes": {
+                "packages_view": "Allows reading list of assessment packages",
+                "orders_manage": "Allows creating orders"
+              }
+            }
+          }
+        }
+      },
+      "source_bytes": 14529,
+      "local_bytes": 21140,
+      "source_sha256": "91ae60e89d3f7d240047265ad0eaa67e07dcfaa4ac7b5277724b76f740815933",
+      "sha256": "11edc200afe6611624a03cf91c8f03488139baaf9f1747ee717636017653ef6b",
+      "unresolved_local_references": [],
+      "external_references": [],
+      "undefined_security_schemes": [],
+      "documentation_web_source_refs": [
+        "turn726289990view0"
+      ]
+    },
+    {
+      "id": "apps_integrations",
+      "family": "apps_integrations",
+      "slug": "apps_integrations",
+      "label": "Apps Integrations API",
+      "overview": "https://developers.smartrecruiters.com/reference/apps-integrations-api",
+      "overview_url": "https://developers.smartrecruiters.com/reference/apps-integrations-api",
+      "documentation_url": "https://developers.smartrecruiters.com/reference/apps-integrations-api",
+      "source_url": "https://api.smartrecruiters.com/apps-integrations/api-docs",
+      "linked_source_url": "https://api.smartrecruiters.com/apps-integrations/api-docs",
+      "specification_url": "https://api.smartrecruiters.com/apps-integrations/api-docs",
+      "local_path": "contracts/apps_integrations.json",
+      "local_file": "contracts/apps_integrations.json",
+      "classification": "partner",
+      "audience": "partner",
+      "partner_only": true,
+      "deprecated": false,
+      "restricted": true,
+      "callback_only": false,
+      "execution_restriction": "partner_credentials_required",
+      "downloaded_at": "2026-12-03T05:33:34.477620+00:00",
+      "tls_verification": "curl default/system certificate verification; no insecure flags",
+      "provenance_type": "official_docs_linked_swagger_initializer",
+      "swagger_listed_name": "Apps Integrations API",
+      "source_chain": [
+        "https://developers.smartrecruiters.com/docs/api-reference",
+        "https://developers.smartrecruiters.com/page/swagger",
+        "https://smartrecruiters.github.io/public-api-docs/",
+        "https://smartrecruiters.github.io/public-api-docs/swagger-initializer.js",
+        "https://api.smartrecruiters.com/apps-integrations/api-docs"
+      ],
+      "errors": [],
+      "warnings": [
+        "Partner-only management of integrations with customers using master client credentials.",
+        "Official operation security references undefined schemes: x-oauth-client-id, x-oauth-scopes. Retained unchanged."
+      ],
+      "http_status": "200",
+      "resolved_source_url": "https://api.smartrecruiters.com/apps-integrations/api-docs",
+      "response_content_type": "application/json",
+      "ssl_verify_result": "0",
+      "source_format": "json",
+      "status": "downloaded_and_parsed",
+      "absolute_local_path": "<local-source-path>",
+      "title": "Apps Integrations API",
+      "version": "1.0",
+      "api_version": "1.0",
+      "openapi_version": "3.0.1",
+      "servers": [
+        {
+          "url": "https://api.smartrecruiters.com/apps-integrations"
+        }
+      ],
+      "path_count": 1,
+      "operation_count": 1,
+      "operations": [
+        {
+          "method": "POST",
+          "path": "/partner-api/integrations",
+          "operation_id": "enableIntegration",
+          "summary": "Enables integration",
+          "deprecated": false,
+          "security": [
+            {
+              "x-oauth-client-id": []
+            },
+            {
+              "x-oauth-scopes": [
+                "partner_integrations_manage"
+              ]
+            },
+            {
+              "oauth2_master": [
+                "partner_integrations_manage"
+              ]
+            }
+          ]
+        }
+      ],
+      "methods": [
+        "POST"
+      ],
+      "deprecated_operation_count": 0,
+      "security_schemes": {
+        "oauth2_master": {
+          "type": "oauth2",
+          "flows": {
+            "clientCredentials": {
+              "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+              "scopes": {
+                "partner_integrations_manage": "Allows creation of customer level integrations"
+              }
+            }
+          }
+        }
+      },
+      "source_bytes": 2422,
+      "local_bytes": 4385,
+      "source_sha256": "4160994d158fc8539ed608a317a28524bf7517140160392dbdd0e118c9593586",
+      "sha256": "4b407b7e55305647f13cd979d6117ccda6723fa270aa3578e53ae9eb152487b2",
+      "unresolved_local_references": [],
+      "external_references": [],
+      "undefined_security_schemes": [
+        "x-oauth-client-id",
+        "x-oauth-scopes"
+      ],
+      "documentation_web_source_refs": [
+        "turn323305366view1",
+        "turn136194681view1"
+      ]
+    },
+    {
+      "id": "partners_public_deprecated",
+      "family": "partners_public_deprecated",
+      "slug": "partners_public_deprecated",
+      "label": "Partners Public API (deprecated)",
+      "overview": "https://developers.smartrecruiters.com/reference/partners-public-api",
+      "overview_url": "https://developers.smartrecruiters.com/reference/partners-public-api",
+      "documentation_url": "https://developers.smartrecruiters.com/reference/partners-public-api",
+      "source_url": "https://api.smartrecruiters.com/v1/api-docs",
+      "linked_source_url": "https://api.smartrecruiters.com/v1/api-docs",
+      "specification_url": "https://api.smartrecruiters.com/v1/api-docs",
+      "local_path": "contracts/partners_public_deprecated.json",
+      "local_file": "contracts/partners_public_deprecated.json",
+      "classification": "partner_deprecated",
+      "audience": "partner_deprecated",
+      "partner_only": true,
+      "deprecated": true,
+      "restricted": true,
+      "callback_only": false,
+      "execution_restriction": "partner_credentials_required",
+      "downloaded_at": "2026-12-03T05:33:34.478028+00:00",
+      "tls_verification": "curl default/system certificate verification; no insecure flags",
+      "provenance_type": "official_docs_linked_swagger_initializer",
+      "swagger_listed_name": "Partners Public API (deprecated)",
+      "source_chain": [
+        "https://developers.smartrecruiters.com/docs/api-reference",
+        "https://developers.smartrecruiters.com/page/swagger",
+        "https://smartrecruiters.github.io/public-api-docs/",
+        "https://smartrecruiters.github.io/public-api-docs/swagger-initializer.js",
+        "https://api.smartrecruiters.com/v1/api-docs"
+      ],
+      "errors": [],
+      "warnings": [
+        "Legacy Marketplace partner configs/offers; official title and operations marked deprecated. /v1/api-docs is not the public Posting contract."
+      ],
+      "http_status": "200",
+      "resolved_source_url": "https://api.smartrecruiters.com/v1/api-docs",
+      "response_content_type": "application/json",
+      "ssl_verify_result": "0",
+      "source_format": "json",
+      "status": "downloaded_and_parsed",
+      "absolute_local_path": "<local-source-path>",
+      "title": "partners-public-api (deprecated)",
+      "version": "10.12.0-auto-created-update-deps-103-3af9bdc7e.1",
+      "api_version": "10.12.0-auto-created-update-deps-103-3af9bdc7e.1",
+      "openapi_version": "3.0.1",
+      "servers": [
+        {
+          "url": "https://api.smartrecruiters.com/v1"
+        }
+      ],
+      "path_count": 3,
+      "operation_count": 5,
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/configs",
+          "operation_id": "getConfigs",
+          "summary": "Fetch list of vendor configs",
+          "deprecated": true,
+          "security": [
+            {
+              "key": []
+            }
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/configs",
+          "operation_id": "addConfig",
+          "summary": "Add new config",
+          "deprecated": true,
+          "security": [
+            {
+              "key": []
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/configs/{configId}",
+          "operation_id": "getConfig",
+          "summary": "Get config for vendor",
+          "deprecated": true,
+          "security": [
+            {
+              "key": []
+            }
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/configs/{configId}",
+          "operation_id": "updateConfig",
+          "summary": "Update config",
+          "deprecated": true,
+          "security": [
+            {
+              "key": []
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/offers",
+          "operation_id": "searchOffers",
+          "summary": "Search offers by criteria",
+          "deprecated": true,
+          "security": [
+            {
+              "key": []
+            }
+          ]
+        }
+      ],
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "deprecated_operation_count": 5,
+      "security_schemes": {
+        "key": {
+          "type": "apiKey",
+          "name": "X-SmartToken",
+          "in": "header"
+        }
+      },
+      "source_bytes": 8297,
+      "local_bytes": 15075,
+      "source_sha256": "c5cff4a33af7f1fdbec929f3576d989288cae03d5f99f471e33e9a1b325840d5",
+      "sha256": "6302bbccf8f8dc0489c8771fae91358ec4437f82b199ed65b5dbcec53b891842",
+      "unresolved_local_references": [],
+      "external_references": [],
+      "undefined_security_schemes": []
+    },
+    {
+      "id": "users_deprecated",
+      "family": "users_deprecated",
+      "slug": "users_deprecated",
+      "label": "Users API (deprecated)",
+      "overview": "https://developers.smartrecruiters.com/reference/users-api-deprecated",
+      "overview_url": "https://developers.smartrecruiters.com/reference/users-api-deprecated",
+      "documentation_url": "https://developers.smartrecruiters.com/reference/users-api-deprecated",
+      "source_url": "https://api.smartrecruiters.com/users/api-docs",
+      "linked_source_url": "https://api.smartrecruiters.com/users/api-docs",
+      "specification_url": "https://api.smartrecruiters.com/users/api-docs",
+      "local_path": "contracts/users_deprecated.json",
+      "local_file": "contracts/users_deprecated.json",
+      "classification": "customer_deprecated",
+      "audience": "customer_deprecated",
+      "partner_only": false,
+      "deprecated": true,
+      "restricted": true,
+      "callback_only": false,
+      "execution_restriction": "deprecated_inventory",
+      "downloaded_at": "2026-12-03T05:33:34.478087+00:00",
+      "tls_verification": "curl default/system certificate verification; no insecure flags",
+      "provenance_type": "official_docs_linked_swagger_initializer",
+      "swagger_listed_name": "Users API (deprecated)",
+      "source_chain": [
+        "https://developers.smartrecruiters.com/docs/api-reference",
+        "https://developers.smartrecruiters.com/page/swagger",
+        "https://smartrecruiters.github.io/public-api-docs/",
+        "https://smartrecruiters.github.io/public-api-docs/swagger-initializer.js",
+        "https://api.smartrecruiters.com/users/api-docs"
+      ],
+      "errors": [],
+      "warnings": [
+        "Legacy Users API; official title and operations marked deprecated. Separate from current /user-api/v201804 contract."
+      ],
+      "http_status": "200",
+      "resolved_source_url": "https://api.smartrecruiters.com/users/api-docs",
+      "response_content_type": "application/json; charset=utf-8",
+      "ssl_verify_result": "0",
+      "source_format": "json",
+      "status": "downloaded_and_parsed",
+      "absolute_local_path": "<local-source-path>",
+      "title": "Users API (Deprecated)",
+      "version": "1",
+      "api_version": "1",
+      "openapi_version": "3.0.2",
+      "servers": [
+        {
+          "url": "https://api.smartrecruiters.com"
+        }
+      ],
+      "path_count": 6,
+      "operation_count": 10,
+      "operations": [
+        {
+          "method": "GET",
+          "path": "/users",
+          "operation_id": "users.all",
+          "summary": "List users of your company",
+          "deprecated": true,
+          "security": [
+            {
+              "key": []
+            },
+            {
+              "oauth": [
+                "users_read"
+              ]
+            }
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/users",
+          "operation_id": "users.create",
+          "summary": "Create a new user",
+          "deprecated": true,
+          "security": [
+            {
+              "key": []
+            },
+            {
+              "oauth": [
+                "users_manage"
+              ]
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/users/me",
+          "operation_id": "users.me",
+          "summary": "Get details of my user",
+          "deprecated": true,
+          "security": [
+            {
+              "key": []
+            },
+            {
+              "oauth": [
+                "users_read"
+              ]
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/users/{id}",
+          "operation_id": "users.get",
+          "summary": "Get details of a user with given id",
+          "deprecated": true,
+          "security": [
+            {
+              "key": []
+            },
+            {
+              "oauth": [
+                "users_read"
+              ]
+            }
+          ]
+        },
+        {
+          "method": "DELETE",
+          "path": "/users/{id}",
+          "operation_id": "users.activation.delete",
+          "summary": "Deactivate a user",
+          "deprecated": true,
+          "security": [
+            {
+              "key": []
+            },
+            {
+              "oauth": [
+                "users_manage"
+              ]
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "path": "/users/{id}",
+          "operation_id": "users.update",
+          "summary": "Update a user",
+          "deprecated": true,
+          "security": [
+            {
+              "key": []
+            },
+            {
+              "oauth": [
+                "users_manage"
+              ]
+            }
+          ]
+        },
+        {
+          "method": "POST",
+          "path": "/users/{id}/activation-email",
+          "operation_id": "users.activation.email.send",
+          "summary": "Send an activation email to a user",
+          "deprecated": true,
+          "security": [
+            {
+              "key": []
+            },
+            {
+              "oauth": [
+                "users_manage"
+              ]
+            }
+          ]
+        },
+        {
+          "method": "PUT",
+          "path": "/users/{id}/activation",
+          "operation_id": "users.activation.activate",
+          "summary": "Activate a user",
+          "deprecated": true,
+          "security": [
+            {
+              "key": []
+            },
+            {
+              "oauth": [
+                "users_manage"
+              ]
+            }
+          ]
+        },
+        {
+          "method": "DELETE",
+          "path": "/users/{id}/activation",
+          "operation_id": "users.activation.deactivate",
+          "summary": "Deactivate a user",
+          "deprecated": true,
+          "security": [
+            {
+              "key": []
+            },
+            {
+              "oauth": [
+                "users_manage"
+              ]
+            }
+          ]
+        },
+        {
+          "method": "PUT",
+          "path": "/users/{id}/avatar",
+          "operation_id": "users.avatar.update",
+          "summary": "Update user avatar",
+          "deprecated": true,
+          "security": [
+            {
+              "key": []
+            },
+            {
+              "oauth": [
+                "users_manage"
+              ]
+            }
+          ]
+        }
+      ],
+      "methods": [
+        "DELETE",
+        "GET",
+        "PATCH",
+        "POST",
+        "PUT"
+      ],
+      "deprecated_operation_count": 10,
+      "security_schemes": {
+        "key": {
+          "type": "apiKey",
+          "in": "header",
+          "name": "x-smarttoken"
+        },
+        "oauth": {
+          "type": "oauth2",
+          "flows": {
+            "authorizationCode": {
+              "authorizationUrl": "https://www.smartrecruiters.com/identity/oauth/allow",
+              "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+              "scopes": {
+                "candidates_read": "Access Candidates",
+                "candidates_create": "Create Candidates",
+                "candidates_offers_read": "Access Offer Terms",
+                "candidates_manage": "Manage Candidate Status and Properties",
+                "configuration_read": "Access Company Settings",
+                "configuration_manage": "Manage Company Settings",
+                "jobs_read": "Access Jobs",
+                "jobs_manage": "Manage jobs",
+                "jobs_publications_manage": "Publish Jobs",
+                "users_read": "Access Users",
+                "users_manage": "Manage Users",
+                "messages_write": "Message Users",
+                "messages_manage": "Manage Messages",
+                "candidate_status_read": "Access Candidate's status",
+                "company_read": "Access Company Information"
+              }
+            }
+          }
+        }
+      },
+      "source_bytes": 16726,
+      "local_bytes": 31355,
+      "source_sha256": "ce7ffb4e9310c9085ee3f7f2bef2d271c4a9fa0231d4ed0119ef54fb52e1ed22",
+      "sha256": "566f6da7924f72ec40bdd985f12e0bba25485e982107ee4d06abdc6764ed80c0",
+      "unresolved_local_references": [],
+      "external_references": [],
+      "undefined_security_schemes": []
+    }
+  ],
+  "totals": {
+    "contract_count": 14,
+    "downloaded_contract_count": 14,
+    "path_count": 47,
+    "operation_count": 60,
+    "errors": 0,
+    "unresolved_local_reference_count": 0
+  },
+  "classification_source_refs": {
+    "partner_api_key": [
+      "turn726289990view3"
+    ],
+    "partner_token_documentation": "https://developers.smartrecruiters.com/docs/partner-api-key"
+  },
+  "updated_at": "2026-12-03T05:34:29.771164+00:00"
+}

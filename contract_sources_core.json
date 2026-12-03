@@ -1,0 +1,617 @@
+{
+  "manifest_version": "1.0",
+  "verified_at": "2026-12-03T05:32:35.046941+00:00",
+  "scope": "Customer core: Jobs, Candidates, Configuration, Users, Approvals, Offers, Audit, Reviews",
+  "official_index_url": "https://developers.smartrecruiters.com/llms.txt",
+  "verification": "Specification URLs reverified by clicking OpenAPI Specification on each official Overview page; all counts derive only from complete JSON parsed locally.",
+  "counting_rules": {
+    "operations": "HTTP method members in paths, including deprecated operations.",
+    "paths": "Keys in paths.",
+    "schemas": "Top-level components.schemas entries or definitions."
+  },
+  "totals": {
+    "contracts": 8,
+    "downloaded_and_parsed": 8,
+    "operations": 168,
+    "paths": 109,
+    "schemas": 255,
+    "bytes": 333400
+  },
+  "sources": [
+    {
+      "id": "jobs",
+      "audience": "customer",
+      "documentation_url": "https://developers.smartrecruiters.com/reference/job-api",
+      "specification_url": "https://api.smartrecruiters.com/jobs/api-docs",
+      "official_link_label": "OpenAPI Specification",
+      "source_refs": [
+        "turn474531107view0",
+        "turn426959987view4"
+      ],
+      "status": "downloaded_and_parsed",
+      "http_status": 200,
+      "resolved_url": "https://api.smartrecruiters.com/jobs/api-docs",
+      "retrieval_method": "curl with system TLS verification; no credentials; exact public response bytes saved unchanged",
+      "local_file": "contracts/jobs.openapi.json",
+      "content_type": "text/yaml; charset=utf-8",
+      "format": "json",
+      "byte_size": 63093,
+      "sha256": "8d6e664d94d9055662e66847866b4c1620c2bf16ba04f804c56ecf0dbc7230d2",
+      "openapi_version": "3.0.2",
+      "swagger_version": null,
+      "api_version": "1.1.0",
+      "title": "Jobs API",
+      "servers": [
+        {
+          "url": "https://api.smartrecruiters.com"
+        }
+      ],
+      "base_path": null,
+      "path_count": 16,
+      "operation_count": 32,
+      "deprecated_operation_count": 0,
+      "schema_count": 62,
+      "security_schemes": {
+        "key": {
+          "type": "apiKey",
+          "in": "header",
+          "name": "x-smarttoken"
+        },
+        "oauth": {
+          "type": "oauth2",
+          "flows": {
+            "authorizationCode": {
+              "authorizationUrl": "https://www.smartrecruiters.com/identity/oauth/allow",
+              "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+              "scopes": {
+                "jobs_read": "Access Jobs",
+                "jobs_manage": "Manage jobs",
+                "jobs_publications_manage": "Publish Jobs"
+              }
+            }
+          }
+        }
+      },
+      "oauth_scopes": [
+        "jobs_manage",
+        "jobs_publications_manage",
+        "jobs_read"
+      ],
+      "schema_feature_occurrences": {
+        "allOf": 6,
+        "anyOf": 1,
+        "oneOf": 4,
+        "nullable": 4
+      },
+      "external_refs": [],
+      "unresolved_internal_refs": [],
+      "success_responses_without_content_schema": [],
+      "limitations": [
+        "Official response Content-Type is text/yaml, but the unchanged response body is valid JSON."
+      ]
+    },
+    {
+      "id": "candidates",
+      "audience": "customer",
+      "documentation_url": "https://developers.smartrecruiters.com/reference/candidate-api",
+      "specification_url": "https://api.smartrecruiters.com/candidates/api-docs",
+      "official_link_label": "OpenAPI Specification",
+      "source_refs": [
+        "turn474531107view1",
+        "turn426959987view5"
+      ],
+      "status": "downloaded_and_parsed",
+      "http_status": 200,
+      "resolved_url": "https://api.smartrecruiters.com/candidates/api-docs",
+      "retrieval_method": "curl with system TLS verification; no credentials; exact public response bytes saved unchanged",
+      "local_file": "contracts/candidates.openapi.json",
+      "content_type": "application/json; charset=utf-8",
+      "format": "json",
+      "byte_size": 87129,
+      "sha256": "8fde9b33d46d579a6404915ca0a31cd71680a25a0a8263717cdbd0985f54c12b",
+      "openapi_version": "3.0.1",
+      "swagger_version": null,
+      "api_version": "1",
+      "title": "Candidates API",
+      "servers": [
+        {
+          "url": "https://api.smartrecruiters.com"
+        }
+      ],
+      "base_path": null,
+      "path_count": 27,
+      "operation_count": 40,
+      "deprecated_operation_count": 9,
+      "schema_count": 51,
+      "security_schemes": {
+        "key": {
+          "type": "apiKey",
+          "in": "header",
+          "name": "x-smarttoken"
+        },
+        "oauth": {
+          "type": "oauth2",
+          "flows": {
+            "authorizationCode": {
+              "authorizationUrl": "https://www.smartrecruiters.com/identity/oauth/allow",
+              "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+              "scopes": {
+                "candidates_read": "Access Candidates",
+                "candidates_create": "Create Candidates",
+                "candidates_offers_read": "Access Offer Terms",
+                "candidates_manage": "Manage Candidate Status and Properties",
+                "candidate_status_read": "Access Candidate's status",
+                "candidates_parse_resume": "Access Resume Parsing"
+              }
+            }
+          }
+        }
+      },
+      "oauth_scopes": [
+        "candidate_status_read",
+        "candidates_create",
+        "candidates_manage",
+        "candidates_offers_read",
+        "candidates_parse_resume",
+        "candidates_read"
+      ],
+      "schema_feature_occurrences": {
+        "allOf": 3,
+        "oneOf": 4,
+        "additionalProperties": 1
+      },
+      "external_refs": [],
+      "unresolved_internal_refs": [],
+      "success_responses_without_content_schema": [
+        {
+          "method": "GET",
+          "path": "/candidates/{id}/attachments/{attachmentId}",
+          "status": "200",
+          "description": "Attachment content"
+        },
+        {
+          "method": "GET",
+          "path": "/candidates/attachments/{attachmentId}",
+          "status": "200",
+          "description": "Candidate's Attachment"
+        }
+      ],
+      "limitations": [
+        "Attachment download 200 responses omit content/media-type and schema declarations; do not infer JSON bodies for these downloads.",
+        "MULTI_SELECT candidate property support is labelled ALPHA in descriptions; availability is limited."
+      ]
+    },
+    {
+      "id": "configuration",
+      "audience": "customer",
+      "documentation_url": "https://developers.smartrecruiters.com/reference/configuration-api",
+      "specification_url": "https://api.smartrecruiters.com/configuration/api-docs",
+      "official_link_label": "OpenAPI Specification",
+      "source_refs": [
+        "turn474531107view2",
+        "turn426959987view6"
+      ],
+      "status": "downloaded_and_parsed",
+      "http_status": 200,
+      "resolved_url": "https://api.smartrecruiters.com/configuration/api-docs",
+      "retrieval_method": "curl with system TLS verification; no credentials; exact public response bytes saved unchanged",
+      "local_file": "contracts/configuration.openapi.json",
+      "content_type": "application/json; charset=utf-8",
+      "format": "json",
+      "byte_size": 91662,
+      "sha256": "65491281a1a606a4bc3f74fc48483b25ac939991f6ddb83a7757ae4ac9629798",
+      "openapi_version": "3.0.1",
+      "swagger_version": null,
+      "api_version": "1.2.0",
+      "title": "Configuration API",
+      "servers": [
+        {
+          "url": "https://api.smartrecruiters.com"
+        }
+      ],
+      "base_path": null,
+      "path_count": 40,
+      "operation_count": 62,
+      "deprecated_operation_count": 2,
+      "schema_count": 72,
+      "security_schemes": {
+        "key": {
+          "type": "apiKey",
+          "in": "header",
+          "name": "x-smarttoken"
+        },
+        "oauth": {
+          "type": "oauth2",
+          "flows": {
+            "authorizationCode": {
+              "authorizationUrl": "https://www.smartrecruiters.com/identity/oauth/allow",
+              "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+              "scopes": {
+                "configuration_read": "Access Company Settings",
+                "configuration_manage": "Manage Company Settings",
+                "company_read": "Access Company Information",
+                "recruiter_sources_manage": "Manage Recruiter Sources"
+              }
+            }
+          }
+        }
+      },
+      "oauth_scopes": [
+        "company_read",
+        "configuration_manage",
+        "configuration_read",
+        "recruiter_sources_manage"
+      ],
+      "schema_feature_occurrences": {
+        "additionalProperties": 5,
+        "nullable": 18,
+        "allOf": 5,
+        "oneOf": 1
+      },
+      "external_refs": [],
+      "unresolved_internal_refs": [],
+      "success_responses_without_content_schema": [],
+      "limitations": [
+        "MULTI_SELECT candidate property support is labelled ALPHA in descriptions; availability is limited."
+      ]
+    },
+    {
+      "id": "users",
+      "audience": "customer",
+      "documentation_url": "https://developers.smartrecruiters.com/reference/users-api",
+      "specification_url": "https://api.smartrecruiters.com/user-api/v201804/api-docs",
+      "official_link_label": "OpenAPI Specification",
+      "source_refs": [
+        "turn474531107view3",
+        "turn426959987view7"
+      ],
+      "status": "downloaded_and_parsed",
+      "http_status": 200,
+      "resolved_url": "https://api.smartrecruiters.com/user-api/v201804/api-docs",
+      "retrieval_method": "curl with system TLS verification; no credentials; exact public response bytes saved unchanged",
+      "local_file": "contracts/users.openapi.json",
+      "content_type": "application/json; charset=utf-8",
+      "format": "json",
+      "byte_size": 23352,
+      "sha256": "22cf1eb7cae75a6d4751d1acaf72738599a42942a7c18178b2032ba3449af9a3",
+      "openapi_version": "3.0.1",
+      "swagger_version": null,
+      "api_version": "1",
+      "title": "Users API",
+      "servers": [
+        {
+          "url": "https://api.smartrecruiters.com/user-api/v201804"
+        }
+      ],
+      "base_path": null,
+      "path_count": 11,
+      "operation_count": 14,
+      "deprecated_operation_count": 0,
+      "schema_count": 30,
+      "security_schemes": {
+        "key": {
+          "type": "apiKey",
+          "in": "header",
+          "name": "x-smarttoken"
+        },
+        "oauth": {
+          "type": "oauth2",
+          "flows": {
+            "authorizationCode": {
+              "authorizationUrl": "https://www.smartrecruiters.com/identity/oauth/allow",
+              "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+              "scopes": {
+                "candidates_read": "Access Candidates",
+                "candidates_create": "Create Candidates",
+                "candidates_offers_read": "Access Offer Terms",
+                "candidates_manage": "Manage Candidate Status and Properties",
+                "configuration_read": "Access Company Settings",
+                "configuration_manage": "Manage Company Settings",
+                "jobs_read": "Access Jobs",
+                "jobs_manage": "Manage jobs",
+                "jobs_publications_manage": "Publish Jobs",
+                "users_read": "Access Users",
+                "user_me_read": "Access information about my user",
+                "users_manage": "Manage Users",
+                "messages_write": "Message Users",
+                "messages_manage": "Manage Messages",
+                "candidate_status_read": "Access Candidate's status",
+                "company_read": "Access Company Information"
+              }
+            }
+          }
+        }
+      },
+      "oauth_scopes": [
+        "candidate_status_read",
+        "candidates_create",
+        "candidates_manage",
+        "candidates_offers_read",
+        "candidates_read",
+        "company_read",
+        "configuration_manage",
+        "configuration_read",
+        "jobs_manage",
+        "jobs_publications_manage",
+        "jobs_read",
+        "messages_manage",
+        "messages_write",
+        "user_me_read",
+        "users_manage",
+        "users_read"
+      ],
+      "schema_feature_occurrences": {
+        "additionalProperties": 1,
+        "allOf": 4,
+        "nullable": 5,
+        "readOnly": 2,
+        "writeOnly": 2,
+        "anyOf": 1,
+        "oneOf": 1
+      },
+      "external_refs": [],
+      "unresolved_internal_refs": [],
+      "success_responses_without_content_schema": [],
+      "limitations": []
+    },
+    {
+      "id": "approvals",
+      "audience": "customer",
+      "documentation_url": "https://developers.smartrecruiters.com/reference/approvals-api",
+      "specification_url": "https://api.smartrecruiters.com/approvals-api/v201910/api-docs",
+      "official_link_label": "OpenAPI Specification",
+      "source_refs": [
+        "turn426959987view0",
+        "turn453210842view0"
+      ],
+      "status": "downloaded_and_parsed",
+      "http_status": 200,
+      "resolved_url": "https://api.smartrecruiters.com/approvals-api/v201910/api-docs",
+      "retrieval_method": "curl with system TLS verification; no credentials; exact public response bytes saved unchanged",
+      "local_file": "contracts/approvals.openapi.json",
+      "content_type": "application/json; charset=utf-8",
+      "format": "json",
+      "byte_size": 11636,
+      "sha256": "19e2c88e92b56e7cf20629c772a37b7d38f53b59e805d2e9c4bf3b2863d744d1",
+      "openapi_version": "3.0.2",
+      "swagger_version": null,
+      "api_version": "1.0.0",
+      "title": "Approvals API",
+      "servers": [
+        {
+          "url": "https://api.smartrecruiters.com/approvals-api/v201910"
+        }
+      ],
+      "base_path": null,
+      "path_count": 5,
+      "operation_count": 7,
+      "deprecated_operation_count": 0,
+      "schema_count": 14,
+      "security_schemes": {
+        "key": {
+          "type": "apiKey",
+          "in": "header",
+          "name": "x-smarttoken"
+        },
+        "oauth": {
+          "type": "oauth2",
+          "flows": {
+            "authorizationCode": {
+              "authorizationUrl": "https://www.smartrecruiters.com/identity/oauth/allow",
+              "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+              "scopes": {
+                "approvals_read": "Access Approval Requests",
+                "approvals_create": "Create Approval Requests",
+                "approvals_decide": "Approve or Reject Approval Requests"
+              }
+            }
+          }
+        }
+      },
+      "oauth_scopes": [
+        "approvals_create",
+        "approvals_decide",
+        "approvals_read"
+      ],
+      "schema_feature_occurrences": {},
+      "external_refs": [],
+      "unresolved_internal_refs": [],
+      "success_responses_without_content_schema": [],
+      "limitations": []
+    },
+    {
+      "id": "offers",
+      "audience": "customer",
+      "documentation_url": "https://developers.smartrecruiters.com/reference/offers-api",
+      "specification_url": "https://api.smartrecruiters.com/offers/api-docs",
+      "official_link_label": "OpenAPI Specification",
+      "source_refs": [
+        "turn426959987view1",
+        "turn453210842view1"
+      ],
+      "status": "downloaded_and_parsed",
+      "http_status": 200,
+      "resolved_url": "https://api.smartrecruiters.com/offers/api-docs",
+      "retrieval_method": "curl with system TLS verification; no credentials; exact public response bytes saved unchanged",
+      "local_file": "contracts/offers.openapi.json",
+      "content_type": "application/json; charset=utf-8",
+      "format": "json",
+      "byte_size": 11887,
+      "sha256": "9e94f2223496c88bef745f884620041b1b4eb72865011c386f10267b89954bce",
+      "openapi_version": "3.0.1",
+      "swagger_version": null,
+      "api_version": "1",
+      "title": "Offers API - version 1",
+      "servers": [
+        {
+          "url": "https://api.smartrecruiters.com"
+        }
+      ],
+      "base_path": null,
+      "path_count": 6,
+      "operation_count": 6,
+      "deprecated_operation_count": 0,
+      "schema_count": 10,
+      "security_schemes": {
+        "key": {
+          "type": "apiKey",
+          "in": "header",
+          "name": "x-smarttoken"
+        },
+        "oauth": {
+          "type": "oauth2",
+          "flows": {
+            "authorizationCode": {
+              "authorizationUrl": "https://www.smartrecruiters.com/identity/oauth/allow",
+              "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+              "scopes": {
+                "candidates_offers_read": "Access Offer Terms"
+              }
+            }
+          }
+        }
+      },
+      "oauth_scopes": [
+        "candidates_offers_read"
+      ],
+      "schema_feature_occurrences": {
+        "additionalProperties": 1,
+        "nullable": 4
+      },
+      "external_refs": [],
+      "unresolved_internal_refs": [],
+      "success_responses_without_content_schema": [],
+      "limitations": []
+    },
+    {
+      "id": "audit",
+      "audience": "customer",
+      "documentation_url": "https://developers.smartrecruiters.com/reference/audit-api",
+      "specification_url": "https://api.smartrecruiters.com/audit-api/v201910/api-docs",
+      "official_link_label": "OpenAPI Specification",
+      "source_refs": [
+        "turn426959987view2",
+        "turn453210842view2"
+      ],
+      "status": "downloaded_and_parsed",
+      "http_status": 200,
+      "resolved_url": "https://api.smartrecruiters.com/audit-api/v201910/api-docs",
+      "retrieval_method": "curl with system TLS verification; no credentials; exact public response bytes saved unchanged",
+      "local_file": "contracts/audit.openapi.json",
+      "content_type": "application/json; charset=utf-8",
+      "format": "json",
+      "byte_size": 33925,
+      "sha256": "6e7161c1f14c7d04d593b512543b2325e9c45e7bd9c64d4d43eb3d196e80682b",
+      "openapi_version": "3.0.1",
+      "swagger_version": null,
+      "api_version": "1",
+      "title": "Audit API",
+      "servers": [
+        {
+          "url": "https://api.smartrecruiters.com/audit-api/v201910"
+        }
+      ],
+      "base_path": null,
+      "path_count": 1,
+      "operation_count": 1,
+      "deprecated_operation_count": 0,
+      "schema_count": 6,
+      "security_schemes": {
+        "key": {
+          "type": "apiKey",
+          "in": "header",
+          "name": "x-smarttoken"
+        },
+        "oauth": {
+          "type": "oauth2",
+          "flows": {
+            "authorizationCode": {
+              "authorizationUrl": "https://www.smartrecruiters.com/identity/oauth/allow",
+              "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+              "scopes": {
+                "audit_events_read": "Access Audit Events"
+              }
+            }
+          }
+        }
+      },
+      "oauth_scopes": [
+        "audit_events_read"
+      ],
+      "schema_feature_occurrences": {
+        "allOf": 1
+      },
+      "external_refs": [],
+      "unresolved_internal_refs": [],
+      "success_responses_without_content_schema": [],
+      "limitations": []
+    },
+    {
+      "id": "reviews",
+      "audience": "customer",
+      "documentation_url": "https://developers.smartrecruiters.com/reference/reviews-api",
+      "specification_url": "https://api.smartrecruiters.com/reviews-api/v201910/api-docs",
+      "official_link_label": "OpenAPI Specification",
+      "source_refs": [
+        "turn426959987view3",
+        "turn453210842view3"
+      ],
+      "status": "downloaded_and_parsed",
+      "http_status": 200,
+      "resolved_url": "https://api.smartrecruiters.com/reviews-api/v201910/api-docs",
+      "retrieval_method": "curl with system TLS verification; no credentials; exact public response bytes saved unchanged",
+      "local_file": "contracts/reviews.openapi.json",
+      "content_type": "application/json; charset=utf-8",
+      "format": "json",
+      "byte_size": 10716,
+      "sha256": "bc964c8734dfc0b41fb46b44c27b22954cf5acc85a0028d33bda343bc73b83b3",
+      "openapi_version": "3.0.2",
+      "swagger_version": null,
+      "api_version": "1.0.0",
+      "title": "Reviews",
+      "servers": [
+        {
+          "url": "https://api.smartrecruiters.com/reviews-api/v201910"
+        }
+      ],
+      "base_path": null,
+      "path_count": 3,
+      "operation_count": 6,
+      "deprecated_operation_count": 0,
+      "schema_count": 10,
+      "security_schemes": {
+        "key": {
+          "type": "apiKey",
+          "in": "header",
+          "name": "x-smarttoken"
+        },
+        "oauth": {
+          "type": "oauth2",
+          "flows": {
+            "authorizationCode": {
+              "authorizationUrl": "https://www.smartrecruiters.com/identity/oauth/allow",
+              "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+              "scopes": {
+                "reviews_read": "Access Reviews",
+                "reviews_write": "Create, update and delete Reviews",
+                "jobs_read": "Access Jobs"
+              }
+            }
+          }
+        }
+      },
+      "oauth_scopes": [
+        "jobs_read",
+        "reviews_read",
+        "reviews_write"
+      ],
+      "schema_feature_occurrences": {
+        "readOnly": 1
+      },
+      "external_refs": [],
+      "unresolved_internal_refs": [],
+      "success_responses_without_content_schema": [],
+      "limitations": []
+    }
+  ]
+}

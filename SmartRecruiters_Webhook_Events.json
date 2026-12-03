@@ -1,0 +1,2001 @@
+{
+  "source": "contracts/webhooks.json#/components/schemas/EventName",
+  "events": [
+    "job.created",
+    "job.updated",
+    "job.status.updated",
+    "job.hiring-team.updated",
+    "job.ad.created",
+    "job.ad.updated",
+    "job.ad.postings.updated",
+    "position.created",
+    "position.updated",
+    "position.deleted",
+    "application.created",
+    "application.status.updated",
+    "application.fields.updated",
+    "application.onboarding-status.updated",
+    "application.attachment.created",
+    "application.source.updated",
+    "candidate.created",
+    "candidate.updated",
+    "candidate.deleted",
+    "offer.created",
+    "offer.updated",
+    "offer.approval.created",
+    "offer.approval.approved",
+    "offer.approval.rejected",
+    "offer.approval.abandoned",
+    "offer.approval.step.approved",
+    "offer.approval.step.rejected",
+    "offer.approver.skipped",
+    "offer.approver.delegated",
+    "offer.approval.comment.created",
+    "job.approval.created",
+    "job.approval.approved",
+    "job.approval.rejected",
+    "job.approval.abandoned",
+    "job.approval.step.approved",
+    "job.approval.step.rejected",
+    "job.approver.skipped",
+    "job.approver.delegated",
+    "job.approval.comment.created",
+    "review.created",
+    "review.updated",
+    "review.deleted",
+    "application.screening-answers.created",
+    "application.screening-answers.updated",
+    "onboarding.process.started",
+    "onboarding.assignments.high-priority.completed",
+    "onboarding.assignments.completed",
+    "onboarding.assignment.integration-relevant.completed",
+    "onboarding.assignments.integration-relevant.completed",
+    "interview.created",
+    "interview.updated",
+    "interview.canceled",
+    "self-schedule.created",
+    "winston.chat.visibility.changed"
+  ],
+  "callbacks": {
+    "onJobCreated": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Job created webhook callback",
+          "operationId": "onJobCreatedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/JobCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onJobUpdated": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Job updated webhook callback",
+          "description": "Events will be triggered when any of the following job properties are changed:\n- `title`\n- `refNumber`\n- `department`\n- `location`\n- `targetHiringDate`\n- `industry`\n- `function`\n- `typeOfEmployment`\n- `experienceLevel`\n- `eooCategory`\n- `template`\n- any of job `properties` value\n",
+          "operationId": "onJobUpdatedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/JobCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onJobStatusUpdated": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Job status updated webhook callback",
+          "operationId": "onJobStatusUpdatedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/JobCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onJobHiringTeamUpdated": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Job hiring-team updated webhook callback",
+          "operationId": "onJobHiringTeamUpdatedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/JobCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onJobAdCreated": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Job ad created webhook callback",
+          "operationId": "onJobAdCreatedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/JobAdCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onJobAdUpdated": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Job ad updated webhook callback",
+          "operationId": "onJobAdUpdatedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/JobAdCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onJobAdPostingsUpdated": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Job ad postings updated webhook callback",
+          "operationId": "onJobAdPostingsUpdatedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/JobAdPostingsCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onPositionCreated": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Position created webhook callback",
+          "operationId": "onPositionCreatedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/PositionCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onPositionUpdated": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Position updated webhook callback",
+          "operationId": "onPositionUpdatedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/PositionCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onPositionDeleted": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Position deleted webhook callback",
+          "operationId": "onPositionDeletededCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/PositionCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onApplicationCreated": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Application created webhook callback",
+          "operationId": "onApplicationCreatedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/ApplicationCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onApplicationStatusUpdated": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Application status updated webhook callback",
+          "operationId": "onApplicationStatusUpdatedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/ApplicationCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onApplicationFieldsUpdated": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Application fields updated webhook callback",
+          "operationId": "onApplicationFieldsUpdatedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/ApplicationCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onApplicationOnboardingStatusUpdated": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Application onboarding status updated webhook callback",
+          "operationId": "onApplicationOnboardingStatusUpdated",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/ApplicationCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onApplicationAttachmentCreated": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Application attachment created webhook callback",
+          "operationId": "onApplicationAttachmentCreated",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/ApplicationAttachmentCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onApplicationSourceUpdated": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Application source updated webhook callback",
+          "operationId": "onApplicationSourceUpdatedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/ApplicationCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onCandidateCreated": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Candidate created webhook callback",
+          "operationId": "onCandidateCreatedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/CandidateCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onCandidateUpdated": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "description": "Events will be triggered when any of the following candidate properties is changed:\n- `firstName`\n- `lastName`\n- `email`\n- `phoneNumber`\n- `location`\n- `web`\n- `education`\n- `experience`\n- `internal`\n- `tags`\n",
+          "summary": "Candidate updated webhook callback",
+          "operationId": "onCandidateUpdatedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/CandidateCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onCandidateDeleted": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Candidate created webhook callback",
+          "operationId": "onCandidateDeletedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/CandidateCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onOfferCreated": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Offer created webhook callback",
+          "operationId": "onOfferCreatedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/OfferCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onOfferUpdated": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Offer updated webhook callback",
+          "operationId": "onOfferUpdatedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/OfferCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onOfferApprovalCreated": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Created offer approval webhook callback",
+          "operationId": "onOfferApprovalCreatedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/OfferApprovalCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onOfferApprovalApproved": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Approved offer approval webhook callback",
+          "operationId": "onOfferApprovalApprovedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/OfferApprovalCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onOfferApprovalRejected": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Rejected offer approval webhook callback",
+          "operationId": "onOfferApprovalRejectedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/OfferApprovalCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onOfferApprovalAbandoned": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Abandoned offer approval webhook callback",
+          "operationId": "onOfferApprovalAbandonedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/OfferApprovalCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onOfferApprovalStepApproved": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Approved offer approval step webhook callback",
+          "operationId": "onOfferApprovalStepApprovedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/OfferApprovalCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onOfferApprovalStepRejected": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Rejected offer approval step webhook callback",
+          "operationId": "onOfferApprovalStepRejectedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/OfferApprovalCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onOfferApproverSkipped": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Skipped offer approver webhook callback",
+          "operationId": "onOfferApproverSkippedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/OfferApprovalCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onOfferApproverDelegated": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Delegated offer approver webhook callback",
+          "operationId": "onOfferApproverDelegatedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/OfferApprovalCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onOfferApprovalCommentCreated": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Created offer approval comment webhook callback",
+          "operationId": "onOfferApprovalCommentCreatedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/OfferApprovalCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onJobApprovalCreated": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Created job approval webhook callback",
+          "operationId": "onJobApprovalCreatedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/JobApprovalCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onJobApprovalApproved": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Approved job approval webhook callback",
+          "operationId": "onJobApprovalApprovedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/JobApprovalCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onJobApprovalRejected": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Rejected job approval webhook callback",
+          "operationId": "onJobApprovalRejectedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/JobApprovalCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onJobApprovalAbandoned": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Abandoned job approval webhook callback",
+          "operationId": "onJobApprovalAbandonedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/JobApprovalCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onJobApprovalStepApproved": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Approved job approval step webhook callback",
+          "operationId": "onJobApprovalStepApprovedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/JobApprovalCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onJobApprovalStepRejected": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Rejected job approval step webhook callback",
+          "operationId": "onJobApprovalStepRejectedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/JobApprovalCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onJobApproverSkipped": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Skipped job approver webhook callback",
+          "operationId": "onJobApproverSkippedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/JobApprovalCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onJobApproverDelegated": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Delegated job approver webhook callback",
+          "operationId": "onJobApproverDelegatedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/JobApprovalCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onJobApprovalCommentCreated": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Created job approval comment webhook callback",
+          "operationId": "onJobApprovalCommentCreatedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/JobApprovalCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onReviewCreated": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Review created webhook callback",
+          "operationId": "onReviewCreatedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/ReviewCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onReviewUpdated": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Review updated webhook callback",
+          "operationId": "onReviewUpdatedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/ReviewCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onReviewDeleted": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Review deleted webhook callback",
+          "operationId": "onReviewDeletedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/ReviewCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onApplicationScreeningAnswersCreated": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Screening answers created",
+          "operationId": "onApplicationScreeningAnswersCreatedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/ScreeningQuestionsAnswersCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onApplicationScreeningAnswersUpdated": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Screening answers updated",
+          "operationId": "onApplicationScreeningAnswersUpdatedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/ScreeningQuestionsAnswersCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onOnboardingProcessStarted": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Onboarding process started",
+          "operationId": "onOnboardingProcessStartedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/OnboardingProcessCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onOnboardingAssignmentsHighPriorityCompleted": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Onboarding high priority assignments were completed",
+          "operationId": "onOnboardingAssignmentsHighPriorityCompletedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/OnboardingHighPriorityAssignmentsCompletedCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onOnboardingAssignmentsCompleted": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Onboarding all assignments were completed",
+          "operationId": "onOnboardingAssignmentsCompletedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/OnboardingAssignmentsCompletedCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onOnboardingAssignmentIntegrationRelevantCompleted": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Assignment with an integration key was completed",
+          "operationId": "onOnboardingAssignmentIntegrationRelevantCompletedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/IntegrationRelevantAssignmentCompletedCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onOnboardingAssignmentsIntegrationRelevantCompleted": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "All assignments that have integration key defined are completed for a particular onboarding process",
+          "operationId": "onOnboardingAssignmentsIntegrationRelevantCompletedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/AllIntegrationRelevantAssignmentsCompletedCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onInterviewCreated": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Interview created webhook callback",
+          "operationId": "onInterviewCreatedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/InterviewCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onInterviewUpdated": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Interview updated webhook callback",
+          "operationId": "onInterviewUpdatedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/InterviewCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onInterviewCanceled": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Interview canceled webhook callback",
+          "operationId": "onInterviewCanceledCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/InterviewCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onSelfScheduleCreated": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Self scheduling created webhook callback",
+          "operationId": "onSelfScheduleCreatedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/SelfSchedulingCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    },
+    "onWinstonChatVisibilityChanged": {
+      "{$request.body#/callbackUrl}": {
+        "post": {
+          "summary": "Winston chat is now visible or hidden",
+          "operationId": "onWinstonChatVisibilityChangedCallback",
+          "parameters": [
+            {
+              "$ref": "#/components/parameters/eventName"
+            },
+            {
+              "$ref": "#/components/parameters/eventVersion"
+            },
+            {
+              "$ref": "#/components/parameters/eventId"
+            },
+            {
+              "$ref": "#/components/parameters/Link"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersSignature"
+            },
+            {
+              "$ref": "#/components/parameters/smartrecruitersTimestamp"
+            }
+          ],
+          "requestBody": {
+            "$ref": "#/components/requestBodies/WinstonChatCallback"
+          },
+          "responses": {
+            "202": {
+              "$ref": "#/components/responses/CallbackAccepted"
+            }
+          }
+        }
+      }
+    }
+  }
+}

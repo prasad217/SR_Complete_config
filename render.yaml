@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: sr-complete-config
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: WORKBENCH_PASSWORD
+        generateValue: true

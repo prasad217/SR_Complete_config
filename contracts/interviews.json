@@ -1,0 +1,1364 @@
+{
+  "openapi": "3.0.2",
+  "info": {
+    "description": "Interviews Public API",
+    "version": "1.1.0",
+    "title": "Interviews",
+    "contact": {
+      "name": "SmartRecruiters",
+      "url": "https://developers.smartrecruiters.com"
+    }
+  },
+  "tags": [
+    {
+      "name": "interview types",
+      "description": "API to manage interview types"
+    },
+    {
+      "name": "interviews",
+      "description": "API to manage interviews"
+    },
+    {
+      "name": "statuses",
+      "description": "API to manage statuses of interviewers and candidate"
+    },
+    {
+      "name": "timeslots",
+      "description": "API to manage interviews' timeslots"
+    }
+  ],
+  "paths": {
+    "/interview-types": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Retrieves interview types",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterviewTypes"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "tags": [
+          "interview types"
+        ],
+        "summary": "Retrieves interview types",
+        "operationId": "types.get",
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "interview_types_read"
+            ]
+          }
+        ]
+      },
+      "patch": {
+        "responses": {
+          "204": {
+            "description": "Interview types updated"
+          },
+          "403": {
+            "description": "Forbidden to create an interview type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "with codes:\n* **INTERVIEW_TYPES_SIZE_EXCEEDED** when maximum size of 2000 interview types exceeded\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "When input validation fails"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "tags": [
+          "interview types"
+        ],
+        "summary": "Adds interview types to already existing ones",
+        "operationId": "types.update",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InterviewTypes"
+              }
+            }
+          },
+          "description": "Interview types to be added",
+          "required": true
+        },
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "interview_types_write"
+            ]
+          }
+        ]
+      }
+    },
+    "/interview-types/{interviewType}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/InterviewType"
+        }
+      ],
+      "delete": {
+        "responses": {
+          "204": {
+            "description": "Interview type deleted"
+          },
+          "403": {
+            "description": "Forbidden to delete an interview type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "with codes:\n* **INTERVIEW_TYPE_NOT_FOUND** When no interview type with given name\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "tags": [
+          "interview types"
+        ],
+        "summary": "Removes interview type with given name",
+        "operationId": "types.delete",
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "interview_types_write"
+            ]
+          }
+        ]
+      }
+    },
+    "/interviews": {
+      "get": {
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ApplicationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of interviews",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterviewsList"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden to access interviews list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "with codes:\n* **APPLICATION_NOT_FOUND** when no application found with given id\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "tags": [
+          "interviews"
+        ],
+        "summary": "Retrieves a list of interviews",
+        "description": "List of interviews",
+        "operationId": "interviews.get-list",
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "interviews_read"
+            ]
+          }
+        ]
+      },
+      "post": {
+        "responses": {
+          "201": {
+            "description": "Created interview",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Interview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "with codes:\n* **INVALID_TIMEZONE** when invalid timezone\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden to create an interview",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "When input validation fails or with codes:\n* **INACTIVE_OR_DELETED_ORGANIZER** when inactive or deleted organizer\n* **INACTIVE_OR_DELETED_INTERVIEWERS** when at least one of the interviewers is inactive or deleted\n* **END_DATE_BEFORE_START_DATE** when end date of the timeslot is before start date\n* **NON_EXISTING_ORGANIZER** when organizer does not exist\n* **NON_EXISTING_INTERVIEWERS** when at least one of the interviewers does not exist\n* **CANDIDATE_NOT_FOUND** when candidate with given id not found\n* **JOB_NOT_FOUND** when job with given id not found\n* **APPLICATION_NOT_FOUND** when application for given candidate id and job id not found\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "tags": [
+          "interviews"
+        ],
+        "summary": "Creates an interview",
+        "operationId": "interviews.create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InterviewToCreate"
+              }
+            }
+          },
+          "description": "Interview to be added",
+          "required": true
+        },
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "interviews_write"
+            ]
+          }
+        ]
+      }
+    },
+    "/interviews/{interviewId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/InterviewId"
+        }
+      ],
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Interview",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Interview"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden to access an interview",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "with codes:\n* **INTERVIEW_NOT_FOUND** when no interview with given id\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "tags": [
+          "interviews"
+        ],
+        "summary": "Retrieves an interview",
+        "description": "Interview details",
+        "operationId": "interviews.get",
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "interviews_read"
+            ]
+          }
+        ]
+      },
+      "patch": {
+        "responses": {
+          "204": {
+            "description": "Interview updated"
+          },
+          "400": {
+            "description": "with codes:\n* **INVALID_TIMEZONE** when invalid timezone\n"
+          },
+          "403": {
+            "description": "Forbidden to update an interview",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "with codes:\n* **INTERVIEW_NOT_FOUND** when no interview with given id\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "When input validation fails"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "tags": [
+          "interviews"
+        ],
+        "summary": "Modifies an interview",
+        "description": "Supported only for interviews created via the Public API.",
+        "operationId": "interviews.update",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InterviewToUpdateInput"
+              }
+            }
+          },
+          "description": "Interview to be updated",
+          "required": true
+        },
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "interviews_write"
+            ]
+          }
+        ]
+      },
+      "delete": {
+        "responses": {
+          "204": {
+            "description": "Interview was deleted"
+          },
+          "403": {
+            "description": "Forbidden to delete an interview",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "with codes:\n* **INTERVIEW_NOT_FOUND** when no interview with given id\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "tags": [
+          "interviews"
+        ],
+        "summary": "Deletes an interview",
+        "description": "Supported only for interviews created via the Public API.",
+        "operationId": "interviews.delete",
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "interviews_write"
+            ]
+          }
+        ]
+      }
+    },
+    "/interviews/{interviewId}/timeslots": {
+      "post": {
+        "responses": {
+          "201": {
+            "description": "Created timeslot with id",
+            "content": {
+              "application/json; charset=utf-8": {
+                "schema": {
+                  "$ref": "#/components/schemas/Timeslot"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden to create a timeslot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "with codes:\n* **INTERVIEW_NOT_FOUND** when no interview with given id\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "with codes:\n* **CANNOT_ADD_MORE_TIMESLOTS** when interview already contains maximum number of timeslots\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "When input validation fails or with codes:\n* **INACTIVE_OR_DELETED_INTERVIEWERS** when at least one of the interviewers is inactive or deleted\n* **END_DATE_BEFORE_START_DATE** when end date of the timeslot is before start date\n* **NON_EXISTING_INTERVIEWERS** when at least one of the interviewers does not exist\n"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "tags": [
+          "timeslots"
+        ],
+        "summary": "Creates a timeslot",
+        "description": "Supported only for interviews created via the Public API.",
+        "operationId": "timeslots.create",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/InterviewId"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Timeslot"
+              }
+            }
+          },
+          "description": "Timeslot to be added",
+          "required": true
+        },
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "interviews_write"
+            ]
+          }
+        ]
+      }
+    },
+    "/interviews/{interviewId}/timeslots/{timeslotId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/InterviewId"
+        },
+        {
+          "$ref": "#/components/parameters/TimeslotId"
+        }
+      ],
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Timeslot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Timeslot"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden to access a timeslot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "with codes:\n* **INTERVIEW_NOT_FOUND** when no interview with given id\n* **TIMESLOT_NOT_FOUND** when no timeslot with given id\n"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "tags": [
+          "timeslots"
+        ],
+        "summary": "Retrieves a timeslot",
+        "description": "Supported only for interviews created via the Public API.",
+        "operationId": "timeslots.get",
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "interviews_read"
+            ]
+          }
+        ]
+      },
+      "patch": {
+        "responses": {
+          "204": {
+            "description": "Timeslot updated"
+          },
+          "400": {
+            "description": "Missing data in timeslot object"
+          },
+          "403": {
+            "description": "Forbidden to update a timeslot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "with codes:\n* **INTERVIEW_NOT_FOUND** when no interview with given id\n* **TIMESLOT_NOT_FOUND** when no timeslot with given id\n"
+          },
+          "422": {
+            "description": "When input validation fails or with codes:\n* **INACTIVE_OR_DELETED_INTERVIEWERS** when at least one of the interviewers is inactive or deleted\n* **END_DATE_BEFORE_START_DATE** when end date of the timeslot is before start date\n* **NON_EXISTING_INTERVIEWERS** when at least one of the interviewers does not exist\n"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "tags": [
+          "timeslots"
+        ],
+        "summary": "Modifies a timeslot",
+        "description": "Supported only for interviews created via the Public API.",
+        "operationId": "timeslots.update",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Timeslot"
+              }
+            }
+          },
+          "description": "Timeslot to be updated",
+          "required": true
+        },
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "interviews_write"
+            ]
+          }
+        ]
+      },
+      "delete": {
+        "responses": {
+          "204": {
+            "description": "Timeslot deleted"
+          },
+          "403": {
+            "description": "Forbidden to delete a timeslot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "with codes:\n* **INTERVIEW_NOT_FOUND** when no interview with given id\n* **TIMESLOT_NOT_FOUND** when no timeslot with given id\n"
+          },
+          "409": {
+            "description": "with codes:\n* **CANNOT_DELETE_LAST_TIMESLOT** when cannot delete last timeslot\n"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "tags": [
+          "timeslots"
+        ],
+        "summary": "Deletes a timeslot",
+        "description": "Supported only for interviews created via the Public API.",
+        "operationId": "timeslots.delete",
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "interviews_write"
+            ]
+          }
+        ]
+      }
+    },
+    "/interviews/{interviewId}/candidate/status": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/InterviewId"
+        }
+      ],
+      "put": {
+        "responses": {
+          "204": {
+            "description": "Status successfully changed"
+          },
+          "403": {
+            "description": "Forbidden to change candidate's status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "with codes:\n* **INTERVIEW_NOT_FOUND** when no interview with given id\n"
+          },
+          "422": {
+            "description": "When input validation fails"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "tags": [
+          "statuses"
+        ],
+        "summary": "Changes a candidate's status.",
+        "description": "Supported only for interviews created via the Public API.",
+        "operationId": "statuses.candidate.put",
+        "deprecated": true,
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttendeeStatus"
+              }
+            }
+          },
+          "description": "New candidate's status",
+          "required": true
+        },
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "interviews_write"
+            ]
+          }
+        ]
+      }
+    },
+    "/interviews/{interviewId}/timeslots/{timeslotId}/interviewers/{userId}/status": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/InterviewId"
+        },
+        {
+          "$ref": "#/components/parameters/TimeslotId"
+        },
+        {
+          "$ref": "#/components/parameters/UserId"
+        }
+      ],
+      "put": {
+        "responses": {
+          "204": {
+            "description": "Status successfully changed"
+          },
+          "403": {
+            "description": "Forbidden to change interviewer's status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "with codes:\n* **INTERVIEW_NOT_FOUND** when no interview with given id * **TIMESLOT_NOT_FOUND** when no timeslot with given id * **NON_EXISTING_INTERVIEWERS** when no interviewer with given id exists in timeslot\n"
+          },
+          "422": {
+            "description": "When input validation fails"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "tags": [
+          "statuses"
+        ],
+        "summary": "Changes a interviewer's status in given timeslot",
+        "description": "Supported only for interviews created via the Public API.",
+        "operationId": "statuses.interviewer.put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttendeeStatus"
+              }
+            }
+          },
+          "description": "New interviewer's status",
+          "required": true
+        },
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "interviews_write"
+            ]
+          }
+        ]
+      }
+    },
+    "/interviews/{interviewId}/timeslots/{timeslotId}/noshow": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/InterviewId"
+        },
+        {
+          "$ref": "#/components/parameters/TimeslotId"
+        },
+        {
+          "in": "query",
+          "name": "value",
+          "schema": {
+            "type": "boolean"
+          },
+          "required": true,
+          "description": "New no-show value"
+        }
+      ],
+      "patch": {
+        "summary": "Changes no-show value in a timeslot",
+        "operationId": "timeslots.patch-noshow",
+        "tags": [
+          "timeslots"
+        ],
+        "responses": {
+          "204": {
+            "description": "Timeslot no-show in a timeslot is successfully changed"
+          },
+          "403": {
+            "description": "Forbidden to change no-show value in a timeslot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "with codes:\n* **INTERVIEW_NOT_FOUND** when no interview found with given id * **TIMESLOT_NOT_FOUND** when no timeslot found with given id\n"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "interviews_write"
+            ]
+          }
+        ]
+      }
+    },
+    "/interviews/{interviewId}/timeslots/{timeslotId}/candidateStatus": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/InterviewId"
+        },
+        {
+          "$ref": "#/components/parameters/TimeslotId"
+        }
+      ],
+      "put": {
+        "summary": "Changes a candidate's status in given timeslot",
+        "description": "Supported only for interviews created via the Public API.",
+        "operationId": "statuses.timeslot-candidate.put",
+        "tags": [
+          "statuses"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttendeeStatus"
+              }
+            }
+          },
+          "description": "New candidate's status",
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Candidate status in a timeslot is successfully changed"
+          },
+          "403": {
+            "description": "Forbidden to change candidates's status in a timeslot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "with codes:\n* **INTERVIEW_NOT_FOUND** when no interview with given id * **TIMESLOT_NOT_FOUND** when no timeslot with given id\n"
+          },
+          "422": {
+            "description": "When input validation fails"
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "interviews_write"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "ApplicationId": {
+        "in": "query",
+        "name": "applicationId",
+        "description": "ID of the application",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        }
+      },
+      "InterviewId": {
+        "in": "path",
+        "name": "interviewId",
+        "description": "ID of the interview",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        }
+      },
+      "TimeslotId": {
+        "in": "path",
+        "name": "timeslotId",
+        "description": "ID of the timeslot",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        }
+      },
+      "UserId": {
+        "in": "path",
+        "name": "userId",
+        "description": "ID of the user",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/UserId"
+        }
+      },
+      "InterviewType": {
+        "in": "path",
+        "name": "interviewType",
+        "description": "Interview type name",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/InterviewType"
+        }
+      }
+    },
+    "responses": {
+      "ServerError": {
+        "description": "Unexpected error"
+      }
+    },
+    "schemas": {
+      "UserId": {
+        "type": "string",
+        "pattern": "[a-fA-F0-9]{24}",
+        "description": "Id of a user from User API"
+      },
+      "Uuid": {
+        "type": "string",
+        "format": "guid"
+      },
+      "UuidReadOnly": {
+        "readOnly": true,
+        "type": "string",
+        "format": "guid"
+      },
+      "InterviewToUpdateInput": {
+        "type": "object",
+        "properties": {
+          "location": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "timezone": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Name of the timezone as described in TZ database"
+          },
+          "candidate": {
+            "$ref": "#/components/schemas/AttendeeStatus"
+          }
+        }
+      },
+      "InterviewsList": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Interview"
+            }
+          }
+        }
+      },
+      "Interview": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/UuidReadOnly"
+          },
+          "candidate": {
+            "$ref": "#/components/schemas/Candidate"
+          },
+          "jobId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "location": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Address, video link, phone number, etc. vary based on the locationType"
+          },
+          "locationType": {
+            "type": "string",
+            "enum": [
+              "ONSITE_JOB",
+              "ONSITE",
+              "PHONE",
+              "VIDEO",
+              "VIDEO_CALENDAR",
+              "VIDEO_MEETING_ZOOM",
+              "OTHER"
+            ],
+            "description": "Type of the location field:\n* **ONSITE_JOB**: Interview at the job's physical location\n* **ONSITE**: Interview at any physical location (not necessarily the job site)\n* **PHONE**: Phone number\n* **VIDEO**: Generic video meeting link\n* **VIDEO_CALENDAR**: Video meeting link scheduled through calendar integration\n* **VIDEO_MEETING_ZOOM**: Zoom video meeting link\n* **OTHER**: Any other location information\n"
+          },
+          "organizerId": {
+            "$ref": "#/components/schemas/UserId"
+          },
+          "timezone": {
+            "type": "string",
+            "description": "Name of the timezone as described in TZ database",
+            "maxLength": 100
+          },
+          "timeslots": {
+            "$ref": "#/components/schemas/Timeslots"
+          },
+          "createdOn": {
+            "type": "string",
+            "format": "date-time",
+            "description": "If not set it defaults to current time"
+          },
+          "refUrl": {
+            "type": "string",
+            "format": "url"
+          },
+          "refId": {
+            "type": "string",
+            "format": "refId",
+            "maxLength": 200
+          },
+          "source": {
+            "type": "string",
+            "readOnly": true
+          }
+        }
+      },
+      "InterviewToCreate": {
+        "type": "object",
+        "required": [
+          "candidate",
+          "jobId",
+          "organizerId",
+          "timezone",
+          "timeslots"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/UuidReadOnly"
+          },
+          "candidate": {
+            "$ref": "#/components/schemas/Candidate"
+          },
+          "jobId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "location": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "organizerId": {
+            "$ref": "#/components/schemas/UserId"
+          },
+          "timezone": {
+            "type": "string",
+            "description": "Name of the timezone as described in TZ database",
+            "maxLength": 100
+          },
+          "timeslots": {
+            "$ref": "#/components/schemas/Timeslots"
+          },
+          "createdOn": {
+            "type": "string",
+            "format": "date-time",
+            "description": "If not set it defaults to current time"
+          },
+          "refUrl": {
+            "type": "string",
+            "format": "url"
+          },
+          "refId": {
+            "type": "string",
+            "format": "refId",
+            "maxLength": 200
+          },
+          "source": {
+            "type": "string",
+            "readOnly": true
+          }
+        }
+      },
+      "Timeslot": {
+        "type": "object",
+        "required": [
+          "startsOn",
+          "endsOn",
+          "interviewers"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/UuidReadOnly"
+          },
+          "interviewType": {
+            "$ref": "#/components/schemas/InterviewType"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "place": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "startsOn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "interviewers": {
+            "$ref": "#/components/schemas/Interviewers"
+          },
+          "candidateStatus": {
+            "$ref": "#/components/schemas/AttendeeStatusValue"
+          },
+          "noShow": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Timeslots": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 50,
+        "items": {
+          "$ref": "#/components/schemas/Timeslot"
+        }
+      },
+      "Interviewers": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 50,
+        "items": {
+          "$ref": "#/components/schemas/Interviewer"
+        }
+      },
+      "Interviewer": {
+        "type": "object",
+        "required": [
+          "id",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/UserId"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AttendeeStatusValue"
+          }
+        }
+      },
+      "AttendeeStatusValue": {
+        "type": "string",
+        "enum": [
+          "accepted",
+          "declined",
+          "pending",
+          "tentative"
+        ]
+      },
+      "Candidate": {
+        "allOf": [
+          {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              "status": {
+                "$ref": "#/components/schemas/CandidateAttendeeStatusValue"
+              }
+            }
+          }
+        ]
+      },
+      "CandidateAttendeeStatusValue": {
+        "type": "string",
+        "nullable": true,
+        "enum": [
+          "accepted",
+          "declined",
+          "pending",
+          "tentative",
+          null
+        ],
+        "deprecated": true,
+        "description": "This property is deprecated. Use 'timeslot.candidateStatus' instead."
+      },
+      "AttendeeStatus": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/AttendeeStatusValue"
+          }
+        }
+      },
+      "InterviewType": {
+        "type": "string",
+        "maxLength": 400
+      },
+      "InterviewTypes": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 2000,
+        "items": {
+          "$ref": "#/components/schemas/InterviewType"
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "key": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-smarttoken"
+      },
+      "oauth": {
+        "type": "oauth2",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://www.smartrecruiters.com/identity/oauth/allow",
+            "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+            "scopes": {
+              "interviews_read": "Access Interviews and Timeslots",
+              "interviews_write": "Create, update and delete Interviews and Timeslots",
+              "interview_types_read": "Access Interview Types",
+              "interview_types_write": "Create and delete Interview Types"
+            }
+          }
+        }
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.smartrecruiters.com/interviews-api/v201904"
+    }
+  ]
+}

@@ -1,0 +1,2286 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Event management API",
+    "description": "Public API for event management service",
+    "contact": {
+      "name": "SmartRecruiters",
+      "url": "https://developers.smartrecruiters.com"
+    },
+    "version": "v1"
+  },
+  "servers": [
+    {
+      "url": "https://api.smartrecruiters.com/event-management-api"
+    }
+  ],
+  "paths": {
+    "/events/{eventId}": {
+      "get": {
+        "tags": [
+          "events"
+        ],
+        "summary": "Get event's details",
+        "description": "Use this endpoint to fetch event details.",
+        "operationId": "getEventDetails",
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Returned when a request was not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Returned when a caller is not authorized to perform the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "event_management_read"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "events"
+        ],
+        "summary": "Update event",
+        "description": "Use this endpoint to update event",
+        "operationId": "updateEvent",
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Returned when event is updated successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Returned when a request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Returned when a request was not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Returned when a caller is not authorized to perform the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Returned when event is not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Returned when event is cancelled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "event_management_read"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "events"
+        ],
+        "summary": "Delete event",
+        "description": "Use this endpoint to delete event.",
+        "operationId": "deleteEvent",
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "When event deleted."
+          },
+          "401": {
+            "description": "Returned when a request was not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Returned when a caller is not authorized to perform the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "event_management_write"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/events/{eventId}/sessions/{sessionId}/interviewers": {
+      "put": {
+        "tags": [
+          "events"
+        ],
+        "summary": "Add interviewers to event's session",
+        "description": "Use this endpoint to add interviewers to session.",
+        "operationId": "addInterviewersToSession",
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddInterviewersRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "When interviewers got added successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InterviewerAttendee"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Returned when a request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Returned when a request was not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Returned when a caller is not authorized to perform the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "event_management_write"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "events"
+        ],
+        "summary": "Remove interviewers from event's session",
+        "description": "Use this endpoint to remove interviewers from session.",
+        "operationId": "removeInterviewersFromSession",
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemoveInterviewersRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "When interviewers got removed successfully"
+          },
+          "401": {
+            "description": "Returned when a request was not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Returned when a caller is not authorized to perform the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "event_management_write"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/events/{eventId}/sessions/{sessionId}/applicants": {
+      "put": {
+        "tags": [
+          "events"
+        ],
+        "summary": "Move applicants from session to session",
+        "description": "Use this endpoint to move applicants from one session to another.",
+        "operationId": "moveApplicantsToSession",
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveApplicantsToSession"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "When interviewers got added successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SessionApplicants"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Returned when a request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Returned when a request was not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Returned when a caller is not authorized to perform the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Returned when event not found or session not found in event",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Returned when session is full and overbooking is not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "event_management_write"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "events"
+        ],
+        "summary": "Add applicants from event pool to session",
+        "description": "Use this endpoint to add applicants to session.",
+        "operationId": "addApplicantsToSession",
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddApplicantsToSessionPublicDTO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "When applicants was added successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SessionApplicants"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Returned when a request was not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Returned when a request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Returned when a caller is not authorized to perform the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Returned when event not found or session not found in event",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Returned when session is full and overbooking is not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "event_management_write"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/events": {
+      "get": {
+        "tags": [
+          "events"
+        ],
+        "summary": "Get job's events",
+        "description": "Use this endpoint to fetch job events.",
+        "operationId": "getEvents",
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "query",
+            "description": "Job ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "description": "Event state",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PAST",
+                "ACTIVE"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number beginning from 0",
+            "required": false,
+            "schema": {
+              "minimum": 0,
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "Page size default is 10",
+            "required": false,
+            "schema": {
+              "minimum": 0,
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Returned when a request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Returned when a request was not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Returned when a caller is not authorized to perform the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "event_management_read"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "events"
+        ],
+        "summary": "Create event",
+        "description": "Use this endpoint to create event.",
+        "operationId": "createEvent",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "When event is created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Returned when a request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Returned when a request was not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Returned when a caller is not authorized to perform the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "event_management_write"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/events/{eventId}/applicants": {
+      "get": {
+        "tags": [
+          "events"
+        ],
+        "summary": "Get all applicants (both event-applicants-pool and session-applicants) for specified event",
+        "description": "Use this endpoint to fetch all of the event's applicants.",
+        "operationId": "getAllApplicants",
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Return all applicant Ids in the specific event, from event applicants pool and all session applicants.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicantSummary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Returned when a request was not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Returned when a caller is not authorized to perform the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Returned when event do not exists",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "event_management_read"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "events"
+        ],
+        "summary": "Add applicants to event pool",
+        "description": "Use this endpoint to add applicants event applicants pool.",
+        "operationId": "addApplicantsToEvent",
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddApplicantsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "When applicants were added successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicantSummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Returned when a request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Returned when a request was not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Returned when a caller is not authorized to perform the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Returned when event do not exists",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "event_management_write"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/events/{eventId}/sessions/{sessionId}": {
+      "get": {
+        "tags": [
+          "events"
+        ],
+        "summary": "Get event's session details",
+        "description": "Use this endpoint to get session details.",
+        "operationId": "getSessionDetails",
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "When session is found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Returned when a request was not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Returned when a caller is not authorized to perform the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "event_management_read"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "events"
+        ],
+        "summary": "Delete event's session",
+        "description": "Use this endpoint to delete session.",
+        "operationId": "deleteSession",
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "When session deleted."
+          },
+          "401": {
+            "description": "Returned when a request was not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Returned when a caller is not authorized to perform the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "event_management_write"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/events/{eventId}/pool-applicants": {
+      "get": {
+        "tags": [
+          "events"
+        ],
+        "summary": "Get event's applicants",
+        "description": "Use this endpoint to fetch event applicants.",
+        "operationId": "getApplicantsByEventId",
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "minimum": 0,
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "minimum": 0,
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Returned when a request was not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Returned when a caller is not authorized to perform the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "event_management_read"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/events/candidates/{profileId}": {
+      "get": {
+        "tags": [
+          "events"
+        ],
+        "summary": "Get candidate events",
+        "description": "Use this endpoint to candidate events.",
+        "operationId": "getEventsForCandidate",
+        "parameters": [
+          {
+            "name": "profileId",
+            "in": "path",
+            "description": "Candidate profile ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "description": "Event state",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PAST",
+                "ACTIVE"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EventDetailsResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Returned when a request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Returned when a request was not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Returned when a caller is not authorized to perform the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "event_management_read"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/events/applications/{applicationId}": {
+      "get": {
+        "tags": [
+          "events"
+        ],
+        "summary": "Get application events",
+        "description": "Use this endpoint to fetch application events.",
+        "operationId": "getEventsForApplication",
+        "parameters": [
+          {
+            "name": "applicationId",
+            "in": "path",
+            "description": "Application ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "description": "Event state",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PAST",
+                "ACTIVE"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EventDetailsResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Returned when a request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Returned when a request was not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Returned when a caller is not authorized to perform the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "event_management_read"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "EmailInvitation": {
+        "required": [
+          "content",
+          "subject"
+        ],
+        "type": "object",
+        "properties": {
+          "subject": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "content": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "bccEmployeeIds": {
+            "type": "array",
+            "items": {
+              "pattern": "^[a-fA-F0-9]{24}$",
+              "type": "string"
+            }
+          }
+        }
+      },
+      "EventHiringState": {
+        "required": [
+          "stage"
+        ],
+        "type": "object",
+        "properties": {
+          "stage": {
+            "type": "string"
+          },
+          "step": {
+            "type": "string"
+          }
+        }
+      },
+      "EventUpdateRequest": {
+        "required": [
+          "hiringState",
+          "title"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "eventHiringState": {
+            "$ref": "#/components/schemas/EventHiringState"
+          },
+          "hiringState": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "recruitmentStep": {
+            "type": "string"
+          },
+          "advanceTimeMinutes": {
+            "maximum": 1440,
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "type": "integer",
+            "format": "int32"
+          },
+          "invitations": {
+            "$ref": "#/components/schemas/Invitation"
+          },
+          "reminders": {
+            "maxItems": 5,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MultipleRemindersInputParams"
+            }
+          }
+        }
+      },
+      "Invitation": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "$ref": "#/components/schemas/EmailInvitation"
+          },
+          "sms": {
+            "$ref": "#/components/schemas/TextInvitation"
+          },
+          "whatsApp": {
+            "$ref": "#/components/schemas/WhatsappInvitation"
+          },
+          "line": {
+            "$ref": "#/components/schemas/TextInvitation"
+          },
+          "repeat": {
+            "$ref": "#/components/schemas/RepeatInvitation"
+          }
+        }
+      },
+      "Message": {
+        "required": [
+          "content"
+        ],
+        "type": "object",
+        "properties": {
+          "content": {
+            "maxLength": 50000,
+            "minLength": 0,
+            "type": "string"
+          }
+        }
+      },
+      "MultipleRemindersInputParams": {
+        "required": [
+          "advanceTimesInMinutes",
+          "channel"
+        ],
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": [
+              "SMS",
+              "WHATS_APP",
+              "EMAIL"
+            ]
+          },
+          "advanceTimesInMinutes": {
+            "type": "array",
+            "items": {
+              "minimum": 60,
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "message": {
+            "$ref": "#/components/schemas/Message"
+          }
+        }
+      },
+      "RepeatInvitation": {
+        "type": "object",
+        "properties": {
+          "intervalInMinutes": {
+            "maximum": 4320,
+            "minimum": 0,
+            "type": "integer",
+            "description": "Time between invitations resends in minutes. Maximum value is 4320 minutes (3 days).",
+            "format": "int32",
+            "example": 1440
+          },
+          "count": {
+            "maximum": 5,
+            "minimum": 0,
+            "type": "integer",
+            "description": "Number of times that invitation will be sent again. Maximum value is 5.",
+            "format": "int32",
+            "example": 2
+          }
+        }
+      },
+      "TextInvitation": {
+        "required": [
+          "confirmationMessage",
+          "content"
+        ],
+        "type": "object",
+        "properties": {
+          "content": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "confirmationMessage": {
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      },
+      "WhatsappInvitation": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "EventDetails": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "eventHiringState": {
+            "$ref": "#/components/schemas/EventHiringState"
+          },
+          "hiringState": {
+            "type": "string"
+          },
+          "recruitmentStep": {
+            "type": "string"
+          },
+          "sessions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SessionSummary"
+            }
+          },
+          "advanceTimeMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "invitations": {
+            "$ref": "#/components/schemas/Invitation"
+          },
+          "reminders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EventReminderView"
+            }
+          },
+          "jobId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "creatorId": {
+            "type": "string"
+          },
+          "cancelled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "EventReminderView": {
+        "type": "object",
+        "properties": {
+          "advanceTimesInMinutes": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "SMS",
+              "WHATS_APP",
+              "EMAIL"
+            ]
+          },
+          "message": {
+            "$ref": "#/components/schemas/MessageDataView"
+          }
+        }
+      },
+      "MessageDataView": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "bccEmployeeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "attachmentIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "SessionSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "capacity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "attendance": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "location": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ApiError": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "PublicApiErrorResponse": {
+        "type": "object",
+        "properties": {
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
+      },
+      "AddInterviewersRequest": {
+        "required": [
+          "interviewers"
+        ],
+        "type": "object",
+        "properties": {
+          "interviewers": {
+            "type": "array",
+            "items": {
+              "pattern": "^[a-fA-F0-9]{24}$",
+              "type": "string"
+            }
+          }
+        }
+      },
+      "InterviewerAttendee": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "employeeId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "TENTATIVE",
+              "ACCEPTED",
+              "DECLINED",
+              "ORGANIZER"
+            ]
+          }
+        }
+      },
+      "MoveApplicantsToSession": {
+        "required": [
+          "applicantIds",
+          "fromSessionId"
+        ],
+        "type": "object",
+        "properties": {
+          "fromSessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "applicantIds": {
+            "minItems": 1,
+            "uniqueItems": true,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "allowOverbooking": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SessionApplicant": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "eventId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "applicantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "TENTATIVE",
+              "ACCEPTED",
+              "DECLINED",
+              "ORGANIZER"
+            ]
+          }
+        }
+      },
+      "SessionApplicants": {
+        "type": "object",
+        "properties": {
+          "applicants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SessionApplicant"
+            }
+          }
+        }
+      },
+      "EventRequest": {
+        "required": [
+          "hiringState",
+          "jobId",
+          "organizerId",
+          "sessions",
+          "timezone",
+          "title"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "eventHiringState": {
+            "$ref": "#/components/schemas/EventHiringState"
+          },
+          "hiringState": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "recruitmentStep": {
+            "type": "string"
+          },
+          "applicantIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "sessions": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SessionRequest"
+            }
+          },
+          "advanceTimeMinutes": {
+            "maximum": 1440,
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "type": "integer",
+            "format": "int32"
+          },
+          "invitations": {
+            "$ref": "#/components/schemas/Invitation"
+          },
+          "reminders": {
+            "maxItems": 5,
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MultipleRemindersInputParams"
+            }
+          },
+          "jobId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "notesForInterviewers": {
+            "type": "string"
+          },
+          "organizerId": {
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      },
+      "ResourceRequest": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          }
+        }
+      },
+      "SessionRequest": {
+        "required": [
+          "end",
+          "format",
+          "start",
+          "title"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "format": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "capacity": {
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "type": "integer",
+            "format": "int32"
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "interviewerIds": {
+            "type": "array",
+            "items": {
+              "pattern": "^[a-fA-F0-9]{24}$",
+              "type": "string"
+            }
+          },
+          "resources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResourceRequest"
+            }
+          },
+          "notesForInterviewers": {
+            "type": "string"
+          },
+          "meetingHostId": {
+            "type": "string"
+          }
+        }
+      },
+      "AddApplicantsToSessionPublicDTO": {
+        "required": [
+          "applicantIds"
+        ],
+        "type": "object",
+        "properties": {
+          "applicantIds": {
+            "minItems": 1,
+            "uniqueItems": true,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "allowOverbooking": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AddApplicantsRequest": {
+        "required": [
+          "applicantIds"
+        ],
+        "type": "object",
+        "properties": {
+          "applicantIds": {
+            "minItems": 1,
+            "uniqueItems": true,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "ApplicantSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "applicationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PagedResult": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "contents": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "EmployeeAttendee": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "employeeId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "TENTATIVE",
+              "ACCEPTED",
+              "DECLINED",
+              "ORGANIZER"
+            ]
+          }
+        }
+      },
+      "ResourceAttendee": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "TENTATIVE",
+              "ACCEPTED",
+              "DECLINED",
+              "ORGANIZER"
+            ]
+          }
+        }
+      },
+      "SessionDetails": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "format": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "capacity": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "attendance": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "interviewerIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmployeeAttendee"
+            }
+          },
+          "resources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResourceAttendee"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reminders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SessionReminderView"
+            }
+          }
+        }
+      },
+      "EventDetailsResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "eventHiringState": {
+            "$ref": "#/components/schemas/EventHiringState"
+          },
+          "recruitmentStep": {
+            "type": "string"
+          },
+          "sessions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SessionDetails"
+            }
+          },
+          "advanceTimeMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "invitations": {
+            "$ref": "#/components/schemas/Invitation"
+          },
+          "jobId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "creatorId": {
+            "type": "string"
+          },
+          "cancelled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SessionReminderView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "advanceTimesInMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "SMS",
+              "WHATS_APP",
+              "EMAIL"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SCHEDULED",
+              "SENDING",
+              "SENT",
+              "ERROR"
+            ]
+          }
+        }
+      },
+      "RemoveInterviewersRequest": {
+        "required": [
+          "interviewers"
+        ],
+        "type": "object",
+        "properties": {
+          "interviewers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "key": {
+        "type": "apiKey",
+        "name": "x-smarttoken",
+        "in": "header"
+      },
+      "oauth": {
+        "type": "oauth2",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+            "scopes": {
+              "event_management_read": "Read access to event management API"
+            }
+          },
+          "authorizationCode": {
+            "authorizationUrl": "https://www.smartrecruiters.com/identity/oauth/allow",
+            "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+            "scopes": {
+              "event_management_read": "Read access to event management API"
+            }
+          }
+        }
+      }
+    }
+  }
+}

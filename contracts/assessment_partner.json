@@ -1,0 +1,847 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Assessment Partner API",
+    "description": "Assessment Partner API",
+    "version": "1.0",
+    "contact": {
+      "name": "SmartRecruiters",
+      "url": "https://developers.smartrecruiters.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.smartrecruiters.com/assessment-api/v202010"
+    }
+  ],
+  "paths": {
+    "/partner/configuration": {
+      "get": {
+        "tags": [
+          "configuration"
+        ],
+        "summary": "get partner configuration",
+        "operationId": "getPartnerConfig",
+        "responses": {
+          "200": {
+            "description": "Partner configuration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerConfiguration"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request missed required scopes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Configuration does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth2_master": [
+              "partner_configuration_manage"
+            ]
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "configuration"
+        ],
+        "summary": "saves configuration for partner",
+        "description": "Endpoint for saving partner's configuration.",
+        "operationId": "savePartnerConfig",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PartnerConfigurationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Configuration created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartnerConfiguration"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid configuration provided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request missed required scopes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth2_master": [
+              "partner_configuration_manage"
+            ]
+          }
+        ]
+      }
+    },
+    "/integration/company/{companyId}": {
+      "post": {
+        "tags": [
+          "integration"
+        ],
+        "summary": "enable the company integration",
+        "description": "\n            Set up integration.\n            1. Validates if token has client_credentials_write scope (created using master credentials)\n            2. Validates if company gave consent for integration with partner\n            3. Saves credentials send by the partner\n            4. Created credentials for current company\n            5. Sends created credentials back to partner",
+        "operationId": "setUpIntegration",
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientCredentials"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Customer-level integration credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientCredentials"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request missed required scopes or company did not give consent for integration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Partner configuration does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Partner already integrated for company",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth2_master": [
+              "partner_configuration_manage"
+            ]
+          }
+        ]
+      }
+    },
+    "/orders/{orderId}/results": {
+      "patch": {
+        "tags": [
+          "result"
+        ],
+        "summary": "updates package result",
+        "description": "Updates results for package ordered. Follows RFC 7396 rules to describe set of modifications.",
+        "operationId": "packageResultUpdate",
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "description": "Order ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PackageResult"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackageResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid result partial update provided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request missed required scopes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Order with given id does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported payload format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "assessment_result_manage"
+            ]
+          }
+        ]
+      }
+    },
+    "/orders/{orderId}/results/attachment": {
+      "post": {
+        "tags": [
+          "result"
+        ],
+        "summary": "add attachment to order",
+        "description": "Add attachment to order. Adding attachment to inline assessment orders is not supported.",
+        "operationId": "addAttachmentToOrder",
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "description": "Order ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request missed required scopes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Order with given id does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "PartnerConfigurationRequest": {
+        "required": [
+          "assessmentPackageListUrl",
+          "singleAssessmentPackageUrl",
+          "consentUrl",
+          "consentDisplayMode",
+          "oauthTokenUrl",
+          "supportedAssessmentTypes"
+        ],
+        "type": "object",
+        "properties": {
+          "consentUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "Refers to Partner API: `GET /integration`. SmartRecruiters will add URL query parameters:\ncompanyId and redirect (only when `consentDisplayMode=REDIRECT`)\n"
+          },
+          "consentDisplayMode": {
+            "type": "string",
+            "enum": [
+              "REDIRECT",
+              "POPUP"
+            ],
+            "description": "REDIRECT: End users will leave SmartRecruiters and be redirected to the url configured in consentUrl.\nPOPUP: End users will remain in SmartRecruiters and see a pop up widget.\n"
+          },
+          "assessmentPackageListUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "Refers to Partner API: `GET /packages`"
+          },
+          "singleAssessmentPackageUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "Refers to Partner API: `GET /packages/{assessmentPackageId}`"
+          },
+          "packageOrderUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "Refers to Partner API: `POST /packages/orders`"
+          },
+          "inlineAssessmentPackageOrderUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "Refers to Partner API: `POST /packages/inline/orders`"
+          },
+          "oauthTokenUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "Endpoint to exchange the OAuth 2.0 credentials we received from your service for an access token to your endpoints."
+          },
+          "integrationDisableUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "Refers to Partner API: `DELETE com/integrations/companies/{companyId}`"
+          },
+          "fields": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "$ref": "#/components/schemas/Field"
+            }
+          },
+          "supportedAssessmentTypes": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 6,
+            "items": {
+              "$ref": "#/components/schemas/AssessmentType"
+            }
+          }
+        }
+      },
+      "PartnerConfiguration": {
+        "required": [
+          "assessmentPackageListUrl",
+          "singleAssessmentPackageUrl",
+          "consentUrl",
+          "consentDisplayMode",
+          "oauthTokenUrl",
+          "supportedAssessmentTypes"
+        ],
+        "type": "object",
+        "properties": {
+          "consentUrl": {
+            "type": "string",
+            "description": "Refers to Partner API: GET /integration. SmartRecruiters will add URL query parameters: companyId and redirect (only when consentDisplayMode=REDIRECT)",
+            "format": "uri"
+          },
+          "consentDisplayMode": {
+            "type": "string",
+            "description": "REDIRECT: End users will leave SmartRecruiters and be redirected to the url configured in consentUrl. POPUP: End users will remain in SmartRecruiters and see a pop up widget.",
+            "enum": [
+              "REDIRECT",
+              "POPUP"
+            ]
+          },
+          "assessmentPackageListUrl": {
+            "type": "string",
+            "description": "Refers to Partner API: GET /packages",
+            "format": "uri"
+          },
+          "singleAssessmentPackageUrl": {
+            "type": "string",
+            "description": "Refers to Partner API: GET /packages/{assessmentPackageId}",
+            "format": "uri"
+          },
+          "packageOrderUrl": {
+            "type": "string",
+            "description": "Refers to Partner API: POST /packages/orders",
+            "format": "uri"
+          },
+          "inlineAssessmentPackageOrderUrl": {
+            "type": "string",
+            "description": "Refers to Partner API: POST /packages/inline/orders",
+            "format": "uri"
+          },
+          "oauthTokenUrl": {
+            "type": "string",
+            "description": "Endpoint to exchange the OAuth 2.0 credentials we received from your service for an access token to your endpoints.",
+            "format": "uri"
+          },
+          "integrationDisableUrl": {
+            "type": "string",
+            "description": "Refers to Partner API: DELETE /integrations/companies/{companyId}",
+            "format": "uri"
+          },
+          "fields": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "$ref": "#/components/schemas/FieldView"
+            }
+          },
+          "supportedAssessmentTypes": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 6,
+            "items": {
+              "$ref": "#/components/schemas/AssessmentType"
+            }
+          }
+        }
+      },
+      "FieldView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      },
+      "Field": {
+        "required": [
+          "description",
+          "id",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Id field will be used in the URL as a HTTP request parameter name"
+          },
+          "name": {
+            "type": "string",
+            "description": "User friendly name of the parameter"
+          },
+          "description": {
+            "type": "string",
+            "description": "Description saying what is the purpose of this parameter"
+          }
+        }
+      },
+      "Error": {
+        "required": [
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "required": [
+          "errors"
+        ],
+        "type": "object",
+        "properties": {
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "ClientCredentials": {
+        "required": [
+          "clientId",
+          "clientSecret"
+        ],
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string"
+          },
+          "clientSecret": {
+            "type": "string"
+          }
+        }
+      },
+      "AssessmentResult": {
+        "required": [
+          "assessmentId"
+        ],
+        "type": "object",
+        "properties": {
+          "assessmentId": {
+            "type": "string"
+          },
+          "assessmentDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "submissionDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "assessmentName": {
+            "type": "string"
+          },
+          "score": {
+            "$ref": "#/components/schemas/Score"
+          },
+          "scoreLabel": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Attachment"
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "IN_PROGRESS",
+              "PENDING",
+              "COMPLETED",
+              "REJECTED",
+              "EXPIRED"
+            ]
+          }
+        }
+      },
+      "Attachment": {
+        "required": [
+          "type",
+          "url"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "VIDEO_URL",
+              "PDF_URL",
+              "OTHER_URL"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      },
+      "PackageResult": {
+        "type": "object",
+        "properties": {
+          "assessmentPackageDate": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date when assessments package was sent to the candidate"
+          },
+          "submissionDate": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date when assessments package was submitted by the candidate"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "deprecated": true,
+            "description": "Not used. To display a short description in the UI, use \"summary\" instead"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "IN_PROGRESS",
+              "PENDING",
+              "COMPLETED",
+              "REJECTED",
+              "EXPIRED"
+            ]
+          },
+          "score": {
+            "$ref": "#/components/schemas/Score"
+          },
+          "scoreLabel": {
+            "type": "string",
+            "description": "Will be displayed next to the score in the candidate profile"
+          },
+          "summary": {
+            "type": "string",
+            "description": "Will be displayed next to the score and label in the candidate profile"
+          },
+          "candidateUrl": {
+            "type": "string",
+            "description": "URL with a link to assessment for the candidate"
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Attachment"
+            }
+          },
+          "assessmentResults": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssessmentResult"
+            }
+          }
+        }
+      },
+      "Score": {
+        "required": [
+          "max",
+          "min",
+          "raw"
+        ],
+        "type": "object",
+        "properties": {
+          "raw": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Score value"
+          },
+          "min": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Range lower bound - included"
+          },
+          "max": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Range upper bound - included"
+          }
+        },
+        "description": "Structural score 'raw' value in a range from min to max - including min and max. For example, score {raw:28, min:20, max:80} gives a normalized score of  13%, which users can see in SR UI. The 'raw' value will be converted to SR UI label '28/80' when min value is not provided.",
+        "example": "{raw:28, min:20, max:80} gives a normalized 13% or label '28/80' (min is not presented in label)"
+      },
+      "AttachmentResult": {
+        "required": [
+          "url"
+        ],
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        }
+      },
+      "AssessmentType": {
+        "type": "string",
+        "enum": [
+          "VIDEO_INTERVIEW",
+          "BEHAVIORAL_ASSESSMENT",
+          "BACKGROUND_CHECK",
+          "REFERENCE_CHECK",
+          "SKILL_TEST",
+          "INLINE_ASSESSMENT"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "oauth2_master": {
+        "type": "oauth2",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+            "scopes": {
+              "partner_configuration_manage": "Allows modification of global configuration and creation of customer level integrations"
+            }
+          }
+        }
+      },
+      "oauth2": {
+        "type": "oauth2",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+            "scopes": {
+              "jobs_read": "Allows reading job details",
+              "candidates_read": "Allows reading candidate details",
+              "assessment_result_manage": "Allows managing assessment result"
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-readme": {
+    "explorer-enabled": true,
+    "proxy-enabled": true,
+    "samples-enabled": true
+  }
+}

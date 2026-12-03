@@ -1,0 +1,1013 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Apply API",
+    "description": "The Application API enables our customers and partners to integrate the SmartRecruiters application process into their own career site or job board while maintaining full control of the candidate experience.",
+    "contact": {
+      "name": "SmartRecruiters",
+      "url": "https://developers.smartrecruiters.com"
+    },
+    "version": "6.15.0-auto-created-update-deps-2624-515a89c.1"
+  },
+  "servers": [
+    {
+      "url": "https://api.smartrecruiters.com"
+    }
+  ],
+  "paths": {
+    "/postings/{uuid}/candidates": {
+      "post": {
+        "tags": [
+          "Application API"
+        ],
+        "summary": "Create a New Candidate Application",
+        "description": "Operation is done on behalf of a candidate – they can access and edit the data, including attachments",
+        "externalDocs": {
+          "url": "https://developers.smartrecruiters.com/docs/post-an-application"
+        },
+        "operationId": "createCandidate",
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "description": "Posting UUID",
+            "required": true,
+            "schema": {
+              "pattern": "[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyApiRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplyApiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplyApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplyApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplyApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplyApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "candidate_applications_manage"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/postings/{uuid}/configuration": {
+      "get": {
+        "tags": [
+          "Application API"
+        ],
+        "summary": "Get application configuration for posting",
+        "description": "Returns application configuration for posting.\nConfiguration contains screening questions, privacy policies and settings.\nOptionally, conditional questions can be included in the response.\n",
+        "externalDocs": {
+          "url": "https://developers.smartrecruiters.com/docs/get-application-screening-questions-and-privacy-policies"
+        },
+        "operationId": "getApplyConfigurationForPosting",
+        "parameters": [
+          {
+            "name": "Accept-Language",
+            "in": "header",
+            "description": "Language for screening questions. By default 'en'.",
+            "schema": {
+              "type": "string",
+              "default": "en"
+            }
+          },
+          {
+            "name": "uuid",
+            "in": "path",
+            "description": "Posting UUID",
+            "required": true,
+            "schema": {
+              "pattern": "[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}",
+              "type": "string"
+            }
+          },
+          {
+            "name": "conditionalsIncluded",
+            "in": "query",
+            "description": "Specifies whether conditional questions should be returned in the response. 'false' if not specified",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplyConfiguration"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplyApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplyApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplyApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplyApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "candidate_applications_manage"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/postings/{uuid}/candidates/{candidateId}/status": {
+      "get": {
+        "tags": [
+          "Application API"
+        ],
+        "summary": "Get candidate status",
+        "externalDocs": {
+          "url": "https://developers.smartrecruiters.com/docs/get-candidate-application-status"
+        },
+        "operationId": "getApplicationStatus",
+        "parameters": [
+          {
+            "name": "uuid",
+            "in": "path",
+            "description": "Posting UUID",
+            "required": true,
+            "schema": {
+              "pattern": "[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}",
+              "type": "string"
+            }
+          },
+          {
+            "name": "candidateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationStatusInfo"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplyApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplyApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplyApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplyApiError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "candidate_applications_manage"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AnswerRecord": {
+        "type": "object",
+        "properties": {
+          "fields": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "ApplyApiRequest": {
+        "required": [
+          "email",
+          "firstName",
+          "lastName"
+        ],
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "maxLength": 128,
+            "minLength": 0,
+            "type": "string"
+          },
+          "lastName": {
+            "maxLength": 128,
+            "minLength": 0,
+            "type": "string"
+          },
+          "email": {
+            "maxLength": 128,
+            "minLength": 0,
+            "type": "string",
+            "format": "email"
+          },
+          "conditionalsIncluded": {
+            "type": "boolean",
+            "description": "Specifies whether conditional questions should be returned in the response. 'false' if not specified"
+          },
+          "phoneNumber": {
+            "maxLength": 128,
+            "minLength": 0,
+            "type": "string"
+          },
+          "location": {
+            "$ref": "#/components/schemas/Location"
+          },
+          "web": {
+            "$ref": "#/components/schemas/Web"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "education": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Education"
+            }
+          },
+          "experience": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Employment"
+            }
+          },
+          "sourceDetails": {
+            "$ref": "#/components/schemas/SourceDetails"
+          },
+          "resume": {
+            "$ref": "#/components/schemas/Attachment"
+          },
+          "avatar": {
+            "$ref": "#/components/schemas/Attachment"
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Attachment"
+            }
+          },
+          "answers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScreeningQuestionAnswer"
+            }
+          },
+          "messageToHiringManager": {
+            "maxLength": 4000,
+            "minLength": 0,
+            "type": "string"
+          },
+          "consent": {
+            "type": "boolean",
+            "deprecated": true
+          },
+          "consentDecisions": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "boolean"
+            }
+          },
+          "customScopeDecisions": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "boolean"
+            }
+          },
+          "utmTracking": {
+            "$ref": "#/components/schemas/UtmTracking"
+          },
+          "internal": {
+            "type": "boolean"
+          }
+        },
+        "description": "New candidate data"
+      },
+      "Attachment": {
+        "required": [
+          "fileContent",
+          "fileName",
+          "mimeType"
+        ],
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
+          },
+          "mimeType": {
+            "type": "string"
+          },
+          "fileContent": {
+            "maxLength": 13981014,
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      },
+      "Education": {
+        "required": [
+          "degree",
+          "institution"
+        ],
+        "type": "object",
+        "properties": {
+          "institution": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
+          },
+          "degree": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
+          },
+          "major": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
+          },
+          "current": {
+            "type": "boolean"
+          },
+          "startDate": {
+            "pattern": "\\d{4}-\\d{2}-\\d{2}",
+            "type": "string"
+          },
+          "endDate": {
+            "pattern": "\\d{4}-\\d{2}-\\d{2}",
+            "type": "string"
+          },
+          "location": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 4000,
+            "minLength": 0,
+            "type": "string"
+          }
+        }
+      },
+      "Employment": {
+        "required": [
+          "startDate",
+          "title"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
+          },
+          "company": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
+          },
+          "current": {
+            "type": "boolean"
+          },
+          "startDate": {
+            "pattern": "\\d{4}-\\d{2}-\\d{2}",
+            "type": "string"
+          },
+          "endDate": {
+            "pattern": "\\d{4}-\\d{2}-\\d{2}",
+            "type": "string"
+          },
+          "location": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 4000,
+            "minLength": 0,
+            "type": "string"
+          }
+        }
+      },
+      "Location": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "maxLength": 128,
+            "minLength": 0,
+            "type": "string"
+          },
+          "countryCode": {
+            "maxLength": 2,
+            "minLength": 2,
+            "type": "string"
+          },
+          "region": {
+            "maxLength": 128,
+            "minLength": 0,
+            "type": "string"
+          },
+          "regionCode": {
+            "maxLength": 6,
+            "minLength": 2,
+            "type": "string"
+          },
+          "city": {
+            "maxLength": 128,
+            "minLength": 0,
+            "type": "string"
+          },
+          "lat": {
+            "maximum": 90,
+            "minimum": -90,
+            "type": "number",
+            "format": "float"
+          },
+          "lng": {
+            "maximum": 180,
+            "minimum": -180,
+            "type": "number",
+            "format": "float"
+          }
+        }
+      },
+      "ScreeningQuestionAnswer": {
+        "required": [
+          "id",
+          "records"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnswerRecord"
+            }
+          }
+        }
+      },
+      "SourceDetails": {
+        "required": [
+          "sourceId",
+          "sourceTypeId"
+        ],
+        "type": "object",
+        "properties": {
+          "sourceTypeId": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "sourceSubTypeId": {
+            "type": "string"
+          },
+          "sourceId": {
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      },
+      "UtmTracking": {
+        "required": [
+          "utmSource"
+        ],
+        "type": "object",
+        "properties": {
+          "utmSource": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
+          },
+          "utmMedium": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
+          },
+          "utmCampaign": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
+          },
+          "utmTerm": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
+          },
+          "utmContent": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
+          }
+        }
+      },
+      "Web": {
+        "type": "object",
+        "properties": {
+          "skype": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
+          },
+          "linkedIn": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "type": "string"
+          },
+          "facebook": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "type": "string"
+          },
+          "twitter": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": "string"
+          },
+          "website": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "type": "string"
+          }
+        }
+      },
+      "ApplyApiResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "createdOn": {
+            "type": "string"
+          },
+          "applicationId": {
+            "type": "string"
+          }
+        }
+      },
+      "ApplyApiError": {
+        "required": [
+          "code",
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "INVALID_REQUEST",
+              "INVALID_INPUT",
+              "DATA_VALIDATION_ERROR",
+              "RESOURCE_NOT_FOUND_ERROR",
+              "COMPANY_NOT_FOUND_ERROR",
+              "COMPANY_RETRIEVAL_ERROR",
+              "APPLY_API_ERROR",
+              "FILE_UPLOAD_ERROR",
+              "FILE_API_ERROR",
+              "INVALID_API_KEY_ERROR",
+              "UNAUTHORIZED",
+              "REST_CALL_TIMEOUT",
+              "TRAFFIC_LOCKED"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "AiSettings": {
+        "type": "object",
+        "properties": {
+          "aiDisclosureLabel": {
+            "type": "string"
+          }
+        }
+      },
+      "ApplyConfiguration": {
+        "required": [
+          "consentSettings",
+          "privacyPolicies",
+          "questions",
+          "settings"
+        ],
+        "type": "object",
+        "properties": {
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScreeningQuestion"
+            }
+          },
+          "settings": {
+            "$ref": "#/components/schemas/ApplySettings"
+          },
+          "privacyPolicies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PrivacyPolicy"
+            }
+          },
+          "consentSettings": {
+            "$ref": "#/components/schemas/ConsentSettings"
+          },
+          "aiSettings": {
+            "$ref": "#/components/schemas/AiSettings"
+          },
+          "companyImprintUrl": {
+            "type": "string"
+          }
+        }
+      },
+      "ApplySettings": {
+        "type": "object",
+        "properties": {
+          "avatarUploadAvailable": {
+            "type": "boolean"
+          },
+          "conditionals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConditionalScreeningQuestion"
+            }
+          }
+        }
+      },
+      "ConditionalScreeningQuestion": {
+        "type": "object",
+        "properties": {
+          "parentQuestionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fieldId": {
+            "type": "string"
+          },
+          "valueIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "conditionalQuestions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "ConsentScopeDetails": {
+        "required": [
+          "label",
+          "required",
+          "scope"
+        ],
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string",
+            "enum": [
+              "SINGLE",
+              "SMART_RECRUIT",
+              "SMART_CRM",
+              "SMART_MESSAGE_SMS",
+              "SMART_MESSAGE_WHATSAPP",
+              "CUSTOM"
+            ]
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "label": {
+            "type": "string"
+          },
+          "customScopeId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ConsentSettings": {
+        "type": "object",
+        "properties": {
+          "noPolicyDescription": {
+            "type": "string"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConsentScopeDetails"
+            }
+          }
+        }
+      },
+      "FieldValue": {
+        "required": [
+          "id",
+          "label"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        }
+      },
+      "PrivacyPolicy": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "orgName": {
+            "type": "string"
+          }
+        }
+      },
+      "ScreeningQuestion": {
+        "required": [
+          "aiGenerated",
+          "fields",
+          "id",
+          "label",
+          "repeatable"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "repeatable": {
+            "type": "boolean"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScreeningQuestionField"
+            }
+          },
+          "aiGenerated": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ScreeningQuestionField": {
+        "required": [
+          "id",
+          "label",
+          "required",
+          "type",
+          "values"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "INPUT_TEXT",
+              "SINGLE_SELECT",
+              "MULTI_SELECT",
+              "RADIO",
+              "CHECKBOX",
+              "TEXTAREA",
+              "INFORMATION"
+            ]
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "complianceType": {
+            "type": "string",
+            "enum": [
+              "DIVERSITY"
+            ]
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldValue"
+            }
+          }
+        }
+      },
+      "ApplicationStatusInfo": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "NEW",
+              "IN_REVIEW",
+              "INTERVIEW",
+              "OFFER",
+              "HIRE",
+              "REJECTED",
+              "WITHDRAWN",
+              "LEAD",
+              "TRANSFERRED",
+              "OTHER"
+            ]
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "oauth": {
+        "type": "oauth2",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+            "scopes": {
+              "candidate_applications_manage": "Create application and read application status on behalf of a candidate"
+            }
+          },
+          "authorizationCode": {
+            "authorizationUrl": "https://www.smartrecruiters.com/identity/oauth/allow",
+            "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+            "scopes": {
+              "candidate_applications_manage": "Create application and read application status on behalf of a candidate"
+            }
+          }
+        }
+      },
+      "key": {
+        "type": "apiKey",
+        "name": "x-smarttoken",
+        "in": "header"
+      }
+    }
+  }
+}

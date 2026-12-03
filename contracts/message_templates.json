@@ -1,0 +1,717 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Message templates API",
+    "description": "Public API for message templates service",
+    "contact": {
+      "name": "SmartRecruiters",
+      "url": "https://developers.smartrecruiters.com"
+    },
+    "version": "v1"
+  },
+  "servers": [
+    {
+      "url": "https://api.smartrecruiters.com/message-templates-api"
+    }
+  ],
+  "paths": {
+    "/message-templates/{messageTemplateId}": {
+      "get": {
+        "tags": [
+          "message-templates"
+        ],
+        "summary": "Get a message template by id.",
+        "description": "Use this endpoint to fetch a message template.",
+        "operationId": "getMessageTemplate",
+        "parameters": [
+          {
+            "name": "messageTemplateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageTemplateWithCriteriaPublicDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Returned when a request was not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Returned when a caller is not authorized to perform the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Returned when resource is not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "message_templates_read"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "message-templates"
+        ],
+        "summary": "Update Message Template",
+        "description": "Use this endpoint to update existing Message Template",
+        "operationId": "updateMessageTemplate",
+        "parameters": [
+          {
+            "name": "messageTemplateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageTemplateRequestWithCriteria"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "When message template is updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageTemplateWithCriteriaPublicDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Returned when a request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Returned when a request was not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Returned when a caller is not authorized to perform the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Returned when resource is not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "message_templates_write"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "message-templates"
+        ],
+        "summary": "Remove a message template by id.",
+        "description": "Use this endpoint to remove message template.",
+        "operationId": "removeMessageTemplate",
+        "parameters": [
+          {
+            "name": "messageTemplateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "When message template got removed successfully"
+          },
+          "400": {
+            "description": "Returned when a request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Returned when a request was not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Returned when a caller is not authorized to perform the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Returned when resource is not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "message_templates_write"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/message-templates": {
+      "get": {
+        "tags": [
+          "message-templates"
+        ],
+        "summary": "Get Message Templates",
+        "description": "Use this endpoint to get Message Templates",
+        "operationId": "getMessageTemplates",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "uniqueItems": true,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "INTERVIEW_INVITATION",
+                  "JOB_OFFER",
+                  "REJECTION",
+                  "NORMAL_MESSAGE",
+                  "NEW_APPLICANT_AUTO_RESPOND",
+                  "NEW_INTERNAL_APPLICANT_AUTO_RESPOND",
+                  "CAMPAIGN",
+                  "SELF_SCHEDULE",
+                  "NORMAL_PROSPECT_MESSAGE",
+                  "WORKFLOWS_EMAIL_TO_EMPLOYEE",
+                  "WORKFLOWS_EMAIL_TO_CANDIDATE",
+                  "GROUP_EVENT_INVITATION",
+                  "GROUP_EVENT_REMINDER",
+                  "SESSION_SELF_SCHEDULE_CONFIRMATION",
+                  "SESSION_MANUAL_SCHEDULE_CONFIRMATION",
+                  "GROUP_EVENT_CANCELLED",
+                  "SESSION_MANUAL_RESCHEDULE_CONFIRMATION",
+                  "SESSION_UPDATE",
+                  "AUTOMATED_SELF_SCHEDULE_INVITATION",
+                  "INTERVIEW_INVITATION_CANCEL_NOTIFICATION",
+                  "SELF_SCHEDULE_CANCEL_NOTIFICATION",
+                  "INTERVIEW_REMINDER",
+                  "INVITATION_TO_SELF_SCHEDULE_UPDATED",
+                  "REQUEST_SELF_RESCHEDULE",
+                  "AUTOMATED_GROUP_INTERVIEW_INVITATION",
+                  "AUTOMATED_GROUP_INTERVIEW_REMINDER",
+                  "AUTOMATED_GROUP_INTERVIEW_CONFIRMATION",
+                  "GROUP_EVENT_CONFIRMATION"
+                ]
+              }
+            }
+          },
+          {
+            "name": "channel",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "uniqueItems": true,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "EMAIL",
+                  "SMS_WHATSAPP"
+                ]
+              }
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageTemplateWithCriteriaPublicDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Returned when a request was not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Returned when a caller is not authorized to perform the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "message_templates_read"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "message-templates"
+        ],
+        "summary": "Create Message Template",
+        "description": "Use this endpoint to create new Message Template",
+        "operationId": "createMessageTemplate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageTemplateRequestWithCriteria"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "When message template is created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageTemplateWithCriteriaPublicDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Returned when a request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Returned when a request was not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Returned when a caller is not authorized to perform the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "message_templates_write"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CriteriaPublicDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "companyId": {
+            "type": "string"
+          },
+          "refId": {
+            "type": "string"
+          },
+          "refType": {
+            "type": "string"
+          },
+          "createDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "include": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/components/schemas/CriterionValuesPublicDto"
+              }
+            }
+          }
+        }
+      },
+      "CriterionValuesPublicDto": {
+        "type": "object",
+        "properties": {
+          "all": {
+            "type": "boolean"
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "MessageTemplateContentPublicDto": {
+        "required": [
+          "content"
+        ],
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string"
+          },
+          "content": {
+            "minLength": 1,
+            "type": "string"
+          }
+        }
+      },
+      "MessageTemplateRequest": {
+        "required": [
+          "channelContent"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The message template name"
+          },
+          "type": {
+            "type": "string",
+            "description": "The message template type",
+            "enum": [
+              "INTERVIEW_INVITATION",
+              "JOB_OFFER",
+              "REJECTION",
+              "NORMAL_MESSAGE",
+              "NEW_APPLICANT_AUTO_RESPOND",
+              "NEW_INTERNAL_APPLICANT_AUTO_RESPOND",
+              "CAMPAIGN",
+              "SELF_SCHEDULE",
+              "NORMAL_PROSPECT_MESSAGE",
+              "WORKFLOWS_EMAIL_TO_EMPLOYEE",
+              "WORKFLOWS_EMAIL_TO_CANDIDATE",
+              "GROUP_EVENT_INVITATION",
+              "GROUP_EVENT_REMINDER",
+              "SESSION_SELF_SCHEDULE_CONFIRMATION",
+              "SESSION_MANUAL_SCHEDULE_CONFIRMATION",
+              "GROUP_EVENT_CANCELLED",
+              "SESSION_MANUAL_RESCHEDULE_CONFIRMATION",
+              "SESSION_UPDATE",
+              "AUTOMATED_SELF_SCHEDULE_INVITATION",
+              "INTERVIEW_INVITATION_CANCEL_NOTIFICATION",
+              "SELF_SCHEDULE_CANCEL_NOTIFICATION",
+              "INTERVIEW_REMINDER",
+              "INVITATION_TO_SELF_SCHEDULE_UPDATED",
+              "REQUEST_SELF_RESCHEDULE",
+              "AUTOMATED_GROUP_INTERVIEW_INVITATION",
+              "AUTOMATED_GROUP_INTERVIEW_REMINDER",
+              "AUTOMATED_GROUP_INTERVIEW_CONFIRMATION",
+              "GROUP_EVENT_CONFIRMATION"
+            ]
+          },
+          "channelContent": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/MessageTemplateContentPublicDto"
+            },
+            "description": "    The message definition for channel type.\n    Object (`key`) -> either `EMAIL` or `SMS_WHATSAPP`.\n    `subject` -> subject of the message.\n    `content` -> content of the message.\n",
+            "example": {
+              "EMAIL": {
+                "subject": "Welcome to SmartRecruiters",
+                "content": "Hello, welcome to SmartRecruiters!"
+              },
+              "SMS_WHATSAPP": {
+                "subject": "Welcome to SmartRecruiters",
+                "content": "Hello, welcome to SmartRecruiters via SMS!"
+              }
+            }
+          },
+          "criteriaEnabled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "MessageTemplateRequestWithCriteria": {
+        "type": "object",
+        "properties": {
+          "template": {
+            "$ref": "#/components/schemas/MessageTemplateRequest"
+          },
+          "criteria": {
+            "$ref": "#/components/schemas/CriteriaPublicDto"
+          }
+        }
+      },
+      "MessageTemplatePublicDto": {
+        "required": [
+          "name",
+          "type"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "INTERVIEW_INVITATION",
+              "JOB_OFFER",
+              "REJECTION",
+              "NORMAL_MESSAGE",
+              "NEW_APPLICANT_AUTO_RESPOND",
+              "NEW_INTERNAL_APPLICANT_AUTO_RESPOND",
+              "CAMPAIGN",
+              "SELF_SCHEDULE",
+              "NORMAL_PROSPECT_MESSAGE",
+              "WORKFLOWS_EMAIL_TO_EMPLOYEE",
+              "WORKFLOWS_EMAIL_TO_CANDIDATE",
+              "GROUP_EVENT_INVITATION",
+              "GROUP_EVENT_REMINDER",
+              "SESSION_SELF_SCHEDULE_CONFIRMATION",
+              "SESSION_MANUAL_SCHEDULE_CONFIRMATION",
+              "GROUP_EVENT_CANCELLED",
+              "SESSION_MANUAL_RESCHEDULE_CONFIRMATION",
+              "SESSION_UPDATE",
+              "AUTOMATED_SELF_SCHEDULE_INVITATION",
+              "INTERVIEW_INVITATION_CANCEL_NOTIFICATION",
+              "SELF_SCHEDULE_CANCEL_NOTIFICATION",
+              "INTERVIEW_REMINDER",
+              "INVITATION_TO_SELF_SCHEDULE_UPDATED",
+              "REQUEST_SELF_RESCHEDULE",
+              "AUTOMATED_GROUP_INTERVIEW_INVITATION",
+              "AUTOMATED_GROUP_INTERVIEW_REMINDER",
+              "AUTOMATED_GROUP_INTERVIEW_CONFIRMATION",
+              "GROUP_EVENT_CONFIRMATION"
+            ]
+          },
+          "companyId": {
+            "type": "string"
+          },
+          "channelContent": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/MessageTemplateContentPublicDto"
+            }
+          },
+          "criteriaEnabled": {
+            "type": "boolean"
+          },
+          "createDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updateDate": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "MessageTemplateWithCriteriaPublicDto": {
+        "type": "object",
+        "properties": {
+          "template": {
+            "$ref": "#/components/schemas/MessageTemplatePublicDto"
+          },
+          "criteria": {
+            "$ref": "#/components/schemas/CriteriaPublicDto"
+          }
+        }
+      },
+      "ApiError": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "PublicApiErrorResponse": {
+        "type": "object",
+        "properties": {
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "key": {
+        "type": "apiKey",
+        "name": "x-smarttoken",
+        "in": "header"
+      },
+      "oauth": {
+        "type": "oauth2",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+            "scopes": {
+              "message_templates_read": "Read access to message templates API",
+              "message_templates_write": "Write access to message templates API"
+            }
+          },
+          "authorizationCode": {
+            "authorizationUrl": "https://www.smartrecruiters.com/identity/oauth/allow",
+            "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+            "scopes": {
+              "message_templates_read": "Read access to message templates API",
+              "message_templates_write": "Write access to message templates API"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "sources": [
+    {
+      "id": "common_elements",
+      "source_kind": "guide-extracted, not a vendor-published OpenAPI specification",
+      "documentation_urls": [
+        "https://developers.smartrecruiters.com/docs/functions",
+        "https://developers.smartrecruiters.com/docs/industries",
+        "https://developers.smartrecruiters.com/docs/levels",
+        "https://developers.smartrecruiters.com/docs/typesofemployment"
+      ],
+      "operation_count": 4,
+      "verified_date": "2026-12-03"
+    }
+  ]
+}

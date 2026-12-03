@@ -1,0 +1,1193 @@
+{
+  "openapi": "3.0.2",
+  "info": {
+    "version": "1",
+    "title": "Users API (Deprecated)",
+    "contact": {
+      "name": "SmartRecruiters",
+      "url": "https://developers.smartrecruiters.com"
+    }
+  },
+  "paths": {
+    "/users": {
+      "get": {
+        "deprecated": true,
+        "responses": {
+          "200": {
+            "description": "List of users in your company",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Users"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "with code * **PERMISSION_DENIED** Not permitted to manage users\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "users"
+        ],
+        "summary": "List users of your company",
+        "operationId": "users.all",
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "users_read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "description": "full-text search query based on firstName, lastName, email",
+            "name": "q",
+            "schema": {
+              "type": "string",
+              "minLength": 3
+            }
+          },
+          {
+            "in": "query",
+            "description": "number of elements to return. max value is 100",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 100
+            }
+          },
+          {
+            "in": "query",
+            "description": "number of elements to skip while processing result",
+            "name": "offset",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "in": "query",
+            "description": "ISO8601-formatted time boundaries for the user update time, Format: yyyy-MM-ddTHH:mm:ss.SSSZZ",
+            "name": "updatedAfter",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ]
+      },
+      "post": {
+        "deprecated": true,
+        "responses": {
+          "201": {
+            "description": "Created user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserEntity"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "with codes\n* **LANGUAGE_DISABLED** User language is not available as part of company subscription plan\n* **INVALID_USER_NAME** when firstName or lastName contains invalid characters (e.g. leading or trailing spaces)\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "with code * **PERMISSION_DENIED** Not permitted to access users\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "User already exists",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/SemanticError"
+          }
+        },
+        "tags": [
+          "users"
+        ],
+        "summary": "Create a new user",
+        "operationId": "users.create",
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "users_manage"
+            ]
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewUser"
+              }
+            }
+          },
+          "description": "User object to be created"
+        }
+      }
+    },
+    "/users/me": {
+      "get": {
+        "deprecated": true,
+        "responses": {
+          "200": {
+            "description": "My user details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserEntity"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "users"
+        ],
+        "summary": "Get details of my user",
+        "operationId": "users.me",
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "users_read"
+            ]
+          }
+        ]
+      }
+    },
+    "/users/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/userId"
+        }
+      ],
+      "get": {
+        "deprecated": true,
+        "responses": {
+          "200": {
+            "description": "User details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserEntity"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "with code * **PERMISSION_DENIED** Not permitted to manage users\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "User not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "users"
+        ],
+        "summary": "Get details of a user with given id",
+        "operationId": "users.get",
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "users_read"
+            ]
+          }
+        ]
+      },
+      "delete": {
+        "deprecated": true,
+        "responses": {
+          "204": {
+            "description": "User successfully deactivated"
+          },
+          "403": {
+            "description": "with code * **PERMISSION_DENIED** Not permitted to manage users\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "User not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "description": "Deactivates a User with given Id. Please use `DELETE /users/{id}/activation` instead.",
+        "tags": [
+          "users"
+        ],
+        "summary": "Deactivate a user",
+        "operationId": "users.activation.delete",
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "users_manage"
+            ]
+          }
+        ]
+      },
+      "patch": {
+        "deprecated": true,
+        "responses": {
+          "200": {
+            "description": "Updated user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserEntity"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "with codes\n* **LANGUAGE_DISABLED** Updated language is not available as part of company subscription plan\n* **INVALID_LOCATION** when one of location properties contains invalid characters\n* **INVALID_USER_NAME** when firstName or lastName contains invalid characters (e.g. leading or trailing spaces)\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "with code * **PERMISSION_DENIED** Not permitted to access users\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "User not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "with codes\n* **RESOURCE_ALREADY_EXIST** when user already exists\n* **SSO_IDENTIFIER_ALREADY_EXISTS** when user with given ssoIdentifier already exists\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "users"
+        ],
+        "summary": "Update a user",
+        "operationId": "users.update",
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "users_manage"
+            ]
+          }
+        ],
+        "requestBody": {
+          "$ref": "#/components/requestBodies/JSONPatch"
+        }
+      }
+    },
+    "/users/{id}/activation-email": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/userId"
+        }
+      ],
+      "post": {
+        "deprecated": true,
+        "responses": {
+          "204": {
+            "description": "Activation email successfully sent"
+          },
+          "403": {
+            "description": "with code * **PERMISSION_DENIED** Not permitted to manage users\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "User not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "with codes\n* **ACTIVATION_EMAIL_UNAVAILABLE** when user is already activated or deactivated.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "description": "Send an activation email to a user with given id. Users created via an API are not active.\nThis method is an alternative to activating a user directly and allows sending an activation email\nin which a user will have to open a link and follow instructions on a screen to activate his/her account.\n",
+        "tags": [
+          "users"
+        ],
+        "summary": "Send an activation email to a user",
+        "operationId": "users.activation.email.send",
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "users_manage"
+            ]
+          }
+        ]
+      }
+    },
+    "/users/{id}/activation": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/userId"
+        }
+      ],
+      "put": {
+        "deprecated": true,
+        "responses": {
+          "204": {
+            "description": "User successfully activated"
+          },
+          "400": {
+            "description": "with codes\n* **PROPERTY_INVALID** when user's property is invalid, e.g. email\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "with code * **PERMISSION_DENIED** Not permitted to manage users\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "User not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "When activating a previously deactivated user, whilst there is an active user with the same email.\nThere could not be more than one activated user with the same email in the same time.\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "description": "Activate a user with given id. Users created via an API are not active.\nThis method allows activating a user so he/she can sign in straight away.\n",
+        "tags": [
+          "users"
+        ],
+        "summary": "Activate a user",
+        "operationId": "users.activation.activate",
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "users_manage"
+            ]
+          }
+        ]
+      },
+      "delete": {
+        "deprecated": true,
+        "responses": {
+          "204": {
+            "description": "User successfully deactivated"
+          },
+          "403": {
+            "description": "with code\n* **PERMISSION_DENIED** when user is not permitted to manage users\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "User not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "users"
+        ],
+        "summary": "Deactivate a user",
+        "operationId": "users.activation.deactivate",
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "users_manage"
+            ]
+          }
+        ]
+      }
+    },
+    "/users/{id}/avatar": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/userId"
+        }
+      ],
+      "put": {
+        "deprecated": true,
+        "responses": {
+          "204": {
+            "description": "Avatar successfully updated"
+          },
+          "400": {
+            "description": "with codes\n* **UNMARSHALLING_ERROR** when request cannot be unmarshalled.\n  This might be usually caused by missing:\n    - `boundary` parameter in HTTP Request `Content-Type` header\n    - `boundary` between parts\n    - `Content-Disposition` header in at least one part\n    - `name` parameter in at least one `Content-Disposition` header.\n  Please check reference: https://tools.ietf.org/html/rfc7578#section-4\n\n* **MISSING_FILE_PART** when missing part with name `file` (`file` is case sensitive)\n* **MISSING_FILE_NAME** when `filename` is not available in `file` part\n* **MISSING_MEDIA_TYPE** when media type in `Content-Type` header is not available in `file` part\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "with code * **PERMISSION_DENIED** Not permitted to manage users\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "User not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "users"
+        ],
+        "summary": "Update user avatar",
+        "operationId": "users.avatar.update",
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "users_manage"
+            ]
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "description": "The file to upload.",
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "users",
+      "description": "User API"
+    }
+  ],
+  "components": {
+    "responses": {
+      "SemanticError": {
+        "description": "Request body is invalid (e.g. values breaks model definition rules)",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/SemanticErrorResponse"
+            }
+          }
+        }
+      }
+    },
+    "requestBodies": {
+      "JSONPatch": {
+        "content": {
+          "application/json-patch+json": {
+            "schema": {
+              "$ref": "#/components/schemas/JSONPatch"
+            }
+          }
+        },
+        "description": "patch request"
+      }
+    },
+    "securitySchemes": {
+      "key": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-smarttoken"
+      },
+      "oauth": {
+        "type": "oauth2",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://www.smartrecruiters.com/identity/oauth/allow",
+            "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+            "scopes": {
+              "candidates_read": "Access Candidates",
+              "candidates_create": "Create Candidates",
+              "candidates_offers_read": "Access Offer Terms",
+              "candidates_manage": "Manage Candidate Status and Properties",
+              "configuration_read": "Access Company Settings",
+              "configuration_manage": "Manage Company Settings",
+              "jobs_read": "Access Jobs",
+              "jobs_manage": "Manage jobs",
+              "jobs_publications_manage": "Publish Jobs",
+              "users_read": "Access Users",
+              "users_manage": "Manage Users",
+              "messages_write": "Message Users",
+              "messages_manage": "Manage Messages",
+              "candidate_status_read": "Access Candidate's status",
+              "company_read": "Access Company Information"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "SemanticErrorResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SemanticError"
+            }
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "SemanticError": {
+        "type": "object",
+        "required": [
+          "dataPath",
+          "message"
+        ],
+        "properties": {
+          "dataPath": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "Actions": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/components/schemas/Action"
+        }
+      },
+      "Action": {
+        "type": "object",
+        "required": [
+          "url",
+          "method"
+        ],
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "OPTIONS",
+              "DELETE",
+              "HEAD",
+              "CONNECT"
+            ]
+          }
+        }
+      },
+      "Location": {
+        "type": "object",
+        "description": "regionCode is not recommended to be used for countries other than the United States.",
+        "required": [
+          "city",
+          "countryCode"
+        ],
+        "properties": {
+          "country": {
+            "type": "string",
+            "minLength": 1
+          },
+          "countryCode": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 2
+          },
+          "regionCode": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string",
+            "minLength": 1
+          },
+          "address": {
+            "type": "string",
+            "format": "address"
+          },
+          "postalCode": {
+            "type": "string"
+          },
+          "longitude": {
+            "type": "string"
+          },
+          "latitude": {
+            "type": "string"
+          }
+        }
+      },
+      "LocationUpdateRequest": {
+        "type": "object",
+        "description": "regionCode is not recommended to be used for countries other than the United States.",
+        "required": [
+          "city",
+          "countryCode"
+        ],
+        "properties": {
+          "countryCode": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 2
+          },
+          "regionCode": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string",
+            "minLength": 1
+          },
+          "address": {
+            "type": "string",
+            "format": "address"
+          },
+          "postalCode": {
+            "type": "string"
+          }
+        }
+      },
+      "UserLanguageCode": {
+        "type": "string",
+        "enum": [
+          "bg",
+          "cs",
+          "da",
+          "de",
+          "el",
+          "en",
+          "es",
+          "es-MX",
+          "fi",
+          "fr",
+          "fr-CA",
+          "hr",
+          "hu",
+          "id",
+          "it",
+          "ja",
+          "lt",
+          "nl",
+          "no",
+          "pl",
+          "pt",
+          "pt-BR",
+          "ro",
+          "ru",
+          "sk",
+          "sl",
+          "sr",
+          "sv",
+          "th",
+          "tr",
+          "uk",
+          "vi",
+          "zh-CN",
+          "zh-TW",
+          "ka"
+        ],
+        "description": "Language assigned to user account. Language code, can be two-letter for the standard variant or with additional two letters after a hyphen to identify a specific locale"
+      },
+      "Users": {
+        "type": "object",
+        "properties": {
+          "totalFound": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserListItem"
+            }
+          }
+        }
+      },
+      "UserListItem": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/User"
+          },
+          {
+            "type": "object",
+            "required": [
+              "language"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "active": {
+                "type": "boolean"
+              },
+              "updatedOn": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        ]
+      },
+      "User": {
+        "type": "object",
+        "required": [
+          "firstName",
+          "lastName",
+          "role"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "firstName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "format": "name"
+          },
+          "lastName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "format": "name"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "EMPLOYEE",
+              "RESTRICTED",
+              "STANDARD",
+              "EXTENDED",
+              "ADMINISTRATOR"
+            ]
+          },
+          "externalData": {
+            "type": "string",
+            "nullable": true
+          },
+          "language": {
+            "type": "object",
+            "required": [
+              "code"
+            ],
+            "properties": {
+              "code": {
+                "$ref": "#/components/schemas/UserLanguageCode"
+              }
+            }
+          }
+        }
+      },
+      "UserEntity": {
+        "allOf": [
+          {
+            "required": [
+              "language"
+            ]
+          },
+          {
+            "$ref": "#/components/schemas/User"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "active": {
+                "type": "boolean"
+              },
+              "updatedOn": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "location": {
+                "$ref": "#/components/schemas/Location"
+              }
+            }
+          }
+        ]
+      },
+      "NewUser": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/User"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "ssoIdentifier": {
+                "type": "string",
+                "maxLength": 100,
+                "writeOnly": true
+              },
+              "password": {
+                "type": "string",
+                "writeOnly": true
+              },
+              "location": {
+                "$ref": "#/components/schemas/LocationUpdateRequest"
+              }
+            }
+          }
+        ]
+      },
+      "JSONPatch": {
+        "type": "array",
+        "items": {
+          "description": "one JSON Patch operation",
+          "allOf": [
+            {
+              "description": "Members common to all operations",
+              "type": "object",
+              "required": [
+                "op",
+                "path"
+              ],
+              "properties": {
+                "path": {
+                  "$ref": "#/components/schemas/jsonPointer"
+                }
+              }
+            },
+            {
+              "$ref": "#/components/schemas/oneOperation"
+            }
+          ]
+        }
+      },
+      "jsonPointer": {
+        "type": "string",
+        "pattern": "^(/[^/~]*(~[01][^/~]*)*)*$"
+      },
+      "add": {
+        "description": "add operation. Value can be any JSON value.",
+        "properties": {
+          "op": {
+            "enum": [
+              "add"
+            ]
+          }
+        },
+        "required": [
+          "value"
+        ]
+      },
+      "remove": {
+        "description": "remove operation. Only a path is specified.",
+        "properties": {
+          "op": {
+            "enum": [
+              "remove"
+            ]
+          }
+        }
+      },
+      "replace": {
+        "description": "replace operation. Value can be any JSON value.",
+        "properties": {
+          "op": {
+            "enum": [
+              "replace"
+            ]
+          }
+        },
+        "required": [
+          "value"
+        ]
+      },
+      "move": {
+        "description": "move operation. \"from\" is a JSON Pointer.",
+        "properties": {
+          "op": {
+            "enum": [
+              "move"
+            ]
+          },
+          "from": {
+            "$ref": "#/components/schemas/jsonPointer"
+          }
+        },
+        "required": [
+          "from"
+        ]
+      },
+      "copy": {
+        "description": "copy operation. \"from\" is a JSON Pointer.",
+        "properties": {
+          "op": {
+            "enum": [
+              "copy"
+            ]
+          },
+          "from": {
+            "$ref": "#/components/schemas/jsonPointer"
+          }
+        },
+        "required": [
+          "from"
+        ]
+      },
+      "test": {
+        "description": "test operation. Value can be any JSON value.",
+        "properties": {
+          "op": {
+            "enum": [
+              "test"
+            ]
+          }
+        },
+        "required": [
+          "value"
+        ]
+      },
+      "oneOperation": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/add"
+          },
+          {
+            "$ref": "#/components/schemas/remove"
+          },
+          {
+            "$ref": "#/components/schemas/replace"
+          },
+          {
+            "$ref": "#/components/schemas/move"
+          },
+          {
+            "$ref": "#/components/schemas/copy"
+          },
+          {
+            "$ref": "#/components/schemas/test"
+          }
+        ]
+      }
+    },
+    "parameters": {
+      "userId": {
+        "in": "path",
+        "description": "user identifier",
+        "name": "id",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.smartrecruiters.com"
+    }
+  ]
+}

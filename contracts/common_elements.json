@@ -1,0 +1,191 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Common Elements guide endpoints",
+    "version": "guide-snapshot-2026-12-03",
+    "description": "Guide-extracted definitions; these four routes are not a separately published vendor OpenAPI file."
+  },
+  "servers": [
+    {
+      "url": "https://api.smartrecruiters.com"
+    }
+  ],
+  "paths": {
+    "/v1/functions": {
+      "get": {
+        "operationId": "common.functions",
+        "summary": "List functions",
+        "description": "Source: https://developers.smartrecruiters.com/docs/functions",
+        "responses": {
+          "200": {
+            "description": "Documented list response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "content": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "offset": {
+                      "type": "integer"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    },
+                    "totalFound": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/industries": {
+      "get": {
+        "operationId": "common.industries",
+        "summary": "List industries",
+        "description": "Source: https://developers.smartrecruiters.com/docs/industries",
+        "responses": {
+          "200": {
+            "description": "Documented list response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "content": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "offset": {
+                      "type": "integer"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    },
+                    "totalFound": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/levels": {
+      "get": {
+        "operationId": "common.levels",
+        "summary": "List experience levels",
+        "description": "Source: https://developers.smartrecruiters.com/docs/levels",
+        "responses": {
+          "200": {
+            "description": "Documented list response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "content": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "offset": {
+                      "type": "integer"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    },
+                    "totalFound": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/typesOfEmployment": {
+      "get": {
+        "operationId": "common.typesOfEmployment",
+        "summary": "List employment types",
+        "description": "Source: https://developers.smartrecruiters.com/docs/typesofemployment",
+        "responses": {
+          "200": {
+            "description": "Documented list response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "content": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "offset": {
+                      "type": "integer"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    },
+                    "totalFound": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

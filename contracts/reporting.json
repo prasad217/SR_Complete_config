@@ -1,0 +1,1204 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Reporting API",
+    "description": "Reporting API",
+    "contact": {
+      "name": "SmartRecruiters",
+      "url": "https://developers.smartrecruiters.com"
+    },
+    "version": "201804"
+  },
+  "servers": [
+    {
+      "url": "https://api.smartrecruiters.com/reporting-api/v201804"
+    }
+  ],
+  "tags": [
+    {
+      "name": "files",
+      "description": "Report Files Operations"
+    },
+    {
+      "name": "reports",
+      "description": "Reports Operations"
+    }
+  ],
+  "paths": {
+    "/reports/{reportId}/files": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Get report files",
+        "description": "Use this endpoint to fetch a list of report files of a specific report. Report files are sorted by generation date (newer report files first).\n### Paging\nWhenever there's more data to be returned, the `nextPage` property will contain an opaque identifier of the next page. The value can be then passed as a page query parameter in a subsequent request. Another option is to use the response's `Link` HTTP header, which contains a web link to the following page, example:\n```\n<https://api.smartrecruiters.com/reporting-api/v201804/reports/{reportId}/files?page=MjEyMy0wMS0wMVQwMDowMDowMC4xMjFaO2Q7MDg4MjY4MWItOTIzYi00ZTIwLWIwMDctY2Y0Y2I0YTM5ODRi>; rel=\"link\"\n```\n",
+        "operationId": "getReportFiles",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Opaque page identifier to be returned.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Number of entities that should be returned per page.",
+            "required": false,
+            "schema": {
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          },
+          {
+            "name": "reportId",
+            "in": "path",
+            "description": "Report identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "headers": {
+              "Link": {
+                "description": "Link to the next report files page, if available",
+                "style": "simple",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiReportFilesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Returned when the report ID, page parameter or limit parameter is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Returned when a request was not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Returned when a caller is not authorized to perform the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Returned when there is no report with the given ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "reporting_read"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Generate ad-hoc report",
+        "description": "Use this endpoint to generate ad-hoc report.\nNOTE: Report files are generated asynchronously. Ensure the report file status is: COMPLETED before fetching the data. To check the report file status use the GET /reports/{reportId}/files/recent endpoint.",
+        "operationId": "generateAdHocReport",
+        "parameters": [
+          {
+            "name": "reportId",
+            "in": "path",
+            "description": "Report identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiReportFileResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Returned when the report ID or the identity is invalid or the report is already pending generation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Returned when a request was not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Returned when a caller is not authorized to perform the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Returned when there is no report with the given ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Returned when the report was modified concurrently.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "reporting_write"
+            ]
+          }
+        ]
+      }
+    },
+    "/reports": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Get reports",
+        "description": "Use this endpoint to fetch a list of reports. Reports are sorted by modification date (newer reports first).\n### Paging\nWhenever there's more data to be returned, the `nextPage` property will contain an opaque identifier of the next page. The value can be then passed as a page query parameter in a subsequent request. Another option is to use the response's `Link` HTTP header, which contains a web link to the following page, example:\n```\n<https://api.smartrecruiters.com/reporting-api/v201804/reports?page=MjAyMy0wMy0wOFQxMTozODo1Ni4wNzQ3MzVaOzIzNTJlNzRhLTdjNGQtNDcwNy04NDQ4LWZiMmE5MDIxMDBiNg%3D%3D>; rel=\"link\"\n```\n",
+        "operationId": "getReports",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Opaque page identifier to be returned.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Number of entities that should be returned per page.",
+            "required": false,
+            "schema": {
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "headers": {
+              "Link": {
+                "description": "Link to the next reports page, if available",
+                "style": "simple",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiReportsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Returned when the page parameter or limit parameter is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Returned when a request was not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Returned when a caller is not authorized to perform the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "reporting_read"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/reports/{reportId}": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Get report",
+        "description": "Use this endpoint to get a specific report details.",
+        "operationId": "getReport",
+        "parameters": [
+          {
+            "name": "reportId",
+            "in": "path",
+            "description": "Report identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiReportResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Returned when the report ID is invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Returned when a request was not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Returned when a caller is not authorized to perform the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Returned when there is no report with the given ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiReportResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "reporting_read"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/reports/{reportId}/files/recent": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Get most recent report file",
+        "description": "Use this endpoint to get the most recent report file details for a specific report. In order to get a successful response, there have to be at least 1 successfully generated report file for the report.\n### Etags\nAlong with the successful response, the `Etag` HTTP header is returned, containing ETag identifier of the report file. In order to save bandwidth resources, the `If-None-Match HTTP` header containing the recently retrieved report file ETag can be passed with the request. If there's no report file, that is newer than the one referred in the `If-None-Match` header, the API responds with HTTP `304 Not Modified` status code and does not provide content.\n",
+        "operationId": "getMostRecentReportFile",
+        "parameters": [
+          {
+            "name": "reportId",
+            "in": "path",
+            "description": "Report identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "Report file ETag to be compared with the most recent report file",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "headers": {
+              "ETag": {
+                "description": "Report file ETag",
+                "style": "simple",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiReportFileResponse"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Returned when there's no newer report file available."
+          },
+          "400": {
+            "description": "Returned when the report ID is invalid or an invalid value for the If-Match/If-None-Match header was provided.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Returned when a request was not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Returned when a caller is not authorized to perform the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Returned when there is no successfully generated report file.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Returned when the provided value for the If-Match header doesn't match."
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "reporting_read"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/reports/{reportId}/files/recent/data": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Download most recent report file",
+        "description": "Use this endpoint to download the most recent report file for a specific report. The response contains report data in CSV format. In order to get a successful response, there have to be at least 1 successfully generated report file for the report.\n### Etags\nAlong with the successful response, the `Etag` HTTP header is returned, containing ETag identifier of the report file. In order to save bandwidth resources, the `If-None-Match HTTP` header containing the recently retrieved report file ETag can be passed with the request. If there's no report file, that is newer than the one referred in the `If-None-Match` header, the API responds with HTTP `304 Not Modified` status code and does not provide content.\n### Note\nIt is not recommended to attempt downloading large report files via Live Docs or Internet Browser. To get a large report file, use command line tools or native HTTP clients.\n",
+        "operationId": "downloadMostRecentReportFile",
+        "parameters": [
+          {
+            "name": "reportId",
+            "in": "path",
+            "description": "Report identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "Report file ETag to be compared with the most recent report file",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "headers": {
+              "ETag": {
+                "description": "Report file ETag",
+                "style": "simple",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Returned when there's no newer report file available."
+          },
+          "400": {
+            "description": "Returned when the report ID is invalid or an invalid value for the If-Match/If-None-Match header was provided.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Returned when a request was not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Returned when a caller is not authorized to download the report file.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Returned when there is no successfully generated report file.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Returned when the provided value for the If-Match header doesn't match."
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "reporting_read"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/files/{reportFileId}": {
+      "get": {
+        "tags": [
+          "files"
+        ],
+        "summary": "Get report file",
+        "description": "Use this endpoint to get a specific report file details.",
+        "operationId": "getReportFile",
+        "parameters": [
+          {
+            "name": "reportFileId",
+            "in": "path",
+            "description": "Report file identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiReportFileResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Returned when a request was not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Returned when a caller is not authorized to perform the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Returned when there is no report file with the given ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "reporting_read"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/files/{reportFileId}/data": {
+      "get": {
+        "tags": [
+          "files"
+        ],
+        "summary": "Download report file",
+        "description": "Use this endpoint to download a specific report file. The response contains report data in CSV format.\n### Note\nIt is not recommended to attempt downloading large report files via Live Docs or Internet Browser. To get a large report file, use command line tools or native HTTP clients.\n",
+        "operationId": "downloadReportFile",
+        "parameters": [
+          {
+            "name": "reportFileId",
+            "in": "path",
+            "description": "Report file identifier",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Returned when a request was not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Returned when a caller is not authorized to perform the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Returned when there is no report file with the given ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "reporting_read"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApiBooleanValue": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ApiColumnResponse": {
+        "type": "object",
+        "properties": {
+          "entityTypeId": {
+            "type": "string"
+          },
+          "entityInstanceId": {
+            "type": "string"
+          },
+          "dataPointId": {
+            "type": "string"
+          },
+          "dataPointInstanceId": {
+            "type": "string"
+          },
+          "dataPointInstanceName": {
+            "type": "string"
+          },
+          "dataPointName": {
+            "type": "string"
+          },
+          "dataPointType": {
+            "type": "string",
+            "enum": [
+              "ID",
+              "DATE",
+              "NUMBER",
+              "TEXT",
+              "ENUM",
+              "BOOLEAN",
+              "DECIMAL"
+            ]
+          }
+        }
+      },
+      "ApiDatePeriod": {
+        "required": [
+          "period",
+          "unit"
+        ],
+        "type": "object",
+        "properties": {
+          "period": {
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "DAYS",
+              "WEEKS",
+              "MONTHS",
+              "YEARS"
+            ]
+          },
+          "fullPeriod": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ApiDateRange": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "to": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ApiFilterResponse": {
+        "type": "object",
+        "properties": {
+          "column": {
+            "$ref": "#/components/schemas/ApiColumnResponse"
+          },
+          "dateRange": {
+            "$ref": "#/components/schemas/ApiDateRange"
+          },
+          "datePeriod": {
+            "$ref": "#/components/schemas/ApiDatePeriod"
+          },
+          "rowValues": {
+            "$ref": "#/components/schemas/ApiRowValues"
+          },
+          "booleanValue": {
+            "$ref": "#/components/schemas/ApiBooleanValue"
+          }
+        }
+      },
+      "ApiReportFileDetailsResponse": {
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "numberOfRows": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ApiReportFileResponse": {
+        "type": "object",
+        "properties": {
+          "reportFileId": {
+            "type": "string"
+          },
+          "reportId": {
+            "type": "string"
+          },
+          "reportFileStatus": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "RUNNING",
+              "COMPLETED",
+              "FAILED"
+            ]
+          },
+          "scheduleType": {
+            "type": "string",
+            "enum": [
+              "AD_HOC",
+              "SCHEDULED"
+            ]
+          },
+          "schedulingDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "generationDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "requestorId": {
+            "type": "string"
+          },
+          "accessGroupId": {
+            "type": "string"
+          },
+          "systemRoleId": {
+            "type": "string"
+          },
+          "rowEntityTypeId": {
+            "type": "string"
+          },
+          "rowEntityInstanceId": {
+            "type": "string"
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiColumnResponse"
+            }
+          },
+          "filters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiFilterResponse"
+            }
+          },
+          "errorReason": {
+            "type": "string",
+            "enum": [
+              "UNKNOWN",
+              "MISSING_ACCESS_GROUP",
+              "ACCESS_GROUP_MISMATCH",
+              "MISSING_SYSTEM_ROLE",
+              "SYSTEM_ROLE_MISMATCH",
+              "REPORTING_AREA_RESTRICTED",
+              "INCORRECT_ACCESS_CONFIGURATION",
+              "MISSING_REPORT_CREATOR_EMPLOYEE",
+              "MAX_REPORT_FILE_SIZE_EXCEEDED"
+            ]
+          },
+          "details": {
+            "$ref": "#/components/schemas/ApiReportFileDetailsResponse"
+          }
+        }
+      },
+      "ApiRowValues": {
+        "required": [
+          "values"
+        ],
+        "type": "object",
+        "properties": {
+          "noneValue": {
+            "type": "boolean"
+          },
+          "values": {
+            "maxItems": 100,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Error": {
+        "required": [
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "ApiReportResponse": {
+        "type": "object",
+        "properties": {
+          "reportId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "rowEntityTypeId": {
+            "type": "string"
+          },
+          "rowEntityInstanceId": {
+            "type": "string"
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiColumnResponse"
+            }
+          },
+          "filters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiFilterResponse"
+            }
+          },
+          "creationDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "modificationDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "creatorId": {
+            "type": "string"
+          },
+          "modifierId": {
+            "type": "string"
+          },
+          "grantees": {
+            "uniqueItems": true,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "schedule": {
+            "$ref": "#/components/schemas/ApiSchedule"
+          },
+          "reportTemplateId": {
+            "type": "string"
+          },
+          "reportFormats": {
+            "uniqueItems": true,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "CSV",
+                "EXCEL"
+              ]
+            }
+          },
+          "accessGroupId": {
+            "type": "string"
+          },
+          "systemRoleId": {
+            "type": "string"
+          }
+        }
+      },
+      "ApiReportsResponse": {
+        "type": "object",
+        "properties": {
+          "nextPage": {
+            "type": "string"
+          },
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiReportResponse"
+            }
+          }
+        }
+      },
+      "ApiSchedule": {
+        "required": [
+          "activityPeriod",
+          "frequency"
+        ],
+        "type": "object",
+        "properties": {
+          "frequency": {
+            "type": "string",
+            "enum": [
+              "ANNUALLY",
+              "MONTHLY",
+              "WEEKLY",
+              "DAILY"
+            ]
+          },
+          "activityPeriod": {
+            "$ref": "#/components/schemas/ApiDateRange"
+          },
+          "schedulingTime": {
+            "$ref": "#/components/schemas/ApiTimeRange"
+          }
+        }
+      },
+      "ApiTime": {
+        "type": "object",
+        "properties": {
+          "hour": {
+            "maximum": 23,
+            "minimum": 0,
+            "type": "integer",
+            "format": "int32"
+          },
+          "minute": {
+            "maximum": 59,
+            "minimum": 0,
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ApiTimeRange": {
+        "required": [
+          "from",
+          "to"
+        ],
+        "type": "object",
+        "properties": {
+          "from": {
+            "$ref": "#/components/schemas/ApiTime"
+          },
+          "to": {
+            "$ref": "#/components/schemas/ApiTime"
+          },
+          "zone": {
+            "type": "string"
+          }
+        }
+      },
+      "ApiReportFilesResponse": {
+        "type": "object",
+        "properties": {
+          "nextPage": {
+            "type": "string"
+          },
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiReportFileResponse"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "key": {
+        "type": "apiKey",
+        "name": "x-smarttoken",
+        "in": "header"
+      },
+      "oauth": {
+        "type": "oauth2",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+            "scopes": {
+              "reporting_read": "Get analytics reports and download report files",
+              "reporting_write": "Manage/execute analytics reports"
+            }
+          },
+          "authorizationCode": {
+            "authorizationUrl": "https://www.smartrecruiters.com/identity/oauth/allow",
+            "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+            "scopes": {
+              "reporting_read": "Get analytics reports and download report files",
+              "reporting_write": "Manage/execute analytics reports"
+            }
+          }
+        }
+      }
+    }
+  }
+}

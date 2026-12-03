@@ -1,0 +1,836 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Assessment Partner Application",
+    "description": "Assessment Partner Application",
+    "version": "1.0",
+    "contact": {
+      "name": "SmartRecruiters",
+      "url": "https://developers.smartrecruiters.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://your.domain.com"
+    }
+  ],
+  "paths": {
+    "/integration": {
+      "get": {
+        "tags": [
+          "integration"
+        ],
+        "summary": "Shows consent form on partner side",
+        "description": "Endpoint to which SmartRecruiters will send request for consent.\nAfter that Partner will:\n1. Create client credentials which may be used on SmartRecruiters side\n2. Retrieve access_token using master client credentials\n3. Send generated credentials using oauth token obtained\nIn return SmartRecruiters would send client credentials for company setting up the integration.",
+        "operationId": "askForConsent",
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "query",
+            "description": "id of company setting up the integration",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Page with consent for customer admin",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/integrations/companies/{companyId}": {
+      "delete": {
+        "tags": [
+          "integration"
+        ],
+        "summary": "Removes integration on partner side",
+        "operationId": "deleteIntegration",
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "path",
+            "description": "id of company with integration",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unit"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/packages": {
+      "get": {
+        "tags": [
+          "packages"
+        ],
+        "summary": "Retrieves a list of packages",
+        "operationId": "listPackages",
+        "parameters": [
+          {
+            "name": "requester",
+            "in": "header",
+            "description": "Information about recruiter requesting list of packages",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Requester"
+            }
+          },
+          {
+            "name": "country-code",
+            "in": "query",
+            "description": "country code",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "region-abbr",
+            "in": "query",
+            "description": "region abbreviation",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "city",
+            "in": "query",
+            "description": "city",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "address",
+            "in": "query",
+            "description": "address",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "postal-code",
+            "in": "query",
+            "description": "postal code",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "remote",
+            "in": "query",
+            "description": "describe whether job is remote or not",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "partner-field-id",
+            "in": "query",
+            "description": "Example partner field. Partner defines list of allowed fields in configuration. Client binds job fields in his configuration. All fields with non-empty values will be included in this call.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of assessment packages",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AssessmentPackage"
+                  }
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Returned when there are not packages to present"
+          },
+          "400": {
+            "description": "Invalid requester data in header",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request missed required scopes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "packages_view"
+            ]
+          }
+        ]
+      }
+    },
+    "/packages/{assessmentPackageId}": {
+      "get": {
+        "tags": [
+          "packages"
+        ],
+        "summary": "Retrieves a package by id",
+        "operationId": "getPackageById",
+        "parameters": [
+          {
+            "name": "assessmentPackageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Assessment package",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssessmentPackage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request missed required scopes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No assessment package with given id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "packages_view"
+            ]
+          }
+        ]
+      }
+    },
+    "/packages/orders": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Orders assessment package for candidate",
+        "operationId": "ordersAssessmentPackage",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssessmentPackageOrderRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Order acceptance",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unit"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request missed required scopes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no package which was ordered",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "orders_modify"
+            ]
+          }
+        ]
+      }
+    },
+    "/packages/inline/orders": {
+      "post": {
+        "tags": [
+          "orders"
+        ],
+        "summary": "Orders inline assessment package for candidate",
+        "operationId": "ordersInlineAssessmentPackage",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InlineAssessmentPackageOrderRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Response containing url to inline assessment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InlineAssessmentPackageResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request missed required scopes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no package which was ordered",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth2": [
+              "orders_modify"
+            ]
+          }
+        ]
+      }
+    },
+    "/oauth/token": {
+      "post": {
+        "tags": [
+          "token"
+        ],
+        "summary": "Exchange credentials for an access token",
+        "description": "SmartRecruiters will call this endpoint to exchange the credentials received from Partner for an access token.",
+        "operationId": "getToken",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Access token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessToken"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error Response https://tools.ietf.org/html/rfc6749#section-5.2",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Unit": {
+        "type": "object"
+      },
+      "Requester": {
+        "required": [
+          "email"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          }
+        }
+      },
+      "Assessment": {
+        "required": [
+          "description",
+          "id",
+          "type"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/AssessmentType"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      },
+      "AssessmentPackage": {
+        "required": [
+          "assessments",
+          "description",
+          "id",
+          "name",
+          "type"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/AssessmentType"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "assessments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Assessment"
+            }
+          }
+        }
+      },
+      "Error": {
+        "required": [
+          "code"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "required": [
+          "errors"
+        ],
+        "type": "object",
+        "properties": {
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "AssessmentPackageOrderRequest": {
+        "required": [
+          "assessmentPackageId",
+          "candidate",
+          "companyId",
+          "jobId",
+          "resultCallbackURL",
+          "job"
+        ],
+        "type": "object",
+        "properties": {
+          "resultCallbackURL": {
+            "type": "string",
+            "format": "uri"
+          },
+          "candidate": {
+            "$ref": "#/components/schemas/Candidate"
+          },
+          "job": {
+            "$ref": "#/components/schemas/Job"
+          },
+          "requester": {
+            "$ref": "#/components/schemas/OrderRequester"
+          },
+          "assessmentPackageId": {
+            "type": "string"
+          },
+          "jobId": {
+            "type": "string",
+            "deprecated": true
+          },
+          "companyId": {
+            "type": "string"
+          },
+          "fields": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "example": {
+              "partner-field-id": "partner-field-value"
+            }
+          }
+        }
+      },
+      "Candidate": {
+        "required": [
+          "applicationLanguage",
+          "email",
+          "firstName",
+          "id",
+          "lastName"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "applicationLanguage": {
+            "type": "string"
+          }
+        }
+      },
+      "Job": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "OrderRequester": {
+        "required": [
+          "email",
+          "userId"
+        ],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          }
+        }
+      },
+      "InlineAssessmentPackageOrderRequest": {
+        "required": [
+          "assessmentPackageId",
+          "candidate",
+          "companyId",
+          "completedAssessmentCallbackUrl",
+          "jobId",
+          "resultCallbackURL",
+          "job"
+        ],
+        "type": "object",
+        "properties": {
+          "resultCallbackURL": {
+            "type": "string",
+            "format": "uri"
+          },
+          "candidate": {
+            "$ref": "#/components/schemas/InlineCandidate"
+          },
+          "job": {
+            "$ref": "#/components/schemas/InlineJob"
+          },
+          "assessmentPackageId": {
+            "type": "string"
+          },
+          "jobId": {
+            "type": "string",
+            "deprecated": true
+          },
+          "companyId": {
+            "type": "string"
+          },
+          "completedAssessmentCallbackUrl": {
+            "type": "string"
+          },
+          "fields": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "example": {
+              "partner-field-id": "partner-field-value"
+            }
+          }
+        }
+      },
+      "InlineCandidate": {
+        "required": [
+          "applicationLanguage",
+          "email",
+          "firstName",
+          "lastName"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "applicationLanguage": {
+            "type": "string"
+          }
+        }
+      },
+      "InlineJob": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "InlineAssessmentPackageResponse": {
+        "required": [
+          "assessmentPackageURL"
+        ],
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "URL of inline assessment which will be open for candidate"
+          }
+        }
+      },
+      "AssessmentType": {
+        "type": "string",
+        "enum": [
+          "VIDEO_INTERVIEW",
+          "BEHAVIORAL_ASSESSMENT",
+          "BACKGROUND_CHECK",
+          "REFERENCE_CHECK",
+          "SKILL_TEST",
+          "INLINE_ASSESSMENT"
+        ]
+      },
+      "TokenInput": {
+        "type": "object",
+        "required": [
+          "grant_type",
+          "client_id",
+          "client_secret"
+        ],
+        "properties": {
+          "grant_type": {
+            "type": "string",
+            "enum": [
+              "client_credentials"
+            ]
+          },
+          "client_id": {
+            "type": "string"
+          },
+          "client_secret": {
+            "type": "string"
+          }
+        }
+      },
+      "AccessToken": {
+        "type": "object",
+        "required": [
+          "access_token",
+          "expires_in"
+        ],
+        "properties": {
+          "access_token": {
+            "type": "string"
+          },
+          "expires_in": {
+            "type": "integer",
+            "description": "Indicates for how many seconds the token will be valid from the moment it was generated."
+          }
+        }
+      },
+      "TokenErrorResponse": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "error_description": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "oauth2": {
+        "type": "oauth2",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://www.partner.com/identity/oauth/token",
+            "scopes": {
+              "packages_view": "Allows reading list of assessment packages",
+              "orders_manage": "Allows creating orders"
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-readme": {
+    "explorer-enabled": true,
+    "proxy-enabled": true,
+    "samples-enabled": true
+  }
+}

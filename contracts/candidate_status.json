@@ -1,0 +1,172 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Candidate status API",
+    "description": "Candidate status Public API",
+    "contact": {
+      "name": "SmartRecruiters",
+      "url": "https://developers.smartrecruiters.com"
+    },
+    "version": "v1"
+  },
+  "servers": [
+    {
+      "url": "https://api.smartrecruiters.com/candidate-status-api"
+    }
+  ],
+  "tags": [
+    {
+      "name": "public",
+      "description": "Public API candidate status"
+    }
+  ],
+  "paths": {
+    "/status/{applicationUuid}": {
+      "get": {
+        "tags": [
+          "candidate-status"
+        ],
+        "summary": "Get candidate status",
+        "description": "Get candidates application status from the candidate perspective.\n\nPossible statuses are: `NEW`, `IN_REVIEW`, `INTERVIEW`, `OFFERED`, `HIRED`, `ARCHIVED`.\nFor `ARCHIVED` there is also substatus returned: `REJECTED`, `WITHDRAWN_BY_APPLICANT`, `TRANSFERRED`, `DELETED_BY_COMPANY`.\n",
+        "operationId": "getStatus",
+        "parameters": [
+          {
+            "name": "applicationUuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Candidate status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatusDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Application not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApiErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "candidate_view_application_status_read"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApiError": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "PublicApiErrorResponse": {
+        "type": "object",
+        "properties": {
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiError"
+            }
+          }
+        }
+      },
+      "StatusDto": {
+        "type": "object",
+        "properties": {
+          "applicationId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "substatus": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "key": {
+        "type": "apiKey",
+        "name": "x-smarttoken",
+        "in": "header"
+      },
+      "oauth": {
+        "type": "oauth2",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+            "scopes": {
+              "candidate_view_application_status_read": "Retrieve candidate status"
+            }
+          },
+          "authorizationCode": {
+            "authorizationUrl": "https://www.smartrecruiters.com/identity/oauth/allow",
+            "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+            "scopes": {
+              "candidate_view_application_status_read": "Retrieve candidate status"
+            }
+          }
+        }
+      }
+    }
+  }
+}

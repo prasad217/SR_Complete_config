@@ -1,0 +1,420 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "version": "1",
+    "title": "Messages API",
+    "contact": {
+      "name": "SmartRecruiters",
+      "url": "https://developers.smartrecruiters.com"
+    }
+  },
+  "tags": [
+    {
+      "name": "messages"
+    }
+  ],
+  "paths": {
+    "/messages/shares": {
+      "post": {
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "with codes:\n* **INVALID_VISIBILITY_OPTIONS** when specifying openNote and everyone flag set to true in the same time,\n* **JOB_NOT_FOUND** when sharing with hiring team of jobs that do not exist,\n* **NO_ACCESS_TO_CANDIDATE** when tagging candidate you do not have access to,\n* **MENTIONED_USERS_NOT_FOUND** when mentioning users that do not exist,\n* **SHARED_WITH_USERS_NOT_FOUND** when sharing with users that do not exist,\n* **TOO_MANY_RECIPIENTS**, when more than 100 message recipients in total (mentioned directly or being a part of mentioned hiring teams)\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "description": "How does it work:\n* In **content** field, provide a text to be shared.\n* @-mention users to send them an email\n  * In **content** field use **@[USER:id]** to mention a User, e.g. @[USER:324132421]\n* Email responses are added as comments to your update\n* \\#-tag candidates to link updates to their profiles\n  * In **content** field use **#[CANDIDATE:id]** to tag a candidate, e.g. #[CANDIDATE:9847954623]\n* Use **shareWith** to share a feed update with individuals, hiring teams or everyone\n  * In **users** field, provide an array of User IDs with which you want to share, e.g. \"users\": [\"12343542356\",\"12343542357\"].\n  * In **hiringTeamOf** field, provide an array of Job IDs, this will share message with a full hiring team of those jobs, e.g. \"hiringTeamOf\": [\"123423432322\",\"123423432324\"].\n  * **everyone** flag allows sharing with everyone in a company. If not provided, defaults to **false**.\n  * **openNote** flag allows sharing with everyone in a company that has access to the candidate. If not provided, defaults to **false**\n",
+        "tags": [
+          "messages"
+        ],
+        "summary": "Shares new messages on Hireloop with Users, Hiring Teams or Everyone and sends emails.",
+        "operationId": "messages.shares.create",
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "messages_write"
+            ]
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Message"
+              }
+            }
+          },
+          "description": "Message to post"
+        }
+      }
+    },
+    "/messages/shares/{id}": {
+      "delete": {
+        "responses": {
+          "204": {
+            "description": "Message successfully deleted"
+          },
+          "403": {
+            "description": "No permission to delete a message",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Message not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "description": "Delete a message with a given id. Deleted message is no longer visible on Hireloop.",
+        "tags": [
+          "messages"
+        ],
+        "summary": "Delete a message",
+        "operationId": "messages.shares.delete",
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "messages_manage"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/MessageId"
+          }
+        ]
+      }
+    },
+    "/messages": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Messages successfully fetched",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessagesView"
+                }
+              }
+            },
+            "headers": {
+              "Link": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Links to related resources, in the format defined by\n[RFC 5988](https://tools.ietf.org/html/rfc8288#section-3).\nThis will include a link with relation type `next` to the\nnext page (containing `pageId` query parameter), if there is a next page.\n"
+              }
+            }
+          },
+          "400": {
+            "description": "with codes:\n* **CANDIDATE_NOT_FOUND** when candidate with given id does not exist\n* **JOB_NOT_FOUND** when job with given id does not exist\n* **APPLICATION_NOT_FOUND** when candidate does not have application for given job\n"
+          },
+          "403": {
+            "description": "No permission to access messages",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "description": "Search for messages of given candidate. Use jobId parameter to filter results to messages only for specific job application. Accessible only for users with ADMINISTRATOR role.",
+        "tags": [
+          "messages"
+        ],
+        "summary": "Fetch messages",
+        "operationId": "messages.fetch",
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "messages_read"
+            ]
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CandidateId"
+          },
+          {
+            "$ref": "#/components/parameters/JobId"
+          },
+          {
+            "$ref": "#/components/parameters/PageId"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "MessageId": {
+        "in": "path",
+        "description": "identifier of a message",
+        "name": "id",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      "CandidateId": {
+        "in": "query",
+        "description": "identifier of a candidate",
+        "name": "candidateId",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "guid"
+        }
+      },
+      "JobId": {
+        "in": "query",
+        "description": "identifier of a job",
+        "name": "jobId",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "format": "guid"
+        }
+      },
+      "PageId": {
+        "in": "query",
+        "description": "identifier of next page",
+        "name": "pageId",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      "Limit": {
+        "in": "query",
+        "description": "limit",
+        "name": "limit",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "default": 10,
+          "minimum": 1,
+          "maximum": 100
+        }
+      }
+    },
+    "securitySchemes": {
+      "key": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-smarttoken"
+      },
+      "oauth": {
+        "type": "oauth2",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://www.smartrecruiters.com/identity/oauth/allow",
+            "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+            "scopes": {
+              "messages_write": "Message Users",
+              "messages_manage": "Manage Messages",
+              "messages_read": "Access Messages"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "Message": {
+        "type": "object",
+        "required": [
+          "content"
+        ],
+        "properties": {
+          "content": {
+            "type": "string",
+            "description": "Content of the message",
+            "minLength": 1,
+            "maxLength": 10000
+          },
+          "correlationId": {
+            "type": "string",
+            "description": "CorrelationId is an optional parameter for you to add an additional ID reference to the note. This will simply be appended onto the note and will not be tracked/managed/process by SmartRecruiters in any way."
+          },
+          "shareWith": {
+            "$ref": "#/components/schemas/ShareWith"
+          }
+        }
+      },
+      "MessageDetails": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "shareRequired": {
+            "type": "boolean"
+          }
+        }
+      },
+      "MessagesView": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/MessageView"
+        }
+      },
+      "MessageView": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string"
+          },
+          "createdOn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "visibility": {
+            "$ref": "#/components/schemas/Visibility"
+          },
+          "authorId": {
+            "type": "string"
+          },
+          "context": {
+            "$ref": "#/components/schemas/Context"
+          }
+        }
+      },
+      "Context": {
+        "type": "object",
+        "properties": {
+          "applications": {
+            "$ref": "#/components/schemas/Applications"
+          }
+        }
+      },
+      "Applications": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Application"
+        }
+      },
+      "Application": {
+        "type": "object",
+        "properties": {
+          "candidateId": {
+            "type": "string",
+            "format": "guid"
+          },
+          "jobId": {
+            "type": "string",
+            "format": "guid"
+          }
+        }
+      },
+      "Visibility": {
+        "type": "string",
+        "enum": [
+          "PRIVATE",
+          "DIRECT",
+          "OPEN",
+          "EVERYONE"
+        ]
+      },
+      "ShareWith": {
+        "type": "object",
+        "description": "Sharing and message visibility options",
+        "properties": {
+          "users": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "List of users to share the message with"
+          },
+          "hiringTeamOf": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "List of jobs to share the message with its hiring teams"
+          },
+          "everyone": {
+            "type": "boolean",
+            "description": "Set the message to be visible to everyone in a company"
+          },
+          "openNote": {
+            "type": "boolean",
+            "description": "Set the message to be visible to everyone in a company who has access to #-tagged candidate"
+          }
+        }
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.smartrecruiters.com"
+    }
+  ]
+}

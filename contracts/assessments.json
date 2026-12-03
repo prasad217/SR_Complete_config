@@ -1,0 +1,235 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Assessments API",
+    "version": "1.0.0",
+    "contact": {
+      "name": "SmartRecruiters",
+      "url": "https://developers.smartrecruiters.com"
+    }
+  },
+  "tags": [
+    {
+      "name": "assessment orders",
+      "description": "API to manage assessment orders"
+    }
+  ],
+  "paths": {
+    "/assessment-orders": {
+      "get": {
+        "summary": "Retrieves all assessment orders for specified application",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "applicationId",
+            "description": "ID of the application",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Assessment orders were retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssessmentOrders"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "with codes:\n* **NOT_AUTHORIZED_TO_ACCESS_RESOURCE** when caller is not authorized to access resource\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "with codes:\n* **APPLICATION_NOT_FOUND** when there is no application with given id\n* **MISSING_COMPANY_INTEGRATION** when no integration with assessment partner was found\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/ServerError"
+          }
+        },
+        "operationId": "orders.getList",
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "assessment_orders_read"
+            ]
+          }
+        ],
+        "tags": [
+          "assessment orders"
+        ]
+      }
+    }
+  },
+  "components": {
+    "responses": {
+      "ServerError": {
+        "description": "Unexpected error"
+      }
+    },
+    "schemas": {
+      "Uuid": {
+        "type": "string",
+        "format": "guid"
+      },
+      "Attachment": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        }
+      },
+      "AssessmentResult": {
+        "type": "object",
+        "properties": {
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Attachment"
+            }
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "score": {
+            "type": "string"
+          },
+          "scoreLabel": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          }
+        }
+      },
+      "AssessmentOrder": {
+        "type": "object",
+        "properties": {
+          "applicationId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "orderId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "assessmentPackageDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "submissionDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "assessmentPackageName": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "score": {
+            "type": "string"
+          },
+          "scoreLabel": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Attachment"
+            }
+          },
+          "assessments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssessmentResult"
+            }
+          }
+        }
+      },
+      "AssessmentOrders": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AssessmentOrder"
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "key": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-smarttoken"
+      },
+      "oauth": {
+        "type": "oauth2",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://www.smartrecruiters.com/identity/oauth/allow",
+            "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+            "scopes": {
+              "assessment_orders_read": "Access Assessment Orders"
+            }
+          }
+        }
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.smartrecruiters.com/assessment-api/v202107"
+    }
+  ]
+}

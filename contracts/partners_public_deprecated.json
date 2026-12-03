@@ -1,0 +1,566 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "partners-public-api (deprecated)",
+    "contact": {
+      "name": "SmartRecruiters",
+      "url": "https://developers.smartrecruiters.com"
+    },
+    "version": "10.12.0-auto-created-update-deps-103-3af9bdc7e.1"
+  },
+  "servers": [
+    {
+      "url": "https://api.smartrecruiters.com/v1"
+    }
+  ],
+  "paths": {
+    "/configs": {
+      "get": {
+        "tags": [
+          "configs"
+        ],
+        "summary": "Fetch list of vendor configs",
+        "description": "Enables you to get all specified configuration entries.",
+        "operationId": "getConfigs",
+        "responses": {
+          "default": {
+            "description": "Configs list",
+            "content": {
+              "application/json;charset=UTF-8": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiConfigListResult"
+                }
+              },
+              "application/json;charset=utf-8": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiConfigListResult"
+                }
+              }
+            }
+          }
+        },
+        "deprecated": true,
+        "security": [
+          {
+            "key": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "configs"
+        ],
+        "summary": "Add new config",
+        "description": "Enables you to add a new config to the configs list. This operation requires passing an instance of the <a href=\"https://developers.smartrecruiters.com/docs/config\">Config</a> object with the Id and Value fields set. An update is performed if the ID that you pass already exists.",
+        "operationId": "addConfig",
+        "requestBody": {
+          "description": "<a href=\"https://developers.smartrecruiters.com/docs/config\">Config</a> object that needs to contain Id and Value set. Please see the Model Schema on the right.",
+          "content": {
+            "application/json;charset=UTF-8": {
+              "schema": {
+                "$ref": "#/components/schemas/Config"
+              }
+            },
+            "application/json;charset=utf-8": {
+              "schema": {
+                "$ref": "#/components/schemas/Config"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "New config added",
+            "content": {
+              "application/json;charset=UTF-8": {
+                "schema": {
+                  "$ref": "#/components/schemas/Config"
+                }
+              },
+              "application/json;charset=utf-8": {
+                "schema": {
+                  "$ref": "#/components/schemas/Config"
+                }
+              }
+            }
+          }
+        },
+        "deprecated": true,
+        "security": [
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/configs/{configId}": {
+      "get": {
+        "tags": [
+          "configs"
+        ],
+        "summary": "Get config for vendor",
+        "description": "Enables you to get the config value for a given Id.",
+        "operationId": "getConfig",
+        "parameters": [
+          {
+            "name": "configId",
+            "in": "path",
+            "description": "unique id of a config entry",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Config",
+            "content": {
+              "application/json;charset=UTF-8": {
+                "schema": {
+                  "$ref": "#/components/schemas/Config"
+                }
+              },
+              "application/json;charset=utf-8": {
+                "schema": {
+                  "$ref": "#/components/schemas/Config"
+                }
+              }
+            }
+          }
+        },
+        "deprecated": true,
+        "security": [
+          {
+            "key": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "configs"
+        ],
+        "summary": "Update config",
+        "description": "Enables you to update config in the configs list. This operation requires passing a config id and instance of the <a href=\"https://developers.smartrecruiters.com/docs/config\">Config</a> object with the Id and Value fields set.",
+        "operationId": "updateConfig",
+        "parameters": [
+          {
+            "name": "configId",
+            "in": "path",
+            "description": "unique id of a config entry",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "<a href=\"https://developers.smartrecruiters.com/docs/config\">Config</a> object that needs to contain Id and Value set. Please see the Model Schema on the right.",
+          "content": {
+            "application/json;charset=UTF-8": {
+              "schema": {
+                "$ref": "#/components/schemas/Config"
+              }
+            },
+            "application/json;charset=utf-8": {
+              "schema": {
+                "$ref": "#/components/schemas/Config"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "Config updated",
+            "content": {
+              "application/json;charset=UTF-8": {
+                "schema": {
+                  "$ref": "#/components/schemas/Config"
+                }
+              },
+              "application/json;charset=utf-8": {
+                "schema": {
+                  "$ref": "#/components/schemas/Config"
+                }
+              }
+            }
+          }
+        },
+        "deprecated": true,
+        "security": [
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/offers": {
+      "get": {
+        "tags": [
+          "offers"
+        ],
+        "summary": "Search offers by criteria",
+        "description": "Enables you to get a list of existing offers. The number of offers returned as part of the list can be modified using the offset and limit parameters. These results will be sorted using lastUpdateDate.",
+        "operationId": "searchOffers",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "number of offers to return. max number of offers returned by single call is 100",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "number of offers to skip while processing result",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "offer status; available values are: INACTIVE, UNDER_REVIEW, ACTIVE, REJECTED",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "description": "full text query. will match offers with name and description matching query string",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "postingId",
+            "in": "query",
+            "description": "id of a job posting; allows getting offer information using Posting Id coming from Job Board API; not relevant for Assessment vendors",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "List of found offers",
+            "content": {
+              "application/json;charset=UTF-8": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResultApiOffer"
+                }
+              },
+              "application/json;charset=utf-8": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiListResultApiOffer"
+                }
+              }
+            }
+          }
+        },
+        "deprecated": true,
+        "security": [
+          {
+            "key": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Config": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": ".*\\S+.*",
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        }
+      },
+      "ApiAvailability": {
+        "type": "object",
+        "properties": {
+          "expirationDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "industries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiIndustry"
+            }
+          },
+          "locations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiLocation"
+            }
+          },
+          "companies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "specialOffer": {
+            "type": "string"
+          }
+        }
+      },
+      "ApiExperienceLevel": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        }
+      },
+      "ApiFunction": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        }
+      },
+      "ApiIndustry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        }
+      },
+      "ApiListResultApiOffer": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "offset": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalFound": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiOffer"
+            }
+          }
+        }
+      },
+      "ApiLocation": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          }
+        }
+      },
+      "ApiOffer": {
+        "required": [
+          "catalogId",
+          "description",
+          "name",
+          "terms"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "createDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastUpdateDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "catalogId": {
+            "pattern": ".*\\S+.*",
+            "type": "string"
+          },
+          "name": {
+            "pattern": ".*\\S+.*",
+            "type": "string"
+          },
+          "description": {
+            "pattern": ".*\\S+.*",
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "terms": {
+            "$ref": "#/components/schemas/ApiTerms"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "INACTIVE",
+              "UNDER_REVIEW",
+              "REJECTED"
+            ]
+          },
+          "targetMarket": {
+            "$ref": "#/components/schemas/ApiTargetMarket"
+          },
+          "availability": {
+            "$ref": "#/components/schemas/ApiAvailability"
+          }
+        }
+      },
+      "ApiTargetMarket": {
+        "type": "object",
+        "properties": {
+          "industries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiIndustry"
+            }
+          },
+          "functions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiFunction"
+            }
+          },
+          "experienceLevels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiExperienceLevel"
+            }
+          },
+          "locations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiLocation"
+            }
+          }
+        }
+      },
+      "ApiTerms": {
+        "required": [
+          "price"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "REFERENCE_CHECK",
+              "BEHAVIORAL_ASSESSMENT",
+              "BACKGROUND_CHECK",
+              "VIDEO_INTERVIEW",
+              "SKILLS_TEST",
+              "INLINE_ASSESSMENT"
+            ]
+          },
+          "price": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "postingPeriod": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "costPerClick": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "existingContract": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "Money": {
+        "required": [
+          "amount"
+        ],
+        "type": "object",
+        "properties": {
+          "amount": {
+            "minimum": 0.0,
+            "exclusiveMinimum": false,
+            "type": "number"
+          },
+          "currencyCode": {
+            "type": "string"
+          }
+        }
+      },
+      "ApiConfigListResult": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "offset": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalFound": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Config"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "key": {
+        "type": "apiKey",
+        "name": "X-SmartToken",
+        "in": "header"
+      }
+    }
+  }
+}

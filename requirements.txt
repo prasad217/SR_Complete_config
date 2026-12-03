@@ -1,0 +1,2 @@
+jsonschema>=4.23,<5
+certifi>=2024.7.4

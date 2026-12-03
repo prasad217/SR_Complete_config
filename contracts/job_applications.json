@@ -1,0 +1,395 @@
+{
+  "openapi": "3.0.2",
+  "info": {
+    "version": "1.0.0",
+    "title": "Job Applications API",
+    "contact": {
+      "name": "SmartRecruiters",
+      "url": "https://developers.smartrecruiters.com"
+    }
+  },
+  "tags": [
+    {
+      "name": "job-applications",
+      "description": "Job Applications"
+    }
+  ],
+  "paths": {
+    "/job-applications/{jobApplicationId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/JobApplicationId"
+        }
+      ],
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Job application",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobApplication"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "with codes:\n* **INVALID_JOB_APPLICATION_ID** when invalid jobApplicationId\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "with codes:\n* **JOB_APPLICATION_NOT_FOUND** when job application not found\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "description": "Get a job application for given job application ID.",
+        "operationId": "job-applications.getById",
+        "tags": [
+          "job-applications"
+        ],
+        "summary": "Get a job application",
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "job_applications_read"
+            ]
+          }
+        ]
+      },
+      "delete": {
+        "responses": {
+          "204": {
+            "description": "Job application successfully deleted"
+          },
+          "400": {
+            "description": "with codes:\n* **INVALID_JOB_APPLICATION_ID** when invalid jobApplicationId\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "with codes:\n* **JOB_APPLICATION_NOT_FOUND** when job application not found\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "description": "Delete a job application identified by given job application ID.",
+        "operationId": "job-applications.deleteById",
+        "tags": [
+          "job-applications"
+        ],
+        "summary": "Delete a job application",
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "job_applications_manage"
+            ]
+          }
+        ]
+      }
+    },
+    "/job-applications/{jobApplicationId}/consent-request": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/JobApplicationId"
+        }
+      ],
+      "post": {
+        "responses": {
+          "204": {
+            "description": "Consent request has been created.\n"
+          },
+          "403": {
+            "description": "Permission denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "with codes: * **CONSENT_REQUEST_ALREADY_EXISTS** when consent request already exists for this application\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "description": "Read more about GDPR tools on [SmartRecruiters Help Center](https://customers.smartrecruiters.com/kb/articles/2273-compliance-and-gdpr-tools-for-companies)\n",
+        "operationId": "job-applications.postConsentRequest",
+        "tags": [
+          "job-applications"
+        ],
+        "summary": "Request consent for a job application",
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "job_applications_manage"
+            ]
+          }
+        ]
+      }
+    },
+    "/job-applications/{jobApplicationId}/consents": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/JobApplicationId"
+        }
+      ],
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Application's consent decisions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentView"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Application access denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "description": "Depending on the consent approach which a customer chooses, the response will either contain one application\nconsent decision - known as \"single consent\" - or contain one application consent broken out by the data scopes\nwhich the customer has subscribed to - such as SmartRecruit and SmartCRM. This is referred to as \"separated consent\".\nProvided there is at least one pending consent request (without a decision) for a candidate, the response\ncontains a date and time of the most recent of such consent requests.\n\nRead more about GDPR tools on [SmartRecruiters Help Center](https://customers.smartrecruiters.com/kb/articles/2273-compliance-and-gdpr-tools-for-companies)\n",
+        "operationId": "job-applications.getConsentDecision",
+        "tags": [
+          "job-applications"
+        ],
+        "summary": "Get consent decisions",
+        "security": [
+          {
+            "key": []
+          },
+          {
+            "oauth": [
+              "job_applications_read"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "JobApplication": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/JobApplicationStatus"
+          },
+          "subStatus": {
+            "type": "string"
+          },
+          "sourceIdentifier": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "createDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "profileId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "jobId": {
+            "$ref": "#/components/schemas/Uuid"
+          }
+        }
+      },
+      "JobAdReference": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          }
+        }
+      },
+      "Uuid": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "JobApplicationStatus": {
+        "type": "string",
+        "enum": [
+          "LEAD",
+          "NEW",
+          "IN_REVIEW",
+          "INTERVIEW",
+          "OFFERED",
+          "HIRED",
+          "REJECTED",
+          "WITHDRAWN",
+          "TRANSFERRED"
+        ]
+      },
+      "ConsentView": {
+        "type": "object",
+        "description": "Represents the consent status view for a job application, including all consent decisions and pending requests.",
+        "required": [
+          "decisions"
+        ],
+        "properties": {
+          "decisions": {
+            "type": "array",
+            "description": "List of consent decisions for different scopes",
+            "items": {
+              "$ref": "#/components/schemas/ConsentDecision"
+            }
+          },
+          "recentPendingRequestCreatedOn": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The creation date of the most recent pending consent request, if any"
+          }
+        }
+      },
+      "ConsentDecision": {
+        "required": [
+          "status",
+          "scope"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/ConsentDecisionStatus"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/ConsentScope"
+          },
+          "decidedOn": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Present when candidate has made a consent decision (i.e. `status` is `acquired` or `declined`)"
+          }
+        }
+      },
+      "ConsentDecisionStatus": {
+        "type": "string",
+        "description": "* **acquired** - a candidate has decided to provide a consent\n* **declined** - a candidate has decided to decline a consent\n* **required** - a candidate has not made any decision yet,\n",
+        "enum": [
+          "acquired",
+          "declined",
+          "required"
+        ]
+      },
+      "ConsentScope": {
+        "type": "string",
+        "description": "Available when company uses single consent approach:\n* **Single** - a single consent to company privacy notice for all scopes\nAvailable when company uses separated consent approach:\n* **SmartRecruit** - indicates reading and understanding or accepting company privacy notice for job application,\n* **SmartCRM** - a consent to be part of company communities for future career opportunities,\n* **SmartMessage:SMS** - a consent to receive text/SMS messages for job application,\n* **SmartMessage:WhatsApp** - a consent to receive WhatsApp messages for job application.\n",
+        "enum": [
+          "Single",
+          "SmartRecruit",
+          "SmartCRM",
+          "SmartMessage:SMS",
+          "SmartMessage:WhatsApp"
+        ]
+      }
+    },
+    "parameters": {
+      "JobApplicationId": {
+        "in": "path",
+        "name": "jobApplicationId",
+        "description": "ID of job application",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        }
+      }
+    },
+    "securitySchemes": {
+      "key": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-smarttoken"
+      },
+      "oauth": {
+        "type": "oauth2",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://www.smartrecruiters.com/identity/oauth/allow",
+            "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+            "scopes": {
+              "job_applications_read": "Access Job Applications",
+              "job_applications_manage": "Manage Job Applications"
+            }
+          }
+        }
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.smartrecruiters.com/job-applications-api/v202112"
+    }
+  ]
+}

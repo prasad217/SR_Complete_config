@@ -1,0 +1,1020 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Notifications Engine Public API",
+    "description": "API for managing Notification Preferences in SmartRecruiters",
+    "contact": {
+      "name": "SmartRecruiters",
+      "url": "https://developers.smartrecruiters.com"
+    },
+    "version": "v1"
+  },
+  "servers": [
+    {
+      "url": "https://api.smartrecruiters.com/notification-preferences"
+    }
+  ],
+  "paths": {
+    "/employee-preferences": {
+      "get": {
+        "tags": [
+          "notification-preferences"
+        ],
+        "summary": "Get list of employee notifications preferences for a specific channel.",
+        "operationId": "getEmployeePreferences",
+        "parameters": [
+          {
+            "name": "channel",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SLACK",
+                "TEAMS",
+                "EMAIL"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Fetched employee preferences. May return empty list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EmployeePreferenceWithIdExternal"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EmployeePreferenceWithIdExternal"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "notification_preferences:read"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "notification-preferences"
+        ],
+        "summary": "Save employee notifications preferences.",
+        "operationId": "saveEmployeePreferences",
+        "parameters": [
+          {
+            "name": "channel",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SLACK",
+                "TEAMS",
+                "EMAIL"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmployeePreferenceSaveExternal"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Employee preferences saved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EmployeePreferenceWithIdExternal"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid configuration for notification preference",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EmployeePreferenceWithIdExternal"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EmployeePreferenceWithIdExternal"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "notification_preferences:manage"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "notification-preferences"
+        ],
+        "summary": "Activate or deactivate employee notification preferences for hiring roles and notification channels in bulk.",
+        "operationId": "upsertEmployeePreferences",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmployeePreferencesExternal"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successfully upserted employee preferences",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeePreferencesViewExternal"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid configuration for either of notification preferences",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeePreferencesViewExternal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeePreferencesViewExternal"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "notification_preferences:manage"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/global-preferences": {
+      "get": {
+        "tags": [
+          "notification-preferences"
+        ],
+        "summary": "Find global notification preferences.",
+        "operationId": "findGlobalPreferences",
+        "responses": {
+          "200": {
+            "description": "Fetched global preferences.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlobalPreferencesViewExternal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlobalPreferencesViewExternal"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "notification_preferences:read"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "notification-preferences"
+        ],
+        "summary": "Activate or deactivate global notification preferences for hiring roles and notification channels in bulk.",
+        "operationId": "upsertGlobalPreferences",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GlobalPreferencesExternal"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successfully upserted global preferences",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlobalPreferencesViewExternal"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid configuration for either of notification preferences",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlobalPreferencesViewExternal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GlobalPreferencesViewExternal"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "notification_preferences:manage"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/employee-preferences/preferences/{preferenceId}": {
+      "patch": {
+        "tags": [
+          "notification-preferences"
+        ],
+        "summary": "Update employee notifications preferences.",
+        "operationId": "updateEmployeePreferences",
+        "parameters": [
+          {
+            "name": "preferenceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "enabled",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Employee preferences updated successfully"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "notification_preferences:manage"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/notification-types": {
+      "get": {
+        "tags": [
+          "notification-types"
+        ],
+        "summary": "Find all supported notification types along with applicable roles and channels they can be delivered.",
+        "operationId": "findAllNotificationTypes",
+        "responses": {
+          "200": {
+            "description": "Successfully retrieved all supported notification types",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NotificationTypeViewExternal"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NotificationTypeViewExternal"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "notification_preferences:read"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/employee-preferences/all": {
+      "get": {
+        "tags": [
+          "notification-preferences"
+        ],
+        "summary": "Get list of all employee notifications preferences.",
+        "operationId": "getAllEmployeePreferences",
+        "responses": {
+          "200": {
+            "description": "Fetched all employee preferences.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeePreferencesViewExternal"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeePreferencesViewExternal"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "notification_preferences:read"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "EmployeePreferenceSaveExternal": {
+        "required": [
+          "enabled",
+          "hiringTeamRole",
+          "notificationType"
+        ],
+        "type": "object",
+        "properties": {
+          "hiringTeamRole": {
+            "pattern": "^(ANY|COORDINATOR|EXECUTIVE|HIRING_MANAGER|INTERVIEWER|RECRUITER|[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$",
+            "type": "string",
+            "description": "Hiring team role",
+            "example": "HIRING_MANAGER"
+          },
+          "notificationType": {
+            "type": "string",
+            "description": "Type of notification",
+            "example": "CANDIDATE_APPLIED",
+            "enum": [
+              "ADDED_TO_HIRING_TEAM",
+              "ASSESSMENT_RESULTS",
+              "ASSESSMENT_UPDATED",
+              "CANDIDATE_APPLIED",
+              "CANDIDATE_DEFERRED",
+              "CANDIDATE_OFFERED",
+              "CANDIDATE_RATED",
+              "CANDIDATE_RE_ENGAGED",
+              "CANDIDATE_REPLIED_TO_EMAIL",
+              "CANDIDATE_REPLIED_TO_SMART_MESSAGE",
+              "CANDIDATE_WITHDRAWN",
+              "COMMENTS_ON_MENTIONED_POSTS",
+              "COMMENTS_ON_MY_POSTS",
+              "EMAIL_FROM_COLLEAGUE_TO_CANDIDATE_WITHIN_CONVERSATION",
+              "EVENT_MANAGEMENT_DAILY_DIGEST",
+              "EVENT_MANAGEMENT_SESSION_SCHEDULED",
+              "FEEDBACK_IS_SUBMITTED_BY_INTERVIEWER",
+              "INTERVIEW_ACCEPTED_BY_CANDIDATE",
+              "INTERVIEW_CANCELLED_BY_CANDIDATE",
+              "INTERVIEW_FEEDBACK",
+              "INTERVIEW_INVITATION",
+              "INTERVIEW_REMINDER",
+              "NEW_HIRES",
+              "NEW_HIRING_TEAM_MEMBERS",
+              "SELF_SCHEDULING_NO_SLOTS_AVAILABLE_INTERVIEWER",
+              "SELF_SCHEDULING_NO_SLOTS_AVAILABLE_JOB_CREATOR",
+              "UPCOMING_INTERVIEWS",
+              "WEEKLY_DIGEST"
+            ]
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether notification is enabled",
+            "example": true
+          }
+        }
+      },
+      "EmployeePreferenceWithIdExternal": {
+        "required": [
+          "enabled",
+          "hiringTeamRole",
+          "id",
+          "notificationType"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier of the preference",
+            "format": "uuid"
+          },
+          "hiringTeamRole": {
+            "pattern": "^(ANY|COORDINATOR|EXECUTIVE|HIRING_MANAGER|INTERVIEWER|RECRUITER|[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$",
+            "type": "string",
+            "description": "Hiring team role",
+            "example": "HIRING_MANAGER"
+          },
+          "notificationType": {
+            "type": "string",
+            "description": "Type of notification",
+            "example": "CANDIDATE_APPLIED",
+            "enum": [
+              "ADDED_TO_HIRING_TEAM",
+              "ASSESSMENT_RESULTS",
+              "ASSESSMENT_UPDATED",
+              "CANDIDATE_APPLIED",
+              "CANDIDATE_DEFERRED",
+              "CANDIDATE_OFFERED",
+              "CANDIDATE_RATED",
+              "CANDIDATE_RE_ENGAGED",
+              "CANDIDATE_REPLIED_TO_EMAIL",
+              "CANDIDATE_REPLIED_TO_SMART_MESSAGE",
+              "CANDIDATE_WITHDRAWN",
+              "COMMENTS_ON_MENTIONED_POSTS",
+              "COMMENTS_ON_MY_POSTS",
+              "EMAIL_FROM_COLLEAGUE_TO_CANDIDATE_WITHIN_CONVERSATION",
+              "EVENT_MANAGEMENT_DAILY_DIGEST",
+              "EVENT_MANAGEMENT_SESSION_SCHEDULED",
+              "FEEDBACK_IS_SUBMITTED_BY_INTERVIEWER",
+              "INTERVIEW_ACCEPTED_BY_CANDIDATE",
+              "INTERVIEW_CANCELLED_BY_CANDIDATE",
+              "INTERVIEW_FEEDBACK",
+              "INTERVIEW_INVITATION",
+              "INTERVIEW_REMINDER",
+              "NEW_HIRES",
+              "NEW_HIRING_TEAM_MEMBERS",
+              "SELF_SCHEDULING_NO_SLOTS_AVAILABLE_INTERVIEWER",
+              "SELF_SCHEDULING_NO_SLOTS_AVAILABLE_JOB_CREATOR",
+              "UPCOMING_INTERVIEWS",
+              "WEEKLY_DIGEST"
+            ]
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether notification is enabled",
+            "example": true
+          }
+        }
+      },
+      "GlobalPreferenceExternal": {
+        "required": [
+          "enabled",
+          "hiringTeamRole",
+          "notificationChannel",
+          "notificationType"
+        ],
+        "type": "object",
+        "properties": {
+          "notificationType": {
+            "type": "string",
+            "description": "Type of notification",
+            "example": "CANDIDATE_APPLIED",
+            "enum": [
+              "ADDED_TO_HIRING_TEAM",
+              "ASSESSMENT_RESULTS",
+              "ASSESSMENT_UPDATED",
+              "CANDIDATE_APPLIED",
+              "CANDIDATE_DEFERRED",
+              "CANDIDATE_OFFERED",
+              "CANDIDATE_RATED",
+              "CANDIDATE_RE_ENGAGED",
+              "CANDIDATE_REPLIED_TO_EMAIL",
+              "CANDIDATE_REPLIED_TO_SMART_MESSAGE",
+              "CANDIDATE_WITHDRAWN",
+              "COMMENTS_ON_MENTIONED_POSTS",
+              "COMMENTS_ON_MY_POSTS",
+              "EMAIL_FROM_COLLEAGUE_TO_CANDIDATE_WITHIN_CONVERSATION",
+              "EVENT_MANAGEMENT_DAILY_DIGEST",
+              "EVENT_MANAGEMENT_SESSION_SCHEDULED",
+              "FEEDBACK_IS_SUBMITTED_BY_INTERVIEWER",
+              "INTERVIEW_ACCEPTED_BY_CANDIDATE",
+              "INTERVIEW_CANCELLED_BY_CANDIDATE",
+              "INTERVIEW_FEEDBACK",
+              "INTERVIEW_INVITATION",
+              "INTERVIEW_REMINDER",
+              "NEW_HIRES",
+              "NEW_HIRING_TEAM_MEMBERS",
+              "SELF_SCHEDULING_NO_SLOTS_AVAILABLE_INTERVIEWER",
+              "SELF_SCHEDULING_NO_SLOTS_AVAILABLE_JOB_CREATOR",
+              "UPCOMING_INTERVIEWS",
+              "WEEKLY_DIGEST"
+            ]
+          },
+          "hiringTeamRole": {
+            "pattern": "^(ANY|COORDINATOR|EXECUTIVE|HIRING_MANAGER|INTERVIEWER|RECRUITER|[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$",
+            "type": "string",
+            "description": "Hiring team role",
+            "example": "HIRING_MANAGER"
+          },
+          "notificationChannel": {
+            "type": "string",
+            "description": "Notification channel",
+            "example": "EMAIL",
+            "enum": [
+              "SLACK",
+              "TEAMS",
+              "EMAIL"
+            ]
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether notification is enabled",
+            "example": true
+          }
+        },
+        "description": "List of global notification preferences"
+      },
+      "GlobalPreferencesExternal": {
+        "required": [
+          "preferences",
+          "updateMode"
+        ],
+        "type": "object",
+        "properties": {
+          "preferences": {
+            "type": "array",
+            "description": "List of global notification preferences",
+            "items": {
+              "$ref": "#/components/schemas/GlobalPreferenceExternal"
+            }
+          },
+          "updateMode": {
+            "type": "string",
+            "description": "Mode of applying preferences.\n\"SAVE_ONLY: Updates global preferences but preserves individual preferences set by users.\n\"OVERRIDE: Updates global preferences and overrides individual preferences for all users.\n",
+            "example": "SAVE_ONLY",
+            "enum": [
+              "OVERRIDE",
+              "SAVE_ONLY"
+            ]
+          }
+        }
+      },
+      "GlobalPreferenceViewExternal": {
+        "required": [
+          "enabled",
+          "hiringTeamRole",
+          "notificationChannel",
+          "notificationType"
+        ],
+        "type": "object",
+        "properties": {
+          "notificationType": {
+            "type": "string",
+            "description": "Type of notification",
+            "example": "CANDIDATE_APPLIED",
+            "enum": [
+              "ADDED_TO_HIRING_TEAM",
+              "ASSESSMENT_RESULTS",
+              "ASSESSMENT_UPDATED",
+              "CANDIDATE_APPLIED",
+              "CANDIDATE_DEFERRED",
+              "CANDIDATE_OFFERED",
+              "CANDIDATE_RATED",
+              "CANDIDATE_RE_ENGAGED",
+              "CANDIDATE_REPLIED_TO_EMAIL",
+              "CANDIDATE_REPLIED_TO_SMART_MESSAGE",
+              "CANDIDATE_WITHDRAWN",
+              "COMMENTS_ON_MENTIONED_POSTS",
+              "COMMENTS_ON_MY_POSTS",
+              "EMAIL_FROM_COLLEAGUE_TO_CANDIDATE_WITHIN_CONVERSATION",
+              "EVENT_MANAGEMENT_DAILY_DIGEST",
+              "EVENT_MANAGEMENT_SESSION_SCHEDULED",
+              "FEEDBACK_IS_SUBMITTED_BY_INTERVIEWER",
+              "INTERVIEW_ACCEPTED_BY_CANDIDATE",
+              "INTERVIEW_CANCELLED_BY_CANDIDATE",
+              "INTERVIEW_FEEDBACK",
+              "INTERVIEW_INVITATION",
+              "INTERVIEW_REMINDER",
+              "NEW_HIRES",
+              "NEW_HIRING_TEAM_MEMBERS",
+              "SELF_SCHEDULING_NO_SLOTS_AVAILABLE_INTERVIEWER",
+              "SELF_SCHEDULING_NO_SLOTS_AVAILABLE_JOB_CREATOR",
+              "UPCOMING_INTERVIEWS",
+              "WEEKLY_DIGEST"
+            ]
+          },
+          "hiringTeamRole": {
+            "pattern": "^(ANY|COORDINATOR|EXECUTIVE|HIRING_MANAGER|INTERVIEWER|RECRUITER|[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$",
+            "type": "string",
+            "description": "Hiring team role",
+            "example": "HIRING_MANAGER"
+          },
+          "notificationChannel": {
+            "type": "string",
+            "description": "Notification channel",
+            "example": "EMAIL",
+            "enum": [
+              "SLACK",
+              "TEAMS",
+              "EMAIL"
+            ]
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether notification is enabled",
+            "example": true
+          }
+        },
+        "description": "List of global notification preference views"
+      },
+      "GlobalPreferencesViewExternal": {
+        "required": [
+          "preferences"
+        ],
+        "type": "object",
+        "properties": {
+          "preferences": {
+            "type": "array",
+            "description": "List of global notification preference views",
+            "items": {
+              "$ref": "#/components/schemas/GlobalPreferenceViewExternal"
+            }
+          }
+        }
+      },
+      "EmployeePreferenceExternal": {
+        "required": [
+          "enabled",
+          "hiringTeamRole",
+          "notificationChannel",
+          "notificationType"
+        ],
+        "type": "object",
+        "properties": {
+          "notificationType": {
+            "type": "string",
+            "description": "Type of notification",
+            "example": "CANDIDATE_APPLIED",
+            "enum": [
+              "ADDED_TO_HIRING_TEAM",
+              "ASSESSMENT_RESULTS",
+              "ASSESSMENT_UPDATED",
+              "CANDIDATE_APPLIED",
+              "CANDIDATE_DEFERRED",
+              "CANDIDATE_OFFERED",
+              "CANDIDATE_RATED",
+              "CANDIDATE_RE_ENGAGED",
+              "CANDIDATE_REPLIED_TO_EMAIL",
+              "CANDIDATE_REPLIED_TO_SMART_MESSAGE",
+              "CANDIDATE_WITHDRAWN",
+              "COMMENTS_ON_MENTIONED_POSTS",
+              "COMMENTS_ON_MY_POSTS",
+              "EMAIL_FROM_COLLEAGUE_TO_CANDIDATE_WITHIN_CONVERSATION",
+              "EVENT_MANAGEMENT_DAILY_DIGEST",
+              "EVENT_MANAGEMENT_SESSION_SCHEDULED",
+              "FEEDBACK_IS_SUBMITTED_BY_INTERVIEWER",
+              "INTERVIEW_ACCEPTED_BY_CANDIDATE",
+              "INTERVIEW_CANCELLED_BY_CANDIDATE",
+              "INTERVIEW_FEEDBACK",
+              "INTERVIEW_INVITATION",
+              "INTERVIEW_REMINDER",
+              "NEW_HIRES",
+              "NEW_HIRING_TEAM_MEMBERS",
+              "SELF_SCHEDULING_NO_SLOTS_AVAILABLE_INTERVIEWER",
+              "SELF_SCHEDULING_NO_SLOTS_AVAILABLE_JOB_CREATOR",
+              "UPCOMING_INTERVIEWS",
+              "WEEKLY_DIGEST"
+            ]
+          },
+          "hiringTeamRole": {
+            "pattern": "^(ANY|COORDINATOR|EXECUTIVE|HIRING_MANAGER|INTERVIEWER|RECRUITER|[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$",
+            "type": "string",
+            "description": "Hiring team role",
+            "example": "HIRING_MANAGER"
+          },
+          "notificationChannel": {
+            "type": "string",
+            "description": "Notification channel",
+            "example": "EMAIL",
+            "enum": [
+              "SLACK",
+              "TEAMS",
+              "EMAIL"
+            ]
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether notification is enabled",
+            "example": true
+          }
+        },
+        "description": "List of employee notification preferences"
+      },
+      "EmployeePreferencesExternal": {
+        "required": [
+          "preferences"
+        ],
+        "type": "object",
+        "properties": {
+          "preferences": {
+            "type": "array",
+            "description": "List of employee notification preferences",
+            "items": {
+              "$ref": "#/components/schemas/EmployeePreferenceExternal"
+            }
+          }
+        }
+      },
+      "EmployeePreferenceViewExternal": {
+        "required": [
+          "enabled",
+          "hiringTeamRole",
+          "notificationChannel",
+          "notificationType"
+        ],
+        "type": "object",
+        "properties": {
+          "notificationType": {
+            "type": "string",
+            "description": "Type of notification",
+            "example": "CANDIDATE_APPLIED",
+            "enum": [
+              "ADDED_TO_HIRING_TEAM",
+              "ASSESSMENT_RESULTS",
+              "ASSESSMENT_UPDATED",
+              "CANDIDATE_APPLIED",
+              "CANDIDATE_DEFERRED",
+              "CANDIDATE_OFFERED",
+              "CANDIDATE_RATED",
+              "CANDIDATE_RE_ENGAGED",
+              "CANDIDATE_REPLIED_TO_EMAIL",
+              "CANDIDATE_REPLIED_TO_SMART_MESSAGE",
+              "CANDIDATE_WITHDRAWN",
+              "COMMENTS_ON_MENTIONED_POSTS",
+              "COMMENTS_ON_MY_POSTS",
+              "EMAIL_FROM_COLLEAGUE_TO_CANDIDATE_WITHIN_CONVERSATION",
+              "EVENT_MANAGEMENT_DAILY_DIGEST",
+              "EVENT_MANAGEMENT_SESSION_SCHEDULED",
+              "FEEDBACK_IS_SUBMITTED_BY_INTERVIEWER",
+              "INTERVIEW_ACCEPTED_BY_CANDIDATE",
+              "INTERVIEW_CANCELLED_BY_CANDIDATE",
+              "INTERVIEW_FEEDBACK",
+              "INTERVIEW_INVITATION",
+              "INTERVIEW_REMINDER",
+              "NEW_HIRES",
+              "NEW_HIRING_TEAM_MEMBERS",
+              "SELF_SCHEDULING_NO_SLOTS_AVAILABLE_INTERVIEWER",
+              "SELF_SCHEDULING_NO_SLOTS_AVAILABLE_JOB_CREATOR",
+              "UPCOMING_INTERVIEWS",
+              "WEEKLY_DIGEST"
+            ]
+          },
+          "hiringTeamRole": {
+            "pattern": "^(ANY|COORDINATOR|EXECUTIVE|HIRING_MANAGER|INTERVIEWER|RECRUITER|[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$",
+            "type": "string",
+            "description": "Hiring team role",
+            "example": "HIRING_MANAGER"
+          },
+          "notificationChannel": {
+            "type": "string",
+            "description": "Notification channel",
+            "example": "EMAIL",
+            "enum": [
+              "SLACK",
+              "TEAMS",
+              "EMAIL"
+            ]
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether notification is enabled",
+            "example": true
+          }
+        },
+        "description": "List of employee notification preference views"
+      },
+      "EmployeePreferencesViewExternal": {
+        "required": [
+          "preferences"
+        ],
+        "type": "object",
+        "properties": {
+          "preferences": {
+            "type": "array",
+            "description": "List of employee notification preference views",
+            "items": {
+              "$ref": "#/components/schemas/EmployeePreferenceViewExternal"
+            }
+          }
+        }
+      },
+      "NotificationTypeViewExternal": {
+        "required": [
+          "supportedChannels",
+          "supportedRoles",
+          "type"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Type of notification",
+            "example": "CANDIDATE_APPLIED",
+            "enum": [
+              "ADDED_TO_HIRING_TEAM",
+              "ASSESSMENT_RESULTS",
+              "ASSESSMENT_UPDATED",
+              "CANDIDATE_APPLIED",
+              "CANDIDATE_DEFERRED",
+              "CANDIDATE_OFFERED",
+              "CANDIDATE_RATED",
+              "CANDIDATE_RE_ENGAGED",
+              "CANDIDATE_REPLIED_TO_EMAIL",
+              "CANDIDATE_REPLIED_TO_SMART_MESSAGE",
+              "CANDIDATE_WITHDRAWN",
+              "COMMENTS_ON_MENTIONED_POSTS",
+              "COMMENTS_ON_MY_POSTS",
+              "EMAIL_FROM_COLLEAGUE_TO_CANDIDATE_WITHIN_CONVERSATION",
+              "EVENT_MANAGEMENT_DAILY_DIGEST",
+              "EVENT_MANAGEMENT_SESSION_SCHEDULED",
+              "FEEDBACK_IS_SUBMITTED_BY_INTERVIEWER",
+              "INTERVIEW_ACCEPTED_BY_CANDIDATE",
+              "INTERVIEW_CANCELLED_BY_CANDIDATE",
+              "INTERVIEW_FEEDBACK",
+              "INTERVIEW_INVITATION",
+              "INTERVIEW_REMINDER",
+              "NEW_HIRES",
+              "NEW_HIRING_TEAM_MEMBERS",
+              "SELF_SCHEDULING_NO_SLOTS_AVAILABLE_INTERVIEWER",
+              "SELF_SCHEDULING_NO_SLOTS_AVAILABLE_JOB_CREATOR",
+              "UPCOMING_INTERVIEWS",
+              "WEEKLY_DIGEST"
+            ]
+          },
+          "supportedRoles": {
+            "maxItems": 2147483647,
+            "minItems": 1,
+            "uniqueItems": true,
+            "type": "array",
+            "description": "Set of supported hiring team roles for this notification type",
+            "items": {
+              "type": "string",
+              "description": "Set of supported hiring team roles for this notification type"
+            }
+          },
+          "supportedChannels": {
+            "maxItems": 2147483647,
+            "minItems": 1,
+            "type": "array",
+            "description": "List of supported notification channels for this notification type",
+            "items": {
+              "type": "string",
+              "description": "List of supported notification channels for this notification type",
+              "enum": [
+                "SLACK",
+                "TEAMS",
+                "EMAIL"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "oauth": {
+        "type": "oauth2",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+            "scopes": {
+              "notification_preferences:read": "Read access to notification preferences",
+              "notification_preferences:manage": "Write access to notification preferences"
+            }
+          },
+          "authorizationCode": {
+            "authorizationUrl": "https://www.smartrecruiters.com/identity/oauth/allow",
+            "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+            "scopes": {
+              "notification_preferences:read": "Read access to notification preferences",
+              "notification_preferences:manage": "Write access to notification preferences"
+            }
+          }
+        }
+      },
+      "key": {
+        "type": "apiKey",
+        "name": "x-smarttoken",
+        "in": "header"
+      }
+    }
+  }
+}

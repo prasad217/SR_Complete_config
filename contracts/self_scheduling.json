@@ -1,0 +1,1481 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Self Scheduling API",
+    "description": "Self Scheduling Api",
+    "contact": {
+      "name": "SmartRecruiters",
+      "url": "https://developers.smartrecruiters.com"
+    },
+    "version": "v1"
+  },
+  "servers": [
+    {
+      "url": "https://api.smartrecruiters.com/self-scheduling"
+    }
+  ],
+  "paths": {
+    "/self-schedules/{id}/application/{applicationUuid}/interview": {
+      "get": {
+        "tags": [
+          "self-schedules"
+        ],
+        "summary": "Returns self-scheduled interview",
+        "description": "Returns self-scheduled interview by self schedule id and application id",
+        "operationId": "getSelfScheduledInterview",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "applicationUuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicSelfScheduleInterview"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicSelfScheduleInterview"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Interview not found or cancelled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicSelfScheduleInterview"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "self_schedules_read"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "self-schedules"
+        ],
+        "summary": "Update a self schedule interview",
+        "description": "Update a self schedule interview by ID and application UUID",
+        "operationId": "updateSelfScheduleInterview",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "applicationUuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicSelfScheduleSlot"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Interview updated"
+          },
+          "404": {
+            "description": "Unknown id"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "self_schedules_manage"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "self-schedules"
+        ],
+        "summary": "Create a self schedule interview",
+        "description": "Create a self schedule interview by ID and application UUID",
+        "operationId": "createSelfScheduleInterview",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "applicationUuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicSelfScheduleSlot"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Interview created"
+          },
+          "400": {
+            "description": "Interview already exists"
+          },
+          "404": {
+            "description": "Unknown id"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "self_schedules_manage"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/automated-self-schedules": {
+      "post": {
+        "tags": [
+          "self-schedules"
+        ],
+        "summary": "Creates automated self schedule.",
+        "description": "Creates automated self schedule.",
+        "operationId": "automatedSelfScheduling",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicAutomatedSelfScheduleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "When automated self schedule was created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicAutomatedSelfScheduleResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not enough interviewers assigned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicAutomatedSelfScheduleResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Not existing application UUID provided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicAutomatedSelfScheduleResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "self_schedules_manage"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/automated-self-schedules/{scheduleType}/application/{applicationUuid}/slots/count/by-role": {
+      "post": {
+        "tags": [
+          "self-schedules"
+        ],
+        "summary": "Returns the automated schedule available slots count based on interviewers availability and specified date params.",
+        "description": "Returns automated reschedule available slots count based on interviewers availability and specified date params.",
+        "operationId": "getAutomatedSchedulesAvailableSlotsCountByInterviewerWithRoles",
+        "parameters": [
+          {
+            "name": "scheduleType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "INDIVIDUAL",
+                "GROUP"
+              ]
+            }
+          },
+          {
+            "name": "applicationUuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelfScheduleNumberOfSlotsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The automated self schedule available slots count by date params",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SelfScheduleNumberOfSlotsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResult"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not existing application UUID provided",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SelfScheduleNumberOfSlotsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/automated-self-schedules/update-invite": {
+      "post": {
+        "tags": [
+          "self-schedules"
+        ],
+        "summary": "Requests invite update for automated self-schedule",
+        "description": "Requests automated self-schedule update for candidate.\nInterview must NOT exist. If interview exists request self-reschedule must be used instead.\nOld link to self-schedule will be valid.\n",
+        "operationId": "updateSelfScheduleInvite",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutomatedSelfScheduleUpdateInviteRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "When self-schedule invite was updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Incorrect input data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "self_schedules_manage"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/automated-self-schedules/reschedule": {
+      "post": {
+        "tags": [
+          "self-schedules"
+        ],
+        "summary": "Requests self reschedule for candidate for automated self-schedule.",
+        "description": "Requests automated self-reschedule for application by cancelling existing interview and updating existing self-schedule.\nInterview must exist.\nOld link to self-schedule will be valid.\n",
+        "operationId": "requestSelfReschedule",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutomatedSelfScheduleRescheduleRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "When self-reschedule was requested successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Incorrect input data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "self_schedules_manage"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/self-schedules": {
+      "get": {
+        "tags": [
+          "self-schedules"
+        ],
+        "summary": "Search for a self-scheduling instances",
+        "description": "Search for a self-schedules.\n",
+        "operationId": "searchSelfSchedules",
+        "parameters": [
+          {
+            "name": "withInterviews",
+            "in": "query",
+            "description": "If set - filters out self schedules with interviews created/not created",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "applicationId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "minimum": 0,
+              "exclusiveMinimum": true,
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "minimum": 0,
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicSelfScheduleSearchResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicSelfScheduleSearchResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "self_schedules_read"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/self-schedules/{id}": {
+      "get": {
+        "tags": [
+          "self-schedules"
+        ],
+        "summary": "Gets self schedule by id",
+        "description": "Gets self schedule",
+        "operationId": "getSelfSchedule",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicSelfSchedule"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicSelfSchedule"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Self schedule not found or is already cancelled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicSelfSchedule"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "self_schedules_read"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "self-schedules"
+        ],
+        "summary": "Cancels self schedule",
+        "description": "Cancels self schedule",
+        "operationId": "cancelSelfSchedule",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Self schedule canceled"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Self schedule not found or is already cancelled"
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "self_schedules_manage"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/self-schedules/{id}/application/{applicationUuid}": {
+      "get": {
+        "tags": [
+          "self-schedules"
+        ],
+        "summary": "Retrieve application-related details for a self-scheduling instance",
+        "description": "Retrieve application-related details for a self-scheduling instance",
+        "operationId": "getApplicationSelfSchedule",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "applicationUuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApplicationSelfSchedule"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApplicationSelfSchedule"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Self schedule for application not found or is already cancelled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicApplicationSelfSchedule"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "self_schedules_read"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/self-schedules/{id}/application/{applicationUuid}/slots": {
+      "get": {
+        "tags": [
+          "self-schedules"
+        ],
+        "summary": "Get self-schedule slots for application",
+        "description": "Returns available self-schedule slots for application",
+        "operationId": "availableSlotsForApplication",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "applicationUuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of available slots for given self-schedule",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PublicSelfScheduleSlot"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PublicSelfScheduleSlot"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PublicSelfScheduleSlot"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "oauth": [
+              "self_schedules_read"
+            ]
+          },
+          {
+            "key": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "PublicSelfScheduleSlot": {
+        "required": [
+          "endsAt",
+          "startsAt"
+        ],
+        "type": "object",
+        "properties": {
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PublicAutomatedSelfScheduleResponse": {
+        "required": [
+          "selfScheduleId"
+        ],
+        "type": "object",
+        "properties": {
+          "selfScheduleId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "BaseResult": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "httpCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "VALIDATION_ERROR",
+              "ILLEGAL_ARGUMENT",
+              "PROPERTY_REQUIRED",
+              "PROPERTY_INVALID",
+              "VALUE_INVALID",
+              "RESOURCE_ALREADY_EXIST",
+              "RESOURCE_FORBIDDEN",
+              "RESOURCE_CONFLICT",
+              "NOT_AUTHORIZED_TO_ACCESS_RESOURCE",
+              "RESOURCE_NOT_FOUND",
+              "RESOURCE_INVALID_STATE",
+              "INTERNAL_ERROR",
+              "MARSHALLING_ERROR",
+              "UNMARSHALLING_ERROR",
+              "UNAUTHORIZED",
+              "BAD_REQUEST",
+              "OFFER_LIMIT_EXCEEDED",
+              "PRICE_DOES_NOT_MATCH",
+              "METHOD_NOT_ALLOWED",
+              "NOT_ACCEPTABLE",
+              "MALWARE_DETECTED"
+            ]
+          },
+          "violationCode": {
+            "type": "string",
+            "deprecated": true
+          },
+          "message": {
+            "type": "string"
+          },
+          "helpUrl": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "resultData": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "violations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Violation"
+            }
+          },
+          "genericError": {
+            "$ref": "#/components/schemas/GenericError"
+          },
+          "errorRootCause": {
+            "$ref": "#/components/schemas/ErrorRootCause"
+          }
+        }
+      },
+      "ErrorRootCause": {
+        "type": "object",
+        "properties": {
+          "httpCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "applicationName": {
+            "type": "string"
+          }
+        }
+      },
+      "GenericError": {
+        "type": "object",
+        "properties": {
+          "uid": {
+            "type": "string"
+          },
+          "exposed": {
+            "type": "boolean"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "errorContext": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Violation": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "helpUrl": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "resultData": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "PublicAutomatedSelfScheduleRequest": {
+        "required": [
+          "applicationUuid"
+        ],
+        "type": "object",
+        "properties": {
+          "applicationUuid": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "SelfScheduleNumberOfSlotsResponse": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "SelfScheduleNumberOfSlotsRequest": {
+        "required": [
+          "interviewerIdsByRole"
+        ],
+        "type": "object",
+        "properties": {
+          "interviewerIdsByRole": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "description": "Interviewers Ids with their roles",
+              "items": {
+                "type": "string",
+                "description": "Interviewers Ids with their roles"
+              }
+            },
+            "description": "Interviewers Ids with their roles"
+          },
+          "startDate": {
+            "type": "string",
+            "description": "Start date of the self-scheduling period",
+            "format": "date-time",
+            "nullable": true
+          },
+          "endDate": {
+            "type": "string",
+            "description": "End date of the self-scheduling period",
+            "format": "date-time",
+            "nullable": true
+          },
+          "slotsAvailabilityLimitInDays": {
+            "maximum": 14,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Number of slots availability limits in Days",
+            "format": "int32",
+            "nullable": true
+          }
+        }
+      },
+      "AutomatedSelfScheduleUpdateInviteRequestDto": {
+        "required": [
+          "applicationId",
+          "format",
+          "hiringTeamRoleToInterviewerIds",
+          "selfScheduleId"
+        ],
+        "type": "object",
+        "properties": {
+          "selfScheduleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "applicationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "durationInMinutes": {
+            "maximum": 1440,
+            "minimum": 15,
+            "type": "integer",
+            "description": "Self-scheduled interview duration in minutes",
+            "format": "int32"
+          },
+          "format": {
+            "type": "string",
+            "description": "Self-scheduled interview format",
+            "enum": [
+              "ONSITE_JOB",
+              "ONSITE",
+              "PHONE",
+              "VIDEO",
+              "VIDEO_CALENDAR",
+              "VIDEO_MEETING_ZOOM",
+              "OTHER"
+            ]
+          },
+          "location": {
+            "type": "string",
+            "description": "Self-scheduled interview location. Depending on the format, can be empty or override default values.\nPer-format behavior\n            ONSITE_JOB - if empty, job location would be used\n            ONSITE - if empty, company location would be used\n            PHONE, VIDEO - field is mandatory\n            VIDEO_CALENDAR, VIDEO_MEETING_ZOOM - must be null or empty, link would be generated automatically\n            OTHER - field is optional\n"
+          },
+          "privateInterview": {
+            "type": "boolean"
+          },
+          "hiringTeamRoleToInterviewerIds": {
+            "type": "object",
+            "additionalProperties": {
+              "uniqueItems": true,
+              "type": "array",
+              "example": {
+                "ANY": [
+                  "5f7b1b3b1d7f1d0001d7f1d0",
+                  "5f7b1b3b1d7f1d0001d7f1d1"
+                ],
+                "INTERVIEWER": [
+                  "00001b3b1d7f1d0001d73333"
+                ],
+                "HIRING_MANAGER": [
+                  "11111b3b1d7f1d0001d78888"
+                ]
+              },
+              "items": {
+                "type": "string",
+                "example": "{\"ANY\":[\"5f7b1b3b1d7f1d0001d7f1d0\",\"5f7b1b3b1d7f1d0001d7f1d1\"],\"INTERVIEWER\":[\"00001b3b1d7f1d0001d73333\"],\"HIRING_MANAGER\":[\"11111b3b1d7f1d0001d78888\"]}"
+              }
+            },
+            "example": {
+              "ANY": [
+                "5f7b1b3b1d7f1d0001d7f1d0",
+                "5f7b1b3b1d7f1d0001d7f1d1"
+              ],
+              "INTERVIEWER": [
+                "00001b3b1d7f1d0001d73333"
+              ],
+              "HIRING_MANAGER": [
+                "11111b3b1d7f1d0001d78888"
+              ]
+            }
+          },
+          "meetingHostId": {
+            "type": "string",
+            "description": "User ID that will be the host of the meeting. Required for format VIDEO_MEETING_ZOOM and VIDEO_CALENDAR",
+            "example": "5f7b1b3b1d7f1d0001d7f1d0"
+          },
+          "slotsAvailabilityLimitInDays": {
+            "maximum": 14,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Defines how many days in the future the candidate can self-schedule",
+            "format": "int32"
+          },
+          "reminders": {
+            "maxItems": 5,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InterviewReminderDto"
+            }
+          },
+          "communicationToCandidate": {
+            "$ref": "#/components/schemas/CommunicationToCandidateDto"
+          }
+        }
+      },
+      "CommunicationToCandidateDto": {
+        "required": [
+          "emailMessageTemplateId"
+        ],
+        "type": "object",
+        "properties": {
+          "emailMessageTemplateId": {
+            "type": "string",
+            "description": "Template must be of type REQUEST_SELF_RESCHEDULE for reschedules and INVITATION_TO_SELF_SCHEDULE_UPDATED for self-schedule updates"
+          },
+          "smartMessage": {
+            "$ref": "#/components/schemas/SmartMessageDto"
+          },
+          "repeat": {
+            "$ref": "#/components/schemas/PublicSelfScheduleRepeatInviteDto"
+          }
+        }
+      },
+      "InterviewReminderDto": {
+        "required": [
+          "advanceTimesInMinutes",
+          "channel",
+          "reminderMessageTemplateId"
+        ],
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "description": "Reminder channel, can be SMS, WHATS_APP, LINE_ME or EMAIL",
+            "enum": [
+              "SMS",
+              "WHATS_APP",
+              "EMAIL",
+              "LINE_ME"
+            ]
+          },
+          "advanceTimesInMinutes": {
+            "maxItems": 5,
+            "minItems": 1,
+            "type": "array",
+            "description": "List of times in minutes prior to interview for which the reminder will be sent",
+            "items": {
+              "maximum": 4320,
+              "minimum": 1,
+              "type": "integer",
+              "description": "List of times in minutes prior to interview for which the reminder will be sent",
+              "format": "int32"
+            }
+          },
+          "reminderMessageTemplateId": {
+            "type": "string",
+            "description": "Template ID for the reminder messages. Template must be of type INTERVIEW_REMINDER"
+          }
+        }
+      },
+      "PublicSelfScheduleRepeatInviteDto": {
+        "type": "object",
+        "properties": {
+          "intervalInMinutes": {
+            "minimum": 0,
+            "type": "integer",
+            "format": "int32"
+          },
+          "count": {
+            "minimum": 0,
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "SmartMessageDto": {
+        "required": [
+          "channel",
+          "messageTemplateId"
+        ],
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": [
+              "WHATS_APP",
+              "SMS",
+              "LINE_ME"
+            ]
+          },
+          "messageTemplateId": {
+            "type": "string",
+            "description": "Template must be of type REQUEST_SELF_RESCHEDULE for reschedules and INVITATION_TO_SELF_SCHEDULE_UPDATED for self-schedule updates"
+          }
+        }
+      },
+      "AutomatedSelfScheduleRescheduleRequestDto": {
+        "required": [
+          "applicationId",
+          "communicationToCandidate",
+          "format",
+          "hiringTeamRoleToInterviewerIds",
+          "selfScheduleId"
+        ],
+        "type": "object",
+        "properties": {
+          "selfScheduleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "applicationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "durationInMinutes": {
+            "maximum": 1440,
+            "minimum": 15,
+            "type": "integer",
+            "description": "Self-scheduled interview duration in minutes",
+            "format": "int32"
+          },
+          "format": {
+            "type": "string",
+            "description": "Self-scheduled interview format",
+            "enum": [
+              "ONSITE_JOB",
+              "ONSITE",
+              "PHONE",
+              "VIDEO",
+              "VIDEO_CALENDAR",
+              "VIDEO_MEETING_ZOOM",
+              "OTHER"
+            ]
+          },
+          "location": {
+            "type": "string",
+            "description": "Self-scheduled interview location. Depending on the format, can be empty or override default values.\nPer-format behavior\n            ONSITE_JOB - if empty, job location would be used\n            ONSITE - if empty, company location would be used\n            PHONE, VIDEO - field is mandatory\n            VIDEO_CALENDAR, VIDEO_MEETING_ZOOM - must be null or empty, link would be generated automatically\n            OTHER - field is optional\n"
+          },
+          "privateInterview": {
+            "type": "boolean"
+          },
+          "hiringTeamRoleToInterviewerIds": {
+            "type": "object",
+            "additionalProperties": {
+              "uniqueItems": true,
+              "type": "array",
+              "example": {
+                "ANY": [
+                  "5f7b1b3b1d7f1d0001d7f1d0",
+                  "5f7b1b3b1d7f1d0001d7f1d1"
+                ],
+                "INTERVIEWER": [
+                  "00001b3b1d7f1d0001d73333"
+                ],
+                "HIRING_MANAGER": [
+                  "11111b3b1d7f1d0001d78888"
+                ]
+              },
+              "items": {
+                "type": "string",
+                "example": "{\"ANY\":[\"5f7b1b3b1d7f1d0001d7f1d0\",\"5f7b1b3b1d7f1d0001d7f1d1\"],\"INTERVIEWER\":[\"00001b3b1d7f1d0001d73333\"],\"HIRING_MANAGER\":[\"11111b3b1d7f1d0001d78888\"]}"
+              }
+            },
+            "example": {
+              "ANY": [
+                "5f7b1b3b1d7f1d0001d7f1d0",
+                "5f7b1b3b1d7f1d0001d7f1d1"
+              ],
+              "INTERVIEWER": [
+                "00001b3b1d7f1d0001d73333"
+              ],
+              "HIRING_MANAGER": [
+                "11111b3b1d7f1d0001d78888"
+              ]
+            }
+          },
+          "meetingHostId": {
+            "type": "string",
+            "description": "User ID that will be the host of the meeting. Required for format VIDEO_MEETING_ZOOM and VIDEO_CALENDAR",
+            "example": "5f7b1b3b1d7f1d0001d7f1d0"
+          },
+          "slotsAvailabilityLimitInDays": {
+            "maximum": 14,
+            "minimum": 1,
+            "type": "integer",
+            "description": "Defines how many days in the future the candidate can self-schedule",
+            "format": "int32"
+          },
+          "reminders": {
+            "maxItems": 5,
+            "minItems": 0,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InterviewReminderDto"
+            }
+          },
+          "communicationToCandidate": {
+            "$ref": "#/components/schemas/CommunicationToCandidateDto"
+          }
+        }
+      },
+      "PublicSelfSchedule": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "creationDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "creatorId": {
+            "type": "string"
+          },
+          "meetingHostId": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "locationType": {
+            "type": "string"
+          },
+          "durationInMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "bufferTimeInMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "advanceTimeInMinutes": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PublicSelfScheduleSearchResponse": {
+        "type": "object",
+        "properties": {
+          "selfSchedules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicSelfSchedule"
+            }
+          }
+        }
+      },
+      "PublicApplicationSelfSchedule": {
+        "type": "object",
+        "properties": {
+          "selfScheduleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "applicationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "selfScheduleLink": {
+            "type": "string"
+          },
+          "creationDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "creatorId": {
+            "type": "string"
+          },
+          "meetingHostId": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "locationType": {
+            "type": "string"
+          }
+        }
+      },
+      "PublicSelfScheduleInterview": {
+        "required": [
+          "end",
+          "id",
+          "start"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Id of the interview"
+          },
+          "location": {
+            "type": "string",
+            "description": "Location of the interview"
+          },
+          "start": {
+            "type": "string",
+            "description": "Start date of the interview, in ISO 8601 format",
+            "format": "date-time"
+          },
+          "end": {
+            "type": "string",
+            "description": "End date of the interview, in ISO 8601 format",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "key": {
+        "type": "apiKey",
+        "name": "x-smarttoken",
+        "in": "header"
+      },
+      "oauth": {
+        "type": "oauth2",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+            "scopes": {
+              "self_schedules_read": "Get self schedules",
+              "self_schedules_manage": "Manage self schedules"
+            }
+          },
+          "authorizationCode": {
+            "authorizationUrl": "https://www.smartrecruiters.com/identity/oauth/allow",
+            "tokenUrl": "https://api.smartrecruiters.com/identity/oauth/token",
+            "scopes": {
+              "self_schedules_read": "Get self schedules",
+              "self_schedules_manage": "Manage self schedules"
+            }
+          }
+        }
+      }
+    }
+  }
+}

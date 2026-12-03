@@ -1,0 +1,20 @@
+{
+  "job": {
+    "by_job": {
+      "demo-job-001": {
+        "industry": "financial_services",
+        "function": "engineering",
+        "experienceLevel": "associate",
+        "typeOfEmployment": "permanent",
+        "location": {"city": "Bengaluru", "countryCode": "in"}
+      }
+    }
+  },
+  "salary": {
+    "mapping": {"ctc": "ctc", "basic": "basic", "hra": "hra", "special": "special"},
+    "basic_percent": 40,
+    "hra_percent": 50,
+    "period": "ANNUAL",
+    "currency": "INR"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "sr-workbench",
+  "version": "4.2.1",
+  "private": true,
+  "description": "Optional development checks; the application itself runs with Python.",
+  "scripts": {
+    "test:ui": "node tests/test_ui.cjs"
+  },
+  "devDependencies": {
+    "jsdom": "26.1.0"
+  }
+}

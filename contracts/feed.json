@@ -1,0 +1,558 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Feed",
+    "contact": {
+      "name": "SmartRecruiters",
+      "url": "https://developers.smartrecruiters.com"
+    },
+    "version": "21.14.0-auto-created-update-deps-106-3017886fa.1"
+  },
+  "servers": [
+    {
+      "url": "https://api.smartrecruiters.com/feed"
+    }
+  ],
+  "paths": {
+    "/publications/{postingId}": {
+      "get": {
+        "tags": [
+          "feed"
+        ],
+        "summary": "Get posting by id",
+        "description": "This endpoint allows getting a single job posting information.<br/>You must pass authentication token through <b>X-SmartToken</b> HTTP header.",
+        "operationId": "findPostingUsingJson",
+        "parameters": [
+          {
+            "name": "postingId",
+            "in": "path",
+            "description": "Posting id to find",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Posting successfully returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedJobAd"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StreamingResponseBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StreamingResponseBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "key": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "feed"
+        ],
+        "summary": "Update posting information",
+        "description": "<p>This endpoint allows updating a single job posting <i>status</i> and <i>URL</i> during a job posting lifecycle.<br/>You must pass authentication token through <b>X-SmartToken</b> HTTP header.</p><p>Complete list of body parameters below:</p><b>Status</b> - This is the posting status on your job board. It should be updated with one of the following values:<ul><li><b>Active</b> - set this status just after you successfully publish a job to your job board; please provide a direct URL to the published job in your job board using <i>LiveUrl</i> so that we can surface it to SmartRecruiters users</li><li><b>UnderPosting</b> - set this status once you begin the process of posting a job in your job board if your board does not support immediate posting. When posting is complete, update the status to <i>Active</i></li><li><b>Inactive</b> - set this status once the job is no longer published to your job board</li><li><b>Error</b> - set this status when an error prevents the job from being published to your job board; please provide error details using the <i>Comment</i> field</li></ul><b>LiveUrl</b> - This is direct URL to the job you have published in your job board; will be surfaced to SmartRecruiters users<br/><b>Comment</b> - This is field in which you pass error details when one occurs while publishing a job; error details will be available to our Support Team</p>",
+        "operationId": "updatePostingUsingJson",
+        "parameters": [
+          {
+            "name": "postingId",
+            "in": "path",
+            "description": "A single posting id. Allows updating information only for the defined postings.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json;charset=UTF-8": {
+              "schema": {
+                "$ref": "#/components/schemas/PostingUpdateRequest"
+              }
+            },
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostingUpdateRequest"
+              }
+            },
+            "application/json;charset=utf-8": {
+              "schema": {
+                "$ref": "#/components/schemas/PostingUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Posting successfully updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Payload not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Wrong token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "PostingId not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "key": []
+          }
+        ]
+      }
+    },
+    "/publications": {
+      "get": {
+        "tags": [
+          "feed"
+        ],
+        "summary": "Get a list of postings",
+        "description": "<p>Get job postings published to your job board.<br/>You must pass authentication token through <b>X-SmartToken</b> HTTP header.</p><p>By default, this endpoint will return only postings created in the last 30 days with the status <i>Pending</i>. Use additional parameters to control which postings are returned.</p>",
+        "operationId": "postingsJSONStream",
+        "parameters": [
+          {
+            "name": "updatedAfter",
+            "in": "query",
+            "description": "List postings <b>created</b> after the specified date.<br/><br/>Date should be in ISO 8601 format: (e.g.: '2015-07-27T08:43:33.000Z').<br/><br/>If no value is provided, only postings created in the last 30 days will be returned.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "List of posting statuses separated by comma.<br/><br/>Status definition:<br/><ul><li><b>Pending</b> - this is a new posting that is pending publication on your job board. You should always retrieve these postings, publish them, and then update the status via the <i>PUT</i> method.</li><li><b>UnderPosting</b> - this is a status that is only set by you. It indicates that a posting is currently being published but is not yet available on the job board. SmartRecruiters will never set this status ourselves.</li><li><b>Active</b> - this is a status that is only set by you. It indicates that the posting has been successfully published and is available on the job board. SmartRecruiters will never set this status ourselves.</li><li><b>toUnpost</b> - this posting has either expired or has manually been requested for removal by the client. As a job board, you should unpost these postings immediately, and then update the status to <i>Inactive</i> via the <i>PUT</i> method.</li><li><b>Inactive</b> - this is a status that is only set by you. It indicates that the posting has been successfully unpublished and is no longer available on the job board. SmartRecruiters will never set this status ourselves.</li><li><b>Error</b> - this is a status only set by you. It indicates that the posting could not be published. SmartRecruiters will never set this status ourselves.</li></ul><br/>Example: <i>status=Active,Error</i>",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "default": "Pending",
+                "enum": [
+                  "Pending",
+                  "UnderPosting",
+                  "Active",
+                  "toUnpost",
+                  "Inactive",
+                  "Error"
+                ]
+              }
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "Number of elements to skip while processing result.<br/>Allowed range: [0, 2^31-1].",
+            "required": false,
+            "schema": {
+              "minimum": 0,
+              "type": "string",
+              "default": "0"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Maximum number of postings returned.<br/>Allowed range: [0, 100].",
+            "required": false,
+            "schema": {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "string",
+              "default": "100"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Postings successfully returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedPublication"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StreamingResponseBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StreamingResponseBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "key": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "PostingUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "liveUrl": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "comment": {
+            "type": "string"
+          }
+        }
+      },
+      "CustomField": {
+        "type": "object",
+        "properties": {
+          "fieldId": {
+            "type": "string"
+          },
+          "fieldLabel": {
+            "type": "string"
+          },
+          "valueId": {
+            "type": "string"
+          },
+          "valueLabel": {
+            "type": "string"
+          }
+        }
+      },
+      "FeedBrand": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "logo": {
+            "type": "string"
+          }
+        }
+      },
+      "FeedBudget": {
+        "type": "object",
+        "properties": {
+          "price": {
+            "type": "string"
+          }
+        }
+      },
+      "FeedBudgeting": {
+        "type": "object",
+        "properties": {
+          "programmatic": {
+            "$ref": "#/components/schemas/FeedBudget"
+          }
+        }
+      },
+      "FeedCompany": {
+        "type": "object",
+        "properties": {
+          "cid": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "identifier": {
+            "type": "string"
+          }
+        }
+      },
+      "FeedCompensation": {
+        "type": "object",
+        "properties": {
+          "minimum": {
+            "type": "string"
+          },
+          "maximum": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "period": {
+            "type": "string"
+          }
+        }
+      },
+      "FeedDictionaryEntry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        }
+      },
+      "FeedJobAd": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "uuid": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "refNumber": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "jobAdUrl": {
+            "type": "string"
+          },
+          "liveUrl": {
+            "type": "string"
+          },
+          "applyUrl": {
+            "type": "string"
+          },
+          "comment": {
+            "type": "string"
+          },
+          "postedDate": {
+            "type": "string"
+          },
+          "location": {
+            "$ref": "#/components/schemas/FeedLocation"
+          },
+          "company": {
+            "$ref": "#/components/schemas/FeedCompany"
+          },
+          "brand": {
+            "$ref": "#/components/schemas/FeedBrand"
+          },
+          "creator": {
+            "$ref": "#/components/schemas/FeedUser"
+          },
+          "budget": {
+            "$ref": "#/components/schemas/FeedBudgeting"
+          },
+          "compensation": {
+            "$ref": "#/components/schemas/FeedCompensation"
+          },
+          "industry": {
+            "$ref": "#/components/schemas/FeedDictionaryEntry"
+          },
+          "function": {
+            "$ref": "#/components/schemas/FeedDictionaryEntry"
+          },
+          "experienceLevel": {
+            "$ref": "#/components/schemas/FeedDictionaryEntry"
+          },
+          "typeOfEmployment": {
+            "$ref": "#/components/schemas/FeedDictionaryEntry"
+          },
+          "customFields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomField"
+            }
+          },
+          "videoUrls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "languageCode": {
+            "type": "string"
+          },
+          "jobAd": {
+            "$ref": "#/components/schemas/FeedJobAdDetails"
+          }
+        }
+      },
+      "FeedJobAdDetails": {
+        "type": "object",
+        "properties": {
+          "companyDescription": {
+            "type": "string"
+          },
+          "jobDescription": {
+            "type": "string"
+          },
+          "qualifications": {
+            "type": "string"
+          },
+          "additionalInformation": {
+            "type": "string"
+          }
+        }
+      },
+      "FeedLocation": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          },
+          "regionCode": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string"
+          },
+          "countryCode": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "zipCode": {
+            "type": "string"
+          },
+          "longitude": {
+            "type": "string"
+          },
+          "latitude": {
+            "type": "string"
+          },
+          "remote": {
+            "type": "boolean"
+          }
+        }
+      },
+      "FeedPublication": {
+        "type": "object",
+        "properties": {
+          "Provider": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "string",
+            "description": "int32"
+          },
+          "limit": {
+            "type": "string",
+            "description": "int32"
+          },
+          "totalFound": {
+            "type": "string",
+            "description": "int64"
+          },
+          "jobs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeedJobAd"
+            }
+          }
+        }
+      },
+      "FeedUser": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          }
+        }
+      },
+      "StreamingResponseBody": {
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "key": {
+        "type": "apiKey",
+        "name": "X-SmartToken",
+        "in": "header"
+      }
+    }
+  }
+}
