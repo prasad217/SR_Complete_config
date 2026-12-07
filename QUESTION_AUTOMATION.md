@@ -72,3 +72,12 @@ The tests cover both Excel layouts, all eight variants, hybrid and invalid templ
 | 3,000 | 3,000 | 73.04 s |
 
 The batch timings include workbook parsing, planning, SQLite checkpoints, simulated creation and readback. No live SmartRecruiters calls contributed to these results.
+
+
+## Browser API plan (V1)
+
+After importing a synthetic workbook, select **Prepare browser API plan**. The planner maps only captured variants: Screening radio, single/multiple select, information, checkbox and currency; Job-specific radio, single select, information, checkbox and currency. Explicit Small/Large input size and Job-specific multiple selection remain blocked. Required settings without observed library mappings are blocked. The plan is generated from the current server-validated workbook, not arbitrary request payloads.
+
+The downloadable script is a manually invoked, same-origin demo browser tool, not an official integration or a hosted write endpoint. Confirm that direct use of these application routes is explicitly permitted, confirm the target demo tenant manually, inspect the generated script, and follow the second approval prompt. Do not run concurrent writers. It enumerates each targeted scope, blocks duplicate matches, journals save intent before each POST in the browser, independently GETs the created record and stops on uncertain saves. Browser storage can be cleared and is not a substitute for a durable enterprise ledger. Tenant identity is manually checked, not programmatically verified. Report import displays a user-supplied receipt, not a server-authenticated vendor response. Keep customer workbooks and results in your authorized local environment.
+
+The hosted server does not send these internal API requests and does not collect browser credentials. A supported external integration contract is still required for server-side creation. Read-only mode blocks executable exports. The official /api/questions/create route remains blocked.
