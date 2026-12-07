@@ -124,6 +124,20 @@ const button=(selector)=>{const b=w.document.querySelector(selector);assert(b,se
  const many=w.__uiTest.miniResponse({data:{content:Array.from({length:20},(_,i)=>({id:'synthetic-'+i,name:'Record '+i}))}});assert.equal(many.querySelectorAll('tbody tr').length,20);checks++;assert.match(many.textContent,/Show more returned records \(8\)/);checks++;
  const raw=w.document.querySelector('#raw-response');raw.open=true;
  w.__uiTest.renderResult({status:200,mode:'demo',data:nested});assert.equal(raw.open,false);checks++;
+
+ const importTab=[...w.document.querySelectorAll('nav button')].find(b=>b.dataset.page==='questions');assert(importTab);checks++;importTab.click();
+ assert.equal(w.document.querySelector('#page-questions').hidden,false);checks++;
+ const csv='Question Name,Question Text,Question Type,Question Category,Diversity Question?\nSYNTHETIC_WEB_UPLOAD,Do you have experience?,Yes/No,Custom,\n';
+ const bytes=Buffer.from(csv);const upload={name:'synthetic.csv',size:bytes.length,arrayBuffer:async()=>bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)};
+ Object.defineProperty(w.document.querySelector('#question-import-file'),'files',{value:[upload],configurable:true});
+ w.document.querySelector('#question-import-form').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
+ await until(()=>w.document.querySelector('#question-import-results').textContent.includes('SYNTHETIC_WEB_UPLOAD'));
+ assert.match(w.document.querySelector('#question-import-results').textContent,/No questions were created/);checks++;
+ assert.match(w.document.querySelector('#question-import-results').textContent,/Workbook only/);checks++;
+ const create=[...w.document.querySelectorAll('#question-import-results button')].find(b=>b.textContent.includes('Create in SmartRecruiters'));assert(create.disabled);checks++;
+ assert.match(w.document.querySelector('#question-import-results').textContent,/Excel row 2/);checks++;
+ w.document.querySelector('#question-import-kind').value='job_specific';w.document.querySelector('#question-import-kind').dispatchEvent(new w.Event('change'));
+ assert.equal(w.document.querySelector('#question-import-results').textContent,'');checks++;
  w.__uiTest.setReadOnly(false);
  console.log(JSON.stringify({status:'passed',checks,feature_boxes:all.features.length,operation_renderings:all.operations.length,conversational_creation:true}));
  dom.window.close();

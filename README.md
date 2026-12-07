@@ -116,3 +116,11 @@ Run `python3 bootstrap.py --read-only --port 8794` to lock every session to GET 
 ## Field discovery and readable results
 
 Chat understands active/inactive (including “in active” and “not active”), visible/hidden and required/optional field filters. Filters apply to explicit API values: missing status is reported as unknown. “Show all fields” clears filters. Field definitions use readable cards with status, category/type when supplied, availability, and collapsible identifiers and organization rules. Action URLs stay in the full API response; choices buttons use registered GET operations. Update controls are hidden under the read-only lock.
+
+## Question workbook import
+
+Open **Question import**, or choose **Screening questions** / **Job-specific questions** on Features. Upload an existing `.xlsx` or UTF-8 `.csv` workbook. The web reader uses the retained PAD WorkbookReader header aliases and canonical question fields: title, question, type, inputSize, selectionType, diversity, currency and answers. It detects screening/job-specific sheet names, question categories/section markers, and separate screening answer sheets. Hidden sheets are skipped; Excel filters do not exclude rows.
+
+Review source sheet/row, mapping, answer conflicts, missing values and duplicate titles. Standard questions are skipped. Blank Diversity becomes No; explicit Yes is preserved for screening and flagged for job-specific questions. No formulas, macros, worksheet links, tenant requests or saves are executed. Limit: 5 MB file, 25 MB expanded ZIP, 5,000 selected question rows. Download review JSON or canonical automation JSON. Canonical export is an unapproved review artifact, not proof of creation or duplicate reconciliation against SR.
+
+**Current boundary:** live question creation is disabled at the UI and server. The private captured creation requests were unavailable during implementation; no undocumented endpoint or authentication transport is assumed. Existing Power Automate, extension and question-engine projects are unchanged. Tests cover synthetic fixtures matching retained template headers; compatibility with the user's two current workbook files still needs a real upload test.

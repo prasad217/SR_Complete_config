@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 from catalog import Catalog,Problem
 from engine import Workspace
 from assistant import Assistant
+from question_import import preview as question_preview
 ROOT=Path(__file__).resolve().parent
 def inventory_csv(catalog):
     out=io.StringIO();writer=csv.writer(out);writer.writerow(['Feature','API family','Method','Endpoint','Operation','Availability','OAuth scopes','Reason','Operation ID'])
@@ -78,6 +79,8 @@ class Handler(BaseHTTPRequestHandler):
                 elif path=='/api/operation':result=w.catalog.public(w.catalog.get(data.get('id')),True)
                 elif path=='/api/schema':
                     op=w.catalog.get(data.get('id'));s=w.catalog.specs[op['family']];result={'openapi':s.get('openapi'),'info':s.get('info'),'servers':s.get('servers'),'path':op['schema_path'],'path_parameters':s['paths'][op['schema_path']].get('parameters',[]),'method':op['method'],'operation':s['paths'][op['schema_path']][op['method'].lower()],'components':s.get('components',{}),'definitions':s.get('definitions',{})}
+                elif path=='/api/questions/preview':result=question_preview(data)
+                elif path=='/api/questions/create':raise Problem('Live question creation is disabled. No questions were submitted.',403,'READ_ONLY_LOCK')
                 elif path=='/api/read':result=w.read(data)
                 elif path=='/api/prepare':result=w.prepare(data)
                 elif path=='/api/plan':result=w.plan(data.get('id'))['public']
