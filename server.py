@@ -14,6 +14,7 @@ from question_batches import QuestionBatches
 from question_capabilities import WRITE_API_REASON, WRITE_API_UNVERIFIED, registry as question_registry
 from question_chat import answer as question_answer
 from question_reports import export as question_export
+from question_browser_plan import plan as browser_plan, script as browser_script
 ROOT=Path(__file__).resolve().parent
 QUESTION_TEMPLATES={
     'inline':'SR_Implementation_Workbook_Inline_Values.xlsx',
@@ -169,6 +170,18 @@ class Handler(BaseHTTPRequestHandler):
         if action=='preview':return question_preview(data)
         if action=='preview-revise':return revise_questions(question_preview(data),data.get('edits',{}))
         if action=='capabilities':return question_registry()
+        if action in ('browser-plan','browser-script'):
+            scope=data.get('scope','both')
+            if scope not in ('both','library','job_specific'):raise Problem('Choose a valid question scope.',422)
+            if data.get('batch'):
+                review=self.question_batches().snapshot(owner,data['batch'],include_review=True)['review']
+            else:review=revise_questions(question_preview(data),data.get('edits',{}))
+            prepared=browser_plan(review,scope)
+            if action=='browser-plan':return prepared
+            if self.server.read_only:raise Problem('Read-only lock: executable browser exports are disabled.',403,'READ_ONLY_LOCK')
+            try:source=browser_script(prepared,data.get('fingerprint'),data.get('authorization'))
+            except ValueError as error:raise Problem(str(error),422,'BROWSER_PLAN_APPROVAL_REQUIRED') from None
+            return {'source':source,'fingerprint':prepared['fingerprint'],'vendorWrites':False}
         if action=='create':raise Problem(WRITE_API_REASON+' No questions were submitted.',403,WRITE_API_UNVERIFIED)
         batch=data.get('batch')
         if action=='chat':

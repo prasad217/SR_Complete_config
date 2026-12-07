@@ -18,7 +18,7 @@ def answer(message, review=None, batch=None):
         scope = 'job_specific' if re.search(r'job[- ]?specific', phrase) else 'library' if 'screening' in phrase else 'both'
         eligible = sum(row['status']=='VALIDATED' and scope in ('both',row['scope']) for row in rows)
         prefix = f'{eligible} rows passed workbook validation. ' if review is not None else ''
-        return {'text': prefix + WRITE_API_REASON + ' No questions were submitted.',
+        return {'text': prefix + WRITE_API_REASON + ' No questions were submitted. Review the browser API plan to see which captured schemas can be tested in an explicitly authorized demo browser.',
                 'code': WRITE_API_UNVERIFIED, 'scope': scope, 'eligible': eligible, 'rows': []}
     if re.search(r'\b(?:api|supported|capabilit\w*)\b', phrase) and re.search(r'\b(?:what|can|why|support\w*)\b', phrase) and 'reject' not in phrase:
         blocked = next(op for op in registry()['operations'] if op['availability']=='BLOCKED')

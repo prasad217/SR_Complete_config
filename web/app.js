@@ -226,7 +226,7 @@ document.addEventListener('click',event=>{const b=event.target.closest('button')
 setupConversation();setupChatWorkflows();
 
 
-const Q={review:null,batch:null,payload:null,edits:{},version:0,page:0,results:new Map(),chat:[],pump:null};
+const Q={review:null,batch:null,payload:null,edits:{},version:0,page:0,results:new Map(),chat:[],pump:null,browserPlan:null,browserReceipt:null};
 const questionLabels={library:'Screening',job_specific:'Job-specific',text:'Free text',radio:'Yes / No',select:'Dropdown',info:'Information',checkbox:'Checkbox',currency:'Currency',
  VALIDATED:'Validated',NEEDS_REVIEW:'Needs review',SKIPPED_STANDARD:'Standard · skipped',
  CREATED_FULLY_VERIFIED:'Created and verified',EXISTING_FULL_MATCH:'Existing · full match',EXISTING_TEXT_MATCH:'Existing · text match',
@@ -245,7 +245,8 @@ function questionSelect(id,values){
  return el('select',{id},...values.map(([value,label])=>el('option',{value},label)));
 }
 function clearQuestionReview(){
- Q.version++;Q.review=null;Q.batch=null;Q.results.clear();Q.payload=null;Q.edits={};Q.page=0;Q.chat=[];
+ Q.version++;Q.review=null;Q.batch=null;Q.results.clear();Q.payload=null;Q.edits={};Q.page=0;Q.chat=[];Q.browserPlan=null;Q.browserReceipt=null;
+ $('question-browser-plan').replaceChildren();
  clearTimeout(Q.pump);
  $('question-import-results').replaceChildren();
  $('question-dashboard').replaceChildren();
@@ -297,6 +298,56 @@ function reviewQuestionRow(row){
    result&&result.status!=='PENDING'?el('small',{},questionLabel(result.status)):null),
   el('td',{},detail));
 }
+function browserInputs(scope='both'){
+ return {...(Q.batch?{batch:Q.batch.id}:{...Q.payload,edits:Q.edits}),scope};
+}
+function renderBrowserPlan(){
+ const host=$('question-browser-plan'),p=Q.browserPlan;
+ if(!p){host.replaceChildren();return;}
+ const ready=p.counts.BROWSER_SCHEMA_READY||0;
+ const auth=el('input',{placeholder:'AUTHORIZED DEMO BROWSER API',autocomplete:'off'});
+ const report=el('input',{type:'file',accept:'.json,application/json'});
+ const download=questionButton('Download reviewed browser script',async()=>{
+  const version=Q.version,fp=p.fingerprint;
+  if(auth.value!=='AUTHORIZED DEMO BROWSER API')throw Error('Type the authorization phrase after confirming the demo tenant is authorized.');
+  const result=await api('/api/questions/browser-script',{...browserInputs(p.scope),fingerprint:fp,authorization:auth.value});
+  if(version!==Q.version||Q.browserPlan?.fingerprint!==fp)return;
+  save('sr-question-browser.js',result.source,'text/javascript');
+ },'primary');
+ download.disabled=!ready||!!S.session?.read_only;
+ const table=el('table',{},el('thead',{},el('tr',{},...['Source','Question','Scope','Contract status','Payload'].map(v=>el('th',{},v)))),
+  el('tbody',{},...p.rows.slice(0,100).map(r=>el('tr',{},el('td',{},r.sheet+' · '+r.row),el('td',{},r.title),el('td',{},questionLabel(r.scope)),el('td',{},questionLabel(r.state),el('small',{},r.reason)),
+    el('td',{},r.request?el('details',{},el('summary',{},'Request JSON'),el('pre',{class:'code'},JSON.stringify(r.request,null,2))):'Blocked')))));
+ const receiptArea=el('div',{class:'notice neutral'},'No browser receipt imported.');
+ report.addEventListener('change',()=>busy(null,async()=>{
+  const file=report.files[0];if(!file||file.size>5*1024*1024)throw Error('Choose a receipt under 5 MB.');
+  const r=JSON.parse(await file.text());if(r.mode!=='AUTHENTICATED_BROWSER_API'||r.planFingerprint!==p.fingerprint||!Array.isArray(r.rows)||r.rows.length!==p.rows.length)throw Error('Receipt does not match this reviewed plan.');
+  const expected=new Map(p.rows.map(row=>[row.index,row])),seen=new Set();
+  const counts={};
+  for(const item of r.rows){
+   const source=expected.get(item.index);
+   if(!source||seen.has(item.index)||source.title!==item.title||source.scope!==item.scope||typeof item.status!=='string')throw Error('Receipt rows do not match the plan.');
+   seen.add(item.index);counts[item.status]=(counts[item.status]||0)+1;
+  }
+  receiptArea.replaceChildren(el('strong',{},'Imported browser receipt · not independently authenticated by Workbench'),questionStats(Object.entries(counts).map(([k,v])=>[v,questionLabel(k)])),r.stopReason?el('p',{},String(r.stopReason).slice(0,300)):null,
+    el('details',{},el('summary',{},'Receipt rows'),el('pre',{class:'code'},JSON.stringify(r.rows.slice(0,100),null,2))),questionButton('Download imported receipt',()=>save('sr-imported-browser-receipt.json',r)));
+ }));
+ host.replaceChildren(el('section',{class:'card question-dashboard-panel'},el('h2',{},'Browser API execution plan'),
+  el('p',{class:'notice neutral'},'Observed SmartRecruiters application API contracts, not a supported external integration. This website will not submit questions. Only export and run in a specifically authorized demo tenant. Use local Workbench for customer data.'),
+  questionStats(Object.entries(p.counts).map(([k,v])=>[v,questionLabel(k)])),
+  el('p',{class:'helper'},'Plan '+p.fingerprint+' · Tenant duplicates have not been checked.'),
+  el('div',{class:'table-wrap'},table),p.rows.length>100?el('p',{class:'helper'},'First 100 rows shown. Download the entire plan for all rows.'):null,
+  el('div',{class:'question-import-actions'},questionButton('Download API plan JSON',()=>save('sr-question-api-plan.json',p))),
+  el('p',{},'For authorized demo testing only: review every ready row, type the phrase, and download the script. Open the SmartRecruiters Question Library in the signed-in demo browser, inspect the script, and run it manually in DevTools. The script asks for a second approval, enumerates scoped duplicates, and stops on uncertain saves. No credentials are copied to this site. Do not run concurrently with other administrators.'),
+  el('label',{},'Confirm authorization',auth),download,el('label',{},'Import browser execution receipt',report),receiptArea));
+}
+async function prepareBrowserPlan(scope='both'){
+ if(!Q.review)throw Error('Read a workbook first.');
+ const version=Q.version,review=Q.review;
+ const p=await api('/api/questions/browser-plan',browserInputs(scope));
+ if(version!==Q.version||review!==Q.review)return;
+ Q.browserPlan=p;renderBrowserPlan();$('question-browser-plan').scrollIntoView({behavior:'smooth',block:'start'});
+}
 function renderQuestionImport(){
  const review=Q.review;if(!review)return;
  const search=$('question-search').value.trim().toLowerCase();
@@ -335,11 +386,12 @@ function renderQuestionImport(){
   version:'web-import-2',vendorWrites:false,executionAuthorized:false,
   questions:review.rows.map(row=>({...row.question,sourceSheet:row.sheet,sourceRow:row.row,sourceIndex:row.sourceIndex,status:row.status})),
   issues:review.rows.flatMap(row=>row.diagnostics.map(issue=>({...issue,sheet:row.sheet,row:row.row})))}));
+ const browser=questionButton('Prepare browser API plan',()=>prepareBrowserPlan('both'),'primary');
  const corrected=Q.batch?el('a',{class:'button secondary',href:questionReportUrl('corrected')},'Download corrected workbook'):
   questionButton('Download corrected workbook',downloadPreviewWorkbook);
  $('question-import-results').replaceChildren(stats,notes,mapping,
   el('div',{class:'question-pagination'},el('p',{class:'helper'},rows.length?'Showing '+(offset+1)+'–'+Math.min(offset+size,rows.length)+' of '+rows.length+' filtered rows.':'No questions match these filters.'),previous,next),
-  el('div',{class:'table-wrap'},table),el('div',{class:'question-import-actions'},reviewJson,automation,corrected));
+  el('div',{class:'table-wrap'},table),el('div',{class:'question-import-actions'},reviewJson,automation,corrected,browser));
 }
 function questionReportUrl(kind){
  return '/api/questions/report?batch='+encodeURIComponent(Q.batch.id)+'&kind='+encodeURIComponent(kind);
@@ -389,7 +441,7 @@ function openQuestionCorrection(row){
    else {
     const edits={...Q.edits,[row.index]:{...Q.edits[row.index],...correction}};
     Q.review=await api('/api/questions/preview-revise',{...Q.payload,edits});
-    Q.edits=edits;configureQuestionFilters();renderQuestionImport();
+    Q.edits=edits;Q.browserPlan=null;renderBrowserPlan();configureQuestionFilters();renderQuestionImport();
    }
    $('question-correction').close();
   },status);
@@ -481,7 +533,7 @@ async function loadQuestionWorkspace(){
 }
 function adoptQuestionBatch(data){
  Q.batch=data;
- if(data.review)Q.review=data.review;
+ if(data.review){Q.review=data.review;Q.browserPlan=null;renderBrowserPlan();}
  if(data.results)Q.results=new Map(data.results.map(row=>[row.index,row]));
  configureQuestionFilters();renderQuestionImport();renderQuestionDashboard();
  scheduleQuestionStep();
@@ -547,7 +599,8 @@ function renderQuestionChat(){
   ...(entry.rows||[]).map(row=>el('details',{},el('summary',{},row.title+
    (row.sheet?' · '+row.sheet+' row '+row.row:'')+(row.recordId?' · '+row.recordId:'')),recordView(row))),
   entry.action==='prepare-plan'&&Q.batch?questionButton('Review simulation plan',()=>questionCommand('plan',{scope:entry.scope,mode:'AUTO'})):null,
-  entry.action==='resume'?questionButton('Resume simulation',()=>questionCommand('resume')):null)));
+  entry.action==='resume'?questionButton('Resume simulation',()=>questionCommand('resume')):null,
+  entry.code==='QUESTION_LIBRARY_WRITE_API_UNVERIFIED'&&Q.review?questionButton('Review browser API plan',()=>prepareBrowserPlan(entry.scope||'both'),'primary'):null)));
 }
 function setupQuestionImport(){
  document.querySelector('nav').append(el('button',{class:'nav','data-page':'questions'},'Questions'));
@@ -601,7 +654,7 @@ function setupQuestionImport(){
  });
  const liveStatus=el('div',{id:'question-live-status',class:'notice neutral'},
   el('strong',{},'Question Library creation requires an integration API from SmartRecruiters'),
-  el('p',{},'Workbook review prepares Screening and Job-specific drafts. Creating library records from Workbench requires an endpoint authorized by SAP. The published API reads questions for a posting UUID.'),
+  el('p',{},'Workbook review prepares Screening and Job-specific drafts. Creating library records from Workbench requires an endpoint authorized by SAP. Captured browser API contracts can be reviewed in an explicitly authorized demo browser plan after workbook upload. The published API reads questions for a posting UUID.'),
   readPosting);
  const page=el('section',{id:'page-questions',class:'page',hidden:''},
   el('div',{class:'page-heading'},el('div',{},el('h1',{},'Question automation'),
@@ -609,7 +662,7 @@ function setupQuestionImport(){
   liveStatus,form,el('details',{class:'technical'},el('summary',{},'Download synthetic Excel templates'),downloads),
   el('details',{id:'question-capabilities',class:'technical'},el('summary',{},'SmartRecruiters API capabilities')),
   el('div',{id:'question-history',class:'question-history'}),el('div',{id:'question-dashboard'}),filters,
-  el('div',{id:'question-import-results'}),
+  el('div',{id:'question-import-results'}),el('div',{id:'question-browser-plan'}),
   el('section',{class:'card question-chat-panel'},el('h2',{},'Workbook chat'),el('div',{id:'question-chat-thread','aria-live':'polite'}),chatForm),
   el('dialog',{id:'question-correction'},el('form',{id:'question-correction-form'})));
  $('page-activity').before(page);
