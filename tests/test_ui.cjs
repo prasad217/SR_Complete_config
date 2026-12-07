@@ -134,7 +134,13 @@ const button=(selector)=>{const b=w.document.querySelector(selector);assert(b,se
  await until(()=>w.document.querySelector('#question-import-results').textContent.includes('SYNTHETIC_WEB_UPLOAD'));
  assert.match(w.document.querySelector('#question-import-results').textContent,/No questions were created/);checks++;
  assert.match(w.document.querySelector('#question-import-results').textContent,/Workbook only/);checks++;
- const create=[...w.document.querySelectorAll('#question-import-results button')].find(b=>b.textContent.includes('Create in SmartRecruiters'));assert(create.disabled);checks++;
+ const questionStatus=w.document.querySelector('#question-live-status');
+ assert.match(questionStatus.textContent,/endpoint authorized by SAP/);checks++;
+ questionStatus.querySelector('button').click();
+ await until(()=>thread().includes('What is the uuid?'));
+ assert.equal(w.document.querySelector('#page-features').hidden,false);checks++;
+ importTab.click();
+ assert.match(w.document.querySelector('#question-import-results').textContent,/SYNTHETIC_WEB_UPLOAD/);checks++;
  assert.match(w.document.querySelector('#question-import-results').textContent,/Excel row 2/);checks++;
  w.document.querySelector('#question-import-kind').value='job_specific';w.document.querySelector('#question-import-kind').dispatchEvent(new w.Event('change'));
  assert.equal(w.document.querySelector('#question-import-results').textContent,'');checks++;

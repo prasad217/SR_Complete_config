@@ -4,8 +4,8 @@ from copy import deepcopy
 DOCS = 'https://developers.smartrecruiters.com/reference/getapplyconfigurationforposting-1'
 WRITE_API_UNVERIFIED = 'QUESTION_LIBRARY_WRITE_API_UNVERIFIED'
 WRITE_API_REASON = (
-    'SmartRecruiters question-library creation via API is unavailable. '
-    'API-key or OAuth authorization and create contracts are unverified for Screening and Job-specific questions.'
+    'Live creation of Screening and Job-specific library questions requires a SmartRecruiters integration endpoint authorized by SAP. '
+    'The signed-in settings page has its own save request. SmartRecruiters documents an API to read questions on a published posting.'
 )
 CAPABILITIES = (
     {

@@ -339,8 +339,7 @@ function renderQuestionImport(){
   questionButton('Download corrected workbook',downloadPreviewWorkbook);
  $('question-import-results').replaceChildren(stats,notes,mapping,
   el('div',{class:'question-pagination'},el('p',{class:'helper'},rows.length?'Showing '+(offset+1)+'–'+Math.min(offset+size,rows.length)+' of '+rows.length+' filtered rows.':'No questions match these filters.'),previous,next),
-  el('div',{class:'table-wrap'},table),el('div',{class:'question-import-actions'},reviewJson,automation,corrected,
-   el('button',{type:'button',class:'button secondary',disabled:'',title:'The library write API and credentials must be verified.'},'Create in SmartRecruiters · API unavailable')));
+  el('div',{class:'table-wrap'},table),el('div',{class:'question-import-actions'},reviewJson,automation,corrected));
 }
 function questionReportUrl(kind){
  return '/api/questions/report?batch='+encodeURIComponent(Q.batch.id)+'&kind='+encodeURIComponent(kind);
@@ -596,10 +595,18 @@ function setupQuestionImport(){
  const downloads=el('div',{class:'question-import-actions'},
   ...[['inline','Inline values'],['external','Separate answers'],['hybrid','Hybrid example'],['invalid','Negative test example']].map(([key,label])=>
    el('a',{class:'button secondary small',href:'/api/questions/template/'+key},label)));
+ const readPosting=questionButton('Check questions on a published posting',async()=>{
+  if(S.feature==='apply')showPage('features');
+  await openOperation('apply:getApplyConfigurationForPosting');
+ });
+ const liveStatus=el('div',{id:'question-live-status',class:'notice neutral'},
+  el('strong',{},'Question Library creation requires an integration API from SmartRecruiters'),
+  el('p',{},'Workbook review prepares Screening and Job-specific drafts. Creating library records from Workbench requires an endpoint authorized by SAP. The published API reads questions for a posting UUID.'),
+  readPosting);
  const page=el('section',{id:'page-questions',class:'page',hidden:''},
   el('div',{class:'page-heading'},el('div',{},el('h1',{},'Question automation'),
    el('p',{},'Upload your implementation workbook. Review the questions, check for duplicates in simulation, and export the results.'))),
-  form,el('details',{class:'technical'},el('summary',{},'Download synthetic Excel templates'),downloads),
+  liveStatus,form,el('details',{class:'technical'},el('summary',{},'Download synthetic Excel templates'),downloads),
   el('details',{id:'question-capabilities',class:'technical'},el('summary',{},'SmartRecruiters API capabilities')),
   el('div',{id:'question-history',class:'question-history'}),el('div',{id:'question-dashboard'}),filters,
   el('div',{id:'question-import-results'}),
