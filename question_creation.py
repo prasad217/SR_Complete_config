@@ -30,7 +30,7 @@ def contract(question):
         raise Problem('Select questions require a selection type and at least two options.',422)
     if not isinstance(result['title'],str) or len(result['title'])>100 or '\n' in result['title'] or not result['title'].strip():
         raise Problem('Invalid question title.',422)
-    if not isinstance(result['question'],str) or len(result['question'])>1440 or not result['question'].strip() or any(c in result['question'] for c in '<>;'):
+    if not isinstance(result['question'],str) or len(result['question'])>1440 or not result['question'].strip():
         raise Problem('Invalid question text.',422)
     if result['type']!='text' and result['inputSize']!='':raise Problem('Unexpected input size.',422)
     if result['type']!='select' and (result['selectionType']!='' or result['answers']):raise Problem('Unexpected selection or answer settings.',422)
@@ -50,7 +50,7 @@ class QuestionCreationBatch:
             if row.get('status')!='VALIDATED' or row.get('errors'):
                 raise Problem('Every creation row must pass workbook validation first.',422)
             q=deepcopy(row['question']);scope=q.get('scope')
-            if scope not in ('screening','job_specific'):raise Problem('Invalid question scope.')
+            if scope not in ('screening','library','job_specific'):raise Problem('Invalid question scope.')
             expected=contract(q);key=(scope,' '.join(q['title'].casefold().split()))
             if key in seen:raise Problem('Duplicate question title in creation batch.',422)
             if scope=='job_specific' and q['diversity']:raise Problem('Job-specific diversity is unsupported.',422)

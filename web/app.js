@@ -124,9 +124,18 @@ function genericResultView(result,limit=100){
  return box;
 }
 async function refresh(){const generation=S.chatGeneration;const d=await api('/api/session');S.session=d;S.features=d.features;if(generation===S.chatGeneration)S.chat=d.assistant.messages;renderStatus();renderCards();renderActivity();return d;}
-function renderStatus(){const live=S.session.mode==='live';$('mode-badge').textContent=live?'Live instance':'Demo data';$('mode-badge').classList.toggle('live',live);$('connection-button').textContent=live?(S.session.company.name||'Connected instance'):'Connect instance';$('mode-notice').textContent=S.session.read_only?(live?'Connected to '+(S.session.company.name||'your instance')+' · READ-ONLY LOCK: viewing and searching only.':'READ-ONLY LOCK · sample data until connected.'):live?'Connected to '+(S.session.company.name||'your instance')+' · '+(S.session.writes?'Chat field creation and updates are enabled; other actions ask for confirmation.':'Read access active. Live changes are disabled until enabled in Connection.'):'You’re exploring sample data. Connect your instance to read your actual SmartRecruiters configuration.';$('connected-company').textContent=S.session.company.name||'Company identity unavailable';$('connection-state').textContent=live?(S.session.verified?'Company ID verified · '+S.session.company.id:'Company identity was not verified; changes are blocked.'):'Sample data only';$('write-policy').textContent=S.session.read_only?'Read-only lock: changes are blocked by the server and cannot be enabled here.':'Completed job-field create/update requests can run from chat. Other changes ask for confirmation in the conversation.';$('enable-writes').checked=S.session.writes;$('enable-writes').disabled=!!S.session.read_only||!live||!S.session.verified;$('coverage-pill').textContent=S.session.summary.total+' documented operations';$('footer-coverage').textContent=S.session.summary.available+' current customer operations · snapshot 3 Dec 2026';$('chat-context').textContent=S.feature?featureName(S.feature):live?(S.session.company.name||'Connected instance'):'Demo workspace';$('chat-engine').textContent=S.session.model?'Local AI · '+S.session.model:'Guided API chat · no model required';}
-function resetConnection(){S.epoch++;S.sequence++;if($('question-import-results')){questionImportResult=null;$('question-import-results').replaceChildren();$('question-import-file').value='';}S.feature=null;S.op=null;S.result=null;S.plan=null;S.lastRequest=null;S.chat=[];S.chatData={};S.choices=null;S.operations=[];$('home-view').hidden=false;$('feature-view').hidden=true;$('result-table').replaceChildren();$('result-summary').textContent='Run a read or ask a question to see the answer here.';$('chat-thread').replaceChildren();if($('plan-dialog').open)$('plan-dialog').close();const demo=S.session.mode==='demo';$('enrich-job').value=demo?'demo-job-001':'';$('salary-candidate').value=demo?'demo-candidate-001':'';$('salary-job').value=demo?'demo-job-001':'';$('salary-basic').value=demo?'40':'';$('salary-hra').value=demo?'50':'';$('salary-period').value=demo?'ANNUAL':'';$('salary-currency').value=demo?'INR':'';for(const id of['salary-ctc','salary-basic-field','salary-hra-field','salary-special-field'])$(id).replaceChildren(el('option',{value:''},'Load application fields'));$('enrich-choices').replaceChildren();renderChat();}
-function showPage(name){if(!['features','inventory','workflows','activity','questions'].includes(name))name='features';for(const p of document.querySelectorAll('.page'))p.hidden=p.id!=='page-'+name;for(const b of document.querySelectorAll('nav .nav'))b.classList.toggle('active',b.dataset.page===name);history.replaceState(null,'','#'+name);document.title=(name==='features'&&S.feature?featureName(S.feature):name.charAt(0).toUpperCase()+name.slice(1))+' · SR Workbench';window.scrollTo({top:0,behavior:'instant'});if(name==='inventory')busy(null,loadInventory);if(name==='activity')busy(null,refresh);}
+function renderStatus(){
+ const live=S.session.mode==='live';
+ const demoOnly=S.session.preview;
+ const auth=$('auth-type');
+ const oauth=auth.querySelector('[value="oauth_client"]');
+ oauth.disabled=S.session.read_only;
+ if(oauth.disabled&&auth.value===oauth.value){
+  auth.value='api_key';
+  auth.dispatchEvent(new Event('change'));
+ }$('mode-badge').textContent=live?'Live instance':'Demo data';$('mode-badge').classList.toggle('live',live);$('connection-button').textContent=live?(S.session.company.name||'Connected instance'):demoOnly?'Demo mode':'Connect instance';$('mode-notice').textContent=demoOnly?'This preview uses sample data. Use the hosted Workbench or start the local server without --demo-only to connect.':S.session.read_only?(live?'Connected to '+(S.session.company.name||'your instance')+' · READ-ONLY LOCK: viewing and searching only.':'READ-ONLY LOCK · sample data until connected.'):live?'Connected to '+(S.session.company.name||'your instance')+' · '+(S.session.writes?'Chat field creation and updates are enabled; other actions ask for confirmation.':'Read access active. Live changes are disabled until enabled in Connection.'):'You’re exploring sample data. Connect your instance to read your actual SmartRecruiters configuration.';$('connected-company').textContent=S.session.company.name||'Company identity unavailable';$('connection-state').textContent=live?(S.session.verified?'Company ID verified · '+S.session.company.id:'Company identity was not verified; changes are blocked.'):'Sample data only';$('write-policy').textContent=S.session.read_only?'Read-only lock: changes are blocked by the server and cannot be enabled here.':'Completed job-field create/update requests can run from chat. Other changes ask for confirmation in the conversation.';$('enable-writes').checked=S.session.writes;$('enable-writes').disabled=!!S.session.read_only||!live||!S.session.verified;$('coverage-pill').textContent=S.session.summary.total+' documented operations';$('footer-coverage').textContent=S.session.summary.available+' current customer operations · snapshot 3 Dec 2026';$('chat-context').textContent=S.feature?featureName(S.feature):live?(S.session.company.name||'Connected instance'):'Demo workspace';$('chat-engine').textContent=S.session.model?'Local AI · '+S.session.model:'Guided API chat · no model required';}
+function resetConnection(){S.epoch++;S.sequence++;S.feature=null;S.op=null;S.result=null;S.plan=null;S.lastRequest=null;S.chat=[];S.chatData={};S.choices=null;S.operations=[];$('home-view').hidden=false;$('feature-view').hidden=true;$('result-table').replaceChildren();$('result-summary').textContent='Run a read or ask a question to see the answer here.';$('chat-thread').replaceChildren();if($('plan-dialog').open)$('plan-dialog').close();const demo=S.session.mode==='demo';$('enrich-job').value=demo?'demo-job-001':'';$('salary-candidate').value=demo?'demo-candidate-001':'';$('salary-job').value=demo?'demo-job-001':'';$('salary-basic').value=demo?'40':'';$('salary-hra').value=demo?'50':'';$('salary-period').value=demo?'ANNUAL':'';$('salary-currency').value=demo?'INR':'';for(const id of['salary-ctc','salary-basic-field','salary-hra-field','salary-special-field'])$(id).replaceChildren(el('option',{value:''},'Load application fields'));$('enrich-choices').replaceChildren();renderChat();}
+function showPage(name){if(!['features','inventory','workflows','activity','questions'].includes(name))name='features';for(const p of document.querySelectorAll('.page'))p.hidden=p.id!=='page-'+name;for(const b of document.querySelectorAll('nav .nav'))b.classList.toggle('active',b.dataset.page===name);history.replaceState(null,'','#'+name);document.title=(name==='features'&&S.feature?featureName(S.feature):name.charAt(0).toUpperCase()+name.slice(1))+' · SR Workbench';window.scrollTo({top:0,behavior:'instant'});if(name==='inventory')busy(null,loadInventory);if(name==='activity')busy(null,refresh);if(name==='questions')busy(null,loadQuestionWorkspace);}
 function renderCards(){const query=$('feature-search').value.toLowerCase();const config=new Set(['job_fields','application_fields','offer_fields','departments','locations','hiring_processes','access_groups','sources','career_sites','job_ad_fields','custom_scopes','company','common_elements']);const list=S.features.filter(f=>(f.name+' '+f.description).toLowerCase().includes(query)&&(S.category==='all'?!f.reference_only:S.category==='reference'?f.reference_only:S.category==='fields'?config.has(f.id):!config.has(f.id)&&!f.reference_only));$('feature-grid').replaceChildren(...(list.length?list.map(f=>el('button',{class:'feature-card'+(f.reference_only?' reference':''),'data-feature':f.id},el('div',{class:'feature-top'},el('span',{class:'feature-icon'},icon(f.icon)),el('span',{class:'feature-op-count'},f.available?f.available+' actions':f.count+' documented')),el('h2',{},f.name),el('p',{},f.description),el('div',{class:'method-row'},...(f.reference_only?[el('span',{class:'reference-chip'},'Reference only')]:f.methods.map(m=>el('span',{class:'method '+m},m)))))):[el('p',{class:'empty'},'No features match. Try another word.')]));}
 function showHome(){S.chatLocation='home';S.feature=null;S.op=null;$('home-view').hidden=false;$('feature-view').hidden=true;renderStatus();showPage('features');}
 async function clearActionConversation(){S.chatGeneration=(S.chatGeneration||0)+1;S.chat=[];S.chatData={};S.result=null;S.plan=null;$('result-table').replaceChildren();$('result-summary').textContent='Choose an action to load its result.';$('raw-response').hidden=true;$('download-result').hidden=true;$('pagination').hidden=true;renderChat();await api('/api/assistant/clear',{});}
@@ -174,7 +183,10 @@ $('download-result').addEventListener('click',()=>{const r=S.result;if(!r)return
 $('confirm-reviewed').addEventListener('change',updateApply);$('confirm-word').addEventListener('input',updateApply);$('export-plan').addEventListener('click',()=>save('change-preview.json',S.plan));$('apply-plan').addEventListener('click',event=>busy(event.currentTarget,async()=>{const result=await api('/api/apply',{plan_id:S.plan.id,confirmed:$('confirm-reviewed').checked,confirmation:$('confirm-word').value});S.plan.used=true;$('plan-outcome').hidden=false;$('plan-outcome').className='notice '+(result.verified?'':'amber');$('plan-outcome').textContent=(result.mode==='demo'?'Demo: ':'')+result.verification;renderResult(result);await refresh();updateApply();},$('plan-outcome')));
 $('inventory-search').addEventListener('input',()=>{clearTimeout(loadInventory.timer);loadInventory.timer=setTimeout(()=>busy(null,loadInventory),180);});$('inventory-kind').addEventListener('change',renderInventory);$('export-activity').addEventListener('click',()=>save('workbench-activity.json',S.session.activity));
 $('quick-ask').addEventListener('submit',event=>{event.preventDefault();const value=$('quick-question').value.trim();if(value)busy(event.submitter,()=>ask(value));});$('chat-form').addEventListener('submit',event=>{event.preventDefault();const message=$('chat-input').value.trim();if(message)busy(event.submitter,()=>ask(message));});$('chat-input').addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();$('chat-form').requestSubmit();}});$('chat-toggle').addEventListener('click',()=>(inlineConversation(),showPage('features'),$('chat-panel').scrollIntoView({behavior:'smooth',block:'start'})));$('clear-chat').addEventListener('click',event=>busy(event.currentTarget,async()=>{const r=await api('/api/assistant/clear',{});S.chat=r.messages;renderChat();}));
-$('connection-button').addEventListener('click',()=>$('connection-dialog').showModal());$('auth-type').addEventListener('change',()=>{$('client-id-wrap').hidden=$('auth-type').value!=='oauth_client';$('client-id').required=$('auth-type').value==='oauth_client';});$('connection-form').addEventListener('submit',event=>{event.preventDefault();busy(event.submitter,async()=>{const data={auth_type:$('auth-type').value,secret:$('credential').value,client_id:$('client-id').value,expected_company_id:$('expected-company').value};$('credential').value='';$('client-id').value='';const result=await api('/api/connect',data);S.session={...S.session,...result};resetConnection();await refresh();$('connection-dialog').close();showHome();toast('Connected. Your API permissions determine the actions you can use.');});});$('restore-demo').addEventListener('click',event=>busy(event.currentTarget,async()=>{const result=await api('/api/disconnect',{});S.session={...S.session,...result};resetConnection();await refresh();$('connection-dialog').close();showHome();}));$('enable-writes').addEventListener('change',event=>busy(null,async()=>{try{const r=await api('/api/writes',{enabled:event.target.checked});S.session={...S.session,...r};renderStatus();updateApply();}catch(e){event.target.checked=S.session.writes;throw e;}}));
+$('connection-button').addEventListener('click',()=>{
+ if(S.session?.preview){toast('This preview uses sample data. Use a connection-enabled Workbench to connect SmartRecruiters.');return;}
+ $('connection-dialog').showModal();
+});$('auth-type').addEventListener('change',()=>{$('client-id-wrap').hidden=$('auth-type').value!=='oauth_client';$('client-id').required=$('auth-type').value==='oauth_client';});$('connection-form').addEventListener('submit',event=>{event.preventDefault();busy(event.submitter,async()=>{const data={auth_type:$('auth-type').value,secret:$('credential').value,client_id:$('client-id').value,expected_company_id:$('expected-company').value};$('credential').value='';$('client-id').value='';const result=await api('/api/connect',data);S.session={...S.session,...result};resetConnection();await refresh();$('connection-dialog').close();showHome();toast('Connected. Your API permissions determine the actions you can use.');});});$('restore-demo').addEventListener('click',event=>busy(event.currentTarget,async()=>{const result=await api('/api/disconnect',{});S.session={...S.session,...result};resetConnection();await refresh();$('connection-dialog').close();showHome();}));$('enable-writes').addEventListener('change',event=>busy(null,async()=>{try{const r=await api('/api/writes',{enabled:event.target.checked});S.session={...S.session,...r};renderStatus();updateApply();}catch(e){event.target.checked=S.session.writes;throw e;}}));
 $('assistant-settings').addEventListener('click',()=>$('model-dialog').showModal());$('discover-models').addEventListener('click',event=>busy(event.currentTarget,async()=>{const r=await api('/api/models',{});$('model-choice').replaceChildren(el('option',{value:''},'Built-in field lookup'),...r.models.map(x=>el('option',{value:x},x)));$('model-choice').value=S.session.model||'';if(!r.models.length)toast('No local models found. Download a local chat model through Ollama first.');}));$('model-form').addEventListener('submit',event=>{event.preventDefault();busy(event.submitter,async()=>{await api('/api/model',{model:$('model-choice').value});await refresh();$('model-dialog').close();});});
 $('load-choices').addEventListener('click',event=>busy(event.currentTarget,loadChoices));$('enrich-location-toggle').addEventListener('change',()=>$('enrich-location').hidden=!$('enrich-location-toggle').checked);$('enrich-form').addEventListener('submit',event=>{event.preventDefault();busy(event.submitter,async()=>{const fields={};for(const select of $('enrich-choices').querySelectorAll('select'))if(select.value)fields[select.dataset.enrichKey]=select.value;if($('enrich-location-toggle').checked)fields.location=$('enrich-location-id').value.trim()?{identifier:$('enrich-location-id').value.trim()}:{city:$('enrich-city').value.trim(),countryCode:$('enrich-country').value.trim()};showPlan(await api('/api/enrichment',{job_id:$('enrich-job').value.trim(),fields}));await refresh();});});$('load-salary-fields').addEventListener('click',event=>busy(event.currentTarget,loadSalaryFields));$('salary-form').addEventListener('submit',event=>{event.preventDefault();busy(event.submitter,async()=>{showPlan(await api('/api/salary',salarySettings()));await refresh();});});
 // Business actions use a conversation. The schema editor is an optional reference.
@@ -214,43 +226,392 @@ document.addEventListener('click',event=>{const b=event.target.closest('button')
 setupConversation();setupChatWorkflows();
 
 
-// Workbook import is separate from vendor API actions. No imported row is submitted.
-let questionImportResult=null,questionImportPage=0;
-function openQuestionImport(kind='screening'){$('question-import-kind').value=kind;questionImportResult=null;$('question-import-results').replaceChildren();$('question-import-file').value='';showPage('questions');}
+const Q={review:null,batch:null,payload:null,edits:{},version:0,page:0,results:new Map(),chat:[],pump:null};
+const questionLabels={library:'Screening',job_specific:'Job-specific',text:'Free text',radio:'Yes / No',select:'Dropdown',info:'Information',checkbox:'Checkbox',currency:'Currency',
+ VALIDATED:'Validated',NEEDS_REVIEW:'Needs review',SKIPPED_STANDARD:'Standard · skipped',
+ CREATED_FULLY_VERIFIED:'Created and verified',EXISTING_FULL_MATCH:'Existing · full match',EXISTING_TEXT_MATCH:'Existing · text match',
+ SAVE_UNCONFIRMED:'Save unconfirmed',STANDARD_NOT_CREATED:'Standard · skipped',VALIDATION_FAILED:'Validation failed'};
+const questionLabel=value=>questionLabels[value]||humanLabel(value);
+const questionButton=(label,handler,style='secondary')=>{
+ const button=el('button',{type:'button',class:'button '+style},label);
+ button.addEventListener('click',()=>busy(button,handler));
+ return button;
+};
+function openQuestionImport(kind='both'){
+ $('question-import-kind').value=kind;
+ showPage('questions');
+}
+function questionSelect(id,values){
+ return el('select',{id},...values.map(([value,label])=>el('option',{value},label)));
+}
+function clearQuestionReview(){
+ Q.version++;Q.review=null;Q.batch=null;Q.results.clear();Q.payload=null;Q.edits={};Q.page=0;Q.chat=[];
+ clearTimeout(Q.pump);
+ $('question-import-results').replaceChildren();
+ $('question-dashboard').replaceChildren();
+ $('question-chat-thread').replaceChildren();
+}
+function questionStats(pairs){
+ return el('div',{class:'question-import-stats'},...pairs.map(([number,label])=>
+  el('div',{},el('strong',{},number),el('span',{},label))));
+}
+function questionOptions(id,values){
+ const select=$(id),current=select.value;
+ select.replaceChildren(el('option',{value:''},select.dataset.empty),...values.sort().map(value=>
+  el('option',{value},id==='question-sheet-filter'?value:questionLabel(value))));
+ if([...select.options].some(option=>option.value===current))select.value=current;
+}
+function configureQuestionFilters(){
+ const rows=Q.review.rows;
+ questionOptions('question-sheet-filter',[...new Set(rows.map(row=>row.sheet))]);
+ questionOptions('question-issue-filter',[...new Set(rows.flatMap(row=>row.diagnostics.map(issue=>issue.code)))]);
+ questionOptions('question-outcome-filter',[...new Set([...Q.results.values()].map(row=>row.status))]);
+}
+function reviewQuestionRow(row){
+ const q=row.question,result=Q.results.get(row.index);
+ const provenance=row.answerProvenance;
+ const displayedAnswers=el('div',{class:'question-answer-details'},
+  q.answers.length?el('ol',{},...q.answers.map(answer=>el('li',{},answer))):null,
+  provenance.external.length?el('ul',{},...provenance.external.map(answer=>el('li',{},
+    answer.raw+' · '+answer.sheet+'!'+(answer.cell||answer.row)))):null,
+  provenance.inlineCell?el('p',{class:'helper'},'Values cell '+row.sheet+'!'+provenance.inlineCell):null,
+  provenance.status==='CONFLICT'?el('p',{class:'notice'},'Inline '+provenance.inlineAnswers.join(' | ')+' · External '+provenance.externalAnswers.join(' | ')):null);
+ const detail=el('details',{class:'result-nested'},el('summary',{},'Review question'),
+  displayedAnswers,recordView(q),
+  ...row.diagnostics.map(issue=>el('p',{class:'question-issue'},questionLabel(issue.code)+' · '+issue.detail)),
+  row.decision?el('p',{class:'helper'},'Decision note · '+row.decision):null,
+  result?el('div',{class:'question-outcome'},el('h4',{},questionLabel(result.status)),
+   result.recordId?el('code',{},result.recordId):null,
+   el('p',{class:'helper'},'Create attempts '+result.attempts+(result.apiStatus?' · simulated status '+result.apiStatus:'')),
+   result.diagnosis?el('p',{},result.diagnosis.detail+' '+result.diagnosis.suggestion):null,
+   result.evidence?el('details',{},el('summary',{},'Recorded readback'),recordView(result.evidence)):null,
+   result.status==='SAVE_UNCONFIRMED'?el('div',{class:'question-import-actions'},questionButton('Reconcile save',()=>questionCommand('reconcile',{index:row.index})),questionButton('Skip for this batch',()=>questionCommand('skip',{index:row.index}))):null):null,
+  el('details',{},el('summary',{},'Original mapped cells'),recordView(row.rawCells)));
+ if(!Q.batch||['REVIEW','PLANNED','APPROVED'].includes(Q.batch.stage)){
+  detail.append(questionButton('Correct this row',()=>openQuestionCorrection(row)));
+ }
+ return el('tr',{},el('td',{},row.sheet,el('small',{},'Excel row '+row.row)),
+  el('td',{},el('strong',{},q.title||'Missing title'),el('p',{},q.question)),
+  el('td',{},questionLabel(row.scope),el('small',{},questionLabel(q.type||'Unknown'))),
+  el('td',{},questionLabel(row.status),el('small',{},provenance.source==='none'?'':questionLabel(provenance.source)+' answers'),
+   result&&result.status!=='PENDING'?el('small',{},questionLabel(result.status)):null),
+  el('td',{},detail));
+}
 function renderQuestionImport(){
- const r=questionImportResult;if(!r)return;const host=$('question-import-results');
- const filter=$('question-import-filter').value,rows=r.rows.filter(x=>filter==='all'||x.status===filter),page=rows.slice(questionImportPage*50,(questionImportPage+1)*50);
- const stats=el('div',{class:'question-import-stats'},...[[r.total,'Question rows'],[r.valid,'Validated'],[r.needsReview,'Need review'],[r.skippedStandard,'Standard · skipped']].map(([n,label])=>el('div',{},el('strong',{},n),el('span',{},label))));
- const notes=el('div',{class:'notice neutral'},r.message,el('p',{},r.duplicateCheck),r.excludedOtherScope?el('p',{},r.excludedOtherScope+' rows belong to the other scope; switch the import type and read the workbook again.'):null,r.skippedSheets.length?el('p',{},'Unrecognised sheets: '+r.skippedSheets.join(', ')):null,r.otherTables.length?el('p',{},'Set, assignment or configuration tables were not imported: '+r.otherTables.join(', ')):null);
- const mapping=el('details',{class:'technical'},el('summary',{},'Detected workbook mapping'),...r.mappings.map(m=>el('div',{},el('h3',{},m.sheet+' · header row '+m.headerRow+' · '+m.kind),el('p',{},m.columns.map(c=>c.source+' → '+c.field).join(' · ')))));
- const table=el('table',{},el('thead',{},el('tr',{},...['Source','Question','Type','Status','Details'].map(x=>el('th',{},x)))),el('tbody',{},...page.map(row=>el('tr',{},el('td',{},row.sheet,el('small',{},'Excel row '+row.row)),el('td',{},el('strong',{},row.question.title||'Missing title'),el('p',{},row.question.question)),el('td',{},row.question.type||'Unknown'),el('td',{},row.status==='VALIDATED'?'Validated for review':row.status==='SKIPPED_STANDARD'?'Standard · skipped':'Needs review'),el('td',{},el('details',{class:'result-nested'},el('summary',{},'Review question'),recordView(row.question),row.errors.length?el('ul',{},...row.errors.map(e=>el('li',{},e))):el('p',{},'No local validation issues.'),el('details',{},el('summary',{},'Original mapped cells'),recordView(row.sourceValues))))))));
- const prev=el('button',{type:'button',class:'button secondary small'},'Previous'),next=el('button',{type:'button',class:'button secondary small'},'Next');prev.disabled=questionImportPage===0;next.disabled=(questionImportPage+1)*50>=rows.length;
- prev.addEventListener('click',()=>{questionImportPage--;renderQuestionImport();});next.addEventListener('click',()=>{questionImportPage++;renderQuestionImport();});
- const download=el('button',{type:'button',class:'button secondary'},'Download review JSON');download.addEventListener('click',()=>save('question-import-review.json',r));const automation=el('button',{type:'button',class:'button secondary'},'Download automation JSON');automation.addEventListener('click',()=>save('question-workbook-data.json',{version:'web-import-1',status:r.needsReview?'REVIEW_REQUIRED':'READ_COMPLETE',vendorWrites:false,executionAuthorized:false,questions:r.rows.map(row=>({...row.question,scope:row.question.scope==='screening'?'library':'job_specific',sourceSheet:row.sheet,sourceRow:row.row})),issues:r.rows.flatMap(row=>row.errors.map(detail=>({sheet:row.sheet,row:row.row,code:'IMPORT_REVIEW',detail})))}));
- host.replaceChildren(stats,notes,mapping,el('p',{class:'helper'},rows.length?'Showing '+(questionImportPage*50+1)+'–'+Math.min((questionImportPage+1)*50,rows.length)+' of '+rows.length+' filtered rows.':'No question rows in this selection.'),el('div',{class:'table-wrap'},table),el('div',{class:'question-import-actions'},prev,next,download,automation),el('p',{class:'helper'},'Validated means the workbook row passed local checks. It does not mean the question exists in SmartRecruiters.'),el('button',{type:'button',class:'button primary',disabled:'',title:'Creation adapter is not verified; tenant access remains read-only.'},'Create in SmartRecruiters · unavailable'));
+ const review=Q.review;if(!review)return;
+ const search=$('question-search').value.trim().toLowerCase();
+ const state=$('question-import-filter').value,scope=$('question-scope-filter').value;
+ const type=$('question-type-filter').value,sheet=$('question-sheet-filter').value;
+ const issue=$('question-issue-filter').value,outcome=$('question-outcome-filter').value;
+ const rows=review.rows.filter(row=>(state==='all'||row.status===state)&&(!scope||row.scope===scope)&&
+  (!type||row.question.type===type)&&(!sheet||row.sheet===sheet)&&
+  (!issue||row.diagnostics.some(item=>item.code===issue))&&(!outcome||Q.results.get(row.index)?.status===outcome)&&
+  (!search||(row.question.title+' '+row.question.question).toLowerCase().includes(search)));
+ const size=50;
+ Q.page=Math.min(Q.page,Math.max(0,Math.ceil(rows.length/size)-1));
+ const offset=Q.page*size, visible=rows.slice(offset,offset+size);
+ const counts=review.answerSources||{};
+ const stats=questionStats([[review.total,'Question rows'],[review.valid,'Eligible'],[review.needsReview,'Need review'],
+  [review.skippedStandard,'Standard · skipped'],[counts.inline||0,'Inline answers'],[counts.external||0,'External answers'],
+  [counts.hybrid||0,'Hybrid answers'],[review.rows.filter(row=>row.scope==='library').length,'Screening'],
+  [review.rows.filter(row=>row.scope==='job_specific').length,'Job-specific']]);
+ const notes=el('div',{class:'notice neutral'},el('strong',{},review.format+' workbook'),
+  el('p',{},review.message+' '+review.duplicateCheck),
+  review.excludedOtherScope?el('p',{},review.excludedOtherScope+' rows belong to the other scope.'):null,
+  review.hiddenSheets.length?el('p',{},'Hidden worksheets skipped · '+review.hiddenSheets.join(', ')):null,
+  review.skippedSheets.length?el('p',{},'Reference or unrecognised sheets · '+review.skippedSheets.join(', ')):null,
+  review.otherTables.length?el('p',{},'Planning-only tables · '+review.otherTables.join(', ')):null);
+ const mapping=el('details',{class:'technical'},el('summary',{},'Detected workbook mapping'),
+  ...review.mappings.map(map=>el('p',{},map.sheet+' · header row '+map.headerRow+' · '+map.kind+' · '+
+   map.columns.filter(column=>column.field!=='unmapped').map(column=>column.source+' → '+column.field).join(' · '))),
+  ...review.diagnostics.map(d=>el('p',{},questionLabel(d.code)+' · '+d.sheet+'!'+(d.cell||d.row)+' · '+d.detail)));
+ const table=el('table',{},el('thead',{},el('tr',{},...['Source','Question','Type and scope','Status','Details'].map(label=>el('th',{},label)))),
+  el('tbody',{},...visible.map(reviewQuestionRow)));
+ const previous=questionButton('Previous',()=>{Q.page--;renderQuestionImport();});
+ const next=questionButton('Next',()=>{Q.page++;renderQuestionImport();});
+ previous.disabled=Q.page===0;next.disabled=offset+size>=rows.length;
+ const reviewJson=questionButton('Download review JSON',()=>save('question-import-review.json',review));
+ const automation=questionButton('Download automation JSON',()=>save('question-workbook-data.json',{
+  version:'web-import-2',vendorWrites:false,executionAuthorized:false,
+  questions:review.rows.map(row=>({...row.question,sourceSheet:row.sheet,sourceRow:row.row,sourceIndex:row.sourceIndex,status:row.status})),
+  issues:review.rows.flatMap(row=>row.diagnostics.map(issue=>({...issue,sheet:row.sheet,row:row.row})))}));
+ const corrected=Q.batch?el('a',{class:'button secondary',href:questionReportUrl('corrected')},'Download corrected workbook'):
+  questionButton('Download corrected workbook',downloadPreviewWorkbook);
+ $('question-import-results').replaceChildren(stats,notes,mapping,
+  el('div',{class:'question-pagination'},el('p',{class:'helper'},rows.length?'Showing '+(offset+1)+'–'+Math.min(offset+size,rows.length)+' of '+rows.length+' filtered rows.':'No questions match these filters.'),previous,next),
+  el('div',{class:'table-wrap'},table),el('div',{class:'question-import-actions'},reviewJson,automation,corrected,
+   el('button',{type:'button',class:'button secondary',disabled:'',title:'A supported creation API has not been verified.'},'Create in SmartRecruiters · unavailable')));
+}
+function questionReportUrl(kind){
+ return '/api/questions/report?batch='+encodeURIComponent(Q.batch.id)+'&kind='+encodeURIComponent(kind);
+}
+async function downloadPreviewWorkbook(){
+ const response=await fetch('/api/questions/preview-report',{method:'POST',headers:{
+  'Content-Type':'application/json','X-SR-CSRF':S.session.csrf},body:JSON.stringify({...Q.payload,edits:Q.edits})});
+ if(!response.ok)throw Error('The corrected workbook could not be generated.');
+ const url=URL.createObjectURL(await response.blob());
+ const link=el('a',{href:url,download:'question-corrected-workbook.xlsx'});
+ document.body.append(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function openQuestionCorrection(row){
+ const form=$('question-correction-form'),q=row.question;
+ const fields=[
+  ['title','Title',q.title],['question','Question text',q.question],['type','Question type',row.corrections.type||row.sourceValues.type||q.type],
+  ['inputSize','Input size',q.inputSize],['selectionType','Selection type',q.selectionType],
+  ['answers','Options, one per line or JSON array',q.answers.length?q.answers.join('\n'):row.corrections.answers||row.sourceValues.answers||''],
+  ['currency','Currency',q.currency],['category','Category (Standard or Custom)',q.category],['diversity','Diversity (Yes or No)',row.corrections.diversity??row.sourceValues.diversity??(q.diversity?'Yes':'No')]];
+ const controls=fields.map(([key,label,value])=>{
+  const control=el(['answers','question'].includes(key)?'textarea':'input',{name:key});
+  control.value=value;
+  return {key,label,control,value};
+ });
+ const scope=questionSelect('question-correction-scope',[['library','Screening'],['job_specific','Job-specific']]);
+ if(row.diagnostics.some(issue=>['SCOPE_UNRESOLVED','SCOPE_UNKNOWN'].includes(issue.code))){
+  scope.prepend(el('option',{value:''},'Choose a question scope'));scope.value='';
+ }else scope.value=row.scope;
+ scope.name='scope';
+ controls.push({key:'scope',label:'Scope',control:scope,value:scope.value});
+ const confirm=el('input',{type:'checkbox',name:'useDisplayedAnswers'});
+ const status=el('p',{class:'helper','aria-live':'polite'});
+ const submit=el('button',{type:'submit',class:'button primary'},'Apply to preview');
+ form.replaceChildren(el('h2',{},'Correct workbook row'),el('p',{class:'helper'},row.sheet+' · Excel row '+row.row),
+  ...controls.map(field=>el('label',{},field.label,field.control)),
+  row.answerProvenance.source==='hybrid'||row.answerProvenance.status==='AMBIGUOUS'?
+   el('label',{class:'question-check'},confirm,'Use the displayed options to resolve the source conflict'):null,
+  el('div',{class:'question-import-actions'},submit,questionButton('Close',()=>$('question-correction').close())),status);
+ form.onsubmit=event=>{
+  event.preventDefault();
+  busy(submit,async()=>{
+   const correction=Object.fromEntries(controls.filter(f=>f.control.value!==f.value).map(f=>[f.key,f.control.value]));
+   if(confirm.checked)correction.answers=controls.find(f=>f.key==='answers').control.value;
+   if(!Object.keys(correction).length)throw Error('Change a value or choose the displayed options.');
+   if(Q.batch)await questionCommand('correct',{edits:{[row.index]:correction}});
+   else {
+    const edits={...Q.edits,[row.index]:{...Q.edits[row.index],...correction}};
+    Q.review=await api('/api/questions/preview-revise',{...Q.payload,edits});
+    Q.edits=edits;configureQuestionFilters();renderQuestionImport();
+   }
+   $('question-correction').close();
+  },status);
+ };
+ $('question-correction').showModal();
+}
+function questionChart(label,counts){
+ const pairs=Object.entries(counts).filter(([,count])=>count>0);
+ if(!pairs.length)return el('div',{},el('h4',{},label),el('p',{class:'helper'},'No results yet.'));
+ const max=Math.max(...pairs.map(([,number])=>number),1);
+ return el('div',{},el('h4',{},label),...pairs.map(([key,number])=>el('div',{class:'question-meter-row'},
+  el('span',{},questionLabel(key)),el('meter',{min:0,max,value:number,'aria-label':questionLabel(key)},number),el('strong',{},number))));
+}
+function renderQuestionDashboard(){
+ const host=$('question-dashboard'),batch=Q.batch;
+ if(!batch){host.replaceChildren();return;}
+ const plan=batch.plan,counts=batch.counts,stage=batch.stage;
+ const controls=el('div',{class:'question-import-actions'});
+ if(['REVIEW','PLANNED','APPROVED'].includes(stage)){
+  const mode=questionSelect('question-plan-mode',[['AUTO','Auto lookup'],['FULL','Full scoped index'],['FAST','Exact title lookup']]);
+  const scope=questionSelect('question-plan-scope',[['both','Both scopes'],['library','Screening'],['job_specific','Job-specific']]);
+  if(plan){mode.value=plan.mode;scope.value=plan.scope;}
+  controls.append(mode,scope,questionButton('Prepare simulation plan',()=>questionCommand('plan',{mode:mode.value,scope:scope.value}),'primary'));
+ }
+ if(stage==='PLANNED'&&plan.create&&!plan.blocker){
+  const approval=el('input',{id:'question-approval',placeholder:'RUN QUESTION SIMULATION',autocomplete:'off'});
+  controls.append(el('label',{},'Type RUN QUESTION SIMULATION to approve',approval),
+   questionButton('Approve this plan',()=>questionCommand('approve',{fingerprint:plan.fingerprint,approval:approval.value})));
+ }
+ if(stage==='APPROVED')controls.append(questionButton('Start simulation',()=>questionCommand('start'),'primary'));
+ if(stage==='RUNNING')controls.append(questionButton('Pause',()=>questionCommand('pause')));
+ if(stage==='PAUSED')controls.append(questionButton('Resume',()=>questionCommand('resume'),'primary'));
+ if(!['COMPLETE','CANCELLED'].includes(stage))controls.append(questionButton('Stop batch',()=>questionCommand('cancel')));
+ const planSummary=plan?el('div',{class:'notice neutral'},
+  el('strong',{},plan.target+' · '+plan.create+' new · '+plan.excluded+' excluded'),
+  el('p',{},questionLabel(plan.mode)+' · '+questionLabel(plan.scope)),
+  plan.blocker?el('p',{},plan.blocker.detail):null,
+  el('details',{},el('summary',{},'Plan fingerprint'),el('code',{},plan.fingerprint))):null;
+ const stats=questionStats([[batch.remaining,'Remaining'],[counts.CREATED_FULLY_VERIFIED||0,'Fully verified'],[counts.CREATED_TEXT_VERIFIED||0,'Text only'],
+  [(counts.EXISTING_FULL_MATCH||0)+(counts.EXISTING_TEXT_MATCH||0),'Existing'],[counts.CONFLICT||0,'Conflicts'],
+  [counts.API_REJECTED||0,'API rejections'],[counts.SAVE_UNCONFIRMED||0,'Unconfirmed'],
+  [counts.VALIDATION_FAILED||0,'Validation failures'],[batch.attempts,'Create attempts'],[batch.requests,'Create requests']]);
+ const extra=el('p',{class:'helper'},[
+  'Elapsed '+batch.elapsed.toFixed(1)+' s',
+  batch.ratePerSecond?'Rate '+batch.ratePerSecond.toFixed(1)+' rows/s':'',
+  batch.averageCreateLatencyMs!==null?'Mean create '+batch.averageCreateLatencyMs.toFixed(1)+' ms':'',
+  batch.estimatedRemainingSeconds!==null?'Estimated remaining '+batch.estimatedRemainingSeconds.toFixed(1)+' s':''
+ ].filter(Boolean).join(' · '));
+ const charts=el('div',{class:'question-charts'},questionChart('Outcomes',counts),
+  questionChart('Question types',Q.review.rows.reduce((acc,row)=>{const key=row.question.type||'unknown';acc[key]=(acc[key]||0)+1;return acc;},{})),
+  questionChart('Answer resolution',Q.review.answerSources||{}),
+  questionChart('Diagnostic categories',[...Q.results.values()].reduce((acc,row)=>{
+   const code=row.diagnosis?.code;if(code)acc[code]=(acc[code]||0)+1;return acc;
+  },{})));
+ const eventList=el('details',{class:'technical'},el('summary',{},'Recent execution events'),
+  el('ol',{},...batch.events.map(event=>el('li',{},new Date(event.at*1000).toLocaleTimeString()+' · '+questionLabel(event.event)+(event.index===null?'':' · source index '+event.index)))));
+ const reportKinds=[['complete','Complete CSV'],['successful','Verified CSV'],['failed','Failed CSV'],
+  ['review-required','Review CSV'],['existing','Existing CSV'],['duplicate-conflicts','Conflict CSV'],
+  ['answer-resolution','Answers CSV'],['unsupported','Capabilities JSON'],['unconfirmed','Unconfirmed CSV'],
+  ['summary','Batch JSON'],['ledger','Execution ledger JSON'],['api-evidence','Evidence JSON']];
+ host.replaceChildren(el('section',{class:'card question-dashboard-panel'},el('div',{class:'question-panel-heading'},
+  el('h2',{},'Simulation dashboard'),el('strong',{class:'question-stage'},questionLabel(stage))),
+  planSummary,controls,stats,el('div',{class:'question-progress'},el('progress',{value:batch.completed,max:batch.total||1,
+   'aria-label':'Completed workbook rows'}),el('span',{},batch.completed+' / '+batch.total+' settled')),
+  batch.current?el('p',{class:'notice neutral'},batch.current.question.title+' · '+batch.current.sheet+' row '+batch.current.row+
+   ' · '+questionLabel(batch.current.status),batch.current.diagnosis?el('small',{},batch.current.diagnosis.detail):null):null,
+  extra,charts,eventList,el('details',{class:'technical'},el('summary',{},'Download reports'),
+   el('div',{class:'question-import-actions'},...reportKinds.map(([kind,label])=>el('a',{class:'button secondary small',href:questionReportUrl(kind)},label))))));
+}
+async function loadQuestionHistory(){
+ const history=$('question-history');
+ if(!S.session?.questionSimulation){
+  history.replaceChildren(el('p',{class:'helper'},'This host supports synthetic workbook previews, corrections and exports. Use the local Workbench for customer workbooks and durable simulation.'));
+  return;
+ }
+ const data=await api('/api/questions/history',{});
+ history.replaceChildren(el('h3',{},'Simulation history'),...(data.batches.length?
+  data.batches.map(batch=>el('div',{class:'question-history-row'},
+   questionButton(batch.filename,()=>openQuestionBatch(batch.id)),el('span',{},questionLabel(batch.stage)),
+   el('small',{},new Date(batch.created*1000).toLocaleString()))):[el('p',{class:'helper'},'Each uploaded workbook starts a review batch.')]));
+}
+async function loadQuestionWorkspace(){
+ await loadQuestionHistory();
+ if(Q.capabilitiesLoaded)return;
+ const data=await api('/api/questions/capabilities',{});
+ $('question-capabilities').append(...data.operations.map(op=>el('p',{},el('strong',{},op.operation),
+  ' · '+questionLabel(op.availability),op.reason?el('small',{},op.reason):null,op.source?el('a',{href:op.source,target:'_blank',rel:'noopener noreferrer'},' API documentation'):null)));
+ Q.capabilitiesLoaded=true;
+}
+function adoptQuestionBatch(data){
+ Q.batch=data;
+ if(data.review)Q.review=data.review;
+ if(data.results)Q.results=new Map(data.results.map(row=>[row.index,row]));
+ configureQuestionFilters();renderQuestionImport();renderQuestionDashboard();
+ scheduleQuestionStep();
+}
+async function openQuestionBatch(batch){
+ clearQuestionReview();const version=Q.version;
+ const data=await api('/api/questions/batch',{batch});
+ if(version!==Q.version)return;
+ adoptQuestionBatch(data);
+ $('question-import-status').textContent='Opened '+data.review.filename;
+}
+async function questionCommand(action,extra={}){
+ const batch=Q.batch?.id,version=Q.version;
+ if(!batch)throw Error('Open a simulation batch first.');
+ const data=await api('/api/questions/'+action,{batch,...extra});
+ if(version!==Q.version||Q.batch?.id!==batch)return;
+ if(['plan','reconcile','correct','cancel','skip'].includes(action)){
+  const latest=await api('/api/questions/batch',{batch});
+  if(version!==Q.version||Q.batch?.id!==batch)return;
+  adoptQuestionBatch(latest);
+ }else adoptQuestionBatch(data);
+ await loadQuestionHistory();
+}
+function scheduleQuestionStep(){
+ clearTimeout(Q.pump);
+ if(Q.batch?.stage!=='RUNNING')return;
+ const batch=Q.batch.id,version=Q.version;
+ Q.pump=setTimeout(async()=>{
+  try{
+   const data=await api('/api/questions/step',{batch});
+   if(version!==Q.version||Q.batch?.id!==batch)return;
+   Q.batch=data;renderQuestionDashboard();
+   if(data.stage==='RUNNING'){scheduleQuestionStep();return;}
+   const settled=await api('/api/questions/batch',{batch});
+   if(version===Q.version&&Q.batch?.id===batch){adoptQuestionBatch(settled);await loadQuestionHistory();}
+  }catch(error){toast(error.message);if(Q.batch?.id===batch)await loadQuestionHistory().catch(()=>{});}
+ },90);
+}
+async function readQuestionWorkbook(file,kind,status){
+ clearQuestionReview();const selected=file.files[0],version=Q.version;
+ if(!selected)throw Error('Choose a workbook first.');
+ if(selected.size>5*1024*1024)throw Error('Workbook exceeds 5 MB.');
+ status.textContent='Reading workbook…';
+ const bytes=new Uint8Array(await selected.arrayBuffer());
+ let binary='';
+ for(let offset=0;offset<bytes.length;offset+=32768)binary+=String.fromCharCode(...bytes.subarray(offset,offset+32768));
+ if(version!==Q.version)return;
+ const payload={name:selected.name,data:btoa(binary),kind:kind.value};
+ const durable=!!S.session?.questionSimulation;
+ const data=await api(durable?'/api/questions/batches':'/api/questions/preview',payload);
+ if(version!==Q.version||file.files[0]!==selected)return;
+ if(durable){
+  await loadQuestionHistory();
+  if(version!==Q.version||file.files[0]!==selected)return;
+  adoptQuestionBatch(data);
+ }
+ else {Q.payload=payload;Q.review=data;configureQuestionFilters();renderQuestionImport();}
+ status.textContent='Read '+Q.review.filename+' · '+Q.review.total+' questions.';
+}
+function renderQuestionChat(){
+ $('question-chat-thread').replaceChildren(...Q.chat.map(entry=>el('div',{class:'question-chat-message '+entry.role},
+  el('strong',{},entry.role==='user'?'You':'Workbench'),el('p',{},entry.text),
+  ...(entry.rows||[]).map(row=>el('details',{},el('summary',{},row.title+
+   (row.sheet?' · '+row.sheet+' row '+row.row:'')+(row.recordId?' · '+row.recordId:'')),recordView(row))),
+  entry.action==='prepare-plan'&&Q.batch?questionButton('Review simulation plan',()=>questionCommand('plan',{scope:entry.scope,mode:'AUTO'})):null,
+  entry.action==='resume'?questionButton('Resume simulation',()=>questionCommand('resume')):null)));
 }
 function setupQuestionImport(){
- const nav=document.querySelector('nav');nav.append(el('button',{class:'nav','data-page':'questions'},'Question import'));
- const page=el('section',{id:'page-questions',class:'page',hidden:''},el('div',{class:'page-heading'},el('div',{},el('p',{class:'eyebrow'},'EXCEL TO QUESTION DRAFTS'),el('h1',{},'Import your questions.'),el('p',{},'Use your existing automation workbook. Read, validate and review before creation.'))));
- const kind=el('select',{id:'question-import-kind'},el('option',{value:'screening'},'Screening Question Library'),el('option',{value:'job_specific'},'Job-specific Question Library'));
- const file=el('input',{id:'question-import-file',type:'file',accept:'.xlsx,.csv',required:''});
- const status=el('p',{id:'question-import-status',class:'helper','aria-live':'polite'},'No workbook uploaded. Maximum 5 MB and 5,000 questions per scope.');
+ document.querySelector('nav').append(el('button',{class:'nav','data-page':'questions'},'Questions'));
+ const kind=questionSelect('question-import-kind',[['both','Both scopes'],['screening','Screening Question Library'],['job_specific','Job-specific Question Library']]);
+ const file=el('input',{id:'question-import-file',type:'file',accept:'.xlsx,.xlsm,.csv',required:''});
+ const status=el('p',{id:'question-import-status',class:'helper','aria-live':'polite'},'Upload an Excel workbook up to 5 MB.');
  const submit=el('button',{type:'submit',class:'button primary'},'Read workbook');
- const form=el('form',{id:'question-import-form',class:'card question-import-form'},el('label',{},'Question scope',kind),el('label',{},'Existing Excel workbook',file),el('p',{class:'helper'},'Recognises the automation headers including Question Name, Screening Question Name, Question Text, Question Type, Values (if applicable), Input Size and Diversity Question?. Inline choices and separate Answer Value sheets are supported. Formulas and Excel errors require review. Hidden worksheets are skipped; filtered or hidden rows are still read.'),submit,status);
- const filter=el('select',{id:'question-import-filter'},...[["all","All rows"],["VALIDATED","Validated"],["NEEDS_REVIEW","Needs review"],["SKIPPED_STANDARD","Standard · skipped"]].map(([v,t])=>el('option',{value:v},t)));
- filter.addEventListener('change',()=>{questionImportPage=0;renderQuestionImport();});
- const clear=()=>{questionImportResult=null;questionImportPage=0;$('question-import-results').replaceChildren();status.textContent='Workbook selection changed. Read it again to generate a current preview.';};file.addEventListener('change',clear);kind.addEventListener('change',clear);
- form.addEventListener('submit',event=>{event.preventDefault();busy(submit,async()=>{
-  clear();const selected=file.files[0];if(!selected)throw Error('Choose a workbook first.');if(selected.size>5*1024*1024)throw Error('Workbook exceeds 5 MB.');
-  status.textContent='Reading workbook…';const generation=S.epoch,selectedKind=kind.value;const bytes=new Uint8Array(await selected.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=32768)binary+=String.fromCharCode(...bytes.subarray(i,i+32768));
-  const result=await api('/api/questions/preview',{name:selected.name,data:btoa(binary),kind:selectedKind});
-  if(generation!==S.epoch||file.files[0]!==selected||kind.value!==selectedKind){status.textContent='Selection or connection changed. Read the workbook again.';return;}
-  questionImportResult=result;questionImportPage=0;status.textContent='Read '+result.filename+' · '+result.total+' questions. No vendor changes.';renderQuestionImport();
- },status);});
- page.append(form,el('label',{class:'question-import-filter'},'Show rows',filter),el('div',{id:'question-import-results'}));$('page-activity').before(page);
- const shortcuts=el('section',{class:'question-import-shortcuts'},el('h2',{},'Questions from Excel'),el('div',{class:'workflow-chat-boxes'},...[["screening","Screening questions"],["job_specific","Job-specific questions"]].map(([scope,label])=>{const b=el('button',{type:'button',class:'card chat-workflow-card'},el('h3',{},label),el('p',{},'Upload your existing workbook and review question drafts.'),el('small',{},'Workbook preview · no live creation'));b.addEventListener('click',()=>openQuestionImport(scope));return b;})));
+ const form=el('form',{id:'question-import-form',class:'card question-import-form'},
+  el('label',{},'Question scope',kind),el('label',{},'Existing Excel workbook',file),submit,status);
+ const read=()=>busy(null,()=>readQuestionWorkbook(file,kind,status),status);
+ form.addEventListener('submit',event=>{event.preventDefault();read();});
+ file.addEventListener('change',read);
+ kind.addEventListener('change',()=>{
+  submit.disabled=false;clearQuestionReview();
+  status.textContent='Scope changed. Read the workbook again.';
+ });
+ const search=el('input',{id:'question-search',type:'search',placeholder:'Find a question'});
+ const filters=el('div',{class:'question-filters'},el('label',{},'Search',search));
+ const filtersList=[
+  ['question-import-filter','Review status',[['all','All review statuses'],['VALIDATED','Validated'],['NEEDS_REVIEW','Needs review'],['SKIPPED_STANDARD','Standard · skipped']]],
+  ['question-scope-filter','Scope',[['','All scopes'],['library','Screening'],['job_specific','Job-specific']]],
+  ['question-type-filter','Question type',[['','All types'],...['text','radio','select','info','checkbox','currency'].map(type=>[type,questionLabel(type)])]],
+  ['question-sheet-filter','Source sheet',[['','All sheets']]],['question-issue-filter','Issue',[['','All issues']]],
+  ['question-outcome-filter','Simulation outcome',[['','All outcomes']]]];
+ for(const [id,label,options] of filtersList){
+  const control=questionSelect(id,options);control.dataset.empty=options[0][1];
+  control.addEventListener('change',()=>{Q.page=0;renderQuestionImport();});
+  filters.append(el('label',{},label,control));
+ }
+ search.addEventListener('input',()=>{Q.page=0;renderQuestionImport();});
+ const input=el('input',{id:'question-chat-input',placeholder:'Where did these dropdown values come from?',autocomplete:'off'});
+ const send=el('button',{type:'submit',class:'button primary'},'Ask');
+ const chatForm=el('form',{class:'question-chat-form'},el('label',{},'Ask about the workbook',input),send);
+ chatForm.addEventListener('submit',event=>{
+  event.preventDefault();
+  const message=input.value.trim();if(!message)return;
+  busy(send,async()=>{
+   const version=Q.version;
+   const reply=Q.batch?(await api('/api/assistant',{questionBatch:Q.batch.id,message})).reply:
+    await api('/api/questions/chat',{...Q.payload,edits:Q.edits,message});
+   if(version!==Q.version)return;
+   Q.chat.push({role:'user',text:message},{role:'assistant',...reply});input.value='';renderQuestionChat();
+  });
+ });
+ const downloads=el('div',{class:'question-import-actions'},
+  ...[['inline','Inline values'],['external','Separate answers'],['hybrid','Hybrid example'],['invalid','Negative test example']].map(([key,label])=>
+   el('a',{class:'button secondary small',href:'/api/questions/template/'+key},label)));
+ const page=el('section',{id:'page-questions',class:'page',hidden:''},
+  el('div',{class:'page-heading'},el('div',{},el('h1',{},'Question automation'),
+   el('p',{},'Upload your implementation workbook. Review the questions, check for duplicates in simulation, and export the results.'))),
+  form,el('details',{class:'technical'},el('summary',{},'Download synthetic Excel templates'),downloads),
+  el('details',{id:'question-capabilities',class:'technical'},el('summary',{},'SmartRecruiters API capabilities')),
+  el('div',{id:'question-history',class:'question-history'}),el('div',{id:'question-dashboard'}),filters,
+  el('div',{id:'question-import-results'}),
+  el('section',{class:'card question-chat-panel'},el('h2',{},'Workbook chat'),el('div',{id:'question-chat-thread','aria-live':'polite'}),chatForm),
+  el('dialog',{id:'question-correction'},el('form',{id:'question-correction-form'})));
+ $('page-activity').before(page);
+ const shortcuts=el('section',{class:'question-import-shortcuts'},el('h2',{},'Questions from Excel'),
+  el('div',{class:'workflow-chat-boxes'},...[['screening','Screening questions'],['job_specific','Job-specific questions']].map(([scope,label])=>{
+   const card=el('button',{type:'button',class:'card chat-workflow-card'},el('h3',{},label),el('p',{},'Upload an Excel workbook and review question drafts.'));
+   card.addEventListener('click',()=>openQuestionImport(scope));return card;
+  })));
  $('home-view').append(shortcuts);
 }
 setupQuestionImport();
-
 (async()=>{try{await refresh();resetConnection();renderCards();renderStatus();showPage(location.hash.slice(1)||'features');}catch(e){toast(e.message);$('feature-grid').replaceChildren(el('p',{class:'notice error'},e.message));}})();

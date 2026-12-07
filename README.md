@@ -88,7 +88,7 @@ The Workflows page provides chat-driven job enrichment and salary-component calc
 
 The included synthetic demo proves interface and orchestration behavior. Unknown generic demo reads may return empty sample results; they are not evidence about your instance. Reads, prepared changes and verification outcomes appear in Activity. Session results can be downloaded. Single-use write plans expire after ten minutes, and matching GET routes are used for read-back where available. Asynchronous acknowledgments and unverifiable operations remain explicitly unverified.
 
-Writes are not retried automatically after an uncertain response. Inspect the tenant before retrying. Concurrent changes can invalidate prepared plans. The runtime does not persist credentials, conversation or result payloads to disk. Downloaded exports can contain business data; handle them according to your own requirements.
+Writes are not retried automatically after an uncertain response. Inspect the tenant before retrying. Concurrent changes can invalidate prepared plans. Live connection credentials, conversation, and live API results remain in memory. The local Questions workspace persists workbook reviews and simulation outcomes in SQLite. Downloaded exports can contain business data; handle them according to your own requirements.
 
 Live SmartRecruiters execution, real local-model inference and public webhook delivery have not been tested. Published API schemas may omit business constraints and are not a substitute for tenant testing. This package does not claim production readiness or implement an AI agent with unrestricted system access.
 
@@ -117,15 +117,10 @@ Run `python3 bootstrap.py --read-only --port 8794` to lock every session to GET 
 
 Chat understands active/inactive (including “in active” and “not active”), visible/hidden and required/optional field filters. Filters apply to explicit API values: missing status is reported as unknown. “Show all fields” clears filters. Field definitions use readable cards with status, category/type when supplied, availability, and collapsible identifiers and organization rules. Action URLs stay in the full API response; choices buttons use registered GET operations. Update controls are hidden under the read-only lock.
 
-## Question workbook import
+## Question automation
 
-Open **Question import**, or choose **Screening questions** / **Job-specific questions** on Features. Upload an existing `.xlsx` or UTF-8 `.csv` workbook. The web reader uses the retained PAD WorkbookReader header aliases and canonical question fields: title, question, type, inputSize, selectionType, diversity, currency and answers. It detects screening/job-specific sheet names, question categories/section markers, and separate screening answer sheets. Hidden sheets are skipped; Excel filters do not exclude rows.
+Open **Questions**, or choose a screening or job-specific question shortcut on **Features**. Upload an existing `.xlsx`, `.xlsm`, or UTF-8 CSV. The Workbench detects question tables and answer sheets, shows the source of each answer, and lets you correct selected rows before export.
 
-Review source sheet/row, mapping, answer conflicts, missing values and duplicate titles. Standard questions are skipped. Blank Diversity becomes No; explicit Yes is preserved for screening and flagged for job-specific questions. No formulas, macros, worksheet links, tenant requests or saves are executed. Limit: 5 MB file, 25 MB expanded ZIP, 5,000 selected question rows. Download review JSON or canonical automation JSON. Canonical export is an unapproved review artifact, not proof of creation or duplicate reconciliation against SR.
+The local Workbench supports approved simulations with scoped duplicate checks, full readback, a restart-safe ledger, workbook chat and report downloads. The hosted entry point supports synthetic workbook previews with its existing read-only tenant policy. The observed internal browser requests are documented in the capability registry. Live question-library creation requires a supported vendor integration contract.
 
-**Current boundary:** live question creation is disabled at the UI and server. The private captured creation requests were unavailable during implementation; no undocumented endpoint or authentication transport is assumed. Existing Power Automate, extension and question-engine projects are unchanged. Tests cover synthetic fixtures matching retained template headers; compatibility with the user's two current workbook files still needs a real upload test.
-
-### Creation engine implementation
-`question_creation.py` implements reviewed-batch creation with an explicitly supplied `QuestionTransport` (`find`, `create`, `get`). It checks existing records, stops on conflicts, records save intent, verifies all supported question fields after creation and never retries an uncertain save. Read-only reconciliation can identify a successful save after a lost response. The default is read-only; creation also requires explicit approval.
-
-No live SR transport is implemented or registered. Tests use a fake transport, including all five example question types, duplicate conflicts, timeouts and readback mismatches. This module does not make the hosted Create button operational, and is not evidence of any tenant creation.
+See [QUESTION_AUTOMATION.md](QUESTION_AUTOMATION.md) for the local test walkthrough, downloadable template expectations, API evidence and verification results.

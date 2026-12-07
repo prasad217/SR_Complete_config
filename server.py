@@ -5,20 +5,32 @@ import argparse,json,mimetypes,secrets,threading,time,webbrowser,csv,io
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from http.cookies import SimpleCookie
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs,urlsplit
 from catalog import Catalog,Problem
 from engine import Workspace
 from assistant import Assistant
-from question_import import preview as question_preview
+from question_import import preview as question_preview, revise as revise_questions, fingerprint
+from question_batches import QuestionBatches
+from question_capabilities import registry as question_registry
+from question_chat import answer as question_answer
+from question_reports import export as question_export
 ROOT=Path(__file__).resolve().parent
+QUESTION_TEMPLATES={
+    'inline':'SR_Implementation_Workbook_Inline_Values.xlsx',
+    'external':'SR_Implementation_Workbook_External_Values.xlsx',
+    'hybrid':'SR_Implementation_Workbook_Hybrid.xlsx',
+    'invalid':'SR_Implementation_Workbook_Invalid.xlsx',
+}
+XLSX='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 def inventory_csv(catalog):
     out=io.StringIO();writer=csv.writer(out);writer.writerow(['Feature','API family','Method','Endpoint','Operation','Availability','OAuth scopes','Reason','Operation ID'])
     for op in catalog.search():writer.writerow([catalog.features[op['feature']]['name'],op['family'],op['method'],op['path'],op['title'],'Current customer' if op['executable'] else 'Deprecated' if op['deprecated'] else 'Partner / integration',', '.join(op['scopes']),' '.join(op['blocked']),op['id']])
     return out.getvalue()
 class Server(ThreadingHTTPServer):
     daemon_threads=True
-    def __init__(self,address,preview=False,catalog=None,bind_and_activate=True,read_only=False):
+    def __init__(self,address,preview=False,catalog=None,bind_and_activate=True,read_only=False,question_db=None):
         super().__init__(address,Handler,bind_and_activate=bind_and_activate);self.catalog=catalog or Catalog();self.preview=preview;self.read_only=read_only;self.sessions={};self.lock=threading.RLock()
+        self.questions=QuestionBatches(question_db) if question_db else None
     def session(self,headers,create=False):
         jar=SimpleCookie()
         try:jar.load(headers.get('Cookie',''));sid=jar['sr_session'].value if 'sr_session' in jar else None
@@ -28,7 +40,7 @@ class Server(ThreadingHTTPServer):
             if sid not in self.sessions:
                 if not create:raise Problem('Session expired. Reload and reconnect.',401,'SESSION_EXPIRED')
                 if len(self.sessions)>=24:raise Problem('Too many local sessions. Restart or close old sessions.',429)
-                sid=secrets.token_urlsafe(32);w=Workspace(self.catalog,self.preview,self.read_only);self.sessions[sid]=(w,threading.RLock(),Assistant(w))
+                sid=self.questions.cookie(sid) if self.questions else secrets.token_urlsafe(32);w=Workspace(self.catalog,self.preview,self.read_only);self.sessions[sid]=(w,threading.RLock(),Assistant(w))
             self.sessions[sid][0].last_seen=now;return sid,self.sessions[sid]
 class Handler(BaseHTTPRequestHandler):
     server_version='SRWorkbench/4.0';sys_version=''
@@ -52,7 +64,23 @@ class Handler(BaseHTTPRequestHandler):
             self.guard();path=urlsplit(self.path).path
             if path=='/api/session':
                 sid,(w,lock,a)=self.server.session(self.headers,True)
-                with lock:self.respond(200,{**w.status(),'features':w.catalog.cards(),'assistant':a.state()},sid=sid)
+                with lock:self.respond(200,{**w.status(),'features':w.catalog.cards(),'assistant':a.state(),'questionSimulation':self.server.questions is not None},sid=sid)
+                return
+            if path.startswith('/api/questions/template/'):
+                filename=QUESTION_TEMPLATES.get(path.rsplit('/',1)[-1])
+                if not filename:raise Problem('Unknown template.',404)
+                self.download((filename,XLSX,(ROOT/'templates'/filename).read_bytes()))
+                return
+            if path=='/api/questions/report':
+                sid,_=self.server.session(self.headers)
+                query=parse_qs(urlsplit(self.path).query)
+                batch=query.get('batch',[''])[0]
+                kind=query.get('kind',['summary'])[0]
+                if kind=='ledger':
+                    self.download(('question-execution-ledger.json','application/json',self.question_batches().ledger(fingerprint(sid),batch)))
+                    return
+                snapshot=self.question_batches().snapshot(fingerprint(sid),batch,include_review=True,include_rows=True)
+                self.download(question_export(snapshot,kind))
                 return
             if path=='/api/inventory.csv':
                 self.server.session(self.headers);self.respond(200,inventory_csv(self.server.catalog),'text/csv',extra={'Content-Disposition':'attachment; filename="SmartRecruiters_All_API_Operations.csv"'});return
@@ -64,7 +92,7 @@ class Handler(BaseHTTPRequestHandler):
         except Exception:self.fail(Problem('The local app could not complete this request.',500,'INTERNAL_ERROR'))
     def do_POST(self):
         try:
-            self.guard();_,(w,lock,a)=self.server.session(self.headers)
+            self.guard();sid,(w,lock,a)=self.server.session(self.headers)
             if not secrets.compare_digest(self.headers.get('X-SR-CSRF',''),w.csrf):raise Problem('Reload to restore your session.',403,'CSRF_ERROR')
             if self.headers.get_content_type()!='application/json' or self.headers.get('Transfer-Encoding'):raise Problem('Send JSON with a declared content length.',415)
             try:length=int(self.headers.get('Content-Length','0'))
@@ -79,8 +107,13 @@ class Handler(BaseHTTPRequestHandler):
                 elif path=='/api/operation':result=w.catalog.public(w.catalog.get(data.get('id')),True)
                 elif path=='/api/schema':
                     op=w.catalog.get(data.get('id'));s=w.catalog.specs[op['family']];result={'openapi':s.get('openapi'),'info':s.get('info'),'servers':s.get('servers'),'path':op['schema_path'],'path_parameters':s['paths'][op['schema_path']].get('parameters',[]),'method':op['method'],'operation':s['paths'][op['schema_path']][op['method'].lower()],'components':s.get('components',{}),'definitions':s.get('definitions',{})}
-                elif path=='/api/questions/preview':result=question_preview(data)
-                elif path=='/api/questions/create':raise Problem('Live question creation is disabled. No questions were submitted.',403,'READ_ONLY_LOCK')
+                elif path.startswith('/api/questions/'):
+                    action=path.rsplit('/',1)[-1]
+                    if action=='preview-report':
+                        review=revise_questions(question_preview(data),data.get('edits',{}))
+                        self.download(question_export({'review':review},data.get('report','corrected')))
+                        return
+                    result=self.handle_questions(action,fingerprint(sid),data)
                 elif path=='/api/read':result=w.read(data)
                 elif path=='/api/prepare':result=w.prepare(data)
                 elif path=='/api/plan':result=w.plan(data.get('id'))['public']
@@ -97,7 +130,12 @@ class Handler(BaseHTTPRequestHandler):
                 elif path=='/api/lookups':result=w.job_lookups()
                 elif path=='/api/enrichment':result=w.enrich(data)
                 elif path=='/api/salary':result=w.salary(data)
-                elif path=='/api/assistant':result=a.respond(data.get('message'),data.get('feature',''),data.get('files'))
+                elif path=='/api/assistant':
+                    if data.get('questionBatch'):
+                        snapshot=self.question_batches().snapshot(fingerprint(sid),data['questionBatch'],include_review=True,include_rows=True)
+                        reply=question_answer(data.get('message'),snapshot['review'],snapshot)
+                        result={'reply':reply,'messages':[{'role':'user','text':data['message']},{'role':'assistant','text':reply['text']}]}
+                    else:result=a.respond(data.get('message'),data.get('feature',''),data.get('files'))
                 elif path=='/api/chat/start':
                     op=w.catalog.get(data.get('id'));w.chat.append({'role':'user','text':op['title']});result=a.wizard.start(op['id'],data.get('prefill'))
                 elif path=='/api/chat/confirm':result=a.wizard.confirm(data.get('id'))
@@ -117,10 +155,46 @@ class Handler(BaseHTTPRequestHandler):
         except Problem as e:self.fail(e)
         except (BrokenPipeError,ConnectionResetError):pass
         except Exception:self.fail(Problem('The request could not be completed. For a submitted write, inspect the tenant before retrying.',500,'INTERNAL_ERROR'))
+    def download(self, artifact):
+        filename,mime,content=artifact
+        self.respond(200,content,mime,extra={'Content-Disposition':f'attachment; filename="{filename}"'})
+
+    def question_batches(self):
+        if not self.server.questions:
+            raise Problem('Durable simulation storage is unavailable on this host. Use the local Workbench or configure a private persistent volume.',403,'SIMULATION_STORAGE_UNAVAILABLE')
+        return self.server.questions
+
+    def handle_questions(self, action, owner, data):
+        if action=='preview':return question_preview(data)
+        if action=='preview-revise':return revise_questions(question_preview(data),data.get('edits',{}))
+        if action=='capabilities':return question_registry()
+        if action=='create':raise Problem('Live question creation is disabled. No questions were submitted.',403,'READ_ONLY_LOCK')
+        batch=data.get('batch')
+        if action=='chat':
+            if not batch:
+                review=revise_questions(question_preview(data),data.get('edits',{})) if 'data' in data else None
+                return question_answer(data.get('message'),review)
+            snapshot=self.question_batches().snapshot(owner,batch,include_review=True,include_rows=True)
+            return question_answer(data.get('message'),snapshot['review'],snapshot)
+        batches=self.question_batches()
+        if action=='batches':return batches.upload(owner,data)
+        if action=='history':return batches.history(owner)
+        if action=='batch':return batches.snapshot(owner,batch,include_review=True,include_rows=True)
+        if action=='results':return batches.snapshot(owner,batch,include_rows=True)
+        if action=='status':return batches.snapshot(owner,batch)
+        if action=='correct':return batches.correct(owner,batch,data.get('edits'))
+        if action=='plan':return batches.plan(owner,batch,data.get('mode','AUTO'),data.get('scope','both'))
+        if action=='approve':return batches.approve(owner,batch,data.get('fingerprint'),data.get('approval'))
+        if action in ('start','pause','resume','cancel'):return batches.control(owner,batch,action)
+        if action=='step':return batches.step(owner,batch)
+        if action=='reconcile':return batches.reconcile(owner,batch,data.get('index'))
+        if action=='skip':return batches.skip_unconfirmed(owner,batch,data.get('index'))
+        raise Problem('Unknown question route.',404)
+
 def main():
-    p=argparse.ArgumentParser(description='SR Workbench · all API features');p.add_argument('--port',type=int,default=8792);p.add_argument('--open',action='store_true');p.add_argument('--demo-only',action='store_true');p.add_argument('--read-only',action='store_true',help='Permanently block non-GET tenant requests for this server');args=p.parse_args()
+    p=argparse.ArgumentParser(description='SR Workbench · all API features');p.add_argument('--port',type=int,default=8792);p.add_argument('--open',action='store_true');p.add_argument('--demo-only',action='store_true');p.add_argument('--read-only',action='store_true',help='Permanently block non-GET tenant requests for this server');p.add_argument('--question-db',type=Path,default=ROOT/'.state'/'questions.sqlite3',help='Path to the durable local simulation database');args=p.parse_args()
     if not 1024<=args.port<=65535:p.error('Choose a port from 1024 to 65535.')
-    try:server=Server(('127.0.0.1',args.port),args.demo_only,read_only=args.read_only)
+    try:server=Server(('127.0.0.1',args.port),args.demo_only,read_only=args.read_only,question_db=args.question_db)
     except OSError:p.exit(1,'Port unavailable. Choose a different --port.\n')
     url=f'http://127.0.0.1:{args.port}';print('SR Workbench ready: '+url,flush=True)
     if args.open:webbrowser.open(url)
