@@ -2,20 +2,6 @@
 
 The **Questions** page handles screening and job-specific questions from one workbook. It recognises inline answers, separate answer worksheets, and both in the same file. It supports the eight question variants from the Power Automate implementation.
 
-## Create in the signed-in SmartRecruiters Question Library
-
-1. Open [Questions](https://sr-complete-config.onrender.com/#questions) in Google Chrome. Expand **Create through the SmartRecruiters admin UI** after a workbook is loaded and download the [Chrome companion](https://sr-complete-config.onrender.com/api/questions/chrome-writer.zip).
-2. Unzip it. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select **SR-Question-Writer**, the folder containing `manifest.json`. [Chrome extension installation guide](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked)
-3. In the same Chrome profile, sign in to the authorized SmartRecruiters test tenant and open **Settings → Screening Questions → Question Library**. Return to Workbench, review the six sample rows, and select **Create in SmartRecruiters**. **UPLOAD THESE TO SYSTEM** in workbook chat also offers the Chrome review.
-4. In the companion review, select **Find Question Library tabs** and grant SmartRecruiters access. Review the actual destination tab, enter the tenant name you checked, and approve **Create reviewed questions**. The approved review runs in the selected tab through normal Question Library controls.
-5. Check the saved titles and previews in the report. Use **Refresh write results** in Workbench to see the reported outcomes. If a save is unconfirmed, reopen the companion review and use **Check unconfirmed save** before any new creation attempt.
-
-The companion verifies the draft fields, checks all pages of the selected library for the exact title, and skips existing titles. A verified save reports the record ID, exact title and persisted question preview. The preview provides text readback. Verify other saved settings, such as currency and dropdown options, in SmartRecruiters when required.
-
-The companion accepts approved workbooks from the public Workbench and the local loopback ports 8796 and 8797. Its journal stays in Chrome. It uses the existing signed-in admin session through visible controls. It does not request SmartRecruiters credentials, cookies, token values or additional account privileges. The hosted API connection continues to support read access.
-
-Required and Diversity selections are excluded from companion creation because those write controls have not been verified for this workflow. The test fixture exercises the six sample configurations. The companion has not been exercised against the user's tenant.
-
 ## Run locally
 
 From the `SR_Complete_config` directory:
@@ -49,12 +35,12 @@ The local SQLite database is created at `.state/questions.sqlite3`. Use `--quest
 | --- | --- |
 | Official Application API | `GET /postings/{uuid}/configuration` reads screening and diversity questions for a particular posting. OAuth uses `candidate_applications_manage`. [Application API guide](https://developers.smartrecruiters.com/docs/application-api) |
 | Official Configuration API | The documented configuration catalog and existing Workbench operations remain available. Question-library write, exact lookup, authentication and readback contracts for both requested scopes could not be established in the public documentation. [Configuration API](https://developers.smartrecruiters.com/reference/configuration-api) |
-| Observed browser requests | The supplied HAR includes a JSON free-text browser POST to `/settings/api/screening-questions/org-questions` with keys `label`, `title`, `type`, and `diversity`. It returned 200 with `id` and `canonicalQuestionId`. The captured detail GET identifies `ORG_SPECIFIC`. The library GET includes a page size and total pages. This evidence is limited to the observed browser session. It establishes neither hosted integration authorization nor write schemas for the other variants or scopes. |
+| Observed browser requests | The supplied HAR includes a JSON free-text browser POST to `/settings/api/screening-questions/org-questions` with keys `label`, `title`, `type`, and `diversity`. It returned 200 with `id` and `canonicalQuestionId`. The captured detail GET identifies `ORG_SPECIFIC`. The library GET includes a page size and total pages. The HAR records a screen request in a signed-in browser and a 200 response. The capture does not establish API-key or OAuth access or the job-specific create route. The official public contracts document reads of posting questions and submitted candidate answers. |
 | Power Automate sources | Reviewed the workbook intelligence script, ReportEngine, title-fix sources and audit material. Reused the question field aliases, authoritative title rule, scope checks, Standard exclusion, and durable save-intent pattern. PAD timing and workbook counts are historical. |
 | Workbook files | Two similarly named original Excel uploads were identified. The available file transfer did not provide usable original workbook bytes for this run. The downloadable workbooks are reconstructed synthetic examples based on the available layout evidence. Compatibility with the actual originals is still unverified. |
 | Offline Workbench | The new mock adapter tests exact lookup, full pagination, persisted create, independent readback, authorization and rate errors, and recovery with a durable journal. Mock IDs, status and timing are simulation evidence. |
 
-The hosted entry point serves previews, corrections, chat, and exports using its existing read-only tenant policy. Durable simulations require a private deployment with `WORKBENCH_QUESTION_DB` pointing to a writable, persistent volume. Use the local Workbench for customer workbooks. The production Render deployment does not receive these changes until it is explicitly deployed. API-based question-library creation needs a supported vendor contract, appropriate integration permissions, and application authentication.
+The hosted entry point serves previews, corrections, chat, and exports using its existing read-only tenant policy. Durable simulations require a private deployment with `WORKBENCH_QUESTION_DB` pointing to a writable, persistent volume. Use the local Workbench for customer workbooks. The production Render deployment does not receive these changes until it is explicitly deployed. API-only creation needs SmartRecruiters to verify the API host, create endpoint, per-scope payload, integration credential type and permissions, and a supported readback operation for each question library.
 
 ## Regression and acceptance checks
 

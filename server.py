@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """SR Workbench. Local API-first feature boxes with an optional local model."""
 from __future__ import annotations
-import argparse,json,mimetypes,secrets,threading,time,webbrowser,csv,io,zipfile
+import argparse,json,mimetypes,secrets,threading,time,webbrowser,csv,io
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from http.cookies import SimpleCookie
 from pathlib import Path
@@ -11,19 +11,10 @@ from engine import Workspace
 from assistant import Assistant
 from question_import import preview as question_preview, revise as revise_questions, fingerprint
 from question_batches import QuestionBatches
-from question_capabilities import registry as question_registry
+from question_capabilities import WRITE_API_REASON, WRITE_API_UNVERIFIED, registry as question_registry
 from question_chat import answer as question_answer
 from question_reports import export as question_export
 ROOT=Path(__file__).resolve().parent
-QUESTION_WRITER_FILES=('manifest.json','contract.js','background.js','review.html','review.css','review.js','admin.js')
-
-def question_writer_zip():
-    buffer=io.BytesIO()
-    with zipfile.ZipFile(buffer,'w',zipfile.ZIP_DEFLATED) as archive:
-        for name in QUESTION_WRITER_FILES:
-            archive.write(ROOT/'question_writer'/name,'SR-Question-Writer/'+name)
-    return buffer.getvalue()
-
 QUESTION_TEMPLATES={
     'inline':'SR_Implementation_Workbook_Inline_Values.xlsx',
     'external':'SR_Implementation_Workbook_External_Values.xlsx',
@@ -74,9 +65,6 @@ class Handler(BaseHTTPRequestHandler):
             if path=='/api/session':
                 sid,(w,lock,a)=self.server.session(self.headers,True)
                 with lock:self.respond(200,{**w.status(),'features':w.catalog.cards(),'assistant':a.state(),'questionSimulation':self.server.questions is not None},sid=sid)
-                return
-            if path=='/api/questions/chrome-writer.zip':
-                self.download(('SR-Question-Writer.zip','application/zip',question_writer_zip()))
                 return
             if path.startswith('/api/questions/template/'):
                 filename=QUESTION_TEMPLATES.get(path.rsplit('/',1)[-1])
@@ -180,7 +168,7 @@ class Handler(BaseHTTPRequestHandler):
         if action=='preview':return question_preview(data)
         if action=='preview-revise':return revise_questions(question_preview(data),data.get('edits',{}))
         if action=='capabilities':return question_registry()
-        if action=='create':raise Problem('Live question creation is disabled. No questions were submitted.',403,'READ_ONLY_LOCK')
+        if action=='create':raise Problem(WRITE_API_REASON+' No questions were submitted.',403,WRITE_API_UNVERIFIED)
         batch=data.get('batch')
         if action=='chat':
             if not batch:
