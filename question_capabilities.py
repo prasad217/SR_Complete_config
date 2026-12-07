@@ -40,6 +40,17 @@ CAPABILITIES = (
         'reason': 'The public documentation does not establish question-library lookup or creation contracts and integration permissions for either scope.',
     },
     {
+        'operation': 'Create through the signed-in SmartRecruiters Question Library',
+        'scope': 'library and job_specific', 'method': 'BROWSER', 'endpoint': None,
+        'authentication': 'Existing SmartRecruiters browser session',
+        'permission': 'Question creation access in the selected tenant and local Chrome companion approval',
+        'types': ['text:small', 'text:large', 'radio', 'select:single', 'select:multiple', 'info', 'checkbox', 'currency'],
+        'request': ['reviewed workbook rows'], 'response': ['scoped library record ID', 'saved question preview'],
+        'read': True, 'write': True, 'pagination': 'scoped Question Library pagination',
+        'verification': 'complete draft, persisted title and preview',
+        'evidence': 'PAD_OBSERVED_OFFLINE_TESTED', 'availability': 'CHROME_COMPANION',
+    },
+    {
         'operation': 'Simulate exact lookup, scoped enumeration, create and independent readback',
         'scope': 'library and job_specific', 'method': 'LOCAL', 'endpoint': None,
         'authentication': 'Private Workbench browser workspace', 'permission': 'Fingerprint-bound simulation approval',
@@ -57,4 +68,4 @@ EVIDENCE = (
 )
 
 def registry():
-    return {'operations': deepcopy(CAPABILITIES), 'evidence': deepcopy(EVIDENCE), 'liveCreationEnabled': False}
+    return {'operations': deepcopy(CAPABILITIES), 'evidence': deepcopy(EVIDENCE), 'liveCreationEnabled': False, 'browserCreationEnabled': True}

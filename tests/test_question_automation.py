@@ -395,6 +395,10 @@ class BatchTests(unittest.TestCase):
     def test_chat_returns_workbook_specific_data_and_action(self):
         review=preview(template('External_Values'))
         self.assertIn('External values',answer('Which template format?',review)['text'])
+        writer=answer('UPLOAD THESE TO SYSTEM',review)
+        self.assertEqual(writer['action'],'browser-review')
+        self.assertIn('18 validated rows',writer['text'])
+        self.assertEqual(answer('Write only job-specific questions to SmartRecruiters',review)['scope'],'job_specific')
         self.assertEqual(answer('Find answers on a separate sheet',review)['count'],4)
         self.assertEqual(answer('Create only Job-Specific Questions',review)['scope'],'job_specific')
         self.assertTrue(answer('Where did DEMO_SCREEN_SINGLE answers come from?',review)['rows'][0]['source']['external'])
@@ -461,4 +465,5 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual(create['response'],['id','canonicalQuestionId'])
         self.assertEqual(create['availability'],'UNVERIFIED_FOR_INTEGRATION')
         self.assertFalse(report['liveCreationEnabled'])
+        self.assertTrue(report['browserCreationEnabled'])
         self.assertIn('BLOCKED',{op['availability'] for op in report['operations']})

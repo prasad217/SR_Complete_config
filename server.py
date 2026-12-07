@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """SR Workbench. Local API-first feature boxes with an optional local model."""
 from __future__ import annotations
-import argparse,json,mimetypes,secrets,threading,time,webbrowser,csv,io
+import argparse,json,mimetypes,secrets,threading,time,webbrowser,csv,io,zipfile
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from http.cookies import SimpleCookie
 from pathlib import Path
@@ -15,6 +15,15 @@ from question_capabilities import registry as question_registry
 from question_chat import answer as question_answer
 from question_reports import export as question_export
 ROOT=Path(__file__).resolve().parent
+QUESTION_WRITER_FILES=('manifest.json','contract.js','background.js','review.html','review.css','review.js','admin.js')
+
+def question_writer_zip():
+    buffer=io.BytesIO()
+    with zipfile.ZipFile(buffer,'w',zipfile.ZIP_DEFLATED) as archive:
+        for name in QUESTION_WRITER_FILES:
+            archive.write(ROOT/'question_writer'/name,'SR-Question-Writer/'+name)
+    return buffer.getvalue()
+
 QUESTION_TEMPLATES={
     'inline':'SR_Implementation_Workbook_Inline_Values.xlsx',
     'external':'SR_Implementation_Workbook_External_Values.xlsx',
@@ -65,6 +74,9 @@ class Handler(BaseHTTPRequestHandler):
             if path=='/api/session':
                 sid,(w,lock,a)=self.server.session(self.headers,True)
                 with lock:self.respond(200,{**w.status(),'features':w.catalog.cards(),'assistant':a.state(),'questionSimulation':self.server.questions is not None},sid=sid)
+                return
+            if path=='/api/questions/chrome-writer.zip':
+                self.download(('SR-Question-Writer.zip','application/zip',question_writer_zip()))
                 return
             if path.startswith('/api/questions/template/'):
                 filename=QUESTION_TEMPLATES.get(path.rsplit('/',1)[-1])

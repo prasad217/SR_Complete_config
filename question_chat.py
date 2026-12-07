@@ -15,6 +15,15 @@ def answer(message, review=None, batch=None):
     if re.search(r'\b(?:api|supported|capabilit\w*)\b', phrase) and re.search(r'\b(?:what|can|why|support\w*)\b', phrase) and 'reject' not in phrase:
         blocked = next(op for op in registry()['operations'] if op['availability']=='BLOCKED')
         return {'text': blocked['reason'], 'rows': []}
+    asks_to_write = re.search(r'\b(?:upload|send|push|write|create|save|apply|add)\b', phrase)
+    live_target = re.search(r'\b(?:system|instance|smartrecruiters|tenant|live)\b', phrase)
+    if asks_to_write and live_target and 'simulation' not in phrase:
+        scope = 'job_specific' if re.search(r'job[- ]?specific', phrase) else 'library' if 'screening' in phrase else 'both'
+        eligible = sum(row['status']=='VALIDATED' and scope in ('both',row['scope']) for row in rows)
+        if not eligible:
+            return {'text': 'Upload a workbook with validated rows in the selected scope to prepare a creation review.', 'rows': []}
+        return {'text': f'{eligible} validated rows can be sent to the Chrome companion for review. Confirm your SmartRecruiters tenant and approve creation in Chrome.',
+                'action': 'browser-review', 'scope': scope, 'rows': []}
     if re.search(r'^(?:\s*please\s+)?\s*(?:create|run|prepare|start)\b', phrase):
         scope = 'job_specific' if re.search(r'job[- ]?specific', phrase) else 'library' if 'screening' in phrase else 'both'
         eligible = sum(row['status']=='VALIDATED' and scope in ('both',row['scope']) for row in rows)

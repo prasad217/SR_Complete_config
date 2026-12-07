@@ -121,6 +121,6 @@ Chat understands active/inactive (including “in active” and “not active”
 
 Open **Questions**, or choose a screening or job-specific question shortcut on **Features**. Upload an existing `.xlsx`, `.xlsm`, or UTF-8 CSV. The Workbench detects question tables and answer sheets, shows the source of each answer, and lets you correct selected rows before export.
 
-The local Workbench supports approved simulations with scoped duplicate checks, full readback, a restart-safe ledger, workbook chat and report downloads. The hosted entry point supports synthetic workbook previews with its existing read-only tenant policy. The observed internal browser requests are documented in the capability registry. Live question-library creation requires a supported vendor integration contract.
+The local Workbench supports approved simulations with scoped duplicate checks, full readback, a restart-safe ledger, workbook chat and report downloads. The hosted entry point supports synthetic workbook previews with its existing read-only tenant policy. The observed internal browser requests are documented in the capability registry. The Chrome companion can create reviewed questions through the signed-in SmartRecruiters admin UI. Direct API creation requires a supported vendor integration contract.
 
 See [QUESTION_AUTOMATION.md](QUESTION_AUTOMATION.md) for the local test walkthrough, downloadable template expectations, API evidence and verification results.

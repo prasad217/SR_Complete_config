@@ -134,7 +134,8 @@ const button=(selector)=>{const b=w.document.querySelector(selector);assert(b,se
  await until(()=>w.document.querySelector('#question-import-results').textContent.includes('SYNTHETIC_WEB_UPLOAD'));
  assert.match(w.document.querySelector('#question-import-results').textContent,/No questions were created/);checks++;
  assert.match(w.document.querySelector('#question-import-results').textContent,/Workbook only/);checks++;
- const create=[...w.document.querySelectorAll('#question-import-results button')].find(b=>b.textContent.includes('Create in SmartRecruiters'));assert(create.disabled);checks++;
+ const create=[...w.document.querySelectorAll('#question-import-results button')].find(b=>b.textContent.includes('Create in SmartRecruiters'));assert(!create.disabled);checks++;
+ assert(w.document.querySelector('a[href="/api/questions/chrome-writer.zip"]'));checks++;
  assert.match(w.document.querySelector('#question-import-results').textContent,/Excel row 2/);checks++;
  w.document.querySelector('#question-import-kind').value='job_specific';w.document.querySelector('#question-import-kind').dispatchEvent(new w.Event('change'));
  assert.equal(w.document.querySelector('#question-import-results').textContent,'');checks++;
@@ -190,6 +191,24 @@ const button=(selector)=>{const b=w.document.querySelector(selector);assert(b,se
  w.document.querySelector('.question-chat-form').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
  await until(()=>w.document.querySelector('#question-chat-thread').textContent.includes('18 matching simulation outcomes'));
  assert.match(w.document.querySelector('#question-chat-thread').textContent,/sim-[0-9a-f]{32}/);checks++;
+ askInput.value='UPLOAD THESE TO SYSTEM';
+ w.document.querySelector('.question-chat-form').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
+ await until(()=>[...w.document.querySelectorAll('#question-chat-thread button')].some(node=>node.textContent==='Review live creation in Chrome'));
+ const hostContract=await w.__uiTest.api('/api/questions/capabilities',{});
+ assert.equal(hostContract.liveCreationEnabled,false);checks++;
+ assert.equal(hostContract.browserCreationEnabled,true);checks++;
+ const browserRequests=[];
+ w.chrome={runtime:{sendMessage(extension,message,callback){
+   browserRequests.push({extension,message});
+   callback({ok:true,id:'8170a4a0-7fab-41a9-8b76-ac3cbbdba78e',eligible:18,excluded:2});
+ }}};
+ clickByText('#question-chat-thread','Review live creation in Chrome');
+ await until(()=>reviewArea.textContent.includes('Chrome review opened'));
+ assert.equal(browserRequests.length,1);checks++;
+ assert.equal(browserRequests[0].message.type,'REVIEW');checks++;
+ assert.equal(browserRequests[0].message.rows.length,18);checks++;
+ assert.equal(browserRequests[0].message.rows.filter(row=>row.scope==='job_specific').length,9);checks++;
+ assert(browserRequests[0].message.rows.every(row=>Number.isInteger(row.sourceIndex)&&row.sourceSheet));checks++;
  const history=await w.__uiTest.api('/api/questions/history',{});
  assert(history.batches.some(batch=>batch.stage==='COMPLETE'&&batch.filename==='external.xlsx'));checks++;
 

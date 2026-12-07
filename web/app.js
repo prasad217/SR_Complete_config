@@ -226,7 +226,8 @@ document.addEventListener('click',event=>{const b=event.target.closest('button')
 setupConversation();setupChatWorkflows();
 
 
-const Q={review:null,batch:null,payload:null,edits:{},version:0,page:0,results:new Map(),chat:[],pump:null};
+const Q={review:null,batch:null,payload:null,edits:{},version:0,page:0,results:new Map(),chat:[],pump:null,writer:null};
+const QUESTION_WRITER_ID='jglbeppklpggdnnoadhhciimmdjpmnng';
 const questionLabels={library:'Screening',job_specific:'Job-specific',text:'Free text',radio:'Yes / No',select:'Dropdown',info:'Information',checkbox:'Checkbox',currency:'Currency',
  VALIDATED:'Validated',NEEDS_REVIEW:'Needs review',SKIPPED_STANDARD:'Standard · skipped',
  CREATED_FULLY_VERIFIED:'Created and verified',EXISTING_FULL_MATCH:'Existing · full match',EXISTING_TEXT_MATCH:'Existing · text match',
@@ -245,7 +246,7 @@ function questionSelect(id,values){
  return el('select',{id},...values.map(([value,label])=>el('option',{value},label)));
 }
 function clearQuestionReview(){
- Q.version++;Q.review=null;Q.batch=null;Q.results.clear();Q.payload=null;Q.edits={};Q.page=0;Q.chat=[];
+ Q.version++;Q.review=null;Q.batch=null;Q.results.clear();Q.payload=null;Q.edits={};Q.page=0;Q.chat=[];Q.writer=null;
  clearTimeout(Q.pump);
  $('question-import-results').replaceChildren();
  $('question-dashboard').replaceChildren();
@@ -316,7 +317,7 @@ function renderQuestionImport(){
   [counts.hybrid||0,'Hybrid answers'],[review.rows.filter(row=>row.scope==='library').length,'Screening'],
   [review.rows.filter(row=>row.scope==='job_specific').length,'Job-specific']]);
  const notes=el('div',{class:'notice neutral'},el('strong',{},review.format+' workbook'),
-  el('p',{},review.message+' '+review.duplicateCheck),
+  el('p',{},Q.writer?.state?'Workbook validation complete. See the reported Chrome write results below.':review.message+' '+review.duplicateCheck),
   review.excludedOtherScope?el('p',{},review.excludedOtherScope+' rows belong to the other scope.'):null,
   review.hiddenSheets.length?el('p',{},'Hidden worksheets skipped · '+review.hiddenSheets.join(', ')):null,
   review.skippedSheets.length?el('p',{},'Reference or unrecognised sheets · '+review.skippedSheets.join(', ')):null,
@@ -340,7 +341,50 @@ function renderQuestionImport(){
  $('question-import-results').replaceChildren(stats,notes,mapping,
   el('div',{class:'question-pagination'},el('p',{class:'helper'},rows.length?'Showing '+(offset+1)+'–'+Math.min(offset+size,rows.length)+' of '+rows.length+' filtered rows.':'No questions match these filters.'),previous,next),
   el('div',{class:'table-wrap'},table),el('div',{class:'question-import-actions'},reviewJson,automation,corrected,
-   el('button',{type:'button',class:'button secondary',disabled:'',title:'A supported creation API has not been verified.'},'Create in SmartRecruiters · unavailable')));
+   questionButton('Create in SmartRecruiters',()=>openQuestionWriter(),'primary')),
+  renderQuestionWriter());
+}
+function sendToQuestionWriter(message){
+ const runtime=window.chrome?.runtime;
+ if(typeof runtime?.sendMessage!=='function')return Promise.reject(Error('Open the Workbench in Google Chrome with the Question Writer installed.'));
+ return new Promise((resolve,reject)=>{
+  runtime.sendMessage(QUESTION_WRITER_ID,message,response=>{
+   if(runtime.lastError||!response){reject(Error('Install the SR Question Writer Chrome companion, then reload Workbench.'));return;}
+   if(!response.ok){reject(Error(response.error));return;}
+   resolve(response);
+  });
+ });
+}
+async function openQuestionWriter(scope='both'){
+ const review=Q.review,version=Q.version;
+ if(!review)throw Error('Upload and validate a workbook first.');
+ const rows=review.rows.filter(row=>row.status==='VALIDATED'&&(scope==='both'||row.scope===scope))
+  .map(row=>({...row.question,scope:row.scope,sourceIndex:row.sourceIndex,sourceSheet:row.sheet,sourceRow:row.row}));
+ if(!rows.length)throw Error('No validated questions in the selected scope.');
+ const receipt=await sendToQuestionWriter({type:'REVIEW',filename:review.filename,rows,excluded:review.total-rows.length});
+ if(version!==Q.version)return;
+ Q.writer={...receipt};
+ renderQuestionImport();
+}
+function renderQuestionWriter(){
+ const status=Q.writer;
+ const controls=el('div',{class:'question-import-actions'},
+  el('a',{class:'button secondary small',href:'/api/questions/chrome-writer.zip'},'Download Chrome companion'));
+ if(status)controls.append(questionButton('Refresh write results',async()=>{
+  const id=Q.writer.id;
+  const result=await sendToQuestionWriter({type:'STATUS',id});
+  if(Q.writer?.id!==id)return;
+  Q.writer={...Q.writer,...result};renderQuestionImport();
+ }));
+ const titles=new Map(Q.review.rows.map(row=>[row.sourceIndex,row.question.title]));
+ const output=status?el('div',{},el('p',{},status.state?
+  'SmartRecruiters write review · '+questionLabel(status.state):
+  'Chrome review opened · '+status.eligible+' eligible · '+status.excluded+' excluded'),
+  ...((status.rows||[]).map(row=>el('p',{},(titles.get(row.sourceIndex)||'Workbook row')+' · '+questionLabel(row.status)+
+   (row.recordId?' · '+row.recordId:'')+(row.detail?' · '+row.detail:''))))):null;
+ return el('details',{class:'technical',open:status?'':undefined},el('summary',{},'Create through the SmartRecruiters admin UI'),
+  el('p',{class:'helper'},'Install the companion in Google Chrome, open your signed-in SmartRecruiters Question Library, and approve the exact rows and destination in Chrome.'),
+  controls,output);
 }
 function questionReportUrl(kind){
  return '/api/questions/report?batch='+encodeURIComponent(Q.batch.id)+'&kind='+encodeURIComponent(kind);
@@ -463,7 +507,7 @@ function renderQuestionDashboard(){
 async function loadQuestionHistory(){
  const history=$('question-history');
  if(!S.session?.questionSimulation){
-  history.replaceChildren(el('p',{class:'helper'},'This host supports synthetic workbook previews, corrections and exports. Use the local Workbench for customer workbooks and durable simulation.'));
+  history.replaceChildren(el('p',{class:'helper'},'Use synthetic workbooks on this host. Live creation uses the Chrome companion. Use the local Workbench for customer workbooks and durable simulation.'));
   return;
  }
  const data=await api('/api/questions/history',{});
@@ -548,6 +592,7 @@ function renderQuestionChat(){
   ...(entry.rows||[]).map(row=>el('details',{},el('summary',{},row.title+
    (row.sheet?' · '+row.sheet+' row '+row.row:'')+(row.recordId?' · '+row.recordId:'')),recordView(row))),
   entry.action==='prepare-plan'&&Q.batch?questionButton('Review simulation plan',()=>questionCommand('plan',{scope:entry.scope,mode:'AUTO'})):null,
+  entry.action==='browser-review'?questionButton('Review live creation in Chrome',()=>openQuestionWriter(entry.scope)):null,
   entry.action==='resume'?questionButton('Resume simulation',()=>questionCommand('resume')):null)));
 }
 function setupQuestionImport(){
@@ -598,7 +643,7 @@ function setupQuestionImport(){
    el('a',{class:'button secondary small',href:'/api/questions/template/'+key},label)));
  const page=el('section',{id:'page-questions',class:'page',hidden:''},
   el('div',{class:'page-heading'},el('div',{},el('h1',{},'Question automation'),
-   el('p',{},'Upload your implementation workbook. Review the questions, check for duplicates in simulation, and export the results.'))),
+   el('p',{},'Review workbook questions, create them in SmartRecruiters through Chrome, or export the results.'))),
   form,el('details',{class:'technical'},el('summary',{},'Download synthetic Excel templates'),downloads),
   el('details',{id:'question-capabilities',class:'technical'},el('summary',{},'SmartRecruiters API capabilities')),
   el('div',{id:'question-history',class:'question-history'}),el('div',{id:'question-dashboard'}),filters,
