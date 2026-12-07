@@ -28,9 +28,10 @@ def inventory_csv(catalog):
     return out.getvalue()
 class Server(ThreadingHTTPServer):
     daemon_threads=True
-    def __init__(self,address,preview=False,catalog=None,bind_and_activate=True,read_only=False,question_db=None):
+    def __init__(self,address,preview=False,catalog=None,bind_and_activate=True,read_only=False,question_db=None,review_live_writes=False):
         super().__init__(address,Handler,bind_and_activate=bind_and_activate);self.catalog=catalog or Catalog();self.preview=preview;self.read_only=read_only;self.sessions={};self.lock=threading.RLock()
         self.questions=QuestionBatches(question_db) if question_db else None
+        self.review_live_writes=review_live_writes
     def session(self,headers,create=False):
         jar=SimpleCookie()
         try:jar.load(headers.get('Cookie',''));sid=jar['sr_session'].value if 'sr_session' in jar else None
@@ -40,7 +41,7 @@ class Server(ThreadingHTTPServer):
             if sid not in self.sessions:
                 if not create:raise Problem('Session expired. Reload and reconnect.',401,'SESSION_EXPIRED')
                 if len(self.sessions)>=24:raise Problem('Too many local sessions. Restart or close old sessions.',429)
-                sid=self.questions.cookie(sid) if self.questions else secrets.token_urlsafe(32);w=Workspace(self.catalog,self.preview,self.read_only);self.sessions[sid]=(w,threading.RLock(),Assistant(w))
+                sid=self.questions.cookie(sid) if self.questions else secrets.token_urlsafe(32);w=Workspace(self.catalog,self.preview,self.read_only,review_live_writes=self.review_live_writes);self.sessions[sid]=(w,threading.RLock(),Assistant(w))
             self.sessions[sid][0].last_seen=now;return sid,self.sessions[sid]
 class Handler(BaseHTTPRequestHandler):
     server_version='SRWorkbench/4.0';sys_version=''

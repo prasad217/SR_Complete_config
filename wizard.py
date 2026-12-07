@@ -172,13 +172,21 @@ class Wizard:
                 wizard['request'].get('body',{}).pop('label',None)
                 return self.pending({'kind':'body','path':['label'],'schema':{'type':'string'}},'A job field named “'+str(name)+'” already exists. Give a different label, or cancel.')
         plan=self.w.prepare(data);self.w.plans[plan['id']]['assistant']=True;self.w.context={'confirm_plan':plan['id']}
+        if self.w.mode=='live' and self.w.review_live_writes:
+            return self.confirm(plan['id'])
         auto=op['feature']=='job_fields' and ((op['method']=='POST' and op['schema_path'] in {'/configuration/job-properties','/configuration/job-properties/{id}/values'}) or (op['method']=='PATCH' and op['schema_path']=='/configuration/job-properties/{id}'))
         if auto and (self.w.mode=='demo' or self.w.writes and self.w.verified):return self.confirm(plan['id'])
         message='I have the required details. Confirm this action to send it.'
         if self.w.mode=='live' and (not self.w.writes or not self.w.verified):message='The request is ready. Enable live changes for the verified company in Connection, then confirm here.'
         return self.a.reply(message,confirm_plan=plan['id'],proposal={'action':op['title'],'target':plan['path'],'values':plan['body'],'files':plan['files']})
     def confirm(self,identifier):
-        p=self.w.plan(identifier);op=p['request']['op'];result=self.w.apply({'plan_id':identifier,'confirmed':True,'confirmation':p['public']['confirmation']});self.w.context.clear()
+        p=self.w.plan(identifier)
+        if self.w.mode=='live' and self.w.review_live_writes:
+            message='Open Review change to check the destination and approve this write.'
+            if not self.w.writes:
+                message='Enable live changes in Connection, then open Review change to approve this write.'
+            return self.a.reply(message,plan_id=identifier)
+        op=p['request']['op'];result=self.w.apply({'plan_id':identifier,'confirmed':True,'confirmation':p['public']['confirmation']});self.w.context.clear()
         prefix='Created' if op['method']=='POST' else 'Updated' if op['method'] in {'PATCH','PUT'} else 'Submitted'
         name=label(result['data']) if isinstance(result.get('data'),dict) else ''
         text=prefix+(' “'+name+'”' if name else '')+'. '+result['verification']

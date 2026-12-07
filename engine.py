@@ -159,12 +159,13 @@ class ReadOnlyTransport:
         if method!='GET' or body is not None:raise Problem('This server is locked to read-only GET requests.',403,'READ_ONLY')
         return self.client.request(method,path,headers,body)
 class Workspace:
-    def __init__(self,catalog,preview=False,read_only=False):
+    def __init__(self,catalog,preview=False,read_only=False,*,review_live_writes=False):
         self.catalog=catalog;self.preview=preview;self.read_only=read_only;self.mode='demo';self.client=ReadOnlyTransport(Demo()) if read_only else Demo();self.company={'id':'demo-company','name':'Northstar demo'};self.verified=True;self.writes=False
+        self.review_live_writes=review_live_writes
         self.csrf=secrets.token_urlsafe(32);self.generation=0;self.last_seen=time.monotonic();self.plans={};self.receipts={};self.activity=[];self.chat=[];self.context={};self.model='';self.salary_settings=None
     def log(self,operation,outcome,path=''):
         self.activity.insert(0,{'time':datetime.now(timezone.utc).isoformat(timespec='seconds'),'operation':operation,'outcome':outcome,'path':path,'mode':self.mode});self.activity[:]=self.activity[:200]
-    def status(self):return {'mode':self.mode,'company':self.company,'verified':self.verified,'writes':self.writes,'read_only':self.read_only,'csrf':self.csrf,'preview':self.preview,'summary':self.catalog.summary(),'activity':self.activity,'model':self.model,'session_minutes':60}
+    def status(self):return {'mode':self.mode,'company':self.company,'verified':self.verified,'writes':self.writes,'read_only':self.read_only,'review_live_writes':self.review_live_writes,'csrf':self.csrf,'preview':self.preview,'summary':self.catalog.summary(),'activity':self.activity,'model':self.model,'session_minutes':60}
     def connect(self,data,factory=Vendor):
         if data.get('mode')=='demo':client=Demo();company={'id':'demo-company','name':'Northstar demo'};mode='demo';verified=True
         else:
@@ -191,6 +192,8 @@ class Workspace:
     def set_writes(self,value):
         if not isinstance(value,bool):raise Problem('The change setting must be true or false.')
         if value and self.read_only:raise Problem('Read-only lock: changes cannot be enabled in this server.',403,'READ_ONLY')
+        if value and self.review_live_writes and self.mode!='live':
+            raise Problem('Connect your SmartRecruiters instance before enabling live changes.',403,'LIVE_CONNECTION_REQUIRED')
         if value and self.mode=='live' and not self.verified:raise Problem('Company identity must be verified before live changes are enabled. Grant company_read and reconnect.',403)
         self.writes=value;return self.status()
     def build(self,data):
@@ -311,6 +314,7 @@ class Workspace:
             fresh=self.client.request('GET',p['read_path'])
             if fresh['format']!='json' or digest(fresh['data'])!=digest(p['baseline']):p['state']='conflict';raise Problem('The record changed after preview. Reload and prepare again.',409,'CONCURRENT_CHANGE')
         p['state']='submitted'
+        if self.context.get('confirm_plan')==public['id']:self.context.clear()
         try:result=self.client.request(op['method'],req['path'],req['headers'],req['wire'])
         except Problem:self.log(op['title'],'Submission unverified; inspect tenant',req['path']);raise
         verified=False;message='The API accepted the request; final state has not been independently verified.'
