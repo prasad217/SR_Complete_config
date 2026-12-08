@@ -701,7 +701,8 @@ const configurationModes = {
  MERGE: 'Merge', REPLACE_CONFIGURATION: 'Replace mapped configuration', SYNCHRONIZE: 'Synchronize managed values',
  SKIP_EXISTING: 'Skip existing', COMPARE_ONLY: 'Compare only', MIGRATE: 'Migrate', MANUAL_REVIEW: 'Manual review',
 };
-const configuration = {project: null, plan: null, content: null, offset: 0, paired: null, running: false};
+const configuration = {project: null, plan: null, content: null, offset: 0, paired: null,
+ running: false, report: [], selection: 0};
 
 function configurationRequest(action, fields = {}) {
  return api('/api/platform/' + action, fields);
@@ -709,8 +710,19 @@ function configurationRequest(action, fields = {}) {
 
 function configurationButton(label, run, primary = false) {
  const button = el('button',{type:'button',class:'button '+(primary?'primary':'secondary')},label);
- button.addEventListener('click',()=>busy(button,run));
+ button.addEventListener('click',()=>busy(button,async()=>{
+  configurationNotice('');
+  try { await run(); }
+  catch(error) { configurationNotice(error.message); }
+ }));
  return button;
+}
+
+function configurationNotice(message, kind='error') {
+ const notice = $('configuration-feedback');
+ notice.hidden = !message;
+ notice.className = 'notice '+kind;
+ notice.textContent = message;
 }
 
 async function loadConfigurationProjects() {
@@ -726,16 +738,39 @@ async function loadConfigurationProjects() {
   ...projects.map(project=>el('option',{value:project.id},project.name)));
  if (configuration.project) select.value = configuration.project;
  $('configuration-project-tools').hidden = !configuration.project;
+ if (!configuration.project && projects.some(project=>project.id===sessionStorage.getItem('sr.configuration.project'))) {
+  const restored = sessionStorage.getItem('sr.configuration.project');
+  select.value = restored;
+  await selectConfigurationProject(restored, true);
+ }
 }
 
-async function selectConfigurationProject(project) {
+async function selectConfigurationProject(project, restore=false) {
+ configuration.selection++;
  configuration.project = project || null;
+ configuration.report = [];
+ if (project) sessionStorage.setItem('sr.configuration.project', project);
+ else sessionStorage.removeItem('sr.configuration.project');
+ configurationNotice('');
  configuration.plan = configuration.content = configuration.paired = null;
  configuration.offset = 0;
  $('configuration-output').replaceChildren();
  $('configuration-connector-status').textContent = 'Connector ready to pair.';
  $('configuration-project-tools').hidden = !project;
- if (project) await loadConfigurationHistory();
+ if (!project) return;
+ const value = await loadConfigurationHistory();
+ if (!value) return;
+ const saved = sessionStorage.getItem('sr.configuration.plan.'+project);
+ const active = value.plans.find(plan=>['RUNNING','PAUSED','RECONCILE_REQUIRED'].includes(plan.state));
+ const plan = value.plans.find(item=>restore && item.id===saved) || active;
+ if (plan) await loadConfigurationPlan(plan.id);
+ if (value.connector_id && globalThis.chrome?.runtime?.sendMessage) {
+  $('configuration-connector-id').value = value.connector_id;
+  try { await discoverConfigurationConnector(value.connector_id,{project,tenant:value.tenant}); }
+  catch (_) {
+   if (configuration.project === project) $('configuration-connector-status').textContent = 'Connector is saved. Pair again if Chrome has lost the connection.';
+  }
+ }
 }
 
 async function loadConfigurationHistory() {
@@ -746,17 +781,41 @@ async function loadConfigurationHistory() {
  $('configuration-plans').replaceChildren(el('option',{value:''},'Choose a saved plan'),
   ...value.plans.map(plan=>el('option',{value:plan.id},plan.state.replaceAll('_',' ')+' · '+plan.id.slice(0,8))));
  $('configuration-plans').value = configuration.plan?.plan || '';
+ return value;
 }
 
 async function loadConfigurationPlan(plan, include = true) {
+ const selection = ++configuration.selection;
+ configurationNotice('Loading saved plan…','neutral');
  const status = await configurationRequest('plan',{plan,include_content:include});
- if (status.project !== configuration.project) return;
+ if (selection !== configuration.selection || status.project !== configuration.project) return;
  configuration.plan = status;
  if (include) {
   configuration.content = status.content;
   configuration.offset = 0;
+  configuration.report = [];
  }
+ sessionStorage.setItem('sr.configuration.plan.'+status.project, status.plan);
+ $('configuration-plans').value = status.plan;
+ configurationNotice('');
  renderConfigurationPlan();
+ if (status.next_step || status.execution_method === 'connector') await refreshConfigurationReport(status.plan);
+}
+
+async function refreshConfigurationReport(plan) {
+ const report = await configurationRequest('report',{plan});
+ if (configuration.plan?.plan !== plan) return;
+ configuration.report = report.operations;
+ renderConfigurationPlan();
+}
+
+async function discoverConfigurationConnector(id,binding) {
+ const result = await connectorMessage(id,{type:'DISCOVER',...binding});
+ if (binding.project !== configuration.project) return;
+ if (!result.simulation || result.tenant !== binding.tenant) throw Error('Connector is not bound to this synthetic workspace.');
+ configuration.paired = {id,...binding,batch:result.batch===true};
+ $('configuration-connector-status').textContent = 'Paired · '+(result.batch ? 'Synthetic batch execution available' : 'Install the current connector to run a batch');
+ if (configuration.plan) renderConfigurationPlan();
 }
 
 function connectorMessage(id, message) {
@@ -764,7 +823,9 @@ function connectorMessage(id, message) {
   throw Error('Load the Workbench Connector in Chrome and copy its extension ID.');
  }
  return new Promise((resolve,reject)=>{
+  const timeout = setTimeout(()=>reject(Error('Chrome did not return a response. Reconnect and check the saved operation before retrying.')),12000);
   chrome.runtime.sendMessage(id,{version:1,...message},reply=>{
+   clearTimeout(timeout);
    const failure = chrome.runtime.lastError;
    if (failure || !reply?.ok) reject(Error(reply?.error || failure?.message || 'Connector did not respond.'));
    else resolve(reply.result);
@@ -781,11 +842,7 @@ async function pairConfigurationConnector() {
  const proof = await connectorMessage(id,{type:'PAIR',...binding,challenge:challenge.challenge});
  if (proof.challenge !== challenge.challenge || proof.state !== 'PAIRED') throw Error('Pairing response did not match.');
  await configurationRequest('pair',{project,challenge:proof.challenge,connector_id:id});
- const result = await connectorMessage(id,{type:'DISCOVER',...binding});
- if (project !== configuration.project) return;
- configuration.paired = {id,...binding};
- $('configuration-connector-status').textContent = 'Paired · '+result.capabilities.map(cap=>cap.scope.replaceAll('_',' ')).join(' and ')+' fixtures.';
- if (configuration.plan) renderConfigurationPlan();
+ await discoverConfigurationConnector(id,binding);
 }
 
 async function testConfigurationConnector(testRow) {
@@ -813,7 +870,54 @@ async function configurationTransition(action, fields={}) {
  const value = await configurationRequest(action,{plan:previous.plan,...fields});
  if (configuration.plan?.plan === value.plan && configuration.project === value.project) {
   configuration.plan = value;
+  const option = [...$('configuration-plans').options].find(item=>item.value===value.plan);
+  if (option) option.textContent=value.state.replaceAll('_',' ')+' · '+value.plan.slice(0,8);
   renderConfigurationPlan();
+ }
+}
+
+async function runConnectorBatch({start=false,check=false}={}) {
+ if (configuration.running) return;
+ const pairing = configuration.paired;
+ const current = configuration.plan;
+ if (!pairing?.batch || (current.connector_id && current.connector_id !== pairing.id)) {
+  throw Error('Pair the current Workbench connector before running this batch.');
+ }
+ configuration.running = true;
+ renderConfigurationPlan();
+ const {id,project,tenant} = pairing;
+ const plan = current.plan;
+ try {
+  if (start) await configurationTransition('connector-start',{connector_id:id});
+  while (configuration.plan?.plan === plan && (configuration.plan.state === 'RUNNING' || check)) {
+   const next = await configurationRequest('connector-dispatch',{plan,connector_id:id});
+   if (configuration.plan?.plan !== plan) break;
+   configuration.plan = next.status;
+   renderConfigurationPlan();
+   if (!next.operation) break;
+   const {command,delivery,secret} = next.operation;
+   const payload = {type:delivery,project,tenant,command};
+   if (delivery === 'APPLY') payload.secret = secret;
+   const receipt = await connectorMessage(id,payload);
+   const result = await configurationRequest('connector-batch-receipt',{plan,receipt});
+   if (configuration.plan?.plan !== plan) break;
+   configuration.plan = result;
+   if (result.latest_result) configuration.report.push(result.latest_result);
+   renderConfigurationPlan();
+   if (result.waiting_for_readback) {
+    configurationNotice('The connector has not saved its checkpoint yet. Check pending readback after the lease window.','amber');
+    break;
+   }
+   if (check || result.state !== 'RUNNING') break;
+   await new Promise(resolve=>setTimeout(resolve,0));
+  }
+ } finally {
+  configuration.running = false;
+  if (configuration.plan?.plan === plan) {
+   renderConfigurationPlan();
+   try { await refreshConfigurationReport(plan); }
+   catch(error) { configurationNotice('Could not refresh the saved operation report. '+error.message,'amber'); }
+  }
  }
 }
 
@@ -830,7 +934,10 @@ async function runConfigurationBatch() {
   }
  } finally {
   configuration.running = false;
-  if (configuration.plan) renderConfigurationPlan();
+  if (configuration.plan?.plan === plan) {
+   renderConfigurationPlan();
+   await refreshConfigurationReport(plan);
+  }
  }
 }
 
@@ -843,16 +950,36 @@ function renderConfigurationPlan() {
  const approval = {tenant:plan.tenant,fingerprint:plan.fingerprint};
  const review = !!content.source.issues.length || !!content.summary.MANUAL_REVIEW;
  if (plan.state === 'DRAFT' && !review && plan.results.PENDING) add('Approve synthetic batch','approve',approval,true);
- if (plan.state === 'APPROVED') add('Start approved batch','start',{},true);
+ configuration.revision = plan.revision;
+ $('configuration-tenant').textContent = plan.tenant+' · revision '+plan.revision;
+ const connector = plan.execution_method === 'connector';
+ const canConnect = configuration.paired?.batch && (!plan.connector_id || plan.connector_id===configuration.paired.id);
+ const firstOperationUntouched = plan.next_step===0 && !plan.lease_expires_at && !plan.results.RECONCILE_REQUIRED;
+ if (plan.state === 'APPROVED' && !configuration.running) {
+  if (canConnect) actions.append(configurationButton('Start connector batch',()=>runConnectorBatch({start:true}),true));
+  add('Start approved batch','start',{},!canConnect);
+ }
  if (plan.state === 'RUNNING') {
-  if (!configuration.running) actions.append(configurationButton('Run batch',runConfigurationBatch,true));
+  if (!configuration.running && (!connector || canConnect)) {
+   actions.append(configurationButton('Run batch',connector?runConnectorBatch:runConfigurationBatch,true));
+  }
+  if (!connector && canConnect && firstOperationUntouched && !configuration.running) {
+   actions.append(configurationButton('Continue through connector',()=>runConnectorBatch({start:true})));
+  }
   add('Pause','pause');
  }
  if (plan.state === 'PAUSED') {
   add('Renew approval','renew',approval);
   add('Resume','resume',{},true);
+  if (!connector && canConnect && firstOperationUntouched && !configuration.running) {
+   actions.append(configurationButton('Continue through connector',()=>runConnectorBatch({start:true})));
+  }
  }
- if (['RUNNING','PAUSED','RECONCILE_REQUIRED'].includes(plan.state)) add('Check pending readback','reconcile');
+ if (['RUNNING','PAUSED','RECONCILE_REQUIRED'].includes(plan.state)) {
+  if (connector && canConnect && !configuration.running && (plan.lease_expires_at || plan.state==='RECONCILE_REQUIRED')) {
+   actions.append(configurationButton('Check pending readback',()=>runConnectorBatch({check:true})));
+  } else if (!connector) add('Check pending readback','reconcile');
+ }
  if (plan.state === 'RECONCILE_REQUIRED') add('Record unconfirmed and stop','skip',{fingerprint:plan.fingerprint});
  if (['DRAFT','APPROVED','PAUSED','RUNNING'].includes(plan.state)) add('Stop plan','stop');
  const testRow = content.proposals.find(row=>row.action==='CREATE_MISSING' &&
@@ -866,12 +993,25 @@ function renderConfigurationPlan() {
  }));
  const provenance = row=>Object.entries(row.evidence).map(([name, origins])=>
   name+' · '+origins.map(origin=>origin.sheet+'!'+origin.cell).join(', '));
- const rows = content.proposals.slice(offset,offset+25).map(row=>el('tr',{},
-  el('td',{},el('strong',{},row.resource.key),el('small',{},row.resource.module.replaceAll('_',' '))),
-  el('td',{},row.action.replaceAll('_',' ').toLowerCase(),row.issues.map(issue=>el('small',{},issue))),
-  el('td',{},el('details',{},el('summary',{},'Before, proposed and source'),
-   el('pre',{class:'code'},JSON.stringify({before:row.before?.values ?? null,proposed:row.proposed},null,2)),
-   el('ul',{},provenance(row).map(value=>el('li',{},value)))))));
+ const reports = new Map(configuration.report.map(item=>[item.source_index,item]));
+ const rows = content.proposals.slice(offset,offset+25).map(row=>{
+  const result = reports.get(row.index);
+  const effect = result?.connector_receipt?.effect;
+  const outcome = effect ? humanLabel(effect) : result ? humanLabel(result.state) : row.executable ? 'Awaiting result' : 'Review only';
+  const beforeMessage = {
+   identity_ambiguous:'Multiple records may match this resource.',
+   inventory_incomplete:'The available inventory does not establish whether this resource exists.',
+  }[row.outcome] || 'No existing record in the reviewed snapshot.';
+  const before = row.before ? el('pre',{class:'code'},JSON.stringify(row.before.values,null,2)) : el('p',{},beforeMessage);
+  return el('tr',{},
+   el('td',{},el('strong',{},row.resource.key),el('small',{},row.resource.module.replaceAll('_',' '))),
+   el('td',{},humanLabel(row.action),row.issues.map(issue=>el('small',{},issue))),
+   el('td',{},outcome,result?.expected_id ? el('small',{},result.expected_id) : ''),
+   el('td',{},el('details',{},el('summary',{},'Before, proposed and source'),
+    el('strong',{},'Before'),before,el('strong',{},'Proposed'),
+    el('pre',{class:'code'},JSON.stringify(row.proposed,null,2)),
+    el('ul',{},provenance(row).map(value=>el('li',{},value))))));
+ });
  const range = el('div',{class:'pagination'},
   el('span',{},'Rows '+(offset+1)+'–'+Math.min(offset+25,content.proposals.length)+' of '+content.proposals.length));
  const prev = configurationButton('Previous',()=>{configuration.offset-=25;renderConfigurationPlan();});
@@ -879,8 +1019,13 @@ function renderConfigurationPlan() {
  prev.disabled = offset === 0;
  next.disabled = offset+25 >= content.proposals.length;
  range.append(el('div',{class:'question-import-actions'},prev,next));
- $('configuration-output').replaceChildren(
+ $('configuration-output').replaceChildren(...[
   el('h2',{},'Review plan'),
+  el('p',{class:'helper'},connector?'Execution method: synthetic Chrome connector':'Execution method: Workbench simulator'),
+  connector && !canConnect && ['RUNNING','PAUSED','RECONCILE_REQUIRED'].includes(plan.state) ?
+   el('p',{class:'notice amber'},'Pair the original Chrome connector to resume this batch or recover its readback.') : '',
+  connector && Object.keys(plan.connector_effects||{}).length ?
+   el('p',{class:'notice neutral'},Object.entries(plan.connector_effects).map(([effect,n])=>n+' '+humanLabel(effect).toLowerCase()).join(' · ')) : '',
   el('p',{},plan.state.replaceAll('_',' ')+' · '+Object.entries(plan.results).map(([name,count])=>
    count+' '+name.toLowerCase().replaceAll('_',' ')).join(' · ')),
   el('p',{class:'helper'},'Fingerprint '+plan.fingerprint),
@@ -892,7 +1037,7 @@ function renderConfigurationPlan() {
    .map(issue=>el('div',{},[issue.sheet,issue.row,issue.detail || issue.message || issue.code].filter(Boolean).join(' · ')))):null,
   content.source.ignored.length?el('p',{class:'helper'},'Excluded sheets or rows '+content.source.ignored.length):null,
   actions,range,el('div',{class:'card table-wrap'},el('table',{},el('thead',{},
-   el('tr',{},['Resource','Decision','Review'].map(label=>el('th',{scope:'col'},label)))),el('tbody',{},rows))));
+   el('tr',{},['Resource','Decision','Execution result','Review'].map(label=>el('th',{scope:'col'},label)))),el('tbody',{},rows)))].filter(Boolean));
 }
 
 function setupConfigurationWorkspace() {
@@ -903,7 +1048,20 @@ function setupConfigurationWorkspace() {
  const mode = el('select',{},Object.entries(configurationModes).map(([value,label])=>el('option',{value},label)));
  const snapshot = el('input',{type:'file',accept:'.json',id:'configuration-snapshot'});
  projectSelect.addEventListener('change',()=>busy(null,()=>selectConfigurationProject(projectSelect.value)));
- saved.addEventListener('change',()=>busy(null,()=>saved.value?loadConfigurationPlan(saved.value):undefined));
+ saved.addEventListener('change',async()=>{
+  const selected = saved.value;
+  if (!selected) {
+   configuration.selection++;
+   configuration.plan = configuration.content = null;
+   configuration.report = [];
+   $('configuration-output').replaceChildren();
+   sessionStorage.removeItem('sr.configuration.plan.'+configuration.project);
+   configurationNotice('');
+   return;
+  }
+  try { await loadConfigurationPlan(selected); }
+  catch(error) { configurationNotice(error.message); }
+ });
  const createProject = configurationButton('Create project',async()=>{
   const project = await configurationRequest('project',{name:newName.value});
   await selectConfigurationProject(project.id);
@@ -911,6 +1069,47 @@ function setupConfigurationWorkspace() {
   newName.value = '';
  });
  const sampleContent = 'Module,Key,Label,Category,Visible,Dependencies\njob_field,synthetic grade,Grade,job,yes,\nfield_option,synthetic grade a,Grade A,,,job_field:synthetic grade\n';
+ const discoveryPanel = el('div',{role:'status',class:'configuration-card'});
+ const discoveryModules = ['job_field','org_field','department','location','hiring_process','application_field','access_group'];
+ const probe = configurationButton('Read connected configuration',()=>runDiscovery(false));
+ const compareConnected = configurationButton('Compare workbook with connected configuration',()=>runDiscovery(true));
+ async function runDiscovery(compare) {
+  const company = S.session?.company?.id;
+  if (!company || !S.session?.verified) throw Error('Verify the connected company before running discovery.');
+  discoveryPanel.replaceChildren(el('p',{},'Reading configuration from '+(S.session.company.name||company)+'…'));
+  try {
+   const result = await configurationRequest('discovery',{company,modules:discoveryModules,
+    ...(compare?{workbook:await workbookPayload()}:{})});
+   const compareItems = result.comparison?.proposals || [];
+   const search = el('input',{type:'search',placeholder:'Search module, key, label or ID'});
+   const matches = el('div',{class:'configuration-card'});
+   let page = 0;
+   function showInventory() {
+    const needle = search.value.trim().toLowerCase();
+    const rows = result.observed.filter(record=>[record.module,record.key,record.record_id,
+     record.values.label,record.values.name].some(value=>value?.toLowerCase().includes(needle)));
+    const next = configurationButton('Next',()=>{page++;showInventory();});
+    const previous = configurationButton('Previous',()=>{page--;showInventory();});
+    next.disabled = (page+1)*25 >= rows.length;
+    previous.disabled = page===0;
+    matches.replaceChildren(el('p',{},rows.length+' matching records'),
+     el('ul',{},rows.slice(page*25,(page+1)*25).map(record=>el('li',{},
+      humanLabel(record.module)+' · '+(record.values.label||record.values.name||record.key)+' · '+record.record_id))),
+     el('div',{class:'question-import-actions'},previous,next));
+   }
+   search.addEventListener('input',()=>{page=0;showInventory();});
+   showInventory();
+   discoveryPanel.replaceChildren(...[el('p',{class:'helper'},'Company '+result.company+' · '+humanLabel(result.mode)),
+    el('ul',{},Object.entries(result.coverage).map(([module,item])=>
+     el('li',{},humanLabel(module)+' · '+humanLabel(item.status)+' · '+item.records+' observed'))),
+    el('label',{},'Search observed configuration',search),matches,
+    compareItems.length?el('p',{},compareItems.length+' workbook rows compared. Export the comparison for row evidence.'):null,
+    configurationButton(compareItems.length?'Export read-only comparison':'Export read-only inventory',()=>
+     save('configuration-discovery.json',result))].filter(Boolean));
+  } catch(error) {
+   discoveryPanel.replaceChildren(el('p',{class:'notice amber'},error.message));
+  }
+ }
  async function compareWorkbook(name, data) {
   const project = configuration.project;
   const prepared = await configurationRequest('prepare',{project,name,data,mode:mode.value});
@@ -918,13 +1117,17 @@ function setupConfigurationWorkspace() {
   await loadConfigurationPlan(prepared.plan);
   await loadConfigurationHistory();
  }
- const prepare = configurationButton('Compare workbook',async()=>{
+ async function workbookPayload() {
   const upload = file.files[0];
   if (!upload || upload.size > 5*1024*1024) throw Error('Select a workbook up to 5 MB.');
   const bytes = new Uint8Array(await upload.arrayBuffer());
   let binary = '';
   for(let offset=0;offset<bytes.length;offset+=8192) binary+=String.fromCharCode(...bytes.subarray(offset,offset+8192));
-  await compareWorkbook(upload.name,btoa(binary));
+  return {name:upload.name,data:btoa(binary)};
+ }
+ const prepare = configurationButton('Compare workbook',async()=>{
+  const upload = await workbookPayload();
+  await compareWorkbook(upload.name,upload.data);
  },true);
  const trySample = configurationButton('Try sample workbook',()=>compareWorkbook('configuration-example.csv',btoa(sampleContent)));
  const setSnapshot = configurationButton('Import synthetic snapshot',async()=>{
@@ -949,7 +1152,9 @@ function setupConfigurationWorkspace() {
   const latest = history.snapshots[0];
   if (!latest) throw Error('This project has no captured snapshot.');
   const snapshot = await configurationRequest('snapshot-history',{project:configuration.project,revision:latest.revision});
-  save('configuration-snapshot-'+snapshot.revision+'.json',snapshot.records);
+  save('configuration-snapshot-'+snapshot.revision+'.json',{
+   records:snapshot.records,complete_modules:snapshot.coverage.complete_modules,
+  });
  });
  const sample = configurationButton('Download sample CSV',
   ()=>save('configuration-example.csv',sampleContent,'text/csv'));
@@ -966,11 +1171,23 @@ function setupConfigurationWorkspace() {
      el('div',{class:'form-grid'},el('label',{},'Desired configuration workbook',file),el('label',{},'Comparison mode',mode)),
      el('div',{class:'question-import-actions'},prepare,trySample,sample),
      el('details',{class:'technical'},el('summary',{},'Import observed configuration'),el('label',{},'Synthetic snapshot JSON',snapshot),el('div',{class:'question-import-actions'},setSnapshot,exportSnapshot)),
-     el('label',{},'Saved plan',saved),audit),
+     el('label',{},'Saved plan',saved),audit,
+     el('details',{class:'technical'},el('summary',{},'Connected company discovery'),
+      el('p',{class:'helper'},'Read supported configuration APIs using the current company connection. Results are used for comparison only.'),
+      el('div',{class:'question-import-actions'},probe,compareConnected),discoveryPanel)),
+    el('p',{id:'configuration-feedback',role:'status',hidden:''}),
     el('section',{id:'configuration-output',class:'configuration-card','aria-live':'polite'}),
     el('section',{class:'card action-card configuration-card'},el('h2',{},'Chrome connector'),
      el('label',{},'Extension ID',el('input',{id:'configuration-connector-id',maxlength:'32',autocomplete:'off'})),
-     configurationButton('Pair and discover',pairConfigurationConnector),
+     el('div',{class:'question-import-actions'},configurationButton('Pair and discover',pairConfigurationConnector),
+      configurationButton('Disconnect connector',async()=>{
+       const project = configuration.project;
+       await configurationRequest('connector-revoke',{project});
+       if (configuration.project !== project) return;
+       configuration.paired = null;
+       $('configuration-connector-status').textContent = 'Connector disconnected for this project.';
+       renderConfigurationPlan();
+      })),
      el('p',{id:'configuration-connector-status',class:'helper',role:'status'}),
      el('details',{class:'technical'},el('summary',{},'Recover connector result'),
       el('label',{},'Command ID',el('input',{id:'configuration-connector-command',maxlength:'32'})),

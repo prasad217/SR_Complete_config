@@ -2,6 +2,8 @@
 
 # SR Workbench V4
 
+For local workbook planning and connector testing on macOS, run `./start_configuration_mac.command` and open [Configure](http://127.0.0.1:18814/#configure). The [test instructions](DEPLOY.md#local-configuration-workspace) cover pairing, running the mixed-module workbook and recovering an interrupted batch.
+
 A local SmartRecruiters API workspace with feature boxes and conversational actions.
 
 Choose a feature, choose a documented action, and answer its questions in chat. Business actions do not require completing an API form. Advanced API tools remain available in a collapsed panel for optional inputs, JSON payloads and sensitive reads.

@@ -61,7 +61,8 @@ test('pairs to a tenant and advertises only synthetic adapters', async () => {
   assert.equal((await route(message('PAIR',{challenge:secret}), sender)).state,'PAIRED');
   const discovery = await route(message('DISCOVER'),sender);
   assert.equal(discovery.tenant,tenant);
-  assert.equal(discovery.capabilities.length,2);
+  assert.equal(discovery.capabilities.length,7);
+  assert.equal(discovery.batch,true);
   assert(discovery.capabilities.every(adapter=>adapter.live===false));
   await assert.rejects(route(message('DISCOVER',{tenant:'synthetic-'+'f'.repeat(24)}),sender),/Pair this project/);
   await assert.rejects(route(message('APPLY',{command,secret,url:'https://fixture.example'}),sender),/Unsupported command/);

@@ -15,11 +15,27 @@ The accepted baseline was reproduced on `c37ce5e` before source changes. The wor
 
 The isolated Chrome startup exited before an installation test could complete. The MV3 permission model, ZIP and worker behavior were checked offline. The browser signed out of SmartRecruiters, so fresh tenant settings discovery and SmartRecruiters write verification remain outstanding. Tests used synthetic data. The hosted configuration feature remains disabled.
 
+## Sprints 5–7 validation
+
+The recovered implementation branch resolved to `4f5ca2e37951f1927a5108ed74f7d1155b633f1b`. Its 173 Python tests passed before changes. The foundation commit and baseline tag were preserved.
+
+| Layer | Observed result |
+| --- | --- |
+| Full Python regression | 184 tests passed in 220.293 seconds. Includes snapshot completeness, approval expiry, tenant checks, receipt validation and durable reconciliation. |
+| Existing Workbench UI | 922 checks passed against a local demo server. |
+| Workbook-to-execution UI | 28 checks passed with the website, Python HTTP service, SQLite ledger and actual packaged extension protocol using Chrome API fixtures. The legacy-style stuck batch finished with six question receipts and two dependent configuration receipts. One existing exact match retained its ID. Loss of the first reply was recovered from the saved checkpoint without repeating the write. A second batch verified an ID-preserving update. |
+| Backend simulation | Separate 18-row UI exercise and a 3,000-row universal configuration run passed. The latter independently verified all records in 50.13 seconds. |
+| Connector fixtures | 20 tests passed, including batches of 6, 18, 100, 300, 1,262, 2,572 and 3,000 rows. |
+| Browser-runner fixtures | 9 baseline tests passed. |
+| Local launcher | Port 18814 responded with demo mode, read-only tenant transport and configuration simulation available. |
+| Manifest V3 archive | Six entries matched packaged source. SHA-256 `04d872da06c339e526df21ad2485cf0df0940bae3c05c0bb787503305aeace9f`. |
+| Native Chrome and live SmartRecruiters | Earlier manual evidence covered v0.1.0 installation and its first verified command. A fresh Chrome binary was unavailable in this workspace for the v0.2.0 rerun. The live tenant and the original Mac database containing plan `f79f0ad8` were outside this validation. |
+
 ## Reproduce
 
 ```bash
 python3 -m unittest discover -s tests -q
-node --test tests/test_question_browser_runner.cjs tests/test_configuration_connector.cjs
+node --test tests/test_question_browser_runner.cjs tests/test_configuration_connector.cjs tests/test_connector_recovery.mjs
 ```
 
 For the UI suites, start the sample server in a second terminal without `--read-only`, which lets the baseline suite exercise vendor request preparation against demo fixtures. Use an isolated pair of local databases.

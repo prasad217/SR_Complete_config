@@ -12,6 +12,7 @@ from configuration_workbook import read_configuration
 
 APPROVAL_SECONDS = 1800
 LEASE_SECONDS = 30
+CONNECTOR_SECONDS = 90
 RUNNING_STATES = ('RUNNING', 'PAUSED', 'RECONCILE_REQUIRED')
 
 SCHEMA = """
@@ -58,6 +59,14 @@ CREATE TABLE IF NOT EXISTS connector_commands (
   id TEXT PRIMARY KEY, project TEXT NOT NULL REFERENCES projects(id), plan TEXT NOT NULL REFERENCES plans(id),
   connector_id TEXT NOT NULL, secret_hash TEXT NOT NULL, expires_at INTEGER NOT NULL,
   packet TEXT NOT NULL, claimed_at INTEGER
+);
+CREATE TABLE IF NOT EXISTS connector_batches (
+  plan TEXT PRIMARY KEY REFERENCES plans(id), connector_id TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS connector_batch_operations (
+  plan TEXT NOT NULL REFERENCES connector_batches(plan), step INTEGER NOT NULL,
+  command TEXT UNIQUE NOT NULL REFERENCES connector_commands(id), receipt TEXT, effect TEXT,
+  PRIMARY KEY(plan,step), FOREIGN KEY(plan,step) REFERENCES operations(plan,step)
 );
 CREATE TABLE IF NOT EXISTS pairings (
   project TEXT PRIMARY KEY REFERENCES projects(id),
@@ -221,7 +230,13 @@ class ConfigurationStore:
         approval = db.execute('SELECT expires_at FROM approvals WHERE plan=?', (plan['id'],)).fetchone()
         item = self.current_op(db, plan)
         lease_expires_at = item['leased_until'] if item and item['state'] == 'SAVE_INTENT' else None
+        batch = self.connector_batch(db, plan['id'])
+        effects = db.execute('SELECT effect,COUNT(*) AS count FROM connector_batch_operations '
+                             'WHERE plan=? AND effect IS NOT NULL GROUP BY effect', (plan['id'],))
         return {'plan': plan['id'], 'project': plan['project'], 'tenant': plan['tenant'],
+                'execution_method': 'connector' if batch else 'simulator',
+                'connector_id': batch['connector_id'] if batch else None,
+                'connector_effects': {row['effect']: row['count'] for row in effects},
                 'fingerprint': plan['fingerprint'], 'state': plan['state'], 'next_step': plan['next_step'],
                 'revision': plan['current_revision'], 'results': {row['state']: row['count'] for row in rows},
                 'approval_expires_at': approval['expires_at'] if approval else None,
@@ -242,7 +257,8 @@ class ConfigurationStore:
             rows = db.execute('SELECT id,state,revision,fingerprint FROM plans WHERE project=? '
                               'ORDER BY rowid DESC LIMIT 100', (pid,))
             return {'project': pid, 'tenant': project['tenant'], 'revision': project['revision'],
-                    'plans': [dict(row) for row in rows]}
+                    'plans': [dict(row) for row in rows], 'connector_id': self.paired_connector(db, pid),
+                    'coverage': self.snapshot_coverage(db, pid)}
 
     def check_plan(self, db, plan):
         try:
@@ -294,11 +310,7 @@ class ConfigurationStore:
             if action == 'start' and state == 'APPROVED':
                 self.authorize_execution(db, owner, plan, plan['revision'])
                 self.check_plan(db, plan)
-                if self.active_plan(db, pid):
-                    raise Problem('This project already has an active plan.', 409, 'ACTIVE_PLAN')
-                revision = plan['current_revision'] + 1
-                db.execute('UPDATE projects SET revision=? WHERE id=?', (revision, pid))
-                db.execute("UPDATE plans SET state='RUNNING',execution_revision=? WHERE id=?", (revision, bid))
+                self.activate_plan(db, plan)
             elif action == 'pause' and state == 'RUNNING':
                 db.execute("UPDATE plans SET state='PAUSED' WHERE id=?", (bid,))
             elif action == 'resume' and state == 'PAUSED':
@@ -311,6 +323,11 @@ class ConfigurationStore:
                 db.execute('UPDATE approvals SET expires_at=? WHERE plan=? AND owner=? AND fingerprint=?',
                            (self.now() + APPROVAL_SECONDS, bid, owner, plan['fingerprint']))
             elif action == 'stop' and state in {'DRAFT', 'APPROVED', 'PAUSED', 'RUNNING'}:
+                pending = self.connector_operation(db, bid, plan['next_step'])
+                if pending and pending['claimed_at'] is None:
+                    db.execute('UPDATE connector_commands SET expires_at=0 WHERE id=?', (pending['id'],))
+                    db.execute("UPDATE operations SET state='CANCELED_UNCLAIMED' WHERE plan=? AND step=? "
+                               "AND state='SAVE_INTENT'", (bid, plan['next_step']))
                 if self.in_flight(db, bid):
                     raise Problem('Verify the in-flight operation before stopping.', 409, 'RECONCILIATION_REQUIRED')
                 db.execute("UPDATE plans SET state='STOPPED' WHERE id=?", (bid,))
@@ -319,6 +336,14 @@ class ConfigurationStore:
                 raise Problem('This plan cannot perform that transition.', 409, 'INVALID_TRANSITION')
             self.audit_event(db, pid, 'PLAN_' + action.upper(), bid)
             return self.detail(db, self.plan(db, owner, bid))
+
+    def activate_plan(self, db, plan):
+        pid = plan['project']
+        if self.active_plan(db, pid):
+            raise Problem('This project already has an active plan.', 409, 'ACTIVE_PLAN')
+        revision = plan['current_revision'] + 1
+        db.execute('UPDATE projects SET revision=? WHERE id=?', (revision, pid))
+        db.execute("UPDATE plans SET state='RUNNING',execution_revision=? WHERE id=?", (revision, plan['id']))
 
     def in_flight(self, db, bid):
         return db.execute("SELECT 1 FROM operations WHERE plan=? AND state IN ('SAVE_INTENT','RECONCILE_REQUIRED')",
@@ -344,6 +369,8 @@ class ConfigurationStore:
     def claim(self, owner, bid):
         with self.transaction() as db:
             plan = self.plan(db, owner, bid)
+            if self.connector_batch(db, bid):
+                raise Problem('Resume this batch through its paired connector.', 409, 'CONNECTOR_REQUIRED')
             if plan['state'] != 'RUNNING':
                 return None
             self.authorize_execution(db, owner, plan, plan['execution_revision'])
@@ -372,6 +399,8 @@ class ConfigurationStore:
     def apply_simulated(self, owner, bid, lease):
         with self.transaction() as db:
             plan = self.plan(db, owner, bid)
+            if self.connector_batch(db, bid):
+                raise Problem('Resume this batch through its paired connector.', 409, 'CONNECTOR_REQUIRED')
             item = self.current_op(db, plan)
             if (plan['state'] != 'RUNNING' or item is None or item['state'] != 'SAVE_INTENT' or not lease or
                     lease != item['lease'] or item['leased_until'] <= self.now()):
@@ -398,6 +427,8 @@ class ConfigurationStore:
         """A fresh transaction reads the simulator. This method never applies or retries a write."""
         with self.transaction() as db:
             plan = self.plan(db, owner, bid)
+            if self.connector_batch(db, bid):
+                raise Problem('Resume this batch through its paired connector.', 409, 'CONNECTOR_REQUIRED')
             item = self.current_op(db, plan)
             if item is None or item['state'] not in {'SAVE_INTENT', 'RECONCILE_REQUIRED'}:
                 return self.detail(db, plan)
@@ -473,7 +504,8 @@ class ConfigurationStore:
             project = self.project(db, owner, pid)
             if connector_id is None and challenge is None:
                 issued = secrets.token_urlsafe(32)
-                db.execute('INSERT OR REPLACE INTO pairings VALUES(?,?,?,NULL)',
+                db.execute('INSERT INTO pairings VALUES(?,?,?,NULL) ON CONFLICT(project) DO UPDATE SET '
+                           'challenge_hash=excluded.challenge_hash,expires_at=excluded.expires_at',
                            (pid, digest(issued), self.now() + 120))
                 return {'project': pid, 'tenant': project['tenant'], 'challenge': issued, 'version': 1}
             entry = db.execute('SELECT * FROM pairings WHERE project=?', (pid,)).fetchone()
@@ -482,10 +514,26 @@ class ConfigurationStore:
                     any(ch not in 'abcdefghijklmnop' for ch in connector_id) or
                     entry['expires_at'] <= self.now() or digest(challenge) != entry['challenge_hash']):
                 raise Problem('Connector pairing expired or is invalid. Pair again.', 409, 'PAIRING_INVALID')
+            active = self.active_plan(db, pid)
+            batch = self.connector_batch(db, active['id']) if active else None
+            if batch and batch['connector_id'] != connector_id:
+                raise Problem('Finish or stop the existing batch before changing connectors.', 409, 'ACTIVE_PLAN')
             db.execute('UPDATE pairings SET connector_id=?,challenge_hash=NULL WHERE project=?', (connector_id, pid))
-            self.audit_event(db, pid, 'CONNECTOR_PAIRED')
+            if entry['connector_id'] != connector_id:
+                self.audit_event(db, pid, 'CONNECTOR_PAIRED')
             return {'paired': True, 'project': pid, 'tenant': project['tenant'], 'version': 1}
 
+
+    def revoke_connector(self, owner, pid):
+        with self.transaction() as db:
+            self.project(db, owner, pid)
+            active = self.active_plan(db, pid)
+            if active and self.connector_batch(db, active['id']):
+                raise Problem('Complete or stop the connector batch before disconnecting it.', 409, 'ACTIVE_PLAN')
+            if db.execute('DELETE FROM pairings WHERE project=?', (pid,)).rowcount:
+                db.execute('UPDATE connector_commands SET expires_at=0 WHERE project=? AND claimed_at IS NULL', (pid,))
+                self.audit_event(db, pid, 'CONNECTOR_REVOKED')
+            return {'project': pid, 'paired': False}
 
     def issue_connector_command(self, owner, bid, index, connector_id):
         with self.transaction() as db:
@@ -524,9 +572,13 @@ class ConfigurationStore:
             project = db.execute('SELECT owner FROM projects WHERE id=?', (row['project'],)).fetchone()
             plan = self.plan(db, project['owner'], row['plan'])
             pairing = db.execute('SELECT connector_id FROM pairings WHERE project=?', (row['project'],)).fetchone()
-            if plan['state'] != 'APPROVED' or not pairing or pairing['connector_id'] != connector_id:
+            dispatch = db.execute('SELECT step FROM connector_batch_operations WHERE command=?', (command,)).fetchone()
+            wanted = 'RUNNING' if dispatch else 'APPROVED'
+            if (plan['state'] != wanted or not pairing or pairing['connector_id'] != connector_id or
+                    (dispatch and dispatch['step'] != plan['next_step'])):
                 raise Problem('Connector authorization is no longer current.', 409, 'STALE_APPROVAL')
-            self.authorize_execution(db, project['owner'], plan, plan['revision'])
+            revision = plan['execution_revision'] if dispatch else plan['revision']
+            self.authorize_execution(db, project['owner'], plan, revision)
             if row['claimed_at'] is None:
                 db.execute('UPDATE connector_commands SET claimed_at=? WHERE id=?', (self.now(), command))
                 self.audit_event(db, plan['project'], 'CONNECTOR_COMMAND_AUTHORIZED', plan['id'], command=command)
@@ -536,7 +588,7 @@ class ConfigurationStore:
         if not isinstance(receipt, dict) or not isinstance(receipt.get('command'), str):
             raise Problem('Invalid connector receipt.', 422, 'INVALID_RECEIPT')
         command, state = receipt['command'], receipt.get('state')
-        if state not in ('VERIFIED', 'DUPLICATE', 'RECONCILE_REQUIRED'):
+        if type(state) is not str or state not in ('VERIFIED', 'DUPLICATE', 'RECONCILE_REQUIRED'):
             raise Problem('The connector has no confirmed result for that command.', 422, 'INVALID_RECEIPT')
         if state == 'VERIFIED' and receipt.get('record') != 'ext-' + command:
             raise Problem('The connector receipt has a mismatched record ID.', 422, 'INVALID_RECEIPT')
@@ -552,12 +604,186 @@ class ConfigurationStore:
                 self.audit_event(db, pid, 'CONNECTOR_REPORTED', row['plan'], command=command, state=state)
         return {'state': state, 'command': command}
 
+    def connector_batch(self, db, bid):
+        return db.execute('SELECT * FROM connector_batches WHERE plan=?', (bid,)).fetchone()
+
+    def paired_connector(self, db, pid):
+        row = db.execute('SELECT connector_id FROM pairings WHERE project=?', (pid,)).fetchone()
+        return row['connector_id'] if row else None
+
+    def start_connector_batch(self, owner, bid, connector_id):
+        with self.transaction() as db:
+            plan = self.plan(db, owner, bid)
+            pid = plan['project']
+            if not connector_id or connector_id != self.paired_connector(db, pid):
+                raise Problem('Pair the connector with this project first.', 409, 'PAIRING_REQUIRED')
+            selected = self.connector_batch(db, bid)
+            if selected and selected['connector_id'] == connector_id and plan['state'] == 'RUNNING':
+                return self.detail(db, plan)
+            state = plan['state']
+            if state not in ('APPROVED', 'RUNNING', 'PAUSED') or selected:
+                raise Problem('Start a connector batch from an approved plan or an untouched simulator run.',
+                              409, 'INVALID_TRANSITION')
+            if state != 'APPROVED' and (plan['next_step'] or self.in_flight(db, bid)):
+                raise Problem('This simulator run already has an execution history. Finish or stop it first.',
+                              409, 'EXECUTION_METHOD_LOCKED')
+            revision = plan['revision'] if state == 'APPROVED' else plan['execution_revision']
+            self.authorize_execution(db, owner, plan, revision)
+            content = self.check_plan(db, plan)
+            for proposal in content['proposals']:
+                if proposal['executable'] and not RESOURCE_SCHEMAS[proposal['resource']['module']].simulator:
+                    raise Problem('This batch has an operation without a local connector adapter.',
+                                  422, 'UNSUPPORTED_ADAPTER')
+            if state == 'APPROVED':
+                self.activate_plan(db, plan)
+            elif state == 'PAUSED':
+                db.execute("UPDATE plans SET state='RUNNING' WHERE id=?", (bid,))
+            db.execute('INSERT INTO connector_batches VALUES(?,?)', (bid, connector_id))
+            self.audit_event(db, pid, 'CONNECTOR_BATCH_STARTED', bid, resumed=state != 'APPROVED')
+            return self.detail(db, self.plan(db, owner, bid))
+
+    def connector_operation(self, db, bid, step):
+        return db.execute('SELECT c.*,d.step,d.receipt FROM connector_batch_operations d '
+                          'JOIN connector_commands c ON c.id=d.command WHERE d.plan=? AND d.step=?',
+                          (bid, step)).fetchone()
+
+    def connector_dispatch(self, owner, bid, connector_id):
+        with self.transaction() as db:
+            plan = self.plan(db, owner, bid)
+            batch = self.connector_batch(db, bid)
+            if not batch or batch['connector_id'] != connector_id:
+                raise Problem('Select the connector already bound to this batch.', 409, 'PAIRING_REQUIRED')
+            pid, step = plan['project'], plan['next_step']
+            if self.paired_connector(db, pid) != connector_id:
+                raise Problem('The batch connector is no longer paired.', 409, 'PAIRING_REQUIRED')
+            item = self.current_op(db, plan)
+            if item is None or plan['state'] not in RUNNING_STATES:
+                return {'status': self.detail(db, plan), 'operation': None}
+            existing = self.connector_operation(db, bid, step)
+            if existing and existing['claimed_at'] is not None:
+                return {'status': self.detail(db, plan),
+                        'operation': {'command': existing['id'], 'delivery': 'VERIFY'}}
+            if plan['state'] != 'RUNNING':
+                return {'status': self.detail(db, plan), 'operation': None}
+            try:
+                self.authorize_execution(db, owner, plan, plan['execution_revision'])
+            except Problem as error:
+                if error.code not in {'STALE_APPROVAL', 'DRIFT'}:
+                    raise
+                db.execute("UPDATE plans SET state='PAUSED' WHERE id=?", (bid,))
+                self.audit_event(db, pid, error.code, bid, step=step)
+                return {'status': self.detail(db, self.plan(db, owner, bid)), 'operation': None}
+            proposal = self.read_proposal(item)
+            before, resource = proposal['before'], proposal['resource']
+            if (not self.before_matches(self.targets(db, pid, resource), before) or
+                    any(len(self.targets(db, pid, dep)) != 1 for dep in proposal['dependencies'])):
+                db.execute("UPDATE plans SET state='PAUSED' WHERE id=?", (bid,))
+                self.audit_event(db, pid, 'DRIFT_DETECTED', bid, step=step)
+                return {'status': self.detail(db, self.plan(db, owner, bid)), 'operation': None}
+            command = existing['id'] if existing else secrets.token_hex(16)
+            expires, secret = self.now() + CONNECTOR_SECONDS, secrets.token_urlsafe(32)
+            packet = {'version': 1, 'command': command, 'project': pid, 'tenant': plan['tenant'],
+                      'plan': bid, 'fingerprint': plan['fingerprint'], 'resource': resource,
+                      'values': proposal['proposed'], 'expires': expires,
+                      'before': {'record_id': before['record_id'], 'values': before['values']} if before else None}
+            if existing:
+                db.execute('UPDATE connector_commands SET secret_hash=?,expires_at=?,packet=? WHERE id=?',
+                           (digest(secret), expires, canonical_json(packet), command))
+            else:
+                db.execute('INSERT INTO connector_commands VALUES(?,?,?,?,?,?,?,NULL)',
+                           (command, pid, bid, connector_id, digest(secret), expires, canonical_json(packet)))
+                db.execute('INSERT INTO connector_batch_operations(plan,step,command) VALUES(?,?,?)',
+                           (bid, step, command))
+                self.audit_event(db, pid, 'CONNECTOR_COMMAND_ISSUED', bid, step=step, command=command)
+            expected_id = before['record_id'] if before else 'ext-' + command
+            db.execute("UPDATE operations SET state='SAVE_INTENT',expected_id=?,leased_until=? WHERE plan=? AND step=?",
+                       (expected_id, expires, bid, step))
+            if not existing:
+                self.audit_event(db, pid, 'SAVE_INTENT', bid, step=step, expected_id=expected_id, method='connector')
+            return {'status': self.detail(db, plan),
+                    'operation': {'command': command, 'secret': secret, 'delivery': 'APPLY'}}
+
+    def connector_batch_receipt(self, owner, bid, receipt):
+        if not isinstance(receipt, dict) or not isinstance(receipt.get('command'), str):
+            raise Problem('Connector returned an invalid result.', 422, 'INVALID_RECEIPT')
+        command, state = receipt['command'], receipt.get('state')
+        if type(state) is not str or state not in ('VERIFIED', 'DUPLICATE', 'RECONCILE_REQUIRED', 'NO_CHECKPOINT'):
+            raise Problem('Connector returned an unsupported result.', 422, 'INVALID_RECEIPT')
+        with self.transaction() as db:
+            plan = self.plan(db, owner, bid)
+            dispatch = db.execute('SELECT c.*,d.step,d.receipt FROM connector_batch_operations d '
+                                  'JOIN connector_commands c ON c.id=d.command WHERE d.plan=? AND d.command=?',
+                                  (bid, command)).fetchone()
+            if dispatch is None:
+                raise Problem('This command does not belong to the selected batch.', 404, 'INVALID_RECEIPT')
+            if dispatch['receipt'] is not None:
+                return self.detail(db, plan)
+            item = self.current_op(db, plan)
+            if (not item or item['step'] != dispatch['step'] or item['state'] not in
+                    ('SAVE_INTENT', 'RECONCILE_REQUIRED') or plan['execution_revision'] != plan['current_revision']):
+                raise Problem('The result does not match the current operation.', 409, 'STALE_RECEIPT')
+            if state == 'NO_CHECKPOINT' and dispatch['expires_at'] > self.now():
+                return {**self.detail(db, plan), 'waiting_for_readback': True}
+            if dispatch['claimed_at'] is None:
+                raise Problem('This command was never authorized by the paired connector.', 409, 'INVALID_RECEIPT')
+            if state in ('RECONCILE_REQUIRED', 'NO_CHECKPOINT'):
+                return self.record_connector_uncertainty(db, owner, plan, item, command, state)
+            proposal = self.read_proposal(item)
+            record, effect = receipt.get('record'), receipt.get('effect')
+            values = receipt.get('values')
+            try:
+                values_match = isinstance(values, dict) and canonical_json(values) == canonical_json(proposal['proposed'])
+            except (ValueError, RecursionError):
+                values_match = False
+            expected_effect = 'updated' if proposal['before'] else 'created'
+            if (not isinstance(record, str) or len(record) > 160 or not record or
+                    not values_match or
+                    (state == 'VERIFIED' and (record != item['expected_id'] or effect != expected_effect)) or
+                    (state == 'DUPLICATE' and (effect != 'existing_identical' or
+                                             (proposal['before'] and record != item['expected_id'])))):
+                raise Problem('Connector readback did not match the approved record, effect, and values.',
+                              422, 'INVALID_RECEIPT')
+            pid, resource = plan['project'], proposal['resource']
+            if not self.before_matches(self.targets(db, pid, resource), proposal['before']):
+                return self.record_connector_uncertainty(db, owner, plan, item, command, 'DRIFT')
+            other_key = db.execute('SELECT 1 FROM targets WHERE project=? AND module=? AND record_id=? AND key<>?',
+                                   (pid, resource['module'], record, resource['key'])).fetchone()
+            if other_key:
+                return self.record_connector_uncertainty(db, owner, plan, item, command, 'AMBIGUOUS_RECORD_ID')
+            version = digest([record, values])
+            db.execute('DELETE FROM targets WHERE project=? AND module=? AND key=?',
+                       (pid, resource['module'], resource['key']))
+            db.execute('INSERT INTO targets VALUES(?,?,?,?,?,?)',
+                       (pid, resource['module'], resource['key'], record, version, canonical_json(values)))
+            retained = {'command': command, 'state': state, 'record': record, 'effect': effect,
+                        'version': version, 'received_at': self.now()}
+            db.execute('UPDATE connector_batch_operations SET receipt=?,effect=? WHERE plan=? AND step=?',
+                       (canonical_json(retained), effect, bid, item['step']))
+            db.execute('UPDATE operations SET expected_id=? WHERE plan=? AND step=?', (record, bid, item['step']))
+            self.audit_event(db, pid, 'CONNECTOR_REPORTED', bid, command=command, step=item['step'],
+                             state=state, effect=effect, observed_id=record)
+            self.finish_step(db, plan, item, 'VERIFIED', version)
+            return {**self.detail(db, self.plan(db, owner, bid)),
+                    'latest_result': {'source_index': proposal['index'], 'state': 'VERIFIED',
+                                      'expected_id': record, 'connector_receipt': retained}}
+
+    def record_connector_uncertainty(self, db, owner, plan, item, command, reason):
+        bid = plan['id']
+        db.execute("UPDATE operations SET state='RECONCILE_REQUIRED' WHERE plan=? AND step=?", (bid, item['step']))
+        db.execute("UPDATE plans SET state='RECONCILE_REQUIRED' WHERE id=?", (bid,))
+        if item['state'] != 'RECONCILE_REQUIRED':
+            self.audit_event(db, plan['project'], 'READBACK_UNCONFIRMED', bid, step=item['step'],
+                             command=command, reason=reason)
+        return self.detail(db, self.plan(db, owner, bid))
+
     def execution_report(self, owner, bid):
         with self.connect() as db:
             db.execute('BEGIN')
             plan = self.plan(db, owner, bid)
             details = self.detail(db, plan)
-            rows = db.execute('SELECT * FROM operations WHERE plan=? ORDER BY step', (bid,))
+            rows = db.execute('SELECT o.*,d.command,d.receipt FROM operations o '
+                              'LEFT JOIN connector_batch_operations d ON d.plan=o.plan AND d.step=o.step '
+                              'WHERE o.plan=? ORDER BY o.step', (bid,))
             operations = []
             for row in rows:
                 proposal = self.read_proposal(row)
@@ -566,6 +792,7 @@ class ConfigurationStore:
                     'action': proposal['action'], 'state': row['state'], 'expected_id': row['expected_id'],
                     'expected_values': proposal['proposed'], 'before_version': proposal['verification']['before_version'],
                     'verified_at': row['verified_at'], 'observed_version': row['observed_version'],
+                    'connector_command': row['command'], 'connector_receipt': json.loads(row['receipt']) if row['receipt'] else None,
                     'lease_expires_at': row['leased_until'] if row['state'] == 'SAVE_INTENT' else None,
                 })
             return {**details, 'operations': operations}

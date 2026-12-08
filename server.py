@@ -283,6 +283,14 @@ class Handler(BaseHTTPRequestHandler):
             return store.skip(owner, plan, data.get('fingerprint'))
         if action == 'audit':
             return store.audit(owner, project, data.get('after', 0))
+        if action == 'connector-revoke':
+            return store.revoke_connector(owner, project)
+        if action == 'connector-start':
+            return store.start_connector_batch(owner, plan, data.get('connector_id'))
+        if action == 'connector-dispatch':
+            return store.connector_dispatch(owner, plan, data.get('connector_id'))
+        if action == 'connector-batch-receipt':
+            return store.connector_batch_receipt(owner, plan, data.get('receipt'))
         if action == 'connector-receipt':
             return store.connector_receipt(owner, project, data.get('receipt'))
         if action == 'connector-command':

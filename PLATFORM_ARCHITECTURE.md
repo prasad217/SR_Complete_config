@@ -64,9 +64,19 @@ The recoverable starting point is `baseline/platform-foundation-c37ce5e`. The im
 | Migrate | Require an explicit `SourceKey` and use the supplied desired values. Cross-tenant transfer is unavailable. |
 | Manual review | Preserve the proposal and reasons without a write action. |
 
-There are 23 typed module schemas. Job fields, organization fields, field options, departments, predefined locations and both question scopes have synthetic creation and update. The other schemas support review and comparison. Generic sheets have a `Key` column and module property names. Mixed CSV or `Configurations` sheets add `Module`. Separate `Values` sheets use `Module`, `Key`, `Property`, `Value` for list properties. Use `|` to delimit inline values or dependencies. A field option uses a parent-qualified key such as `grade/a` and one explicit dependency such as `job_field:grade`. A dependency must be uniquely observed or satisfied by the ordered batch. The configuration registry JSON exposes every schema and required property.
+There are 23 typed module schemas. Job fields, organization fields, field options, departments, predefined locations and both question scopes have synthetic creation and update. The other schemas support review and comparison. Generic sheets have a `Key` column and module property names. Mixed CSV or `Configurations` sheets add `Module`. Separate `Values` sheets use `Module`, `Key`, `Property`, `Value` and optional `Order` for list properties. Ordered rows require unique explicit positions and preserve the source cell for each position. Use `|` to delimit inline values or dependencies. A field option uses a parent-qualified key such as `grade/a` and one explicit dependency such as `job_field:grade`. A dependency must be uniquely observed or satisfied by the ordered batch. The configuration registry JSON exposes every schema and required property.
 
-A snapshot is a JSON array whose entries contain `module`, `key`, `record_id` and `values`. Replace a synthetic snapshot only against the revision shown in the project. Imported snapshots represent a complete synthetic environment for the listed resource schema. Use compare-only or manual review while live scope completeness is unknown. Completed and stopped runs capture an immutable output snapshot. The UI exports the last captured snapshot, plan, execution report and the paginated action audit.
+Synthetic snapshot imports can declare complete coverage for specific modules. Unknown coverage, missing data, ambiguous identities and unavailable adapters produce distinct evidence and fail closed. Immutable snapshots preserve coverage for each revision. Identical draft plans reuse their existing reference when the workbook, mode, decision and configuration revision match.
+
+### Approved connector batches
+
+The website binds an approved plan to one extension, persists the current operation and increments the project revision. It dispatches one operation at a time with a short-lived claim. The worker validates its pairing, plan, tenant, command and values. It saves a checkpoint before changing local fixture storage and independently compares the resource ID and exact persisted values. After receipt validation, one database transaction records the verification, advances the plan and preserves completed identifiers. The report distinguishes verified creation, verified update and an existing identical record. Duplicate command delivery rechecks the saved outcome.
+
+A reload resumes by reading the existing command before issuing another. A command claimed by the connector is never dispatched again as an approved write. If a worker returns no checkpoint after the lease window, the operation needs reconciliation. A plan that was started in the simulator can switch to the connector while all its execution rows are untouched. Project-level revocation removes the server binding and expires unclaimed commands when no connector batch is active.
+
+### Read-only configuration discovery
+
+The local Workspace uses the existing authorized connection and a fixed GET allowlist to read job fields, organization fields, departments, predefined locations, hiring processes, application-field definitions and access groups. It supports bounded cursor pagination, tenant verification, normalized inventory, per-module status, search and comparison. Hiring process and access group rows project identity and names. The official discovery API does not persist customer observations, transfer them to the extension, approve a plan or submit changes. Public operation coverage and separately documented product actions are available from `/api/business-actions.csv` and `/api/business-actions.json`.
 
 ### Hosted database and identity design
 
@@ -82,3 +92,11 @@ Use one locked plan revision when approving, a transaction for each claim and a 
 - [ ] Verify Chrome installation and native service-worker suspension on a clean browser profile. The package and worker behavior were validated with fixtures. Full browser installation and live tenant interactions remain unverified.
 - [ ] Implement production auth, tenant allowlisting, durable database migrations, worker fencing and connector device authentication before any live universal execution. The loopback connector permits synthetic commands only.
 - [ ] Verify ownership and distribution rights before applying a license or requesting local OpenAI registration. Complete granted-scope testing, token storage, revocation and observed usage against an authorized account.
+
+### Sprints 8–10
+
+| Sprint | Work to take forward | Acceptance evidence |
+| --- | --- | --- |
+| 8 | Verify native Chrome with the unpacked connector, import the signed-session and configuration database pair on the Mac, and reconcile the original interrupted plan. Expand the read-only tenant matrix against verified roles and entitlements. | A fresh browser profile and the existing profile each produce an export with six connector receipts. Authorized discovery distinguishes documented, inaccessible and unknown capabilities. |
+| 9 | Build the PostgreSQL migration and OIDC principal-to-tenant grants. Scope every hosted project and connector device to approved tenants and origins. Add worker fencing, encrypted credential storage and restore drills. | Cross-tenant tests, revocation, upgrade and rollback drills, and security validation pass on an isolated staging service. |
+| 10 | Add approved live adapters one contract at a time and complete local ChatGPT registration if eligible and authorized. | Each enabled adapter has a confirmed permission, exact readback and recovery contract. The provider demonstrates consent, renewal and revocation against an approved account. |
