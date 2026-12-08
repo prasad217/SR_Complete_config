@@ -870,8 +870,6 @@ async function configurationTransition(action, fields={}) {
  const value = await configurationRequest(action,{plan:previous.plan,...fields});
  if (configuration.plan?.plan === value.plan && configuration.project === value.project) {
   configuration.plan = value;
-  const option = [...$('configuration-plans').options].find(item=>item.value===value.plan);
-  if (option) option.textContent=value.state.replaceAll('_',' ')+' · '+value.plan.slice(0,8);
   renderConfigurationPlan();
  }
 }
@@ -944,6 +942,8 @@ async function runConfigurationBatch() {
 function renderConfigurationPlan() {
  const {plan,content,offset} = configuration;
  if (!plan || !content) return;
+ const savedOption = [...$('configuration-plans').options].find(item=>item.value===plan.plan);
+ if (savedOption) savedOption.textContent = plan.state.replaceAll('_',' ')+' · '+plan.plan.slice(0,8);
  const actions = el('div',{class:'question-import-actions'});
  const add = (label,action,fields={},primary=false)=>actions.append(configurationButton(label,
   ()=>configurationTransition(action,fields),primary));

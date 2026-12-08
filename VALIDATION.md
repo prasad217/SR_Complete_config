@@ -29,7 +29,9 @@ The recovered implementation branch resolved to `4f5ca2e37951f1927a5108ed74f7d11
 | Browser-runner fixtures | 9 baseline tests passed. |
 | Local launcher | Port 18814 responded with demo mode, read-only tenant transport and configuration simulation available. |
 | Manifest V3 archive | Six entries matched packaged source. SHA-256 `04d872da06c339e526df21ad2485cf0df0940bae3c05c0bb787503305aeace9f`. |
-| Native Chrome and live SmartRecruiters | Earlier manual evidence covered v0.1.0 installation and its first verified command. A fresh Chrome binary was unavailable in this workspace for the v0.2.0 rerun. The live tenant and the original Mac database containing plan `f79f0ad8` were outside this validation. |
+| Native Chrome v0.2.0 | The Mac ledger shows the resumed six-row plan `f79f0ad8` completed with five creates and one exact match. A separate mixed-module plan completed with eight verified creates. An additional update through the installed connector changed the synthetic grade label while preserving its record ID. The next comparison skipped both sample rows. |
+| Saved-plan status follow-up | 30 configuration UI checks, 922 existing UI checks and 29 JavaScript connector and browser-runner tests passed. The regression checks that the saved-plan menu displays Completed as soon as the connector finishes a batch. |
+| Live SmartRecruiters | The Mac run used local demo mode with tenant writes disabled. Live tenant behavior remains unverified. |
 
 ## Reproduce
 

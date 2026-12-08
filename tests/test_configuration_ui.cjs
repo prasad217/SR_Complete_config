@@ -190,6 +190,7 @@ async function run() {
     assert.equal(interrupted.operations[0].connector_receipt,null); checks++;
     click('Run batch');
     await waitFor(()=>work.textContent.includes('COMPLETED'));
+    assert.equal(element('configuration-plans').selectedOptions[0].textContent,`COMPLETED · ${stuck.slice(0,8)}`); checks++;
     const report = await planRequest('report',{plan:stuck});
     assert.deepEqual(report.connector_effects,{created:7,existing_identical:1}); checks++;
     assert.equal(report.operations.filter(op=>op.resource.module.endsWith('_question') &&
@@ -211,6 +212,7 @@ async function run() {
     await waitFor(()=>work.textContent.includes('APPROVED'));
     click('Start connector batch');
     await waitFor(()=>work.textContent.includes('COMPLETED'));
+    assert.equal(element('configuration-plans').selectedOptions[0].textContent,`COMPLETED · ${updatePlan.slice(0,8)}`); checks++;
     const updated = await planRequest('report',{plan:updatePlan});
     assert.deepEqual(updated.connector_effects,{updated:1}); checks++;
     assert.equal(updated.operations[0].expected_id,report.operations.find(op=>op.resource.module==='job_field').expected_id); checks++;
