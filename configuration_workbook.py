@@ -119,7 +119,13 @@ def read_configuration(payload):
                     if RESOURCE_SCHEMAS[module].fields[prop] is not list:
                         raise ValueError()
                     value, evidence = row_cells['value']
-                    external[(key, prop)].append((literal(value, str), CellEvidence(sheet, evidence.cell, 'external')))
+                    source = row_cells.get('order')
+                    order = int(source[0]) if source else None
+                    if order is not None and order < 1:
+                        raise ValueError()
+                    external[(key, prop)].append((literal(value, str),
+                                                 CellEvidence(sheet, evidence.cell, 'external'), order,
+                                                 source[1] if source else None))
                 else:
                     generic.append((key, row_cells))
             except (KeyError, ValueError, StopIteration, Problem):
@@ -138,8 +144,20 @@ def read_configuration(payload):
                     row_issues.append(f'{prop}: {error}')
             if extras:
                 resolved_external.add((key, prop))
-                locations[prop] = (*locations.get(prop, ()), *(origin for _, origin in extras))
-                external_values = [value for value, _ in extras]
+                ordered = [entry[2] for entry in extras if entry[2] is not None]
+                if ordered:
+                    if len(ordered) != len(extras) or len(set(ordered)) != len(ordered):
+                        row_issues.append(f'Use unique explicit order values for all external {prop} rows.')
+                    else:
+                        extras = sorted(extras, key=lambda entry: entry[2])
+                locations[prop] = (*locations.get(prop, ()), *(entry[1] for entry in extras))
+                order_cells = tuple(CellEvidence(entry[3].sheet, entry[3].cell, 'external_order')
+                                    for entry in extras if entry[3])
+                if order_cells:
+                    locations[prop + 'Order'] = order_cells
+                external_values = [entry[0] for entry in extras]
+                if len(set(external_values)) != len(external_values):
+                    row_issues.append(f'External {prop} contains repeated values.')
                 if prop in values and values[prop] != external_values:
                     row_issues.append(f'Inline and external values disagree for {prop}.')
                 else:

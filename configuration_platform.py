@@ -236,13 +236,16 @@ def plan_configuration(desired, observed, complete_modules, mode=Mode.AUTO):
         matches = existing[record.key]
         before = matches[0] if len(matches) == 1 else None
         issues = [*record.issues, *value_issues(record.key.module, record.values)]
+        ambiguous = counts[record.key] != 1 or len(matches) > 1 or (
+            before is not None and observed_ids[(before.key.module, before.record_id)] != 1)
+        incomplete = not matches and record.key.module not in complete_modules
         if counts[record.key] != 1 or len(matches) > 1:
             issues.append('The resource identity is ambiguous.')
         if before and observed_ids[(before.key.module, before.record_id)] != 1:
             issues.append('The observed record ID identifies multiple snapshot rows.')
         if index in unresolved:
             issues.append('A dependency cycle prevents ordering.')
-        if before is None and record.key.module not in complete_modules:
+        if incomplete:
             issues.append('The snapshot cannot establish absence in this module.')
         if record.key.module == 'field_option':
             parents = [x for x in record.dependencies if x.module in {'job_field', 'org_field', 'application_field'}]
@@ -282,9 +285,17 @@ def plan_configuration(desired, observed, complete_modules, mode=Mode.AUTO):
         else:
             action = Mode.UPDATE_EXISTING if before else Mode.CREATE_MISSING
         executable = action not in {Mode.MANUAL_REVIEW, Mode.SKIP_EXISTING, Mode.COMPARE_ONLY}
+        if ambiguous:
+            outcome = 'identity_ambiguous'
+        elif incomplete:
+            outcome = 'inventory_incomplete'
+        elif before:
+            outcome = 'changed' if changed else 'match'
+        else:
+            outcome = 'missing'
         proposal = {
             'index': index, 'resource': asdict(record.key), 'action': action.value,
-            'outcome': 'changed' if before and changed else 'match' if before else 'missing_or_ambiguous',
+            'outcome': outcome,
             'before': before.external() if before else None, 'proposed': expected,
             'dependencies': [asdict(key) for key in record.dependencies],
             'evidence': {name: [asdict(cell) for cell in cells] for name, cells in record.evidence.items()},

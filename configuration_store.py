@@ -24,6 +24,10 @@ CREATE TABLE IF NOT EXISTS snapshots (
   records TEXT NOT NULL, fingerprint TEXT NOT NULL, captured_at INTEGER NOT NULL,
   PRIMARY KEY(project, revision)
 );
+CREATE TABLE IF NOT EXISTS snapshot_coverage (
+  project TEXT NOT NULL, revision INTEGER NOT NULL, coverage TEXT NOT NULL,
+  PRIMARY KEY(project, revision), FOREIGN KEY(project, revision) REFERENCES snapshots(project, revision)
+);
 CREATE TABLE IF NOT EXISTS targets (
   project TEXT NOT NULL REFERENCES projects(id), module TEXT NOT NULL, key TEXT NOT NULL,
   record_id TEXT NOT NULL, version TEXT NOT NULL, values_json TEXT NOT NULL,
@@ -135,13 +139,34 @@ class ConfigurationStore:
         return [{'module': row['module'], 'key': row['key'], 'record_id': row['record_id'],
                  'values': json.loads(row['values_json'])} for row in rows]
 
-    def write_snapshot(self, db, pid, revision, rows):
-        checksum = digest(rows)
+    def snapshot_coverage(self, db, pid, revision=None):
+        maximum_revision = revision if revision is not None else 2**63 - 1
+        entry = db.execute('SELECT coverage FROM snapshot_coverage WHERE project=? AND revision<=? '
+                           'ORDER BY revision DESC LIMIT 1', (pid, maximum_revision)).fetchone()
+        return json.loads(entry['coverage']) if entry else {
+            'source': 'legacy_synthetic_fixture', 'complete_modules': sorted(RESOURCE_SCHEMAS),
+        }
+
+    def write_snapshot(self, db, pid, revision, rows, coverage=None):
+        if coverage is None:
+            coverage = self.snapshot_coverage(db, pid) if revision else {
+                'source': 'synthetic_fixture', 'complete_modules': sorted(RESOURCE_SCHEMAS),
+            }
+        checksum = digest({'records': rows, 'coverage': coverage})
         db.execute('INSERT INTO snapshots VALUES(?,?,?,?,?)',
                    (pid, revision, canonical_json(rows), checksum, self.now()))
+        db.execute('INSERT INTO snapshot_coverage VALUES(?,?,?)', (pid, revision, canonical_json(coverage)))
         return checksum
 
     def replace_snapshot(self, owner, pid, raw, revision):
+        coverage = {'source': 'synthetic_fixture', 'complete_modules': sorted(RESOURCE_SCHEMAS)}
+        if isinstance(raw, dict):
+            modules = raw.get('complete_modules', [])
+            if (not isinstance(modules, list) or len(modules) > len(RESOURCE_SCHEMAS) or
+                    any(not isinstance(module, str) or module not in RESOURCE_SCHEMAS for module in modules)):
+                raise Problem('Identify only reviewed complete configuration modules.', 422, 'INVALID_SNAPSHOT')
+            coverage = {'source': 'reviewed_import', 'complete_modules': sorted(set(modules))}
+            raw = raw.get('records')
         observed = snapshot_records(raw)
         with self.transaction() as db:
             project = self.project(db, owner, pid)
@@ -155,9 +180,9 @@ class ConfigurationStore:
                              canonical_json(row.values)) for row in observed])
             current = revision + 1
             db.execute('UPDATE projects SET revision=? WHERE id=?', (current, pid))
-            checksum = self.write_snapshot(db, pid, current, self.record_rows(db, pid))
+            checksum = self.write_snapshot(db, pid, current, self.record_rows(db, pid), coverage)
             self.audit_event(db, pid, 'SNAPSHOT_REPLACED', revision=current, fingerprint=checksum)
-        return {'revision': current, 'fingerprint': checksum, 'count': len(observed)}
+        return {'revision': current, 'fingerprint': checksum, 'count': len(observed), 'coverage': coverage}
 
     def active_plan(self, db, pid):
         return db.execute("SELECT id FROM plans WHERE project=? AND state IN (?,?,?)",
@@ -169,11 +194,19 @@ class ConfigurationStore:
             project = self.project(db, owner, pid)
             if self.active_plan(db, pid):
                 raise Problem('Finish or stop the active plan before planning again.', 409, 'ACTIVE_PLAN')
+            coverage = self.snapshot_coverage(db, pid)
             observed = snapshot_records(self.record_rows(db, pid))
-            content = plan_configuration(desired, observed, set(RESOURCE_SCHEMAS), mode)
+            content = plan_configuration(desired, observed, set(coverage['complete_modules']), mode)
+            for saved in db.execute("SELECT id,fingerprint,content FROM plans WHERE project=? AND revision=? "
+                                    "AND state IN ('DRAFT','APPROVED') ORDER BY rowid DESC",
+                                    (pid, project['revision'])):
+                previous = json.loads(saved['content'])
+                if (previous.get('source') == source and previous.get('mode') == content['mode'] and
+                        previous.get('proposals') == content['proposals']):
+                    return {**previous, 'fingerprint': saved['fingerprint'], 'reused': True}
             bid = secrets.token_hex(16)
             content.update(project=pid, plan=bid, tenant=project['tenant'], revision=project['revision'],
-                           source=source, environment='offline_simulator')
+                           source=source, coverage=coverage, environment='offline_simulator')
             fingerprint = digest(content)
             db.execute('INSERT INTO plans(id,project,revision,fingerprint,content,state) VALUES(?,?,?,?,?,?)',
                        (bid, pid, project['revision'], fingerprint, canonical_json(content), 'DRAFT'))
@@ -553,4 +586,4 @@ class ConfigurationStore:
                 raise Problem('That project has no stored snapshot for this revision.', 404, 'SNAPSHOT_NOT_FOUND')
             return {'project': pid, 'tenant': project['tenant'], 'revision': revision,
                     'fingerprint': item['fingerprint'], 'captured_at': item['captured_at'],
-                    'records': json.loads(item['records'])}
+                    'records': json.loads(item['records']), 'coverage': self.snapshot_coverage(db, pid, revision)}
