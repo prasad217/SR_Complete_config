@@ -756,12 +756,14 @@ async function selectConfigurationProject(project, restore=false) {
  configuration.offset = 0;
  $('configuration-output').replaceChildren();
  $('configuration-conversation').replaceChildren();
+ $('configuration-migration-output').replaceChildren();
  $('configuration-connector-status').textContent = 'Connector ready to pair.';
  $('configuration-project-tools').hidden = !project;
  if (!project) return;
  const value = await loadConfigurationHistory();
  if (!value) return;
  refreshConsultantHistory(project).catch(()=>{});
+ $('configuration-migration-controls').dispatchEvent(new Event('refresh-snapshots'));
  const saved = sessionStorage.getItem('sr.configuration.plan.'+project);
  const active = value.plans.find(plan=>['RUNNING','PAUSED','RECONCILE_REQUIRED'].includes(plan.state));
  const plan = value.plans.find(item=>restore && item.id===saved) || active;
@@ -1025,7 +1027,8 @@ function renderConfigurationPlan() {
   const before = row.before ? el('pre',{class:'code'},JSON.stringify(row.before.values,null,2)) : el('p',{},beforeMessage);
   return el('tr',{},
    el('td',{},el('strong',{},row.resource.key),el('small',{},row.resource.module.replaceAll('_',' '))),
-   el('td',{},humanLabel(row.action),row.issues.map(issue=>el('small',{},issue))),
+   el('td',{},humanLabel(row.action),row.issues.map(issue=>el('small',{},issue)),
+    row.identity_suggestions?.length?el('small',{},'Possible existing keys: '+row.identity_suggestions.join(', ')):null),
    el('td',{},outcome,result?.expected_id ? el('small',{},result.expected_id) : ''),
    el('td',{},el('details',{},el('summary',{},'Before, proposed and source'),
     el('strong',{},'Before'),before,el('strong',{},'Proposed'),
@@ -1055,9 +1058,10 @@ function renderConfigurationPlan() {
    count+' '+name.toLowerCase().replaceAll('_',' ')).join(' · ')),
   content.source.issues.length?el('div',{class:'notice amber'},content.source.issues.slice(0,8)
    .map(issue=>el('div',{},[issue.sheet,issue.row,issue.detail || issue.message || issue.code].filter(Boolean).join(' · ')))):null,
-  content.source.ignored.length?el('details',{class:'technical'},
+  (content.source.ignored.length||content.source.hidden_sheets?.length)?el('details',{class:'technical'},
    el('summary',{},'Excluded sheets or rows '+content.source.ignored.length),
-   el('ul',{},content.source.ignored.map(item=>el('li',{},item.sheet+(item.row?' · row '+item.row:'')+' · '+item.reason)))):null,
+   el('ul',{},content.source.ignored.map(item=>el('li',{},item.sheet+(item.row?' · row '+item.row:'')+' · '+item.reason)),
+    (content.source.hidden_sheets||[]).map(name=>el('li',{},name+' · Hidden workbook sheet')))):null,
   actions,range,el('div',{class:'card table-wrap'},el('table',{},el('thead',{},
    el('tr',{},['Resource','Decision','Execution result','Review'].map(label=>el('th',{scope:'col'},label)))),el('tbody',{},rows)))].filter(Boolean));
 }
@@ -1108,6 +1112,11 @@ function setupConfigurationWorkspace() {
  const sampleContent = 'Module,Key,Label,Category,Visible,Dependencies\njob_field,synthetic grade,Grade,job,yes,\nfield_option,synthetic grade a,Grade A,,,job_field:synthetic grade\n';
  const discoveryPanel = el('div',{role:'status',class:'configuration-card'});
  const discoveryModules = ['job_field','org_field','department','location','hiring_process','application_field','access_group'];
+ const optionParent = el('input',{placeholder:'Stable job field key',maxlength:'160'});
+ function discoveryRequest() {
+  return {company:S.session?.company?.id,modules:[...discoveryModules,'career_site',
+   ...(optionParent.value.trim()?['field_option']:[])],option_parent:optionParent.value.trim()||undefined};
+ }
  const probe = configurationButton('Read connected configuration',()=>runDiscovery(false));
  const compareConnected = configurationButton('Compare workbook with connected configuration',()=>runDiscovery(true));
  async function runDiscovery(compare) {
@@ -1115,7 +1124,7 @@ function setupConfigurationWorkspace() {
   if (!company || !S.session?.verified) throw Error('Verify the connected company before running discovery.');
   discoveryPanel.replaceChildren(el('p',{},'Reading configuration from '+(S.session.company.name||company)+'…'));
   try {
-   const result = await configurationRequest('discovery',{company,modules:discoveryModules,
+   const result = await configurationRequest('discovery',{...discoveryRequest(),
     ...(compare?{workbook:await workbookPayload()}:{})});
    const compareItems = result.comparison?.proposals || [];
    const search = el('input',{type:'search',placeholder:'Search module, key, label or ID'});
@@ -1154,8 +1163,8 @@ function setupConfigurationWorkspace() {
   await loadConfigurationPlan(prepared.plan);
   await loadConfigurationHistory();
  }
- async function workbookPayload() {
-  const upload = file.files[0];
+ async function workbookPayload(input=file) {
+  const upload = input.files[0];
   if (!upload || upload.size > 5*1024*1024) throw Error('Select a workbook up to 5 MB.');
   const bytes = new Uint8Array(await upload.arrayBuffer());
   let binary = '';
@@ -1195,6 +1204,80 @@ function setupConfigurationWorkspace() {
  });
  const sample = configurationButton('Download sample CSV',
   ()=>save('configuration-example.csv',sampleContent,'text/csv'));
+ const snapshotLabel = el('input',{maxlength:'100',placeholder:'e.g. QA configuration'});
+ const environment = el('select',{},['source','target','dev','qa','production','historical','synthetic']
+  .map(value=>el('option',{value},humanLabel(value))));
+ const sourceKind = el('select',{},Object.entries({
+  connected:'Current connected company',project:'Current synthetic project',historical:'Historical project revision',
+  workbook:'Selected workbook',import:'Selected snapshot JSON',sap_xml:'Selected SAP Recruiting XML',
+ }).map(([value,label])=>el('option',{value},label)));
+ const sapFile = el('input',{type:'file',accept:'.xml'});
+ const revision = el('input',{type:'number',min:'0',step:'1'});
+ const compareSource = el('select',{},el('option',{value:''},'Choose a source snapshot'));
+ const compareTarget = el('select',{},el('option',{value:''},'Current synthetic project'));
+ const mappings = el('textarea',{rows:'3',placeholder:'[{"module":"job_field","source_key":"source-grade","target_key":"grade"}]'});
+ const selective = el('input',{type:'checkbox'});
+ const migrationMode = el('select',{},Object.entries(configurationModes)
+  .filter(([value])=>!['REPLACE_CONFIGURATION','MANUAL_REVIEW','COMPARE_ONLY'].includes(value))
+  .map(([value,label])=>el('option',{value},label)));
+ const migrationOutput = el('div',{id:'configuration-migration-output',role:'status'});
+ async function refreshEnvironments() {
+  const project = configuration.project;
+  const snapshots = await configurationRequest('environment-snapshots',{project});
+  if (project!==configuration.project) return;
+  for (const [select,label] of [[compareSource,'Choose a source snapshot'],[compareTarget,'Current synthetic project']]) {
+   const previous = select.value;
+   select.replaceChildren(el('option',{value:''},label),...snapshots.map(item=>
+    el('option',{value:item.id},item.label+' · '+humanLabel(item.environment)+' · '+humanLabel(item.kind))));
+   select.value = snapshots.some(item=>item.id===previous)?previous:'';
+  }
+ }
+ const migrationControls = el('details',{id:'configuration-migration-controls',class:'technical'},
+  el('summary',{},'Compare and migrate environments'),
+  el('div',{class:'form-grid'},el('label',{},'Snapshot label',snapshotLabel),
+   el('label',{},'Environment',environment),el('label',{},'Capture from',sourceKind),
+   el('label',{},'Historical revision',revision),el('label',{},'SAP Recruiting XML',sapFile)),
+  configurationButton('Capture environment snapshot',async()=>{
+   const project=configuration.project;
+   const kind=sourceKind.value;
+   const inputs = kind==='connected'?discoveryRequest():kind==='historical'?{revision:revision.value===''?null:Number(revision.value)}:
+    kind==='workbook'?{workbook:await workbookPayload()}:kind==='sap_xml'?{workbook:await workbookPayload(sapFile)}:
+    kind==='import'?{snapshot:JSON.parse(await snapshot.files[0]?.text()||'null')}:{};
+   const captured=await configurationRequest('environment-capture',{project,label:snapshotLabel.value,
+    environment:environment.value,kind,...inputs});
+   if (project!==configuration.project) return;
+   await refreshEnvironments();
+   compareSource.value=captured.id;
+   migrationOutput.textContent='Saved '+captured.label+'.';
+  }),
+  el('div',{class:'form-grid'},el('label',{},'Source',compareSource),el('label',{},'Target',compareTarget),
+   el('label',{},'Migration mode',migrationMode)),
+  el('label',{},'Reviewed identity mappings (optional JSON)',mappings),
+  el('label',{},selective,' Compare mapped records only'),
+  el('div',{class:'question-import-actions'},
+   configurationButton('Compare environments',()=>compareEnvironments(false)),
+   configurationButton('Draft synthetic migration',()=>compareEnvironments(true))),
+  migrationOutput);
+ migrationControls.addEventListener('refresh-snapshots',()=>refreshEnvironments().catch(()=>{}));
+ async function compareEnvironments(prepare) {
+  const project=configuration.project;
+  const result=await configurationRequest('environment-compare',{project,source:compareSource.value,
+   target:compareTarget.value||null,mappings:JSON.parse(mappings.value.trim()||'[]'),mapped_only:selective.checked,
+   mode:prepare?migrationMode.value:'COMPARE_ONLY',prepare});
+  if (project!==configuration.project) return;
+  if (prepare) {
+   await loadConfigurationPlan(result.plan);
+   await loadConfigurationHistory();
+   migrationOutput.textContent='Synthetic migration draft is open for review.';
+   return;
+  }
+  const proposals=result.comparison.proposals;
+  migrationOutput.replaceChildren(el('p',{},proposals.length+' source rows compared. Target-only and unknown rows are included in the export.'),
+   el('ul',{},proposals.slice(0,30).map(row=>el('li',{},row.resource.key+' · '+humanLabel(row.outcome),
+    el('ul',{},row.differences.map(change=>el('li',{},change.field+' · '+JSON.stringify(change.before)+' → '+JSON.stringify(change.after)))),
+    row.issues.length?el('p',{},row.issues.join(' ')):null))),
+   configurationButton('Export comparison',()=>save('environment-comparison.json',result)));
+ }
  const page = el('section',{id:'page-configure',class:'page',hidden:''},
   el('div',{class:'page-heading'},el('div',{},el('h1',{},'Configuration workspace'),
    el('p',{id:'configuration-availability',role:'status'}))),
@@ -1215,7 +1298,8 @@ function setupConfigurationWorkspace() {
      el('label',{},'Saved plan',saved),audit,
      el('details',{class:'technical'},el('summary',{},'Connected company discovery'),
       el('p',{class:'helper'},'Read supported configuration APIs using the current company connection. Results are used for comparison only.'),
-      el('div',{class:'question-import-actions'},probe,compareConnected),discoveryPanel)),
+      el('label',{},'Read options for one job field (optional)',optionParent),
+      el('div',{class:'question-import-actions'},probe,compareConnected),discoveryPanel),migrationControls),
     el('p',{id:'configuration-feedback',role:'status',hidden:''}),
     el('section',{id:'configuration-output',class:'configuration-card','aria-live':'polite'}),
     el('section',{class:'card action-card configuration-card'},el('h2',{},'Chrome connector'),

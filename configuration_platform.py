@@ -227,6 +227,11 @@ def plan_configuration(desired, observed, complete_modules, mode=Mode.AUTO):
     for record in observed:
         existing[record.key].append(record)
     counts = Counter(record.key for record in desired)
+    existing_by_label = defaultdict(list)
+    for record in observed:
+        label = record.values.get('label') or record.values.get('name')
+        if label:
+            existing_by_label[(record.key.module, label.casefold())].append(record)
     order, unresolved = _ordered(desired)
     known = {}
     result = []
@@ -247,6 +252,12 @@ def plan_configuration(desired, observed, complete_modules, mode=Mode.AUTO):
             issues.append('A dependency cycle prevents ordering.')
         if incomplete:
             issues.append('The snapshot cannot establish absence in this module.')
+        label = record.values.get('label') or record.values.get('name')
+        alternatives = [entry.key.key for entry in existing_by_label.get(
+            (record.key.module, label.casefold()), []) if entry.key not in counts] if isinstance(label, str) else []
+        identity_suggestions = sorted(set(alternatives))[:10] if not matches and not record.source_key else []
+        if identity_suggestions:
+            issues.append('A different existing key has the same label. Review the suggested identities before creating.')
         if record.key.module == 'field_option':
             parents = [x for x in record.dependencies if x.module in {'job_field', 'org_field', 'application_field'}]
             if len(parents) != 1:
@@ -285,7 +296,7 @@ def plan_configuration(desired, observed, complete_modules, mode=Mode.AUTO):
         else:
             action = Mode.UPDATE_EXISTING if before else Mode.CREATE_MISSING
         executable = action not in {Mode.MANUAL_REVIEW, Mode.SKIP_EXISTING, Mode.COMPARE_ONLY}
-        if ambiguous:
+        if ambiguous or identity_suggestions:
             outcome = 'identity_ambiguous'
         elif incomplete:
             outcome = 'inventory_incomplete'
@@ -293,6 +304,7 @@ def plan_configuration(desired, observed, complete_modules, mode=Mode.AUTO):
             outcome = 'changed' if changed else 'match'
         else:
             outcome = 'missing'
+        old_values = before.values if before else {}
         proposal = {
             'index': index, 'resource': asdict(record.key), 'action': action.value,
             'outcome': outcome,
@@ -300,6 +312,12 @@ def plan_configuration(desired, observed, complete_modules, mode=Mode.AUTO):
             'dependencies': [asdict(key) for key in record.dependencies],
             'evidence': {name: [asdict(cell) for cell in cells] for name, cells in record.evidence.items()},
             'source_key': record.source_key, 'issues': issues, 'executable': executable,
+            'identity_suggestions': identity_suggestions,
+            'differences': [{
+                'field': field_name, 'before': old_values.get(field_name), 'after': expected.get(field_name),
+                'had_value': field_name in old_values, 'has_value': field_name in expected,
+            } for field_name in sorted(old_values.keys() | expected.keys())
+              if (field_name in old_values) != (field_name in expected) or old_values.get(field_name) != expected.get(field_name)],
             'verification': asdict(VerificationContract('exact_simulator_readback', before.version if before else None,
                                                         before.record_id if before else None, expected)) if executable else None,
         }

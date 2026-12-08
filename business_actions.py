@@ -4,7 +4,7 @@ import io
 
 from capability_registry import inventory
 from configuration_platform import RESOURCE_SCHEMAS
-from configuration_discovery import ADAPTERS, DISCOVERY_PATHS
+from configuration_discovery import ADAPTERS, DISCOVERY_PATHS, FIELD_OPTION_ADAPTER
 
 ACADEMY = 'https://learning.sap.com/courses/smartrecruiters-for-sap-successfactors-academy/'
 ORIENTATION = 'https://learning.sap.com/courses/smartrecruiters-for-sap-successfactors-project-team-orientation/'
@@ -193,7 +193,8 @@ def action_matrix(catalog):
     return {'version': 1, 'published_operations': len(all_ops), 'documented_product_actions': len(PRODUCT_ACTIONS),
             'schemas': {key: {'label': item.label, 'properties': {name: kind.__name__ for name,kind in item.fields.items()},
                               'required': list(item.required), 'offline_simulator': item.simulator, 'universal_live': False,
-                              'official_discovery': ADAPTERS[key].path if key in ADAPTERS else None,
+                              'official_discovery': ADAPTERS[key].path if key in ADAPTERS else
+                              FIELD_OPTION_ADAPTER.path if key == 'field_option' else None,
                               'connector_execution': 'synthetic_only' if item.simulator else 'unavailable'}
                         for key,item in RESOURCE_SCHEMAS.items()},
             'tenant_coverage': 'incomplete', 'discovery_modules': sorted(ADAPTERS), 'actions': result}

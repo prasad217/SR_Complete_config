@@ -60,6 +60,12 @@ CREATE TABLE IF NOT EXISTS consultant_turns (
   message TEXT NOT NULL, reply TEXT NOT NULL, at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS consultant_turns_project ON consultant_turns(project,id);
+CREATE TABLE IF NOT EXISTS environment_snapshots (
+  id TEXT PRIMARY KEY, project TEXT NOT NULL REFERENCES projects(id), label TEXT NOT NULL,
+  environment TEXT NOT NULL, kind TEXT NOT NULL, company TEXT, fingerprint TEXT NOT NULL,
+  payload TEXT NOT NULL, captured_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS environment_snapshots_project ON environment_snapshots(project,captured_at);
 CREATE TABLE IF NOT EXISTS connector_commands (
   id TEXT PRIMARY KEY, project TEXT NOT NULL REFERENCES projects(id), plan TEXT NOT NULL REFERENCES plans(id),
   connector_id TEXT NOT NULL, secret_hash TEXT NOT NULL, expires_at INTEGER NOT NULL,
@@ -254,6 +260,38 @@ class ConfigurationStore:
             self.project(db, owner, pid)
             db.execute('INSERT INTO consultant_turns(project,message,reply,at) VALUES(?,?,?,?)',
                        (pid, message, canonical_json(reply), self.now()))
+
+    def save_environment_snapshot(self, owner, pid, label, environment, kind, company, payload):
+        if not isinstance(label, str) or not 1 <= len(label.strip()) <= 100:
+            raise Problem('Enter a snapshot label up to 100 characters.', 422, 'INVALID_SNAPSHOT')
+        if environment not in ('source', 'target', 'dev', 'qa', 'production', 'historical', 'synthetic'):
+            raise Problem('Select a snapshot environment.', 422, 'INVALID_SNAPSHOT')
+        sid = secrets.token_hex(16)
+        checksum = digest(payload)
+        with self.transaction() as db:
+            self.project(db, owner, pid)
+            db.execute('INSERT INTO environment_snapshots VALUES(?,?,?,?,?,?,?,?,?)',
+                       (sid, pid, label.strip(), environment, kind, company, checksum,
+                        canonical_json(payload), self.now()))
+            self.audit_event(db, pid, 'ENVIRONMENT_SNAPSHOT_CAPTURED', snapshot=sid,
+                             environment=environment, kind=kind, fingerprint=checksum)
+        return {'id': sid, 'label': label.strip(), 'kind': kind, 'fingerprint': checksum}
+
+    def environment_snapshots(self, owner, pid, snapshot=None):
+        with self.connect() as db:
+            self.project(db, owner, pid)
+            if snapshot is None:
+                return [dict(row) for row in db.execute(
+                    'SELECT id,label,environment,kind,company,fingerprint,captured_at '
+                    'FROM environment_snapshots WHERE project=? ORDER BY rowid DESC LIMIT 100', (pid,))]
+            if not isinstance(snapshot, str):
+                raise Problem('Choose a saved snapshot.', 404, 'SNAPSHOT_NOT_FOUND')
+            row = db.execute('SELECT * FROM environment_snapshots WHERE project=? AND id=?', (pid, snapshot)).fetchone()
+            if row is None:
+                raise Problem('Snapshot not found in this project.', 404, 'SNAPSHOT_NOT_FOUND')
+            entry = dict(row)
+            entry['payload'] = json.loads(entry['payload'])
+            return entry
 
     def detail(self, db, plan):
         rows = db.execute('SELECT state,COUNT(*) AS count FROM operations WHERE plan=? GROUP BY state', (plan['id'],))

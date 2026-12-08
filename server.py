@@ -15,6 +15,7 @@ from business_actions import action_csv, action_matrix
 from configuration_store import ConfigurationStore
 from configuration_discovery import discover_configuration
 from configuration_consultant import consult
+from configuration_migration import capture_environment, compare_environments
 from question_import import preview as question_preview, revise as revise_questions, fingerprint
 from question_batches import QuestionBatches
 from question_capabilities import WRITE_API_REASON, WRITE_API_UNVERIFIED, registry as question_registry
@@ -195,7 +196,7 @@ class Handler(BaseHTTPRequestHandler):
                 elif path=='/api/platform/discovery':
                     if self.server.platform is None:
                         raise Problem('Configuration discovery is available in the local edition.',403,'PLATFORM_DISABLED')
-                    result=discover_configuration(w,data.get('modules'),data.get('company'),data.get('workbook'))
+                    result=discover_configuration(w,data.get('modules'),data.get('company'),data.get('workbook'),data.get('option_parent'))
                 elif path.startswith('/api/platform/'):
                     result=self.handle_platform(path.rsplit('/',1)[-1],fingerprint(sid),data,w,a)
                 elif path=='/api/read':result=w.read(data)
@@ -255,6 +256,12 @@ class Handler(BaseHTTPRequestHandler):
             return store.consultant_history(owner, project)
         if action == 'consult':
             return consult(store, owner, project, data, workspace.catalog, assistant.gateway, workspace.model)
+        if action == 'environment-snapshots':
+            return store.environment_snapshots(owner, project)
+        if action == 'environment-capture':
+            return capture_environment(store, owner, project, data, workspace)
+        if action == 'environment-compare':
+            return compare_environments(store, owner, project, data)
         if action == 'projects':
             return store.list_projects(owner)
         if action == 'project':

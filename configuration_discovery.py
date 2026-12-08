@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 
 from catalog import Problem
-from configuration_platform import MAX_SNAPSHOT, ObservedRecord, RESOURCE_SCHEMAS, plan_configuration
+from configuration_platform import MAX_SNAPSHOT, ObservedRecord, RESOURCE_SCHEMAS, ResourceKey, plan_configuration
 from configuration_workbook import read_configuration
 
 PAGE_LIMIT = 20
@@ -28,7 +28,7 @@ class DiscoveryAdapter:
         key = row.get(self.identity)
         if not isinstance(key, str):
             raise ValueError('Missing comparison key')
-        values = {name: row[field] for name, field in self.fields.items() if field in row}
+        values = {name: row[field] for name, field in self.fields.items() if row.get(field) is not None}
         if any(field not in values for field in RESOURCE_SCHEMAS[module].required):
             raise ValueError('Missing required configuration value')
         return ObservedRecord.parse({'module': module, 'key': key, 'record_id': row['id'], 'values': values})
@@ -45,19 +45,29 @@ ADAPTERS = {
     'hiring_process': DiscoveryAdapter('hiring-processes', {'name': 'name'}, projected=True),
     'application_field': DiscoveryAdapter('candidate-properties', {'label': 'label', 'type': 'type'}, identity='key'),
     'access_group': DiscoveryAdapter('access-groups', {'name': 'name'}, paginated=True, projected=True),
+    'career_site': DiscoveryAdapter('career-sites', {'name': 'name', 'locale': 'language'},
+                                    paginated=True, projected=True),
 }
-DISCOVERY_PATHS = frozenset(adapter.path for adapter in ADAPTERS.values())
+FIELD_OPTION_ADAPTER = DiscoveryAdapter('job-properties/{id}/values', {'label': 'label'}, paginated=True)
+DISCOVERY_PATHS = frozenset(adapter.path for adapter in (*ADAPTERS.values(), FIELD_OPTION_ADAPTER))
 
 
-def read_pages(workspace, adapter):
+def read_pages(workspace, adapter, path_params=None):
     operation = workspace.lookup_op('GET', adapter.path)
     if not operation:
         return [], 'unsupported_contract'
     rows, seen = [], set()
-    query = {'pageSize': PAGE_SIZE} if adapter.paginated else {}
+    if path_params:
+        request = {'operation_id': operation['id'], 'path_params': path_params}
+    else:
+        request = {'operation_id': operation['id']}
+    max_size = next((p.get('schema', {}).get('maximum', PAGE_SIZE) for p in operation.get('params', [])
+                     if p.get('name') == 'pageSize'), PAGE_SIZE)
+    page_size = min(PAGE_SIZE, max_size)
+    query = {'pageSize': page_size} if adapter.paginated else {}
     for _ in range(PAGE_LIMIT):
         try:
-            reply = workspace.read({'operation_id': operation['id'], 'query': query})
+            reply = workspace.read({**request, 'query': query})
         except Problem as error:
             return rows, 'permission_denied' if error.status in (401, 403) else 'request_failed'
         page = reply.get('data')
@@ -80,11 +90,11 @@ def read_pages(workspace, adapter):
         if not adapter.paginated or not isinstance(next_page, str) or len(next_page) > 1024 or next_page in seen:
             return rows, 'invalid_pagination'
         seen.add(next_page)
-        query = {'pageSize': PAGE_SIZE, 'pageId': next_page}
+        query = {'pageSize': page_size, 'pageId': next_page}
     return rows, 'page_limit_reached'
 
 
-def discover_configuration(workspace, modules, expected_company, workbook=None):
+def discover_configuration(workspace, modules, expected_company, workbook=None, option_parent=None):
     if not workspace.verified or not isinstance(expected_company, str) or expected_company != workspace.company.get('id'):
         raise Problem('Verify and select your connected company before discovery.', 409, 'TENANT_MISMATCH')
     if (not isinstance(modules, list) or not 0 < len(modules) <= len(RESOURCE_SCHEMAS) or
@@ -94,6 +104,37 @@ def discover_configuration(workspace, modules, expected_company, workbook=None):
     parsed = read_configuration(workbook) if workbook else None
     records, coverage, pages = [], {}, {}
     for module in dict.fromkeys(modules):
+        if module == 'field_option' and option_parent is not None:
+            parent = ResourceKey.parse('job_field', option_parent).key
+            parent_adapter = ADAPTERS['job_field']
+            if parent_adapter.path not in pages:
+                pages[parent_adapter.path] = read_pages(workspace, parent_adapter)
+            available_fields, parent_status = pages[parent_adapter.path]
+            match = [row for row in available_fields if isinstance(row, dict) and row.get('category') == 'job'
+                     and isinstance(row.get('key'), str) and row['key'].strip().casefold() == parent]
+            values, status = [], parent_status
+            if parent_status == 'complete' and len(match) == 1 and isinstance(match[0].get('id'), str):
+                values, status = read_pages(workspace, FIELD_OPTION_ADAPTER, {'id': match[0]['id']})
+                if status == 'complete':
+                    status = 'scoped_inventory'
+            elif parent_status == 'complete':
+                status = 'parent_missing_or_ambiguous'
+            selected = []
+            for row in values:
+                try:
+                    keyed = {**row, 'key': parent+'/'+row['id']}
+                    selected.append(DiscoveryAdapter(FIELD_OPTION_ADAPTER.endpoint, FIELD_OPTION_ADAPTER.fields,
+                                                     identity='key').normalize(module, keyed))
+                except (TypeError, KeyError, ValueError, Problem):
+                    status = 'unmapped_records'
+            remaining = MAX_SNAPSHOT-len(records)
+            if len(selected) > remaining:
+                selected = selected[:remaining]
+                status = 'record_limit_reached'
+            records.extend(selected)
+            coverage[module] = {'status': status, 'records': len(selected), 'endpoint': FIELD_OPTION_ADAPTER.path,
+                                'scope': parent}
+            continue
         adapter = ADAPTERS.get(module)
         if adapter is None:
             coverage[module] = {'status': 'unavailable', 'records': 0, 'endpoint': None}
