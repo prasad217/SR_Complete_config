@@ -389,11 +389,9 @@ def recount(records):
  totals=Counter(row['status'] for row in records)
  return {'total':len(records),'valid':totals['VALIDATED'],'needsReview':totals['NEEDS_REVIEW'],'skippedStandard':totals['SKIPPED_STANDARD']}
 
-def preview(payload):
+def read_source(payload):
  name=payload.get('name','')
- kind=payload.get('kind','screening')
  if not isinstance(name,str) or not isinstance(payload.get('data'),str):raise Problem('Upload a filename and base64 file content.')
- if kind not in ('screening','library','job_specific','both'):raise Problem('Select screening, job-specific, or both scopes.')
  try:raw=base64.b64decode(payload['data'],validate=True)
  except (ValueError,binascii.Error):raise Problem('Invalid upload encoding.') from None
  if not raw or len(raw)>MAX_BYTES:raise Problem('Upload a nonempty workbook up to 5 MB.',413)
@@ -409,6 +407,13 @@ def preview(payload):
   else:raise Problem('Use .xlsx, .xlsm or UTF-8 .csv.')
  except (zipfile.BadZipFile,ET.ParseError,KeyError,ValueError,UnicodeDecodeError,RuntimeError,IndexError,csv.Error):raise Problem('Workbook is damaged or uses an unsupported Excel layout.') from None
  if len(sheets)+len(hidden)>50:raise Problem('At most 50 sheets are supported.')
+ return raw,sheets,hidden
+
+def preview(payload, *, source=None):
+ name=payload.get('name','')
+ kind=payload.get('kind','screening')
+ if kind not in ('screening','library','job_specific','both'):raise Problem('Select screening, job-specific, or both scopes.')
+ raw,sheets,hidden=source if source is not None else read_source(payload)
  selected=SCOPES.get(norm(kind))
  questions,answers,mappings,skipped,planning=scan(sheets,selected or 'library')
  if len(answers)>10000:raise Problem('At most 10,000 external answer rows are supported.',413)
