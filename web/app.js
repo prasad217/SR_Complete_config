@@ -861,6 +861,9 @@ function renderConfigurationPlan() {
   actions.append(configurationButton('Test first question in connector',()=>testConfigurationConnector(testRow)));
  }
  actions.append(configurationButton('Export plan',()=>save('configuration-plan.json',content)));
+ actions.append(configurationButton('Export execution report',async()=>{
+  save('configuration-execution.json',await configurationRequest('report',{plan:plan.plan}));
+ }));
  const provenance = row=>Object.entries(row.evidence).map(([name, origins])=>
   name+' · '+origins.map(origin=>origin.sheet+'!'+origin.cell).join(', '));
  const rows = content.proposals.slice(offset,offset+25).map(row=>el('tr',{},
@@ -881,6 +884,8 @@ function renderConfigurationPlan() {
   el('p',{},plan.state.replaceAll('_',' ')+' · '+Object.entries(plan.results).map(([name,count])=>
    count+' '+name.toLowerCase().replaceAll('_',' ')).join(' · ')),
   el('p',{class:'helper'},'Fingerprint '+plan.fingerprint),
+  plan.lease_expires_at ? el('p',{class:'notice amber'},'An operation has a saved write intent. Check pending readback after '+
+   new Date(plan.lease_expires_at*1000).toLocaleTimeString()+'.') : null,
   el('p',{class:'helper'},Object.entries(content.summary).map(([name,count])=>
    count+' '+name.toLowerCase().replaceAll('_',' ')).join(' · ')),
   content.source.issues.length?el('div',{class:'notice amber'},content.source.issues.slice(0,8)
@@ -905,17 +910,23 @@ function setupConfigurationWorkspace() {
   await loadConfigurationProjects();
   newName.value = '';
  });
+ const sampleContent = 'Module,Key,Label,Category,Visible,Dependencies\njob_field,synthetic grade,Grade,job,yes,\nfield_option,synthetic grade a,Grade A,,,job_field:synthetic grade\n';
+ async function compareWorkbook(name, data) {
+  const project = configuration.project;
+  const prepared = await configurationRequest('prepare',{project,name,data,mode:mode.value});
+  if (project !== configuration.project) return;
+  await loadConfigurationPlan(prepared.plan);
+  await loadConfigurationHistory();
+ }
  const prepare = configurationButton('Compare workbook',async()=>{
   const upload = file.files[0];
   if (!upload || upload.size > 5*1024*1024) throw Error('Select a workbook up to 5 MB.');
   const bytes = new Uint8Array(await upload.arrayBuffer());
   let binary = '';
   for(let offset=0;offset<bytes.length;offset+=8192) binary+=String.fromCharCode(...bytes.subarray(offset,offset+8192));
-  const prepared = await configurationRequest('prepare',{project:configuration.project,
-   name:upload.name,data:btoa(binary),mode:mode.value});
-  await loadConfigurationPlan(prepared.plan);
-  await loadConfigurationHistory();
+  await compareWorkbook(upload.name,btoa(binary));
  },true);
+ const trySample = configurationButton('Try sample workbook',()=>compareWorkbook('configuration-example.csv',btoa(sampleContent)));
  const setSnapshot = configurationButton('Import synthetic snapshot',async()=>{
   const upload = snapshot.files[0];
   if (!upload || upload.size > 5*1024*1024) throw Error('Select a synthetic snapshot JSON file up to 5 MB.');
@@ -933,9 +944,15 @@ function setupConfigurationWorkspace() {
   } while (page.length === 250);
   save('configuration-audit.json',all);
  });
- const sample = configurationButton('Download sample CSV',()=>save('configuration-example.csv',
-  'Module,Key,Label,Category,Visible,Dependencies\njob_field,synthetic grade,Grade,job,yes,\nfield_option,synthetic grade a,Grade A,,,job_field:synthetic grade\n',
-  'text/csv'));
+ const exportSnapshot = configurationButton('Export latest captured snapshot',async()=>{
+  const history = await configurationRequest('snapshot-history',{project:configuration.project});
+  const latest = history.snapshots[0];
+  if (!latest) throw Error('This project has no captured snapshot.');
+  const snapshot = await configurationRequest('snapshot-history',{project:configuration.project,revision:latest.revision});
+  save('configuration-snapshot-'+snapshot.revision+'.json',snapshot.records);
+ });
+ const sample = configurationButton('Download sample CSV',
+  ()=>save('configuration-example.csv',sampleContent,'text/csv'));
  const page = el('section',{id:'page-configure',class:'page',hidden:''},
   el('div',{class:'page-heading'},el('div',{},el('h1',{},'Configuration workspace'),
    el('p',{id:'configuration-availability',role:'status'}))),
@@ -947,8 +964,8 @@ function setupConfigurationWorkspace() {
     el('section',{class:'card action-card configuration-card'},el('h2',{},'Workbook and snapshot'),
      el('p',{id:'configuration-tenant',class:'helper'}),
      el('div',{class:'form-grid'},el('label',{},'Desired configuration workbook',file),el('label',{},'Comparison mode',mode)),
-     el('div',{class:'question-import-actions'},prepare,sample),
-     el('details',{class:'technical'},el('summary',{},'Import observed configuration'),el('label',{},'Synthetic snapshot JSON',snapshot),setSnapshot),
+     el('div',{class:'question-import-actions'},prepare,trySample,sample),
+     el('details',{class:'technical'},el('summary',{},'Import observed configuration'),el('label',{},'Synthetic snapshot JSON',snapshot),el('div',{class:'question-import-actions'},setSnapshot,exportSnapshot)),
      el('label',{},'Saved plan',saved),audit),
     el('section',{id:'configuration-output',class:'configuration-card','aria-live':'polite'}),
     el('section',{class:'card action-card configuration-card'},el('h2',{},'Chrome connector'),

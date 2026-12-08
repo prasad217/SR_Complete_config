@@ -35,3 +35,50 @@ Source documentation [OpenAI local plan usage](https://developers.openai.com/siw
 ## Rollback
 
 The first increment adds a public-contract export and provider diagnostics with no database migration. Revert its Git commit or run the baseline commit. Existing workbooks, session data and bundled evidence do not require migration for rollback.
+
+## Universal configuration implementation
+
+The recoverable starting point is `baseline/platform-foundation-c37ce5e`. The implementation lives on `codex/platform-implementation`. The API browser, assistant, workflows and specialized Questions page remain available alongside **Configure**.
+
+| Boundary | Implementation |
+| --- | --- |
+| Desired configuration | `configuration_workbook.py` reuses the bounded XLSX, XLSM and CSV reader. It accepts the existing question workbook layouts, typed module sheets and a mixed `Configurations` sheet. Proposals keep cell addresses for identifiers and mapped values, including external lists and question answers. Standard questions and unrecognized sheets appear in the review exclusions. |
+| Comparison | `configuration_platform.py` tracks target identity, stable observed ID, exact before values, version, dependencies and expected readback. Duplicate titles or IDs, incomplete scope, dependency cycles and unknown inputs require review. |
+| Governance | `configuration_store.py` holds browser-session-owned synthetic projects, tenant IDs, snapshots, plans, approvals, execution state, leases, verification and audit events in SQLite WAL. Approvals bind tenant, revision and plan fingerprint and expire in 30 minutes. Starting a batch reserves a new project revision and makes competing old plans stale. |
+| Execution | An operation records durable `SAVE_INTENT` before applying an effect. A separate read transaction compares its exact synthetic record ID and values. Verification can resume after interruption. An unconfirmed effect can be recorded and halted. |
+| Connector | The Manifest V3 package uses versioned external messages, a project challenge, an extension ID bound to the local project, and a short-lived command permit fetched by the service worker. The worker trusts its paired loopback origin and packaged schema. It persists its save intent and checks the synthetic record in a fresh storage read. The connector receipt is reported separately from backend simulator verification. |
+| Providers | The gateway validates all structured proposals. An injected fixture exercises the ChatGPT plan model discovery and streamed response protocol. Built-in chat and local Ollama remain available independently. The web app has no connected ChatGPT plan transport. |
+| Coverage | `business_actions.py` builds and exports 353 rows from 325 bundled operations and 28 product actions. It includes evidence, permissions, dependencies, update semantics, verification, recovery, status and blockers. Public contract presence is distinct from effective permissions or a verified tenant write. The signed-out SmartRecruiters browser blocked fresh tenant discovery. |
+
+### Comparison and data model
+
+| Mode | Deterministic decision |
+| --- | --- |
+| Automatic | Create an unambiguous missing resource when the module snapshot is complete. Update supplied properties on a unique existing record. Skip unchanged targets. |
+| Create missing and skip existing | Plan creation for missing targets and leave matching records as they are. |
+| Update existing | Require a single existing identity and overlay supplied fields. |
+| Merge | Overlay supplied scalar values and combine ordered lists without duplicate entries. |
+| Replace configuration | Replace the mapped configuration values of one existing resource and keep its ID. Missing required fields block the proposal. |
+| Synchronize | Synchronize the managed values from the workbook. Preserve unlisted records and keep unmatched list values because removal semantics are unknown. |
+| Compare only | Return evidence-backed differences without an executable action. |
+| Migrate | Require an explicit `SourceKey` and use the supplied desired values. Cross-tenant transfer is unavailable. |
+| Manual review | Preserve the proposal and reasons without a write action. |
+
+There are 23 typed module schemas. Job fields, organization fields, field options, departments, predefined locations and both question scopes have synthetic creation and update. The other schemas support review and comparison. Generic sheets have a `Key` column and module property names. Mixed CSV or `Configurations` sheets add `Module`. Separate `Values` sheets use `Module`, `Key`, `Property`, `Value` for list properties. Use `|` to delimit inline values or dependencies. A field option uses a parent-qualified key such as `grade/a` and one explicit dependency such as `job_field:grade`. A dependency must be uniquely observed or satisfied by the ordered batch. The configuration registry JSON exposes every schema and required property.
+
+A snapshot is a JSON array whose entries contain `module`, `key`, `record_id` and `values`. Replace a synthetic snapshot only against the revision shown in the project. Imported snapshots represent a complete synthetic environment for the listed resource schema. Use compare-only or manual review while live scope completeness is unknown. Completed and stopped runs capture an immutable output snapshot. The UI exports the last captured snapshot, plan, execution report and the paginated action audit.
+
+### Hosted database and identity design
+
+Use managed PostgreSQL for production persistence. Bring forward separate tables for principals, principal-to-tenant grants, projects, snapshots, plans, approvals, execution items, verification receipts, connector pairings and append-only events. Each resource row carries a tenant ID. Enforce cross-table tenant identity with composite foreign keys, a unique tenant-scoped external ID, and row-level policies based on the authenticated principal. A trusted OIDC session must map the user to an approved tenant grant. Persist only principal IDs and secret references in execution records. Tenant authorization and credential handling must precede live connector access.
+
+Use one locked plan revision when approving, a transaction for each claim and a separate transaction for verification. A production worker should claim via row locks and `SKIP LOCKED`, record an expiring lease and fencing token, and commit the intent before contacting SmartRecruiters. Keep the fencing token for reconciliation and prevent a replacement worker from replaying an uncertain write. Preserve an immutable before-state and verification hashes. Use a managed backup, a restore drill and an audit retention policy. The running implementation uses SQLite for local projects. The PostgreSQL transport, production identity mapping, migration tests and monitored worker remain deployment gates.
+
+### Remaining discovery and implementation checklist
+
+- [ ] Obtain authenticated read-only access to an authorized demo tenant. Compare its visible Settings modules and entitlements against the matrix, including regional, licensed and role-dependent modules.
+- [ ] Have SAP or the tenant owner identify approved contracts and exact permissions for both question library scopes. Prior sanitized captures establish some browser behavior. They leave some types, in-use updates, lookup completeness and integration authorization unresolved.
+- [ ] Confirm per-module scope completeness, identity, idempotency, replacement semantics, exact verification and approved recovery for question sets, hiring processes, approval rules, organization bulk imports, roles, career sites and compliance.
+- [ ] Verify Chrome installation and native service-worker suspension on a clean browser profile. The package and worker behavior were validated with fixtures. Full browser installation and live tenant interactions remain unverified.
+- [ ] Implement production auth, tenant allowlisting, durable database migrations, worker fencing and connector device authentication before any live universal execution. The loopback connector permits synthetic commands only.
+- [ ] Verify ownership and distribution rights before applying a license or requesting local OpenAI registration. Complete granted-scope testing, token storage, revocation and observed usage against an authorized account.

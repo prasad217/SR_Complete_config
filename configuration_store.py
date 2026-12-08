@@ -186,10 +186,13 @@ class ConfigurationStore:
     def detail(self, db, plan):
         rows = db.execute('SELECT state,COUNT(*) AS count FROM operations WHERE plan=? GROUP BY state', (plan['id'],))
         approval = db.execute('SELECT expires_at FROM approvals WHERE plan=?', (plan['id'],)).fetchone()
+        item = self.current_op(db, plan)
+        lease_expires_at = item['leased_until'] if item and item['state'] == 'SAVE_INTENT' else None
         return {'plan': plan['id'], 'project': plan['project'], 'tenant': plan['tenant'],
                 'fingerprint': plan['fingerprint'], 'state': plan['state'], 'next_step': plan['next_step'],
                 'revision': plan['current_revision'], 'results': {row['state']: row['count'] for row in rows},
-                'approval_expires_at': approval['expires_at'] if approval else None}
+                'approval_expires_at': approval['expires_at'] if approval else None,
+                'lease_expires_at': lease_expires_at}
 
     def inspect(self, owner, bid, include_content=False):
         with self.connect() as db:
@@ -515,3 +518,39 @@ class ConfigurationStore:
             if not previous:
                 self.audit_event(db, pid, 'CONNECTOR_REPORTED', row['plan'], command=command, state=state)
         return {'state': state, 'command': command}
+
+    def execution_report(self, owner, bid):
+        with self.connect() as db:
+            db.execute('BEGIN')
+            plan = self.plan(db, owner, bid)
+            details = self.detail(db, plan)
+            rows = db.execute('SELECT * FROM operations WHERE plan=? ORDER BY step', (bid,))
+            operations = []
+            for row in rows:
+                proposal = self.read_proposal(row)
+                operations.append({
+                    'step': row['step'], 'source_index': proposal['index'], 'resource': proposal['resource'],
+                    'action': proposal['action'], 'state': row['state'], 'expected_id': row['expected_id'],
+                    'expected_values': proposal['proposed'], 'before_version': proposal['verification']['before_version'],
+                    'verified_at': row['verified_at'], 'observed_version': row['observed_version'],
+                    'lease_expires_at': row['leased_until'] if row['state'] == 'SAVE_INTENT' else None,
+                })
+            return {**details, 'operations': operations}
+
+    def snapshot_history(self, owner, pid, revision=None):
+        with self.connect() as db:
+            db.execute('BEGIN')
+            project = self.project(db, owner, pid)
+            if revision is None:
+                rows = db.execute('SELECT revision,fingerprint,captured_at FROM snapshots WHERE project=? '
+                                  'ORDER BY revision DESC LIMIT 100', (pid,))
+                return {'project': pid, 'tenant': project['tenant'], 'revision': project['revision'],
+                        'snapshots': [dict(row) for row in rows]}
+            if type(revision) is not int or revision < 0:
+                raise Problem('Select a valid snapshot revision.', 422, 'INVALID_SNAPSHOT')
+            item = db.execute('SELECT * FROM snapshots WHERE project=? AND revision=?', (pid, revision)).fetchone()
+            if item is None:
+                raise Problem('That project has no stored snapshot for this revision.', 404, 'SNAPSHOT_NOT_FOUND')
+            return {'project': pid, 'tenant': project['tenant'], 'revision': revision,
+                    'fingerprint': item['fingerprint'], 'captured_at': item['captured_at'],
+                    'records': json.loads(item['records'])}

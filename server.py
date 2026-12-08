@@ -33,7 +33,7 @@ def inventory_csv(catalog):
     return out.getvalue()
 class Server(ThreadingHTTPServer):
     daemon_threads=True
-    def __init__(self,address,preview=False,catalog=None,bind_and_activate=True,read_only=False,question_db=None,review_live_writes=False,local_models=True,platform_db=None):
+    def __init__(self,address,preview=False,catalog=None,bind_and_activate=True,read_only=False,question_db=None,review_live_writes=False,local_models=True,platform_db=None,local_edition=True):
         super().__init__(address,Handler,bind_and_activate=bind_and_activate);self.catalog=catalog or Catalog();self.preview=preview;self.read_only=read_only;self.sessions={};self.lock=threading.RLock()
         self.questions=QuestionBatches(question_db) if question_db else None
         if platform_db and not self.questions:
@@ -41,6 +41,7 @@ class Server(ThreadingHTTPServer):
         self.platform = ConfigurationStore(platform_db) if platform_db else None
         self.review_live_writes=review_live_writes
         self.local_models=local_models and not preview
+        self.local_edition=local_edition
 
     @cached_property
     def inventory_json(self):
@@ -60,7 +61,7 @@ class Server(ThreadingHTTPServer):
             if sid not in self.sessions:
                 if not create:raise Problem('Session expired. Reload and reconnect.',401,'SESSION_EXPIRED')
                 if len(self.sessions)>=24:raise Problem('Too many local sessions. Restart or close old sessions.',429)
-                sid=self.questions.cookie(sid) if self.questions else secrets.token_urlsafe(32);w=Workspace(self.catalog,self.preview,self.read_only,review_live_writes=self.review_live_writes);self.sessions[sid]=(w,threading.RLock(),Assistant(w,local_models=self.local_models))
+                sid=self.questions.cookie(sid) if self.questions else secrets.token_urlsafe(32);w=Workspace(self.catalog,self.preview,self.read_only,review_live_writes=self.review_live_writes);self.sessions[sid]=(w,threading.RLock(),Assistant(w,local_models=self.local_models,local_edition=self.local_edition))
             self.sessions[sid][0].last_seen=now;return sid,self.sessions[sid]
 class Handler(BaseHTTPRequestHandler):
     server_version='SRWorkbench/4.0';sys_version=''
@@ -250,12 +251,16 @@ class Handler(BaseHTTPRequestHandler):
             return store.create_project(owner, data.get('name'))
         if action == 'history':
             return store.history(owner, project)
+        if action == 'snapshot-history':
+            return store.snapshot_history(owner, project, data.get('revision'))
         if action == 'snapshot':
             return store.replace_snapshot(owner, project, data.get('records'), data.get('revision'))
         if action == 'prepare':
             return store.create_plan(owner, project, data, data.get('mode', 'AUTO'))
         if action == 'plan':
             return store.inspect(owner, plan, data.get('include_content') is True)
+        if action == 'report':
+            return store.execution_report(owner, plan)
         if action == 'approve':
             return store.approve(owner, plan, data.get('fingerprint'), data.get('tenant'))
         if action in {'start', 'pause', 'resume', 'stop'}:

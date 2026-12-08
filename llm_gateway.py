@@ -114,11 +114,16 @@ class LocalModel:
 
 
 class ProviderGateway:
-    def __init__(self, local: ProposalProvider | None = None, *, local_enabled=True):
-        self.local_edition = local_enabled
+    def __init__(self, local: ProposalProvider | None = None, *, local_enabled=True, local_edition=None,
+                 chatgpt_plan: ProposalProvider | None = None):
+        self.local_edition = local_enabled if local_edition is None else local_edition
         self.local = (local if local is not None else LocalModel()) if local_enabled else None
+        self.chatgpt_plan = chatgpt_plan if self.local_edition else None
 
     def status(self, model):
+        plan_state = 'hosted_approval_required'
+        if self.local_edition:
+            plan_state = 'available' if self.chatgpt_plan is not None else 'registration_required'
         return {
             'selected': 'ollama' if model and self.local is not None else 'deterministic',
             'model': model or None,
@@ -126,7 +131,7 @@ class ProviderGateway:
                 {'id': 'deterministic', 'label': 'Built-in guided chat', 'state': 'available'},
                 {'id': 'ollama', 'label': 'Local Ollama',
                  'state': 'discoverable' if self.local is not None else 'local_edition_only'},
-                {'id': 'chatgpt_plan', 'label': 'ChatGPT plan usage', 'state': 'registration_required' if self.local_edition else 'hosted_approval_required'},
+                {'id': 'chatgpt_plan', 'label': 'ChatGPT plan usage', 'state': plan_state},
                 {'id': 'openai_api', 'label': 'OpenAI API', 'state': 'paid_disabled'},
                 {'id': 'enterprise', 'label': 'Enterprise provider', 'state': 'unconfigured'},
             ],
@@ -144,10 +149,16 @@ class ProviderGateway:
             raise Problem('Choose an installed local model.')
         return model
 
-    def interpret(self, model, text, context, operations):
-        if self.local is None:
-            raise Problem('Local AI is available in the local edition.', 403, 'LOCAL_MODEL_DISABLED')
-        intent = self.local.interpret(model, text, context, operations)
+    def interpret(self, model, text, context, operations, *, provider='ollama'):
+        if provider == 'chatgpt_plan':
+            if self.chatgpt_plan is None:
+                raise Problem('ChatGPT plan usage requires an authorized local registration.',
+                              403, 'PLAN_PROVIDER_UNAVAILABLE')
+            intent = self.chatgpt_plan.interpret(model, text, redact(context), operations)
+        elif provider == 'ollama' and self.local is not None:
+            intent = self.local.interpret(model, text, context, operations)
+        else:
+            raise Problem('Choose a configured proposal provider.', 403, 'LOCAL_MODEL_DISABLED')
         if not INTENT_VALIDATOR.is_valid(intent):
             raise Problem('The model proposed an unsupported action.', 422, 'INVALID_MODEL')
         if intent['action'] in {'read', 'prepare'} and not intent.get('operation_id'):

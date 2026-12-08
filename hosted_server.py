@@ -27,7 +27,7 @@ class HostedHandler(Handler):
 class HostedServer(Server):
     def __init__(self,address,allowed_host,*,read_only=False):
         if not allowed_host:raise ValueError('Set WORKBENCH_HOST or RENDER_EXTERNAL_HOSTNAME.')
-        super().__init__(address,read_only=read_only,review_live_writes=True,local_models=False,
+        super().__init__(address,read_only=read_only,review_live_writes=True,local_models=False,local_edition=False,
                          question_db=os.environ.get('WORKBENCH_QUESTION_DB'))
         self.allowed_host=allowed_host
         self.RequestHandlerClass=HostedHandler

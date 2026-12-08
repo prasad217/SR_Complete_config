@@ -126,3 +126,9 @@ Open **Questions**, or choose a screening or job-specific question shortcut on *
 The local Workbench supports approved simulations with scoped duplicate checks, full readback, a restart-safe ledger, workbook chat and report downloads. The hosted entry point supports synthetic workbook previews and approved writes for documented API operations. Each hosted live write requires a verified company, session opt-in, and a reviewed request. The observed internal browser requests are documented in the capability registry. Live question-library creation requires a supported vendor integration contract.
 
 See [QUESTION_AUTOMATION.md](QUESTION_AUTOMATION.md) for the local test walkthrough, downloadable template expectations, API evidence and verification results.
+
+## Universal configuration workspace
+
+Open **Configure** in the local edition to compare an implementation workbook against a synthetic snapshot, review cell-level evidence and approve an executable plan. The workspace can run synthetic changes with durable checkpoints, resume after interruption, and export configuration snapshots, execution results and audit events. The API explorer links to the business-action matrix.
+
+The packaged Chrome connector adds local fixture discovery and independent question readback. See [deployment and rollback](DEPLOY.md), [architecture and remaining gates](PLATFORM_ARCHITECTURE.md), and [ChatGPT plan eligibility](CHATGPT_PLAN_ELIGIBILITY.md).

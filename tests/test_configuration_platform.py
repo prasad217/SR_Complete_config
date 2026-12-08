@@ -12,6 +12,7 @@ from chatgpt_plan_protocol import ChatGPTPlanProtocol, parse_proposal_events
 from configuration_platform import DesiredRecord, ResourceKey, plan_configuration, snapshot_records
 from configuration_store import APPROVAL_SECONDS, LEASE_SECONDS, ConfigurationStore
 from configuration_workbook import read_configuration
+from llm_gateway import ProviderGateway
 from question_reports import literal_xlsx
 
 
@@ -175,6 +176,16 @@ class GovernanceTests(unittest.TestCase):
         self.time += LEASE_SECONDS
         self.assertEqual(restarted.verify(self.owner,bid)['state'],'COMPLETED')
         self.assertEqual(restarted.verify(self.owner,bid)['results'],{'VERIFIED':1})
+        report = restarted.execution_report(self.owner,bid)
+        self.assertEqual(report['operations'][0]['state'],'VERIFIED')
+        self.assertIsNotNone(report['operations'][0]['observed_version'])
+        self.assertNotIn('lease',report['operations'][0])
+        snapshots = restarted.snapshot_history(self.owner,self.pid)
+        self.assertEqual(snapshots['snapshots'][0]['revision'],1)
+        observed = restarted.snapshot_history(self.owner,self.pid,1)['records'][0]
+        self.assertEqual(observed['values']['label'],'Grade 0')
+        with self.assertRaises(Problem):
+            restarted.snapshot_history('another-owner',self.pid,1)
 
     def test_unknown_effect_stops_without_blind_retry(self):
         draft = self.prepare(2)
@@ -241,7 +252,13 @@ class ModelProtocolTests(unittest.TestCase):
 
         transport = FixtureTransport()
         provider = ChatGPTPlanProtocol(transport,'Return one proposal.')
-        self.assertEqual(provider.interpret('example-model','example',{},[]),{'action':'clarify'})
+        gateway = ProviderGateway(local_enabled=False,local_edition=True,chatgpt_plan=provider)
+        self.assertEqual(gateway.interpret('example-model','example',{},[],provider='chatgpt_plan'),{'action':'clarify'})
+        self.assertEqual(gateway.status('')['providers'][2]['state'],'available')
+        disabled = ProviderGateway(local_enabled=False,chatgpt_plan=provider)
+        with self.assertRaises(Problem) as error:
+            disabled.interpret('example-model','example',{},[],provider='chatgpt_plan')
+        self.assertEqual(error.exception.code,'PLAN_PROVIDER_UNAVAILABLE')
         self.assertEqual(transport.model_route,'/v1/models')
         self.assertEqual(transport.response_route,'/v1/responses')
         self.assertIs(transport.payload['store'],False)

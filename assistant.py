@@ -5,9 +5,9 @@ from llm_gateway import LocalModel, ProviderGateway
 from wizard import Wizard
 from workflows import Workflows
 class Assistant:
-    def __init__(self, w, model=None, *, local_models=True):
+    def __init__(self, w, model=None, *, local_models=True, local_edition=None):
         self.w = w
-        self.gateway = ProviderGateway(model, local_enabled=local_models)
+        self.gateway = ProviderGateway(model, local_enabled=local_models, local_edition=local_edition)
         self.wizard = Wizard(self)
         self.workflows = Workflows(self)
     def state(self):
