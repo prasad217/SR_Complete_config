@@ -55,6 +55,11 @@ CREATE TABLE IF NOT EXISTS events (
   plan TEXT REFERENCES plans(id), detail TEXT NOT NULL, at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS events_project ON events(project,id);
+CREATE TABLE IF NOT EXISTS consultant_turns (
+  id INTEGER PRIMARY KEY, project TEXT NOT NULL REFERENCES projects(id),
+  message TEXT NOT NULL, reply TEXT NOT NULL, at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS consultant_turns_project ON consultant_turns(project,id);
 CREATE TABLE IF NOT EXISTS connector_commands (
   id TEXT PRIMARY KEY, project TEXT NOT NULL REFERENCES projects(id), plan TEXT NOT NULL REFERENCES plans(id),
   connector_id TEXT NOT NULL, secret_hash TEXT NOT NULL, expires_at INTEGER NOT NULL,
@@ -199,8 +204,13 @@ class ConfigurationStore:
 
     def create_plan(self, owner, pid, upload, mode):
         desired, source = read_configuration(upload)
+        return self.prepare_desired(owner, pid, desired, source, mode)
+
+    def prepare_desired(self, owner, pid, desired, source, mode, expected_revision=None):
         with self.transaction() as db:
             project = self.project(db, owner, pid)
+            if expected_revision is not None and expected_revision != project['revision']:
+                raise Problem('The target changed during planning. Compare again.', 409, 'STALE_PLAN')
             if self.active_plan(db, pid):
                 raise Problem('Finish or stop the active plan before planning again.', 409, 'ACTIVE_PLAN')
             coverage = self.snapshot_coverage(db, pid)
@@ -224,6 +234,26 @@ class ConfigurationStore:
                            [(bid, index, canonical_json(row), digest(row), 'PENDING') for index, row in enumerate(work)])
             self.audit_event(db, pid, 'PLAN_CREATED', bid, fingerprint=fingerprint, executable=len(work))
         return {'plan': bid, 'fingerprint': fingerprint, **content}
+
+    def consultant_history(self, owner, pid):
+        with self.connect() as db:
+            self.project(db, owner, pid)
+            rows = list(db.execute('SELECT message,reply FROM consultant_turns WHERE project=? '
+                                   'ORDER BY id DESC LIMIT 20', (pid,)))
+            return [{'message': row['message'], 'reply': json.loads(row['reply'])} for row in reversed(rows)]
+
+    def current_snapshot(self, owner, pid):
+        with self.connect() as db:
+            db.execute('BEGIN')
+            project = self.project(db, owner, pid)
+            return {'revision': project['revision'], 'tenant': project['tenant'],
+                    'coverage': self.snapshot_coverage(db, pid), 'records': self.record_rows(db, pid)}
+
+    def remember_consultation(self, owner, pid, message, reply):
+        with self.transaction() as db:
+            self.project(db, owner, pid)
+            db.execute('INSERT INTO consultant_turns(project,message,reply,at) VALUES(?,?,?,?)',
+                       (pid, message, canonical_json(reply), self.now()))
 
     def detail(self, db, plan):
         rows = db.execute('SELECT state,COUNT(*) AS count FROM operations WHERE plan=? GROUP BY state', (plan['id'],))

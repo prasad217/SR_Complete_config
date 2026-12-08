@@ -755,11 +755,13 @@ async function selectConfigurationProject(project, restore=false) {
  configuration.plan = configuration.content = configuration.paired = null;
  configuration.offset = 0;
  $('configuration-output').replaceChildren();
+ $('configuration-conversation').replaceChildren();
  $('configuration-connector-status').textContent = 'Connector ready to pair.';
  $('configuration-project-tools').hidden = !project;
  if (!project) return;
  const value = await loadConfigurationHistory();
  if (!value) return;
+ refreshConsultantHistory(project).catch(()=>{});
  const saved = sessionStorage.getItem('sr.configuration.plan.'+project);
  const active = value.plans.find(plan=>['RUNNING','PAUSED','RECONCILE_REQUIRED'].includes(plan.state));
  const plan = value.plans.find(item=>restore && item.id===saved) || active;
@@ -771,6 +773,22 @@ async function selectConfigurationProject(project, restore=false) {
    if (configuration.project === project) $('configuration-connector-status').textContent = 'Connector is saved. Pair again if Chrome has lost the connection.';
   }
  }
+}
+
+async function refreshConsultantHistory(project) {
+ const turns = await configurationRequest('consultant-history',{project});
+ if (configuration.project !== project) return;
+ $('configuration-conversation').replaceChildren(...turns.map(({message,reply})=>
+  el('article',{class:'card configuration-card'},
+   el('strong',{},message),
+   el('p',{},reply.text),
+   reply.fallback ? el('p',{class:'helper'},'Local model unavailable. Built-in guidance is active.') : null,
+   el('ul',{},Object.entries(reply.summary||{}).map(([key,count])=>el('li',{},humanLabel(key)+' · '+count))),
+   el('ul',{},reply.evidence.map(item=>el('li',{},humanLabel(item.type)+' · '+item.source+
+    (item.path?' · '+item.path:'')+
+    (item.dependencies?.length?' · '+item.dependencies.map(dep=>dep.module+': '+dep.key).join(', '):'')+
+    (item.issues?.length?' · '+item.issues.join(' '):'')))),
+   reply.plan ? configurationButton('Open consultant plan',()=>loadConfigurationPlan(reply.plan)) : null)));
 }
 
 async function loadConfigurationHistory() {
@@ -949,6 +967,8 @@ function renderConfigurationPlan() {
   ()=>configurationTransition(action,fields),primary));
  const approval = {tenant:plan.tenant,fingerprint:plan.fingerprint};
  const review = !!content.source.issues.length || !!content.summary.MANUAL_REVIEW;
+ const noChanges = plan.state === 'DRAFT' && !review && !plan.results.PENDING &&
+  content.proposals.every(row=>row.action==='SKIP_EXISTING');
  if (plan.state === 'DRAFT' && !review && plan.results.PENDING) add('Approve synthetic batch','approve',approval,true);
  configuration.revision = plan.revision;
  $('configuration-tenant').textContent = plan.tenant+' · revision '+plan.revision;
@@ -1026,7 +1046,7 @@ function renderConfigurationPlan() {
    el('p',{class:'notice amber'},'Pair the original Chrome connector to resume this batch or recover its readback.') : '',
   connector && Object.keys(plan.connector_effects||{}).length ?
    el('p',{class:'notice neutral'},Object.entries(plan.connector_effects).map(([effect,n])=>n+' '+humanLabel(effect).toLowerCase()).join(' · ')) : '',
-  el('p',{},plan.state.replaceAll('_',' ')+' · '+Object.entries(plan.results).map(([name,count])=>
+  el('p',{},(noChanges?'No changes required':plan.state.replaceAll('_',' '))+' · '+Object.entries(plan.results).map(([name,count])=>
    count+' '+name.toLowerCase().replaceAll('_',' ')).join(' · ')),
   el('p',{class:'helper'},'Fingerprint '+plan.fingerprint),
   plan.lease_expires_at ? el('p',{class:'notice amber'},'An operation has a saved write intent. Check pending readback after '+
@@ -1035,7 +1055,9 @@ function renderConfigurationPlan() {
    count+' '+name.toLowerCase().replaceAll('_',' ')).join(' · ')),
   content.source.issues.length?el('div',{class:'notice amber'},content.source.issues.slice(0,8)
    .map(issue=>el('div',{},[issue.sheet,issue.row,issue.detail || issue.message || issue.code].filter(Boolean).join(' · ')))):null,
-  content.source.ignored.length?el('p',{class:'helper'},'Excluded sheets or rows '+content.source.ignored.length):null,
+  content.source.ignored.length?el('details',{class:'technical'},
+   el('summary',{},'Excluded sheets or rows '+content.source.ignored.length),
+   el('ul',{},content.source.ignored.map(item=>el('li',{},item.sheet+(item.row?' · row '+item.row:'')+' · '+item.reason)))):null,
   actions,range,el('div',{class:'card table-wrap'},el('table',{},el('thead',{},
    el('tr',{},['Resource','Decision','Execution result','Review'].map(label=>el('th',{scope:'col'},label)))),el('tbody',{},rows)))].filter(Boolean));
 }
@@ -1047,6 +1069,21 @@ function setupConfigurationWorkspace() {
  const file = el('input',{type:'file',id:'configuration-workbook',accept:'.xlsx,.xlsm,.csv'});
  const mode = el('select',{},Object.entries(configurationModes).map(([value,label])=>el('option',{value},label)));
  const snapshot = el('input',{type:'file',accept:'.json',id:'configuration-snapshot'});
+ const requirement = el('textarea',{id:'configuration-requirement',maxlength:'2000',rows:'2',
+  placeholder:'Create a job field called Employee Grade'});
+ const attach = el('input',{type:'checkbox',id:'configuration-attach-workbook'});
+ const consult = configurationButton('Send requirement',async()=>{
+  const project = configuration.project;
+  const reply = await configurationRequest('consult',{project,message:requirement.value,plan:configuration.plan?.plan,
+   ...(attach.checked?{workbook:await workbookPayload()}:{})});
+  if (configuration.project !== project) return;
+  requirement.value = '';
+  if (reply.kind==='plan') {
+   await loadConfigurationPlan(reply.plan);
+   await loadConfigurationHistory();
+  }
+  await refreshConsultantHistory(project);
+ },true);
  projectSelect.addEventListener('change',()=>busy(null,()=>selectConfigurationProject(projectSelect.value)));
  saved.addEventListener('change',async()=>{
   const selected = saved.value;
@@ -1166,6 +1203,10 @@ function setupConfigurationWorkspace() {
     el('div',{class:'form-grid'},el('label',{},'Project',projectSelect),el('label',{},'New project name',newName)),
     createProject),
    el('div',{id:'configuration-project-tools',hidden:''},
+    el('section',{class:'card action-card configuration-card'},el('h2',{},'Configuration consultant'),
+     el('label',{},'Requirement',requirement),
+     el('label',{},attach,' Include the selected workbook'),consult,
+     el('div',{id:'configuration-conversation',role:'log','aria-live':'polite'})),
     el('section',{class:'card action-card configuration-card'},el('h2',{},'Workbook and snapshot'),
      el('p',{id:'configuration-tenant',class:'helper'}),
      el('div',{class:'form-grid'},el('label',{},'Desired configuration workbook',file),el('label',{},'Comparison mode',mode)),

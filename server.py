@@ -14,6 +14,7 @@ from capability_registry import inventory
 from business_actions import action_csv, action_matrix
 from configuration_store import ConfigurationStore
 from configuration_discovery import discover_configuration
+from configuration_consultant import consult
 from question_import import preview as question_preview, revise as revise_questions, fingerprint
 from question_batches import QuestionBatches
 from question_capabilities import WRITE_API_REASON, WRITE_API_UNVERIFIED, registry as question_registry
@@ -196,7 +197,7 @@ class Handler(BaseHTTPRequestHandler):
                         raise Problem('Configuration discovery is available in the local edition.',403,'PLATFORM_DISABLED')
                     result=discover_configuration(w,data.get('modules'),data.get('company'),data.get('workbook'))
                 elif path.startswith('/api/platform/'):
-                    result=self.handle_platform(path.rsplit('/',1)[-1],fingerprint(sid),data)
+                    result=self.handle_platform(path.rsplit('/',1)[-1],fingerprint(sid),data,w,a)
                 elif path=='/api/read':result=w.read(data)
                 elif path=='/api/prepare':result=w.prepare(data)
                 elif path=='/api/plan':result=w.plan(data.get('id'))['public']
@@ -245,11 +246,15 @@ class Handler(BaseHTTPRequestHandler):
             raise Problem('Durable simulation storage is unavailable on this host. Use the local Workbench or configure a private persistent volume.',403,'SIMULATION_STORAGE_UNAVAILABLE')
         return self.server.questions
 
-    def handle_platform(self, action, owner, data):
+    def handle_platform(self, action, owner, data, workspace=None, assistant=None):
         store = self.server.platform
         if store is None:
             raise Problem('Configuration planning and execution are available in the local edition.', 403, 'PLATFORM_DISABLED')
         project, plan = data.get('project'), data.get('plan')
+        if action == 'consultant-history':
+            return store.consultant_history(owner, project)
+        if action == 'consult':
+            return consult(store, owner, project, data, workspace.catalog, assistant.gateway, workspace.model)
         if action == 'projects':
             return store.list_projects(owner)
         if action == 'project':
