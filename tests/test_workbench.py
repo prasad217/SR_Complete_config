@@ -267,6 +267,16 @@ class HTTPTests(unittest.TestCase):
         self.assertIn(b'function fieldDefinitionView(',script);self.assertIn(b'function fieldCards(',script)
     def test_all_apis_csv(self):
         h=self.session();s,headers,b=self.request('GET','/api/inventory.csv',headers={'Cookie':h['Cookie']});self.assertEqual(s,200);self.assertIn(b'/configuration/access-groups',b);self.assertIn(b'/configuration/career-sites',b)
+    def test_public_contract_export_over_http(self):
+        self.assertEqual(self.request('GET','/api/inventory.json')[0],401)
+        session = self.session()
+        status, headers, body = self.request('GET','/api/inventory.json',headers={'Cookie':session['Cookie']})
+        self.assertEqual(status,200)
+        self.assertIn('SmartRecruiters_API_Capabilities.json',headers['Content-Disposition'])
+        self.assertEqual(headers['Content-Type'],'application/json; charset=utf-8')
+        result = json.loads(body)
+        self.assertEqual(result['summary']['total'],len(result['operations']))
+        self.assertEqual(result['summary']['webhook_event_types'],54)
     def test_nan_and_unknown_route(self):
         h=self.session();self.assertEqual(self.request('POST','/api/catalog','{"x":NaN}',h)[0],400);self.assertEqual(self.post('/api/missing',{},h)[0],404)
     def test_schema_and_receipt(self):

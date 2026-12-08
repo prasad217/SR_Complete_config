@@ -10,6 +10,9 @@ class HostedTests(unittest.TestCase):
         try:
             headers={'Host':'test.invalid','X-Forwarded-Proto':'https'}
             status,h,b=request('/api/session',headers);self.assertEqual(status,200);self.assertNotIn('WWW-Authenticate',h);self.assertTrue(b['read_only']);self.assertIn('Secure',h['Set-Cookie'])
+            providers = b['assistant']['providers']
+            self.assertEqual(providers['selected'],'deterministic')
+            self.assertEqual(providers['providers'][1]['state'],'local_edition_only')
             headers.update({'Cookie':h['Set-Cookie'].split(';')[0],'X-SR-CSRF':b['csrf'],'Content-Type':'application/json'})
             self.assertEqual(request('/api/writes',headers,json.dumps({'enabled':True}))[0],403)
             self.assertEqual(request('/api/model',headers,'{}')[0],403)

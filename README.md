@@ -40,9 +40,11 @@ For creation, it asks for missing required details such as category and visibili
 
 For other operations, choose a feature and an action. For example, Candidate details → Get candidate asks for the candidate ID. Career sites exposes the read operations actually published in the catalog. It does not invent create or update actions for read-only resources. Complex object maps, unions and arrays may require JSON in the conversation or Advanced API tools. File actions accept a chat attachment.
 
-The built-in assistant handles field questions and guided actions without an AI service. Broader free-form intent interpretation requires an installed local Ollama model, selectable in Assistant settings at `127.0.0.1:11434`. No paid AI provider is configured. Arbitrary free-form requests are not guaranteed to resolve without a model; model-generated inputs remain subject to the same operation allowlist and validator.
+The built-in assistant handles field questions and guided actions without an AI service. Select an installed Ollama model in Assistant settings to get suggestions for broader requests. Ollama runs at `127.0.0.1:11434`. Use **Review suggested inputs** to open the relevant action form and decide whether to run it. Assistant settings show the status of local, hosted and paid provider options.
 
 ## API coverage
+
+In **All APIs**, **Download API evidence** exports the operation registry as JSON. It includes source hashes, contract versions, OAuth scope declarations, request and response schemas, and the webhook event names. See [the platform architecture](PLATFORM_ARCHITECTURE.md) for the baseline and rollout scope.
 
 Snapshot: 3 December 2026.
 

@@ -24,6 +24,16 @@ const button=(selector)=>{const b=w.document.querySelector(selector);assert(b,se
  await until(()=>w.document.querySelectorAll('.feature-card').length>0);
  const all=await w.__uiTest.api('/api/catalog',{});
  assert.equal(all.summary.total,325);checks++;
+ const evidenceLink=w.document.querySelector('#page-inventory a[href="/api/inventory.json"]');
+ assert.equal(evidenceLink.textContent,'Download API evidence');checks++;
+ const evidenceResponse=await w.fetch(evidenceLink.href);
+ assert.equal(evidenceResponse.status,200);checks++;
+ const evidence=await evidenceResponse.json();
+ assert.equal(evidence.operations.length,all.summary.total);checks++;
+ w.document.querySelector('#assistant-settings').click();
+ assert.match(w.document.querySelector('#provider-status').textContent,/Built-in guided chat · Selected/);checks++;
+ assert.match(w.document.querySelector('#provider-status').textContent,/OpenAI API · Disabled/);checks++;
+ w.document.querySelector('#model-dialog').close();
  assert.equal(w.document.querySelectorAll('.feature-card').length,all.features.filter(x=>!x.reference_only).length);checks++;
  assert.equal(new Set([...w.document.querySelectorAll('[id]')].map(x=>x.id)).size,w.document.querySelectorAll('[id]').length);checks++;
  for(const feature of all.features){

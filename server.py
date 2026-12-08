@@ -4,11 +4,13 @@ from __future__ import annotations
 import argparse,json,mimetypes,secrets,threading,time,webbrowser,csv,io
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from http.cookies import SimpleCookie
+from functools import cached_property
 from pathlib import Path
 from urllib.parse import parse_qs,urlsplit
 from catalog import Catalog,Problem
 from engine import Workspace
 from assistant import Assistant
+from capability_registry import inventory
 from question_import import preview as question_preview, revise as revise_questions, fingerprint
 from question_batches import QuestionBatches
 from question_capabilities import WRITE_API_REASON, WRITE_API_UNVERIFIED, registry as question_registry
@@ -29,10 +31,17 @@ def inventory_csv(catalog):
     return out.getvalue()
 class Server(ThreadingHTTPServer):
     daemon_threads=True
-    def __init__(self,address,preview=False,catalog=None,bind_and_activate=True,read_only=False,question_db=None,review_live_writes=False):
+    def __init__(self,address,preview=False,catalog=None,bind_and_activate=True,read_only=False,question_db=None,review_live_writes=False,local_models=True):
         super().__init__(address,Handler,bind_and_activate=bind_and_activate);self.catalog=catalog or Catalog();self.preview=preview;self.read_only=read_only;self.sessions={};self.lock=threading.RLock()
         self.questions=QuestionBatches(question_db) if question_db else None
         self.review_live_writes=review_live_writes
+        self.local_models=local_models and not preview
+
+    @cached_property
+    def inventory_json(self):
+        return json.dumps(inventory(self.catalog), ensure_ascii=False, allow_nan=False,
+                          separators=(',', ':')).encode('utf-8')
+
     def session(self,headers,create=False):
         jar=SimpleCookie()
         try:jar.load(headers.get('Cookie',''));sid=jar['sr_session'].value if 'sr_session' in jar else None
@@ -42,7 +51,7 @@ class Server(ThreadingHTTPServer):
             if sid not in self.sessions:
                 if not create:raise Problem('Session expired. Reload and reconnect.',401,'SESSION_EXPIRED')
                 if len(self.sessions)>=24:raise Problem('Too many local sessions. Restart or close old sessions.',429)
-                sid=self.questions.cookie(sid) if self.questions else secrets.token_urlsafe(32);w=Workspace(self.catalog,self.preview,self.read_only,review_live_writes=self.review_live_writes);self.sessions[sid]=(w,threading.RLock(),Assistant(w))
+                sid=self.questions.cookie(sid) if self.questions else secrets.token_urlsafe(32);w=Workspace(self.catalog,self.preview,self.read_only,review_live_writes=self.review_live_writes);self.sessions[sid]=(w,threading.RLock(),Assistant(w,local_models=self.local_models))
             self.sessions[sid][0].last_seen=now;return sid,self.sessions[sid]
 class Handler(BaseHTTPRequestHandler):
     server_version='SRWorkbench/4.0';sys_version=''
@@ -52,7 +61,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.client_address[0] not in {'127.0.0.1','::1'} or host not in {f'127.0.0.1:{port}',f'localhost:{port}'}:raise Problem('This app accepts local browser connections only.',403)
         if origin and origin!='http://'+host:raise Problem('Cross-origin requests are blocked.',403)
     def respond(self,status,value,mime='application/json',sid=None,extra=None):
-        if mime=='application/json':content=json.dumps(value,ensure_ascii=False,allow_nan=False).encode()
+        if mime=='application/json' and not isinstance(value,bytes):content=json.dumps(value,ensure_ascii=False,allow_nan=False).encode()
         elif isinstance(value,str):content=value.encode()
         else:content=value
         self.send_response(status);self.send_header('Content-Type',mime+'; charset=utf-8');self.send_header('Content-Length',str(len(content)));self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.send_header('Referrer-Policy','no-referrer');self.send_header('X-Frame-Options','DENY')
@@ -86,6 +95,11 @@ class Handler(BaseHTTPRequestHandler):
                 return
             if path=='/api/inventory.csv':
                 self.server.session(self.headers);self.respond(200,inventory_csv(self.server.catalog),'text/csv',extra={'Content-Disposition':'attachment; filename="SmartRecruiters_All_API_Operations.csv"'});return
+            if path=='/api/inventory.json':
+                self.server.session(self.headers)
+                self.respond(200,self.server.inventory_json,extra={
+                    'Content-Disposition':'attachment; filename="SmartRecruiters_API_Capabilities.json"'})
+                return
             assets={'/':'index.html','/app.js':'app.js','/style.css':'style.css'}
             if path not in assets:raise Problem('Not found.',404)
             file=ROOT/'web'/assets[path];self.respond(200,file.read_bytes(),mimetypes.guess_type(file.name)[0] or 'text/plain')
@@ -146,12 +160,10 @@ class Handler(BaseHTTPRequestHandler):
                 elif path=='/api/assistant/status':result=a.state()
                 elif path=='/api/assistant/clear':result=a.clear()
                 elif path=='/api/models':
-                    if w.preview:raise Problem('Local AI is available in the local edition.',403)
-                    result={'models':a.model.models()}
+                    result={'models':a.gateway.discover_models()}
                 elif path=='/api/model':
                     model=data.get('model','')
-                    if model and (w.preview or model not in a.model.models()):raise Problem('Choose an installed local model.')
-                    w.model=model;result=a.state()
+                    w.model=a.gateway.select_model(model);result=a.state()
                 else:raise Problem('Unknown application route.',404)
                 self.respond(200,result)
         except Problem as e:self.fail(e)

@@ -129,16 +129,18 @@ def feature_for(family,path):
     return next((f for prefix,f in mappings if path.startswith(prefix)),'company')
 class Catalog:
     def __init__(self,directory=None):
-        self.specs={};self.operations={};self.features={};self.sources={}
+        self.specs={};self.operations={};self.features={};self.sources={};self.spec_files={};self.hashes={}
         for p in ROOT.glob('contract_sources_*.json'):
             raw=json.loads(p.read_text());rows=raw.get('sources',raw.get('contracts',[])) if isinstance(raw,dict) else raw
             for row in rows:
                 key=row.get('id') or row.get('slug') or row.get('family_id') or row.get('family')
-                if key:self.sources[key]=row
+                if key:self.sources[key]={**row,'manifest_verified_at':raw.get('verified_at') if isinstance(raw,dict) else None}
         for file in sorted(Path(directory or ROOT/'contracts').glob('*.json')):
-            spec=json.loads(file.read_text());family=file.stem.replace('.openapi','')
+            content_bytes=file.read_bytes();spec=json.loads(content_bytes);family=file.stem.replace('.openapi','')
             if not isinstance(spec.get('paths'),dict):continue
             self.specs[family]=spec
+            self.spec_files[family]=file.name
+            self.hashes[file.name]=hashlib.sha256(content_bytes).hexdigest()
             for path,item in spec['paths'].items():
                 for method,op in item.items():
                     if method not in METHODS:continue
@@ -168,7 +170,6 @@ class Catalog:
                         name,desc,icon=FEATURE_NAMES.get(feature,(spec.get('info',{}).get('title',feature), 'Published partner or legacy contract.','plug'))
                         self.features[feature]={'id':feature,'name':name,'description':desc,'icon':icon,'operations':[],'families':set()}
                     self.features[feature]['operations'].append(oid);self.features[feature]['families'].add(family)
-        self.hashes={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in Path(directory or ROOT/'contracts').glob('*.json')}
     def get(self,oid):
         if not isinstance(oid,str) or oid not in self.operations:raise Problem('Choose an operation from this API catalog.',404,'UNKNOWN_OPERATION')
         return self.operations[oid]
