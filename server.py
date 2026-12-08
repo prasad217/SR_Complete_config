@@ -13,6 +13,7 @@ from assistant import Assistant
 from capability_registry import inventory
 from business_actions import action_csv, action_matrix
 from configuration_store import ConfigurationStore
+from configuration_discovery import discover_configuration
 from question_import import preview as question_preview, revise as revise_questions, fingerprint
 from question_batches import QuestionBatches
 from question_capabilities import WRITE_API_REASON, WRITE_API_UNVERIFIED, registry as question_registry
@@ -190,6 +191,10 @@ class Handler(BaseHTTPRequestHandler):
                         self.download(question_export({'review':review},data.get('report','corrected')))
                         return
                     result=self.handle_questions(action,fingerprint(sid),data)
+                elif path=='/api/platform/discovery':
+                    if self.server.platform is None:
+                        raise Problem('Configuration discovery is available in the local edition.',403,'PLATFORM_DISABLED')
+                    result=discover_configuration(w,data.get('modules'),data.get('company'),data.get('workbook'))
                 elif path.startswith('/api/platform/'):
                     result=self.handle_platform(path.rsplit('/',1)[-1],fingerprint(sid),data)
                 elif path=='/api/read':result=w.read(data)

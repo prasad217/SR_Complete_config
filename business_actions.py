@@ -4,6 +4,7 @@ import io
 
 from capability_registry import inventory
 from configuration_platform import RESOURCE_SCHEMAS
+from configuration_discovery import ADAPTERS, DISCOVERY_PATHS
 
 ACADEMY = 'https://learning.sap.com/courses/smartrecruiters-for-sap-successfactors-academy/'
 ORIENTATION = 'https://learning.sap.com/courses/smartrecruiters-for-sap-successfactors-project-team-orientation/'
@@ -163,6 +164,7 @@ def action_matrix(catalog):
         available = policy['availability'] == 'customer_contract'
         read = policy['request_class'] == 'read'
         doc = evidence['evidence'][item['family']]['documentation_urls']
+        discovery = method == 'GET' and item['endpoint'] in DISCOVERY_PATHS
         parameters = [param['name'] for param in item['parameters'] if param.get('required')]
         if item['request_body']:
             parameters.append('typed request body')
@@ -177,7 +179,7 @@ def action_matrix(catalog):
              'Resource-specific create, update, idempotency and downstream semantics need review'),
             contract_verification(item, reads),
             'Rerun scoped read after failure.' if read else 'Reconcile the exact resource and before-state before retrying.',
-            'existing_workbench_api' if available else 'reference_only',
+            'read_only_discovery_fixture' if discovery else 'existing_workbench_api' if available else 'reference_only',
             'Tenant execution and authorization unverified.' if available else (' '.join(policy['block_reasons']) or 'Outside customer execution scope.'),
             '; '.join(doc or [item['family'] + ' bundled specification']),
         ])))
@@ -190,9 +192,11 @@ def action_matrix(catalog):
         ])))
     return {'version': 1, 'published_operations': len(all_ops), 'documented_product_actions': len(PRODUCT_ACTIONS),
             'schemas': {key: {'label': item.label, 'properties': {name: kind.__name__ for name,kind in item.fields.items()},
-                              'required': list(item.required), 'offline_simulator': item.simulator, 'universal_live': False}
+                              'required': list(item.required), 'offline_simulator': item.simulator, 'universal_live': False,
+                              'official_discovery': ADAPTERS[key].path if key in ADAPTERS else None,
+                              'connector_execution': 'synthetic_only' if item.simulator else 'unavailable'}
                         for key,item in RESOURCE_SCHEMAS.items()},
-            'tenant_coverage': 'incomplete', 'actions': result}
+            'tenant_coverage': 'incomplete', 'discovery_modules': sorted(ADAPTERS), 'actions': result}
 
 
 def action_csv(matrix):
