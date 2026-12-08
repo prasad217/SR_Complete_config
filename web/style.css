@@ -37,3 +37,11 @@
 #question-correction-form { display:grid; gap:.65rem; }
 #question-correction-form .question-check { display:flex; align-items:center; }
 #question-correction-form .question-check input { width:auto; }
+
+.configuration-card { margin-bottom: 18px; }
+.configuration-card .question-import-actions { margin: 10px 0; }
+.configuration-card [aria-live] { overflow-wrap: anywhere; }
+@media (max-width: 680px) {
+ .topbar nav { overflow-x: auto; justify-content: flex-start; white-space: nowrap; }
+ .topbar nav .nav { padding-inline: 8px; }
+}

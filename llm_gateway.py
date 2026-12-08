@@ -115,6 +115,7 @@ class LocalModel:
 
 class ProviderGateway:
     def __init__(self, local: ProposalProvider | None = None, *, local_enabled=True):
+        self.local_edition = local_enabled
         self.local = (local if local is not None else LocalModel()) if local_enabled else None
 
     def status(self, model):
@@ -125,7 +126,7 @@ class ProviderGateway:
                 {'id': 'deterministic', 'label': 'Built-in guided chat', 'state': 'available'},
                 {'id': 'ollama', 'label': 'Local Ollama',
                  'state': 'discoverable' if self.local is not None else 'local_edition_only'},
-                {'id': 'chatgpt_plan', 'label': 'ChatGPT plan usage', 'state': 'integration_pending'},
+                {'id': 'chatgpt_plan', 'label': 'ChatGPT plan usage', 'state': 'registration_required' if self.local_edition else 'hosted_approval_required'},
                 {'id': 'openai_api', 'label': 'OpenAI API', 'state': 'paid_disabled'},
                 {'id': 'enterprise', 'label': 'Enterprise provider', 'state': 'unconfigured'},
             ],

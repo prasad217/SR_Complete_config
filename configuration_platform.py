@@ -54,6 +54,15 @@ RESOURCE_SCHEMAS = {
     'career_site': ResourceSchema('Career sites', {'name': str, 'locale': str}, ('name',), False),
     'access_group': ResourceSchema('Access groups', {'name': str, 'criteria': list}, ('name',), False),
     'question_set': ResourceSchema('Question sets', {'name': str, 'questions': list}, ('name',), False),
+    'application_form': ResourceSchema('Application forms', {'name': str, 'fields': list, 'criteria': list}, ('name',), False),
+    'brand': ResourceSchema('Brands', {'name': str, 'locale': str}, ('name',), False),
+    'email_template': ResourceSchema('Email templates', {'name': str, 'subject': str, 'body': str}, ('name',), False),
+    'hiring_workflow': ResourceSchema('Hiring workflows', {'name': str, 'steps': list, 'triggers': list}, ('name',), False),
+    'interview_template': ResourceSchema('Interview templates', {'name': str, 'duration': str, 'interviewers': list}, ('name',), False),
+    'job_template': ResourceSchema('Job templates', {'name': str, 'title': str, 'description': str}, ('name',), False),
+    'offer_template': ResourceSchema('Offer templates', {'name': str, 'locale': str, 'mergeFields': list}, ('name',), False),
+    'rejection_reason': ResourceSchema('Rejection reasons', {'label': str, 'active': bool}, ('label',), False),
+    'system_role': ResourceSchema('System roles', {'name': str, 'permissions': list}, ('name',), False),
 }
 
 

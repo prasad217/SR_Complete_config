@@ -11,6 +11,8 @@ from catalog import Catalog,Problem
 from engine import Workspace
 from assistant import Assistant
 from capability_registry import inventory
+from business_actions import action_csv, action_matrix
+from configuration_store import ConfigurationStore
 from question_import import preview as question_preview, revise as revise_questions, fingerprint
 from question_batches import QuestionBatches
 from question_capabilities import WRITE_API_REASON, WRITE_API_UNVERIFIED, registry as question_registry
@@ -31,9 +33,12 @@ def inventory_csv(catalog):
     return out.getvalue()
 class Server(ThreadingHTTPServer):
     daemon_threads=True
-    def __init__(self,address,preview=False,catalog=None,bind_and_activate=True,read_only=False,question_db=None,review_live_writes=False,local_models=True):
+    def __init__(self,address,preview=False,catalog=None,bind_and_activate=True,read_only=False,question_db=None,review_live_writes=False,local_models=True,platform_db=None):
         super().__init__(address,Handler,bind_and_activate=bind_and_activate);self.catalog=catalog or Catalog();self.preview=preview;self.read_only=read_only;self.sessions={};self.lock=threading.RLock()
         self.questions=QuestionBatches(question_db) if question_db else None
+        if platform_db and not self.questions:
+            raise ValueError("Configuration projects require a durable browser session signing database.")
+        self.platform = ConfigurationStore(platform_db) if platform_db else None
         self.review_live_writes=review_live_writes
         self.local_models=local_models and not preview
 
@@ -41,6 +46,10 @@ class Server(ThreadingHTTPServer):
     def inventory_json(self):
         return json.dumps(inventory(self.catalog), ensure_ascii=False, allow_nan=False,
                           separators=(',', ':')).encode('utf-8')
+
+    @cached_property
+    def business_actions(self):
+        return action_matrix(self.catalog)
 
     def session(self,headers,create=False):
         jar=SimpleCookie()
@@ -56,10 +65,35 @@ class Server(ThreadingHTTPServer):
 class Handler(BaseHTTPRequestHandler):
     server_version='SRWorkbench/4.0';sys_version=''
     def log_message(self,*args):pass
-    def guard(self):
+    def guard(self, *, connector=False):
         host=self.headers.get('Host','');origin=self.headers.get('Origin');port=self.server.server_address[1]
         if self.client_address[0] not in {'127.0.0.1','::1'} or host not in {f'127.0.0.1:{port}',f'localhost:{port}'}:raise Problem('This app accepts local browser connections only.',403)
-        if origin and origin!='http://'+host:raise Problem('Cross-origin requests are blocked.',403)
+        if origin and origin!='http://'+host and not (connector and self.connector_origin()):raise Problem('Cross-origin requests are blocked.',403)
+    def connector_origin(self):
+        origin = self.headers.get('Origin', '')
+        prefix = 'chrome-extension://'
+        identifier = origin.removeprefix(prefix)
+        return identifier if origin.startswith(prefix) and len(identifier) == 32 and set(identifier) <= set('abcdefghijklmnop') else None
+
+    def connector_claim(self):
+        if self.server.platform is None:
+            raise Problem('Connector execution is disabled on this server.', 403, 'PLATFORM_DISABLED')
+        self.guard(connector=True)
+        identifier = self.connector_origin()
+        if not identifier or self.headers.get('Transfer-Encoding') or self.headers.get_content_type() != 'application/json':
+            raise Problem('A paired Chrome connector is required.', 403, 'PAIRING_REQUIRED')
+        try:
+            size = int(self.headers.get('Content-Length', '0'))
+            if not 0 < size <= 1024:
+                raise ValueError()
+            data = json.loads(self.rfile.read(size))
+            if not isinstance(data, dict) or set(data) != {'command', 'secret'}:
+                raise ValueError()
+        except (ValueError, UnicodeDecodeError):
+            raise Problem('Invalid connector request.', 422, 'INVALID_CONNECTOR_COMMAND') from None
+        result = self.server.platform.claim_connector_command(data['command'], data['secret'], identifier)
+        self.respond(200, result, extra={'Access-Control-Allow-Origin': self.headers['Origin']})
+
     def respond(self,status,value,mime='application/json',sid=None,extra=None):
         if mime=='application/json' and not isinstance(value,bytes):content=json.dumps(value,ensure_ascii=False,allow_nan=False).encode()
         elif isinstance(value,str):content=value.encode()
@@ -75,7 +109,7 @@ class Handler(BaseHTTPRequestHandler):
             self.guard();path=urlsplit(self.path).path
             if path=='/api/session':
                 sid,(w,lock,a)=self.server.session(self.headers,True)
-                with lock:self.respond(200,{**w.status(),'features':w.catalog.cards(),'assistant':a.state(),'questionSimulation':self.server.questions is not None},sid=sid)
+                with lock:self.respond(200,{**w.status(),'features':w.catalog.cards(),'assistant':a.state(),'questionSimulation':self.server.questions is not None,'configurationSimulation':self.server.platform is not None},sid=sid)
                 return
             if path.startswith('/api/questions/template/'):
                 filename=QUESTION_TEMPLATES.get(path.rsplit('/',1)[-1])
@@ -100,14 +134,39 @@ class Handler(BaseHTTPRequestHandler):
                 self.respond(200,self.server.inventory_json,extra={
                     'Content-Disposition':'attachment; filename="SmartRecruiters_API_Capabilities.json"'})
                 return
+            if path in {'/api/business-actions.json','/api/business-actions.csv'}:
+                self.server.session(self.headers)
+                kind = path.rsplit('.',1)[-1]
+                self.download(('SmartRecruiters_Business_Actions.'+kind,
+                               'text/csv' if kind == 'csv' else 'application/json',
+                               action_csv(self.server.business_actions) if kind == 'csv' else self.server.business_actions))
+                return
             assets={'/':'index.html','/app.js':'app.js','/style.css':'style.css'}
             if path not in assets:raise Problem('Not found.',404)
             file=ROOT/'web'/assets[path];self.respond(200,file.read_bytes(),mimetypes.guess_type(file.name)[0] or 'text/plain')
         except Problem as e:self.fail(e)
         except (BrokenPipeError,ConnectionResetError):pass
         except Exception:self.fail(Problem('The local app could not complete this request.',500,'INTERNAL_ERROR'))
+    def do_OPTIONS(self):
+        try:
+            if urlsplit(self.path).path != '/api/connector/claim' or self.server.platform is None:
+                raise Problem('Not found.',404)
+            self.guard(connector=True)
+            identifier = self.connector_origin()
+            if not identifier or self.headers.get('Access-Control-Request-Method') != 'POST':
+                raise Problem('A paired Chrome connector is required.',403)
+            self.respond(204,b'',extra={'Access-Control-Allow-Origin': self.headers['Origin'],
+                                        'Access-Control-Allow-Methods': 'POST',
+                                        'Access-Control-Allow-Headers': 'Content-Type',
+                                        'Vary': 'Origin'})
+        except Problem as error:
+            self.fail(error)
+
     def do_POST(self):
         try:
+            if urlsplit(self.path).path == '/api/connector/claim':
+                self.connector_claim()
+                return
             self.guard();sid,(w,lock,a)=self.server.session(self.headers)
             if not secrets.compare_digest(self.headers.get('X-SR-CSRF',''),w.csrf):raise Problem('Reload to restore your session.',403,'CSRF_ERROR')
             if self.headers.get_content_type()!='application/json' or self.headers.get('Transfer-Encoding'):raise Problem('Send JSON with a declared content length.',415)
@@ -130,6 +189,8 @@ class Handler(BaseHTTPRequestHandler):
                         self.download(question_export({'review':review},data.get('report','corrected')))
                         return
                     result=self.handle_questions(action,fingerprint(sid),data)
+                elif path.startswith('/api/platform/'):
+                    result=self.handle_platform(path.rsplit('/',1)[-1],fingerprint(sid),data)
                 elif path=='/api/read':result=w.read(data)
                 elif path=='/api/prepare':result=w.prepare(data)
                 elif path=='/api/plan':result=w.plan(data.get('id'))['public']
@@ -178,6 +239,48 @@ class Handler(BaseHTTPRequestHandler):
             raise Problem('Durable simulation storage is unavailable on this host. Use the local Workbench or configure a private persistent volume.',403,'SIMULATION_STORAGE_UNAVAILABLE')
         return self.server.questions
 
+    def handle_platform(self, action, owner, data):
+        store = self.server.platform
+        if store is None:
+            raise Problem('Configuration planning and execution are available in the local edition.', 403, 'PLATFORM_DISABLED')
+        project, plan = data.get('project'), data.get('plan')
+        if action == 'projects':
+            return store.list_projects(owner)
+        if action == 'project':
+            return store.create_project(owner, data.get('name'))
+        if action == 'history':
+            return store.history(owner, project)
+        if action == 'snapshot':
+            return store.replace_snapshot(owner, project, data.get('records'), data.get('revision'))
+        if action == 'prepare':
+            return store.create_plan(owner, project, data, data.get('mode', 'AUTO'))
+        if action == 'plan':
+            return store.inspect(owner, plan, data.get('include_content') is True)
+        if action == 'approve':
+            return store.approve(owner, plan, data.get('fingerprint'), data.get('tenant'))
+        if action in {'start', 'pause', 'resume', 'stop'}:
+            return store.control(owner, plan, action)
+        if action == 'renew':
+            current = store.inspect(owner, plan)
+            if current['fingerprint'] != data.get('fingerprint') or current['tenant'] != data.get('tenant'):
+                raise Problem('Review the current fingerprint and tenant before renewing approval.', 409, 'PLAN_MISMATCH')
+            return store.control(owner, plan, action)
+        if action == 'step':
+            return store.step(owner, plan, data.get('limit', 1))
+        if action == 'reconcile':
+            return store.verify(owner, plan)
+        if action == 'skip':
+            return store.skip(owner, plan, data.get('fingerprint'))
+        if action == 'audit':
+            return store.audit(owner, project, data.get('after', 0))
+        if action == 'connector-receipt':
+            return store.connector_receipt(owner, project, data.get('receipt'))
+        if action == 'connector-command':
+            return store.issue_connector_command(owner, plan, data.get('index'), data.get('connector_id'))
+        if action == 'pair':
+            return store.pair(owner, project, data.get('connector_id'), data.get('challenge'))
+        raise Problem('Unknown configuration project route.', 404)
+
     def handle_questions(self, action, owner, data):
         if action=='preview':return question_preview(data)
         if action=='preview-revise':return revise_questions(question_preview(data),data.get('edits',{}))
@@ -218,9 +321,9 @@ class Handler(BaseHTTPRequestHandler):
         raise Problem('Unknown question route.',404)
 
 def main():
-    p=argparse.ArgumentParser(description='SR Workbench · all API features');p.add_argument('--port',type=int,default=8792);p.add_argument('--open',action='store_true');p.add_argument('--demo-only',action='store_true');p.add_argument('--read-only',action='store_true',help='Permanently block non-GET tenant requests for this server');p.add_argument('--question-db',type=Path,default=ROOT/'.state'/'questions.sqlite3',help='Path to the durable local simulation database');args=p.parse_args()
+    p=argparse.ArgumentParser(description='SR Workbench · all API features');p.add_argument('--port',type=int,default=8792);p.add_argument('--open',action='store_true');p.add_argument('--demo-only',action='store_true');p.add_argument('--read-only',action='store_true',help='Permanently block non-GET tenant requests for this server');p.add_argument('--question-db',type=Path,default=ROOT/'.state'/'questions.sqlite3',help='Path to the durable local simulation database');p.add_argument('--platform-db',type=Path,default=ROOT/'.state'/'configuration.sqlite3',help='Path to the durable local configuration simulator');args=p.parse_args()
     if not 1024<=args.port<=65535:p.error('Choose a port from 1024 to 65535.')
-    try:server=Server(('127.0.0.1',args.port),args.demo_only,read_only=args.read_only,question_db=args.question_db)
+    try:server=Server(('127.0.0.1',args.port),args.demo_only,read_only=args.read_only,question_db=args.question_db,platform_db=args.platform_db)
     except OSError:p.exit(1,'Port unavailable. Choose a different --port.\n')
     url=f'http://127.0.0.1:{args.port}';print('SR Workbench ready: '+url,flush=True)
     if args.open:webbrowser.open(url)

@@ -135,7 +135,7 @@ function renderStatus(){
   auth.dispatchEvent(new Event('change'));
  }$('mode-badge').textContent=live?'Live instance':'Demo data';$('mode-badge').classList.toggle('live',live);$('connection-button').textContent=live?(S.session.company.name||'Connected instance'):demoOnly?'Demo mode':'Connect instance';$('mode-notice').textContent=demoOnly?'This preview uses sample data. Use the hosted Workbench or start the local server without --demo-only to connect.':S.session.read_only?(live?'Connected to '+(S.session.company.name||'your instance')+' · READ-ONLY LOCK: viewing and searching only.':'READ-ONLY LOCK · sample data until connected.'):live?'Connected to '+(S.session.company.name||'your instance')+' · '+(S.session.writes?(S.session.review_live_writes?'Live changes enabled for this session. Review and approve each change before sending.':'Chat field creation and updates are enabled; other actions ask for confirmation.'):'Read access active. Enable live changes in Connection to submit approved writes.'):'You’re exploring sample data. Connect your instance to read your actual SmartRecruiters configuration.';$('connected-company').textContent=S.session.company.name||'Company identity unavailable';$('connection-state').textContent=live?(S.session.verified?'Company ID verified · '+S.session.company.id:'Company identity was not verified; changes are blocked.'):'Sample data only';$('write-policy').textContent=S.session.read_only?'Read-only lock: changes are blocked by the server and cannot be enabled here.':S.session.review_live_writes?'Every live change requires a reviewed request and typed confirmation.':'Completed job-field create/update requests can run from chat. Other changes ask for confirmation in the conversation.';$('enable-writes').checked=S.session.writes;$('enable-writes').disabled=!!S.session.read_only||!live||!S.session.verified;$('coverage-pill').textContent=S.session.summary.total+' documented operations';$('footer-coverage').textContent=S.session.summary.available+' current customer operations · snapshot 3 Dec 2026';$('chat-context').textContent=S.feature?featureName(S.feature):live?(S.session.company.name||'Connected instance'):'Demo workspace';$('chat-engine').textContent=S.session.model?'Local AI · '+S.session.model:'Guided API chat · no model required';}
 function resetConnection(){S.epoch++;S.sequence++;S.feature=null;S.op=null;S.result=null;S.plan=null;S.lastRequest=null;S.chat=[];S.chatData={};S.choices=null;S.operations=[];$('home-view').hidden=false;$('feature-view').hidden=true;$('result-table').replaceChildren();$('result-summary').textContent='Run a read or ask a question to see the answer here.';$('chat-thread').replaceChildren();if($('plan-dialog').open)$('plan-dialog').close();const demo=S.session.mode==='demo';$('enrich-job').value=demo?'demo-job-001':'';$('salary-candidate').value=demo?'demo-candidate-001':'';$('salary-job').value=demo?'demo-job-001':'';$('salary-basic').value=demo?'40':'';$('salary-hra').value=demo?'50':'';$('salary-period').value=demo?'ANNUAL':'';$('salary-currency').value=demo?'INR':'';for(const id of['salary-ctc','salary-basic-field','salary-hra-field','salary-special-field'])$(id).replaceChildren(el('option',{value:''},'Load application fields'));$('enrich-choices').replaceChildren();renderChat();}
-function showPage(name){if(!['features','inventory','workflows','activity','questions'].includes(name))name='features';for(const p of document.querySelectorAll('.page'))p.hidden=p.id!=='page-'+name;for(const b of document.querySelectorAll('nav .nav'))b.classList.toggle('active',b.dataset.page===name);history.replaceState(null,'','#'+name);document.title=(name==='features'&&S.feature?featureName(S.feature):name.charAt(0).toUpperCase()+name.slice(1))+' · SR Workbench';window.scrollTo({top:0,behavior:'instant'});if(name==='inventory')busy(null,loadInventory);if(name==='activity')busy(null,refresh);if(name==='questions')busy(null,loadQuestionWorkspace);}
+function showPage(name){if(!['features','inventory','workflows','activity','questions','configure'].includes(name))name='features';for(const p of document.querySelectorAll('.page'))p.hidden=p.id!=='page-'+name;for(const b of document.querySelectorAll('nav .nav'))b.classList.toggle('active',b.dataset.page===name);history.replaceState(null,'','#'+name);document.title=(name==='features'&&S.feature?featureName(S.feature):name.charAt(0).toUpperCase()+name.slice(1))+' · SR Workbench';window.scrollTo({top:0,behavior:'instant'});if(name==='inventory')busy(null,loadInventory);if(name==='activity')busy(null,refresh);if(name==='questions')busy(null,loadQuestionWorkspace);if(name==='configure')busy(null,loadConfigurationProjects);}
 function renderCards(){const query=$('feature-search').value.toLowerCase();const config=new Set(['job_fields','application_fields','offer_fields','departments','locations','hiring_processes','access_groups','sources','career_sites','job_ad_fields','custom_scopes','company','common_elements']);const list=S.features.filter(f=>(f.name+' '+f.description).toLowerCase().includes(query)&&(S.category==='all'?!f.reference_only:S.category==='reference'?f.reference_only:S.category==='fields'?config.has(f.id):!config.has(f.id)&&!f.reference_only));$('feature-grid').replaceChildren(...(list.length?list.map(f=>el('button',{class:'feature-card'+(f.reference_only?' reference':''),'data-feature':f.id},el('div',{class:'feature-top'},el('span',{class:'feature-icon'},icon(f.icon)),el('span',{class:'feature-op-count'},f.available?f.available+' actions':f.count+' documented')),el('h2',{},f.name),el('p',{},f.description),el('div',{class:'method-row'},...(f.reference_only?[el('span',{class:'reference-chip'},'Reference only')]:f.methods.map(m=>el('span',{class:'method '+m},m)))))):[el('p',{class:'empty'},'No features match. Try another word.')]));}
 function showHome(){S.chatLocation='home';S.feature=null;S.op=null;$('home-view').hidden=false;$('feature-view').hidden=true;renderStatus();showPage('features');}
 async function clearActionConversation(){S.chatGeneration=(S.chatGeneration||0)+1;S.chat=[];S.chatData={};S.result=null;S.plan=null;$('result-table').replaceChildren();$('result-summary').textContent='Choose an action to load its result.';$('raw-response').hidden=true;$('download-result').hidden=true;$('pagination').hidden=true;renderChat();await api('/api/assistant/clear',{});}
@@ -190,7 +190,7 @@ $('connection-button').addEventListener('click',()=>{
 function openProviderSettings(){
  const status=S.session?.assistant?.providers;
  const labels={available:'Available',discoverable:'Discover models',local_edition_only:'Local edition only',
-  integration_pending:'Integration pending',paid_disabled:'Disabled',unconfigured:'Unconfigured'};
+  registration_required:'Local registration required',hosted_approval_required:'Program approval required',paid_disabled:'Disabled',unconfigured:'Unconfigured'};
  const providers=status?.providers||[];
  $('provider-status').replaceChildren(...providers.map(provider=>
   el('li',{},provider.label+' · '+(provider.id===status.selected?'Selected':labels[provider.state]))));
@@ -695,4 +695,272 @@ function setupQuestionImport(){
  $('home-view').append(shortcuts);
 }
 setupQuestionImport();
+
+const configurationModes = {
+ AUTO: 'Choose automatically', CREATE_MISSING: 'Create missing', UPDATE_EXISTING: 'Update existing',
+ MERGE: 'Merge', REPLACE_CONFIGURATION: 'Replace mapped configuration', SYNCHRONIZE: 'Synchronize managed values',
+ SKIP_EXISTING: 'Skip existing', COMPARE_ONLY: 'Compare only', MIGRATE: 'Migrate', MANUAL_REVIEW: 'Manual review',
+};
+const configuration = {project: null, plan: null, content: null, offset: 0, paired: null, running: false};
+
+function configurationRequest(action, fields = {}) {
+ return api('/api/platform/' + action, fields);
+}
+
+function configurationButton(label, run, primary = false) {
+ const button = el('button',{type:'button',class:'button '+(primary?'primary':'secondary')},label);
+ button.addEventListener('click',()=>busy(button,run));
+ return button;
+}
+
+async function loadConfigurationProjects() {
+ const enabled = S.session?.configurationSimulation === true;
+ $('configuration-tools').hidden = !enabled;
+ $('configuration-availability').textContent = enabled
+  ? 'Workbook planning and execution use a private synthetic tenant in this browser session.'
+  : 'Open the local Workbench to use configuration planning, approvals and the connector.';
+ if (!enabled) return;
+ const projects = await configurationRequest('projects');
+ const select = $('configuration-projects');
+ select.replaceChildren(el('option',{value:''},'Choose a project'),
+  ...projects.map(project=>el('option',{value:project.id},project.name)));
+ if (configuration.project) select.value = configuration.project;
+ $('configuration-project-tools').hidden = !configuration.project;
+}
+
+async function selectConfigurationProject(project) {
+ configuration.project = project || null;
+ configuration.plan = configuration.content = configuration.paired = null;
+ configuration.offset = 0;
+ $('configuration-output').replaceChildren();
+ $('configuration-connector-status').textContent = 'Connector ready to pair.';
+ $('configuration-project-tools').hidden = !project;
+ if (project) await loadConfigurationHistory();
+}
+
+async function loadConfigurationHistory() {
+ const value = await configurationRequest('history',{project:configuration.project});
+ if (value.project !== configuration.project) return;
+ configuration.revision = value.revision;
+ $('configuration-tenant').textContent = value.tenant + ' · revision ' + value.revision;
+ $('configuration-plans').replaceChildren(el('option',{value:''},'Choose a saved plan'),
+  ...value.plans.map(plan=>el('option',{value:plan.id},plan.state.replaceAll('_',' ')+' · '+plan.id.slice(0,8))));
+ $('configuration-plans').value = configuration.plan?.plan || '';
+}
+
+async function loadConfigurationPlan(plan, include = true) {
+ const status = await configurationRequest('plan',{plan,include_content:include});
+ if (status.project !== configuration.project) return;
+ configuration.plan = status;
+ if (include) {
+  configuration.content = status.content;
+  configuration.offset = 0;
+ }
+ renderConfigurationPlan();
+}
+
+function connectorMessage(id, message) {
+ if (!/^[a-p]{32}$/.test(id) || !globalThis.chrome?.runtime?.sendMessage) {
+  throw Error('Load the Workbench Connector in Chrome and copy its extension ID.');
+ }
+ return new Promise((resolve,reject)=>{
+  chrome.runtime.sendMessage(id,{version:1,...message},reply=>{
+   const failure = chrome.runtime.lastError;
+   if (failure || !reply?.ok) reject(Error(reply?.error || failure?.message || 'Connector did not respond.'));
+   else resolve(reply.result);
+  });
+ });
+}
+
+async function pairConfigurationConnector() {
+ const id = $('configuration-connector-id').value.trim();
+ const project = configuration.project;
+ await connectorMessage(id,{type:'HELLO'});
+ const challenge = await configurationRequest('pair',{project});
+ const binding = {project,tenant:challenge.tenant};
+ const proof = await connectorMessage(id,{type:'PAIR',...binding,challenge:challenge.challenge});
+ if (proof.challenge !== challenge.challenge || proof.state !== 'PAIRED') throw Error('Pairing response did not match.');
+ await configurationRequest('pair',{project,challenge:proof.challenge,connector_id:id});
+ const result = await connectorMessage(id,{type:'DISCOVER',...binding});
+ if (project !== configuration.project) return;
+ configuration.paired = {id,...binding};
+ $('configuration-connector-status').textContent = 'Paired · '+result.capabilities.map(cap=>cap.scope.replaceAll('_',' ')).join(' and ')+' fixtures.';
+ if (configuration.plan) renderConfigurationPlan();
+}
+
+async function testConfigurationConnector(testRow) {
+ const {id,project,tenant} = configuration.paired;
+ const authorization = await configurationRequest('connector-command',{
+  plan:configuration.plan.plan,index:testRow.index,connector_id:id,
+ });
+ $('configuration-connector-command').value = authorization.command;
+ const result = await connectorMessage(id,{type:'APPLY',project,tenant,...authorization});
+ await configurationRequest('connector-receipt',{project,receipt:result});
+ $('configuration-connector-status').textContent = 'Synthetic connector result · '+result.state.replaceAll('_',' ');
+}
+
+async function verifyConfigurationConnector() {
+ if (!configuration.paired) throw Error('Pair this project to verify the connector record.');
+ const {id,project,tenant} = configuration.paired;
+ const command = $('configuration-connector-command').value.trim();
+ const result = await connectorMessage(id,{type:'VERIFY',project,tenant,command});
+ if (result.state !== 'NO_CHECKPOINT') await configurationRequest('connector-receipt',{project,receipt:result});
+ $('configuration-connector-status').textContent = 'Connector readback · '+result.state.replaceAll('_',' ');
+}
+
+async function configurationTransition(action, fields={}) {
+ const previous = configuration.plan;
+ const value = await configurationRequest(action,{plan:previous.plan,...fields});
+ if (configuration.plan?.plan === value.plan && configuration.project === value.project) {
+  configuration.plan = value;
+  renderConfigurationPlan();
+ }
+}
+
+async function runConfigurationBatch() {
+ if (configuration.running) return;
+ configuration.running = true;
+ const plan = configuration.plan.plan;
+ try {
+  while (configuration.plan?.plan === plan && configuration.plan.state === 'RUNNING') {
+   const prior = configuration.plan.next_step;
+   await configurationTransition('step',{limit:25});
+   if (configuration.plan?.next_step === prior) break;
+   await new Promise(resolve=>setTimeout(resolve,0));
+  }
+ } finally {
+  configuration.running = false;
+  if (configuration.plan) renderConfigurationPlan();
+ }
+}
+
+function renderConfigurationPlan() {
+ const {plan,content,offset} = configuration;
+ if (!plan || !content) return;
+ const actions = el('div',{class:'question-import-actions'});
+ const add = (label,action,fields={},primary=false)=>actions.append(configurationButton(label,
+  ()=>configurationTransition(action,fields),primary));
+ const approval = {tenant:plan.tenant,fingerprint:plan.fingerprint};
+ const review = !!content.source.issues.length || !!content.summary.MANUAL_REVIEW;
+ if (plan.state === 'DRAFT' && !review && plan.results.PENDING) add('Approve synthetic batch','approve',approval,true);
+ if (plan.state === 'APPROVED') add('Start approved batch','start',{},true);
+ if (plan.state === 'RUNNING') {
+  if (!configuration.running) actions.append(configurationButton('Run batch',runConfigurationBatch,true));
+  add('Pause','pause');
+ }
+ if (plan.state === 'PAUSED') {
+  add('Renew approval','renew',approval);
+  add('Resume','resume',{},true);
+ }
+ if (['RUNNING','PAUSED','RECONCILE_REQUIRED'].includes(plan.state)) add('Check pending readback','reconcile');
+ if (plan.state === 'RECONCILE_REQUIRED') add('Record unconfirmed and stop','skip',{fingerprint:plan.fingerprint});
+ if (['DRAFT','APPROVED','PAUSED','RUNNING'].includes(plan.state)) add('Stop plan','stop');
+ const testRow = content.proposals.find(row=>row.action==='CREATE_MISSING' &&
+  ['screening_question','job_specific_question'].includes(row.resource.module));
+ if (plan.state === 'APPROVED' && configuration.paired && testRow) {
+  actions.append(configurationButton('Test first question in connector',()=>testConfigurationConnector(testRow)));
+ }
+ actions.append(configurationButton('Export plan',()=>save('configuration-plan.json',content)));
+ const provenance = row=>Object.entries(row.evidence).map(([name, origins])=>
+  name+' · '+origins.map(origin=>origin.sheet+'!'+origin.cell).join(', '));
+ const rows = content.proposals.slice(offset,offset+25).map(row=>el('tr',{},
+  el('td',{},el('strong',{},row.resource.key),el('small',{},row.resource.module.replaceAll('_',' '))),
+  el('td',{},row.action.replaceAll('_',' ').toLowerCase(),row.issues.map(issue=>el('small',{},issue))),
+  el('td',{},el('details',{},el('summary',{},'Before, proposed and source'),
+   el('pre',{class:'code'},JSON.stringify({before:row.before?.values ?? null,proposed:row.proposed},null,2)),
+   el('ul',{},provenance(row).map(value=>el('li',{},value)))))));
+ const range = el('div',{class:'pagination'},
+  el('span',{},'Rows '+(offset+1)+'–'+Math.min(offset+25,content.proposals.length)+' of '+content.proposals.length));
+ const prev = configurationButton('Previous',()=>{configuration.offset-=25;renderConfigurationPlan();});
+ const next = configurationButton('Next',()=>{configuration.offset+=25;renderConfigurationPlan();});
+ prev.disabled = offset === 0;
+ next.disabled = offset+25 >= content.proposals.length;
+ range.append(el('div',{class:'question-import-actions'},prev,next));
+ $('configuration-output').replaceChildren(
+  el('h2',{},'Review plan'),
+  el('p',{},plan.state.replaceAll('_',' ')+' · '+Object.entries(plan.results).map(([name,count])=>
+   count+' '+name.toLowerCase().replaceAll('_',' ')).join(' · ')),
+  el('p',{class:'helper'},'Fingerprint '+plan.fingerprint),
+  el('p',{class:'helper'},Object.entries(content.summary).map(([name,count])=>
+   count+' '+name.toLowerCase().replaceAll('_',' ')).join(' · ')),
+  content.source.issues.length?el('div',{class:'notice amber'},content.source.issues.slice(0,8)
+   .map(issue=>el('div',{},[issue.sheet,issue.row,issue.detail || issue.message || issue.code].filter(Boolean).join(' · ')))):null,
+  content.source.ignored.length?el('p',{class:'helper'},'Excluded sheets or rows '+content.source.ignored.length):null,
+  actions,range,el('div',{class:'card table-wrap'},el('table',{},el('thead',{},
+   el('tr',{},['Resource','Decision','Review'].map(label=>el('th',{scope:'col'},label)))),el('tbody',{},rows))));
+}
+
+function setupConfigurationWorkspace() {
+ const newName = el('input',{id:'configuration-project-name',maxlength:'100',placeholder:'e.g. Recruiting sandbox'});
+ const projectSelect = el('select',{id:'configuration-projects'});
+ const saved = el('select',{id:'configuration-plans'});
+ const file = el('input',{type:'file',id:'configuration-workbook',accept:'.xlsx,.xlsm,.csv'});
+ const mode = el('select',{},Object.entries(configurationModes).map(([value,label])=>el('option',{value},label)));
+ const snapshot = el('input',{type:'file',accept:'.json',id:'configuration-snapshot'});
+ projectSelect.addEventListener('change',()=>busy(null,()=>selectConfigurationProject(projectSelect.value)));
+ saved.addEventListener('change',()=>busy(null,()=>saved.value?loadConfigurationPlan(saved.value):undefined));
+ const createProject = configurationButton('Create project',async()=>{
+  const project = await configurationRequest('project',{name:newName.value});
+  await selectConfigurationProject(project.id);
+  await loadConfigurationProjects();
+  newName.value = '';
+ });
+ const prepare = configurationButton('Compare workbook',async()=>{
+  const upload = file.files[0];
+  if (!upload || upload.size > 5*1024*1024) throw Error('Select a workbook up to 5 MB.');
+  const bytes = new Uint8Array(await upload.arrayBuffer());
+  let binary = '';
+  for(let offset=0;offset<bytes.length;offset+=8192) binary+=String.fromCharCode(...bytes.subarray(offset,offset+8192));
+  const prepared = await configurationRequest('prepare',{project:configuration.project,
+   name:upload.name,data:btoa(binary),mode:mode.value});
+  await loadConfigurationPlan(prepared.plan);
+  await loadConfigurationHistory();
+ },true);
+ const setSnapshot = configurationButton('Import synthetic snapshot',async()=>{
+  const upload = snapshot.files[0];
+  if (!upload || upload.size > 5*1024*1024) throw Error('Select a synthetic snapshot JSON file up to 5 MB.');
+  const records = JSON.parse(await upload.text());
+  await configurationRequest('snapshot',{project:configuration.project,revision:configuration.revision,records});
+  await loadConfigurationHistory();
+  $('configuration-output').replaceChildren(el('p',{class:'notice neutral'},'Synthetic snapshot imported. Compare the workbook again.'));
+ });
+ const audit = configurationButton('Export project audit',async()=>{
+  const all = [];
+  let page;
+  do {
+   page = await configurationRequest('audit',{project:configuration.project,after:all.at(-1)?.id || 0});
+   all.push(...page);
+  } while (page.length === 250);
+  save('configuration-audit.json',all);
+ });
+ const sample = configurationButton('Download sample CSV',()=>save('configuration-example.csv',
+  'Module,Key,Label,Category,Visible,Dependencies\njob_field,synthetic grade,Grade,job,yes,\nfield_option,synthetic grade a,Grade A,,,job_field:synthetic grade\n',
+  'text/csv'));
+ const page = el('section',{id:'page-configure',class:'page',hidden:''},
+  el('div',{class:'page-heading'},el('div',{},el('h1',{},'Configuration workspace'),
+   el('p',{id:'configuration-availability',role:'status'}))),
+  el('div',{id:'configuration-tools',hidden:''},
+   el('section',{class:'card action-card configuration-card'},el('h2',{},'Projects'),
+    el('div',{class:'form-grid'},el('label',{},'Project',projectSelect),el('label',{},'New project name',newName)),
+    createProject),
+   el('div',{id:'configuration-project-tools',hidden:''},
+    el('section',{class:'card action-card configuration-card'},el('h2',{},'Workbook and snapshot'),
+     el('p',{id:'configuration-tenant',class:'helper'}),
+     el('div',{class:'form-grid'},el('label',{},'Desired configuration workbook',file),el('label',{},'Comparison mode',mode)),
+     el('div',{class:'question-import-actions'},prepare,sample),
+     el('details',{class:'technical'},el('summary',{},'Import observed configuration'),el('label',{},'Synthetic snapshot JSON',snapshot),setSnapshot),
+     el('label',{},'Saved plan',saved),audit),
+    el('section',{id:'configuration-output',class:'configuration-card','aria-live':'polite'}),
+    el('section',{class:'card action-card configuration-card'},el('h2',{},'Chrome connector'),
+     el('label',{},'Extension ID',el('input',{id:'configuration-connector-id',maxlength:'32',autocomplete:'off'})),
+     configurationButton('Pair and discover',pairConfigurationConnector),
+     el('p',{id:'configuration-connector-status',class:'helper',role:'status'}),
+     el('details',{class:'technical'},el('summary',{},'Recover connector result'),
+      el('label',{},'Command ID',el('input',{id:'configuration-connector-command',maxlength:'32'})),
+      configurationButton('Verify command',verifyConfigurationConnector))))));
+ document.querySelector('nav .nav[data-page="activity"]').before(el('button',{class:'nav','data-page':'configure'},'Configure'));
+ $('page-activity').before(page);
+}
+
+setupConfigurationWorkspace();
 (async()=>{try{await refresh();resetConnection();renderCards();renderStatus();showPage(location.hash.slice(1)||'features');}catch(e){toast(e.message);$('feature-grid').replaceChildren(el('p',{class:'notice error'},e.message));}})();
