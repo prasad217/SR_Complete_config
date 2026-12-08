@@ -5,8 +5,8 @@ The accepted baseline was reproduced on `c37ce5e` before source changes. The wor
 | Check | Observed result |
 | --- | --- |
 | Accepted baseline | 157 Python tests in 165.46 seconds, 922 UI checks and 9 browser-runner tests passed. |
-| Full implementation suite | 173 Python tests passed in 206.62 seconds on the implementation. The focused planner, store and provider suite was also rerun after reporting changes. |
-| Universal synthetic scale | 3,000 rows were independently verified in 37.09 seconds in the full implementation run. |
+| Full implementation suite | 173 Python tests passed in 202.56 seconds on the final implementation. The focused planner, store and provider suite also passed. |
+| Universal synthetic scale | 3,000 rows were independently verified in 40.39 seconds in the final full implementation run. |
 | Existing Workbench UI | 922 checks passed, including 325 operation renderings and 59 feature boxes. |
 | Configuration workspace UI | 14 checks passed against the local HTTP server. The existing hybrid workbook produced 18 proposals, all 18 passed independent simulator verification, and an extension fixture exercised pairing and command authorization through the actual server. |
 | Browser smoke test | Created a local sample project and ran the built-in workbook. Workbench displayed `COMPLETED · 2 verified` for a field and its dependent option. |
