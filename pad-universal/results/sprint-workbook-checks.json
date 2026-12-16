@@ -1,0 +1,55 @@
+{
+  "oldTemplatesPreserved": 10,
+  "oldTemplateHashComparison": "PASS against v1.1.2 manifest",
+  "previousSavedFileChecksRetained": 30,
+  "newSavedFileChecks": [
+    {
+      "workbook": "AccessGroups_Synthetic.xlsx",
+      "check": "typed export/reopen and values comparison",
+      "status": "PASS"
+    },
+    {
+      "workbook": "AccessGroups_Synthetic.xlsx",
+      "check": "saved style/defaults/print/calculation checks",
+      "status": "PASS"
+    },
+    {
+      "workbook": "AccessGroups_Synthetic.xlsx",
+      "check": "saved formula scan",
+      "status": "PASS"
+    },
+    {
+      "workbook": "JobSpecificSets_Synthetic.xlsx",
+      "check": "typed export/reopen and values comparison",
+      "status": "PASS"
+    },
+    {
+      "workbook": "JobSpecificSets_Synthetic.xlsx",
+      "check": "saved style/defaults/print/calculation checks",
+      "status": "PASS"
+    },
+    {
+      "workbook": "JobSpecificSets_Synthetic.xlsx",
+      "check": "saved formula scan",
+      "status": "PASS"
+    },
+    {
+      "workbook": "OfferTemplates_Synthetic.xlsx",
+      "check": "typed export/reopen and values comparison",
+      "status": "PASS"
+    },
+    {
+      "workbook": "OfferTemplates_Synthetic.xlsx",
+      "check": "saved style/defaults/print/calculation checks",
+      "status": "PASS"
+    },
+    {
+      "workbook": "OfferTemplates_Synthetic.xlsx",
+      "check": "saved formula scan",
+      "status": "PASS"
+    }
+  ],
+  "visualReview": "All three new sheets rendered and visually inspected",
+  "nativeExcel": "NOT_RUN",
+  "PowerShellWorkbookParseCount": 13
+}

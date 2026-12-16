@@ -1,0 +1,140 @@
+{
+  "version": "1.2.0",
+  "modules": [
+    "screening_questions",
+    "job_specific_questions",
+    "question_sets",
+    "job_specific_sets",
+    "access_groups",
+    "offer_templates"
+  ],
+  "writeEnabledModules": [
+    "screening_questions",
+    "job_specific_questions",
+    "question_sets"
+  ],
+  "gatedModules": [
+    "job_specific_sets",
+    "access_groups",
+    "offer_templates"
+  ],
+  "javascriptAndDom": {
+    "tests": 285,
+    "pass": 285,
+    "fail": 0,
+    "skipped": 0
+  },
+  "powershell": {
+    "passed": 31,
+    "failed": 0,
+    "runtime": "7.4.6"
+  },
+  "documentAndNewModulePowerShell": {
+    "passed": 17,
+    "failed": 0
+  },
+  "functionalReportPowerShell": {
+    "passed": 8,
+    "failed": 0
+  },
+  "defectRegressions": {
+    "DEF-001": [
+      "DEF-001 preserves omitted assignments and flags via questionAssignments",
+      "DEF-001 preserves omitted assignments and flags via questions"
+    ],
+    "DEF-002": [
+      "DEF-002 preserves existing knockout reason email delay and rules via knockOutConfiguration",
+      "DEF-002 preserves existing knockout reason email delay and rules via knockoutConfiguration"
+    ],
+    "DEF-003": [
+      "DEF-003 nonempty unmapped workbook value remains explicit review",
+      "DEF-003 a business row without question identity is reviewed rather than discarded"
+    ],
+    "DEF-004": [
+      "DEF-004 missing Diversity selection and assignment metadata cannot verify false defaults"
+    ],
+    "DEF-005": [
+      "DEF-005 incorrect ID cannot be accepted as partially verified text"
+    ],
+    "DEF-006": [
+      "DEF-006 accepts complete questionAssignments readback",
+      "DEF-006 accepts complete questions readback",
+      "DEF-006 accepts matching simultaneous assignment representations",
+      "DEF-006 rejects contradictory simultaneous assignments: identity",
+      "DEF-006 rejects contradictory simultaneous assignments: required",
+      "DEF-006 rejects contradictory simultaneous assignments: visibility",
+      "DEF-006 rejects contradictory simultaneous assignments: order",
+      "DEF-006 rejects contradictory simultaneous assignments: empty",
+      "DEF-006 rejects an explicit null questionAssignments representation",
+      "DEF-006 rejects an explicit null questions representation",
+      "DEF-006 persisted contradictions fail explicitly at verify-set-inactive",
+      "DEF-006 persisted contradictions fail explicitly at set-422-reconcile",
+      "DEF-006 persisted contradictions fail explicitly at reconcile-confirm"
+    ],
+    "DEF-007": [
+      "DEF-007 accepts knockOutConfiguration readback",
+      "DEF-007 accepts knockoutConfiguration readback",
+      "DEF-007 accepts matching simultaneous knockout representations",
+      "DEF-007 rejects contradictory simultaneous knockout: reason",
+      "DEF-007 rejects contradictory simultaneous knockout: trigger",
+      "DEF-007 rejects contradictory simultaneous knockout: email",
+      "DEF-007 rejects contradictory simultaneous knockout: lower-null",
+      "DEF-007 rejects contradictory simultaneous knockout: upper-null",
+      "DEF-007 accepts matching explicit null knockout representations",
+      "DEF-007 persisted contradictions fail explicitly at verify-set-inactive",
+      "DEF-007 persisted contradictions fail explicitly at set-422-reconcile",
+      "DEF-007 persisted contradictions fail explicitly at reconcile-confirm",
+      "DEF-007 rejects invalid knockout metadata false",
+      "DEF-007 rejects invalid knockout metadata []",
+      "DEF-007 rejects invalid knockout metadata 0"
+    ]
+  },
+  "embeddedScriptSyntaxChecks": 6,
+  "embeddedSourceEquivalence": "PASS",
+  "padStatic": {
+    "subflows": [
+      "DispatchRequest",
+      "LibraryLookupEngine",
+      "MAIN",
+      "ReportEngine",
+      "WorkbookReader"
+    ],
+    "static_action_lines": 48,
+    "calls": [
+      "WorkbookReader",
+      "LibraryLookupEngine",
+      "ReportEngine",
+      "DispatchRequest"
+    ],
+    "cross_subflow_references": "PASS",
+    "base64_interpolation_allowlist": "PASS",
+    "native_PAD_paste": "NOT_RUN"
+  },
+  "workbookTemplates": 13,
+  "newSavedWorkbookChecks": 9,
+  "previousSavedWorkbookChecks": 30,
+  "workbookLifecycleFixtures": 6,
+  "workbenchLocalCheckout": {
+    "scope": "Existing local Workbench checkout including pre-existing user changes; these root files were tested but not rewritten or published by the PAD delivery",
+    "python": {
+      "tests": 144,
+      "failed": 0,
+      "seconds": 227.989
+    },
+    "ui": {
+      "status": "passed",
+      "checks": 917,
+      "feature_boxes": 59,
+      "operation_renderings": 325,
+      "conversational_creation": true
+    },
+    "confidentialInputs": "NONE; fictional local fixtures only",
+    "liveTenant": "NOT_RUN",
+    "nativePAD": "NOT_RUN"
+  },
+  "nativeWindowsPowerShell51": "NOT_RUN",
+  "nativePADPasteAndExecution": "NOT_RUN",
+  "liveSmartRecruiters": "NOT_RUN",
+  "limitations": "docs/CAPABILITIES.md",
+  "benchmarks": "Persistent synthetic HTTP write execution only. No vendor/native PAD throughput claim."
+}

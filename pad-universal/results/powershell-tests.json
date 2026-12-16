@@ -1,0 +1,133 @@
+{
+  "failed": 0,
+  "passed": 31,
+  "os": "Unix 27.0.1",
+  "runtime": "7.4.6",
+  "nativeWindowsPAD": "NOT_RUN",
+  "tests": [
+    {
+      "test": "PowerShell source syntax",
+      "status": "PASS"
+    },
+    {
+      "test": "OOXML workbook contains 10000 actual configuration and assignment rows",
+      "status": "PASS"
+    },
+    {
+      "test": "Workbook parsing never launches Excel or macros",
+      "status": "PASS"
+    },
+    {
+      "test": "Module selection automatically detects all three workbook modules",
+      "status": "PASS"
+    },
+    {
+      "test": "Merged cell metadata preserved",
+      "status": "PASS"
+    },
+    {
+      "test": "XLSM extension is read as OOXML without macro execution",
+      "status": "PASS"
+    },
+    {
+      "test": "Write request is returned only after durable intent processing",
+      "status": "PASS"
+    },
+    {
+      "test": "Unresolved write intent survives a crash boundary",
+      "status": "PASS"
+    },
+    {
+      "test": "Execution journal records write intent before dispatch",
+      "status": "PASS"
+    },
+    {
+      "test": "Request receipt updates persisted checkpoint",
+      "status": "PASS"
+    },
+    {
+      "test": "Verified outcome advances to next configuration",
+      "status": "PASS"
+    },
+    {
+      "test": "JSON report matches actual verified outcome",
+      "status": "PASS"
+    },
+    {
+      "test": "CSV formula injection is escaped",
+      "status": "PASS"
+    },
+    {
+      "test": "Dashboard contains actual encoded execution data",
+      "status": "PASS"
+    },
+    {
+      "test": "Final report and checkpoint complete together",
+      "status": "PASS"
+    },
+    {
+      "test": "Final report records completion time",
+      "status": "PASS"
+    },
+    {
+      "test": "Atomic writes leave no temporary files",
+      "status": "PASS"
+    },
+    {
+      "test": "Actual OOXML direct black-fill resolution",
+      "status": "PASS"
+    },
+    {
+      "test": "Actual OOXML indexed black-fill resolution",
+      "status": "PASS"
+    },
+    {
+      "test": "Actual OOXML theme black-fill resolution",
+      "status": "PASS"
+    },
+    {
+      "test": "Conditional formatting uncertainty is explicit",
+      "status": "PASS"
+    },
+    {
+      "test": "Theme tint is applied before black-fill policy",
+      "status": "PASS"
+    },
+    {
+      "test": "Checkpoint excludes immutable plan and inventory",
+      "status": "PASS"
+    },
+    {
+      "test": "Hashed context restores the original plan",
+      "status": "PASS"
+    },
+    {
+      "test": "Duplicate or stale receipt cannot overwrite advanced checkpoint",
+      "status": "PASS"
+    },
+    {
+      "test": "New approval context cannot invalidate an older crash checkpoint",
+      "status": "PASS"
+    },
+    {
+      "test": "Module selection detects split two-row question headings",
+      "status": "PASS"
+    },
+    {
+      "test": "Browser guard errors are persisted in actual dashboard report",
+      "status": "PASS"
+    },
+    {
+      "test": "Resume discards cached read receipts so dependency checks are fresh",
+      "status": "PASS"
+    },
+    {
+      "test": "Resume with any write intent still enters read-only reconciliation",
+      "status": "PASS"
+    },
+    {
+      "test": "Resume cannot clear an unresolved reconciliation flag",
+      "status": "PASS"
+    }
+  ]
+}

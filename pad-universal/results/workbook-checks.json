@@ -1,0 +1,182 @@
+[
+  {
+    "workbook": "Combined_3000.xlsx",
+    "check": "set_default_font.py",
+    "exit": 0,
+    "output": "Updated defaults"
+  },
+  {
+    "workbook": "Combined_3000.xlsx",
+    "check": "check_formulas.py",
+    "exit": 0,
+    "output": "Formula checks passed (0 declared Active Selection ranges)."
+  },
+  {
+    "workbook": "Combined_3000.xlsx",
+    "check": "check_style.py",
+    "exit": 0,
+    "output": "{\n  \"workbook\": \"SR_Universal_Configuration_Automation/templates/Combined_3000.xlsx\",\n  \"expected\": \"Helvetica Neue\",\n  \"pass\": true,\n  \"checked\": {\n    \"titleRanges\": 0,\n    \"theme\": 2,\n    \"normal\": 1,\n    \"worksheets\": 3,\n    \"cells\": 17576\n  },\n  \"titleRanges\": {},\n  \"gutters\": {},\n  \"resultBodies\": {},\n  \"periodHeaders\": {},\n  \"supportingLabels\": {},\n  \"neutralHeaders\": [],\n  \"centerValues\": {},\n  \"authoredProse\": {},\n  \"stackedText\": {},\n  \"decisionFontSizes\": {},\n  \"violations\": {},\n  \"examples\": {},\n  \"coverGeometry\": {},\n  \"scope\": \"Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.\",\n  \"printLayout\": {\n    \"pass\": true,\n    \"mismatchedParts\": []\n  }\n}"
+  },
+  {
+    "workbook": "Execution_300.xlsx",
+    "check": "set_default_font.py",
+    "exit": 0,
+    "output": "Defaults already match"
+  },
+  {
+    "workbook": "Execution_300.xlsx",
+    "check": "check_formulas.py",
+    "exit": 0,
+    "output": "Formula checks passed (0 declared Active Selection ranges)."
+  },
+  {
+    "workbook": "Execution_300.xlsx",
+    "check": "check_style.py",
+    "exit": 0,
+    "output": "{\n  \"workbook\": \"SR_Universal_Configuration_Automation/templates/Execution_300.xlsx\",\n  \"expected\": \"Helvetica Neue\",\n  \"pass\": true,\n  \"checked\": {\n    \"titleRanges\": 0,\n    \"theme\": 2,\n    \"normal\": 1,\n    \"worksheets\": 1,\n    \"cells\": 1584\n  },\n  \"titleRanges\": {},\n  \"gutters\": {},\n  \"resultBodies\": {},\n  \"periodHeaders\": {},\n  \"supportingLabels\": {},\n  \"neutralHeaders\": [],\n  \"centerValues\": {},\n  \"authoredProse\": {},\n  \"stackedText\": {},\n  \"decisionFontSizes\": {},\n  \"violations\": {},\n  \"examples\": {},\n  \"coverGeometry\": {},\n  \"scope\": \"Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.\",\n  \"printLayout\": {\n    \"pass\": true,\n    \"mismatchedParts\": []\n  }\n}"
+  },
+  {
+    "workbook": "Format_A_Merged.xlsx",
+    "check": "set_default_font.py",
+    "exit": 0,
+    "output": "Defaults already match"
+  },
+  {
+    "workbook": "Format_A_Merged.xlsx",
+    "check": "check_formulas.py",
+    "exit": 0,
+    "output": "Formula checks passed (0 declared Active Selection ranges)."
+  },
+  {
+    "workbook": "Format_A_Merged.xlsx",
+    "check": "check_style.py",
+    "exit": 0,
+    "output": "{\n  \"workbook\": \"SR_Universal_Configuration_Automation/templates/Format_A_Merged.xlsx\",\n  \"expected\": \"Helvetica Neue\",\n  \"pass\": true,\n  \"checked\": {\n    \"titleRanges\": 0,\n    \"theme\": 2,\n    \"normal\": 1,\n    \"worksheets\": 2,\n    \"cells\": 40\n  },\n  \"titleRanges\": {},\n  \"gutters\": {},\n  \"resultBodies\": {},\n  \"periodHeaders\": {},\n  \"supportingLabels\": {},\n  \"neutralHeaders\": [],\n  \"centerValues\": {},\n  \"authoredProse\": {},\n  \"stackedText\": {},\n  \"decisionFontSizes\": {},\n  \"violations\": {},\n  \"examples\": {},\n  \"coverGeometry\": {},\n  \"scope\": \"Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.\",\n  \"printLayout\": {\n    \"pass\": true,\n    \"mismatchedParts\": []\n  }\n}"
+  },
+  {
+    "workbook": "Format_B_Repeated.xlsx",
+    "check": "set_default_font.py",
+    "exit": 0,
+    "output": "Defaults already match"
+  },
+  {
+    "workbook": "Format_B_Repeated.xlsx",
+    "check": "check_formulas.py",
+    "exit": 0,
+    "output": "Formula checks passed (0 declared Active Selection ranges)."
+  },
+  {
+    "workbook": "Format_B_Repeated.xlsx",
+    "check": "check_style.py",
+    "exit": 0,
+    "output": "{\n  \"workbook\": \"SR_Universal_Configuration_Automation/templates/Format_B_Repeated.xlsx\",\n  \"expected\": \"Helvetica Neue\",\n  \"pass\": true,\n  \"checked\": {\n    \"titleRanges\": 0,\n    \"theme\": 2,\n    \"normal\": 1,\n    \"worksheets\": 2,\n    \"cells\": 66\n  },\n  \"titleRanges\": {},\n  \"gutters\": {},\n  \"resultBodies\": {},\n  \"periodHeaders\": {},\n  \"supportingLabels\": {},\n  \"neutralHeaders\": [],\n  \"centerValues\": {},\n  \"authoredProse\": {},\n  \"stackedText\": {},\n  \"decisionFontSizes\": {},\n  \"violations\": {},\n  \"examples\": {},\n  \"coverGeometry\": {},\n  \"scope\": \"Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.\",\n  \"printLayout\": {\n    \"pass\": true,\n    \"mismatchedParts\": []\n  }\n}"
+  },
+  {
+    "workbook": "Hybrid_All_Modules.xlsx",
+    "check": "set_default_font.py",
+    "exit": 0,
+    "output": "Defaults already match"
+  },
+  {
+    "workbook": "Hybrid_All_Modules.xlsx",
+    "check": "check_formulas.py",
+    "exit": 0,
+    "output": "Formula checks passed (0 declared Active Selection ranges)."
+  },
+  {
+    "workbook": "Hybrid_All_Modules.xlsx",
+    "check": "check_style.py",
+    "exit": 0,
+    "output": "{\n  \"workbook\": \"SR_Universal_Configuration_Automation/templates/Hybrid_All_Modules.xlsx\",\n  \"expected\": \"Helvetica Neue\",\n  \"pass\": true,\n  \"checked\": {\n    \"titleRanges\": 0,\n    \"theme\": 2,\n    \"normal\": 1,\n    \"worksheets\": 4,\n    \"cells\": 126\n  },\n  \"titleRanges\": {},\n  \"gutters\": {},\n  \"resultBodies\": {},\n  \"periodHeaders\": {},\n  \"supportingLabels\": {},\n  \"neutralHeaders\": [],\n  \"centerValues\": {},\n  \"authoredProse\": {},\n  \"stackedText\": {},\n  \"decisionFontSizes\": {},\n  \"violations\": {},\n  \"examples\": {},\n  \"coverGeometry\": {},\n  \"scope\": \"Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.\",\n  \"printLayout\": {\n    \"pass\": true,\n    \"mismatchedParts\": []\n  }\n}"
+  },
+  {
+    "workbook": "Independent_Review_v11.xlsx",
+    "check": "set_default_font.py",
+    "exit": 0,
+    "output": "Defaults already match"
+  },
+  {
+    "workbook": "Independent_Review_v11.xlsx",
+    "check": "check_formulas.py",
+    "exit": 0,
+    "output": "Formula checks passed (0 declared Active Selection ranges)."
+  },
+  {
+    "workbook": "Independent_Review_v11.xlsx",
+    "check": "check_style.py",
+    "exit": 0,
+    "output": "{\n  \"workbook\": \"SR_Universal_Configuration_Automation/templates/Independent_Review_v11.xlsx\",\n  \"expected\": \"Helvetica Neue\",\n  \"pass\": true,\n  \"checked\": {\n    \"titleRanges\": 0,\n    \"theme\": 2,\n    \"normal\": 1,\n    \"worksheets\": 1,\n    \"cells\": 66\n  },\n  \"titleRanges\": {},\n  \"gutters\": {},\n  \"resultBodies\": {},\n  \"periodHeaders\": {},\n  \"supportingLabels\": {},\n  \"neutralHeaders\": [],\n  \"centerValues\": {},\n  \"authoredProse\": {},\n  \"stackedText\": {},\n  \"decisionFontSizes\": {},\n  \"violations\": {},\n  \"examples\": {},\n  \"coverGeometry\": {},\n  \"scope\": \"Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.\",\n  \"printLayout\": {\n    \"pass\": true,\n    \"mismatchedParts\": []\n  }\n}"
+  },
+  {
+    "workbook": "JobSpecific_1000.xlsx",
+    "check": "set_default_font.py",
+    "exit": 0,
+    "output": "Defaults already match"
+  },
+  {
+    "workbook": "JobSpecific_1000.xlsx",
+    "check": "check_formulas.py",
+    "exit": 0,
+    "output": "Formula checks passed (0 declared Active Selection ranges)."
+  },
+  {
+    "workbook": "JobSpecific_1000.xlsx",
+    "check": "check_style.py",
+    "exit": 0,
+    "output": "{\n  \"workbook\": \"SR_Universal_Configuration_Automation/templates/JobSpecific_1000.xlsx\",\n  \"expected\": \"Helvetica Neue\",\n  \"pass\": true,\n  \"checked\": {\n    \"titleRanges\": 0,\n    \"theme\": 2,\n    \"normal\": 1,\n    \"worksheets\": 1,\n    \"cells\": 5260\n  },\n  \"titleRanges\": {},\n  \"gutters\": {},\n  \"resultBodies\": {},\n  \"periodHeaders\": {},\n  \"supportingLabels\": {},\n  \"neutralHeaders\": [],\n  \"centerValues\": {},\n  \"authoredProse\": {},\n  \"stackedText\": {},\n  \"decisionFontSizes\": {},\n  \"violations\": {},\n  \"examples\": {},\n  \"coverGeometry\": {},\n  \"scope\": \"Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.\",\n  \"printLayout\": {\n    \"pass\": true,\n    \"mismatchedParts\": []\n  }\n}"
+  },
+  {
+    "workbook": "Negative_Review.xlsx",
+    "check": "set_default_font.py",
+    "exit": 0,
+    "output": "Defaults already match"
+  },
+  {
+    "workbook": "Negative_Review.xlsx",
+    "check": "check_formulas.py",
+    "exit": 0,
+    "output": "Formula checks passed (0 declared Active Selection ranges)."
+  },
+  {
+    "workbook": "Negative_Review.xlsx",
+    "check": "check_style.py",
+    "exit": 0,
+    "output": "{\n  \"workbook\": \"SR_Universal_Configuration_Automation/templates/Negative_Review.xlsx\",\n  \"expected\": \"Helvetica Neue\",\n  \"pass\": true,\n  \"checked\": {\n    \"titleRanges\": 0,\n    \"theme\": 2,\n    \"normal\": 1,\n    \"worksheets\": 1,\n    \"cells\": 36\n  },\n  \"titleRanges\": {},\n  \"gutters\": {},\n  \"resultBodies\": {},\n  \"periodHeaders\": {},\n  \"supportingLabels\": {},\n  \"neutralHeaders\": [],\n  \"centerValues\": {},\n  \"authoredProse\": {},\n  \"stackedText\": {},\n  \"decisionFontSizes\": {},\n  \"violations\": {},\n  \"examples\": {},\n  \"coverGeometry\": {},\n  \"scope\": \"Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.\",\n  \"printLayout\": {\n    \"pass\": true,\n    \"mismatchedParts\": []\n  }\n}"
+  },
+  {
+    "workbook": "QuestionSet_Functional_Examples.xlsx",
+    "check": "set_default_font.py",
+    "exit": 0,
+    "output": "Updated defaults"
+  },
+  {
+    "workbook": "QuestionSet_Functional_Examples.xlsx",
+    "check": "check_formulas.py",
+    "exit": 0,
+    "output": "Formula checks passed (0 declared Active Selection ranges)."
+  },
+  {
+    "workbook": "QuestionSet_Functional_Examples.xlsx",
+    "check": "check_style.py",
+    "exit": 0,
+    "output": "{\n  \"workbook\": \"SR_Universal_Configuration_Automation/templates/QuestionSet_Functional_Examples.xlsx\",\n  \"expected\": \"Helvetica Neue\",\n  \"pass\": true,\n  \"checked\": {\n    \"titleRanges\": 0,\n    \"theme\": 2,\n    \"normal\": 1,\n    \"worksheets\": 2,\n    \"cells\": 130\n  },\n  \"titleRanges\": {},\n  \"gutters\": {},\n  \"resultBodies\": {},\n  \"periodHeaders\": {},\n  \"supportingLabels\": {},\n  \"neutralHeaders\": [],\n  \"centerValues\": {},\n  \"authoredProse\": {},\n  \"stackedText\": {},\n  \"decisionFontSizes\": {},\n  \"violations\": {},\n  \"examples\": {},\n  \"coverGeometry\": {},\n  \"scope\": \"Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.\",\n  \"printLayout\": {\n    \"pass\": true,\n    \"mismatchedParts\": []\n  }\n}"
+  },
+  {
+    "workbook": "Stress_10000.xlsx",
+    "check": "set_default_font.py",
+    "exit": 0,
+    "output": "Updated defaults"
+  },
+  {
+    "workbook": "Stress_10000.xlsx",
+    "check": "check_formulas.py",
+    "exit": 0,
+    "output": "Formula checks passed (0 declared Active Selection ranges)."
+  },
+  {
+    "workbook": "Stress_10000.xlsx",
+    "check": "check_style.py",
+    "exit": 0,
+    "output": "{\n  \"workbook\": \"SR_Universal_Configuration_Automation/templates/Stress_10000.xlsx\",\n  \"expected\": \"Helvetica Neue\",\n  \"pass\": true,\n  \"checked\": {\n    \"titleRanges\": 0,\n    \"theme\": 2,\n    \"normal\": 1,\n    \"worksheets\": 3,\n    \"cells\": 59052\n  },\n  \"titleRanges\": {},\n  \"gutters\": {},\n  \"resultBodies\": {},\n  \"periodHeaders\": {},\n  \"supportingLabels\": {},\n  \"neutralHeaders\": [],\n  \"centerValues\": {},\n  \"authoredProse\": {},\n  \"stackedText\": {},\n  \"decisionFontSizes\": {},\n  \"violations\": {},\n  \"examples\": {},\n  \"coverGeometry\": {},\n  \"scope\": \"Saved Latin typography on worksheet cells and standard charts. Title spans are caller-specified; immediate neighbors are checked. Rendering, installed fonts, external templates and non-Latin fallback are outside this check.\",\n  \"printLayout\": {\n    \"pass\": true,\n    \"mismatchedParts\": []\n  }\n}"
+  }
+]

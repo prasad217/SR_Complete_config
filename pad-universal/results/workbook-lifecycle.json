@@ -1,0 +1,70 @@
+{
+  "syntheticOnly": true,
+  "results": [
+    {
+      "fixture": "Format_A_Merged",
+      "status": "PASS",
+      "objects": 4,
+      "statuses": {
+        "CREATED_VERIFIED": 4
+      },
+      "writeRequests": 4,
+      "workbookSha256": "05d79080c0b047794e037d70c21335408e135cdadf90a716755738358218231c"
+    },
+    {
+      "fixture": "Format_B_Repeated",
+      "status": "PASS",
+      "objects": 3,
+      "statuses": {
+        "CREATED_VERIFIED": 3
+      },
+      "writeRequests": 3,
+      "workbookSha256": "f3d65fcb5a1516479d229ee42ace24af090bf53385d1183bd452f642d199a85c"
+    },
+    {
+      "fixture": "Hybrid_All_Modules",
+      "status": "PASS",
+      "objects": 14,
+      "statuses": {
+        "CREATED_VERIFIED": 14
+      },
+      "writeRequests": 14,
+      "workbookSha256": "3d60594f5228e4fc52198aa16e0a6db1d82abcc648a216aab73464275ede635f"
+    },
+    {
+      "fixture": "Independent_Review_v11",
+      "status": "PASS",
+      "objects": 8,
+      "statuses": {
+        "REVIEW_REQUIRED": 7,
+        "CONFLICT": 1
+      },
+      "writeRequests": 0,
+      "workbookSha256": "5f98dd1c3d831c83e4f9fc2ee7c46adda3bd30c590142ca3b0eaa51fcf546673"
+    },
+    {
+      "fixture": "Negative_Review",
+      "status": "PASS",
+      "objects": 5,
+      "statuses": {
+        "REVIEW_REQUIRED": 3,
+        "DUPLICATE_SKIPPED": 2
+      },
+      "writeRequests": 0,
+      "workbookSha256": "58a02b5c99b74ad9dfda4c8d22287aaa866bf8b0c549fd95528b91a564ef7ee3"
+    },
+    {
+      "fixture": "QuestionSet_Functional_Examples",
+      "status": "PASS",
+      "objects": 11,
+      "statuses": {
+        "CREATED_VERIFIED": 7,
+        "DUPLICATE_SKIPPED": 1,
+        "CONFLICT": 1,
+        "REVIEW_REQUIRED": 2
+      },
+      "writeRequests": 7,
+      "workbookSha256": "ffdb8e0b82aedfe531e1114c19a7f6cc8f7e2720cc416efc4f81cb8d459ab43f"
+    }
+  ]
+}

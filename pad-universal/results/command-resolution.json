@@ -1,0 +1,35 @@
+{
+  "regressionFailuresRemaining": 0,
+  "events": [
+    {
+      "command": "Initial restricted Workbench unittest run",
+      "result": "Interrupted duplicate run after restricted local server errors; actual CPU-intensive scale tests were progressing",
+      "resolution": "Authorized localhost run completed all 144 tests. No tests suppressed."
+    },
+    {
+      "command": "Initial Workbench UI invocation",
+      "result": "Connection failed: required localhost demo server was not running",
+      "resolution": "Started the existing demo server with a synthetic database; 917 checks passed."
+    },
+    {
+      "command": "Initial workbook saved-file formatter",
+      "result": "System Python missing lxml; no workbook logic failure",
+      "resolution": "Used bundled development Python with lxml; all nine new saved-file checks passed."
+    },
+    {
+      "command": "New document regression",
+      "result": "Merge token extraction incorrectly read XmlDocument.InnerText as empty through PowerShell XML adapter",
+      "resolution": "Read DocumentElement.InnerText; DOCX/ODT token/hash regressions pass."
+    },
+    {
+      "command": "Full JavaScript worker interruption",
+      "result": "One verification worker consumed CPU without finishing; no assertion failure reported",
+      "resolution": "Retained partial log, isolated all 44 verification cases (PASS), then ran complete final suite (285 PASS). Cause of the one-off worker stall not reproduced; final complete run finished normally."
+    }
+  ],
+  "notRun": [
+    "Native PAD",
+    "Windows PowerShell 5.1",
+    "Live SmartRecruiters"
+  ]
+}

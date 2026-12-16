@@ -1,0 +1,46 @@
+{
+  "info": [
+    "info",
+    "information text",
+    "info text",
+    "informational text",
+    "information statement"
+  ],
+  "text:small": [
+    "free text small",
+    "small text",
+    "text small"
+  ],
+  "text:large": [
+    "free text large",
+    "large text",
+    "text large"
+  ],
+  "radio": [
+    "radio",
+    "radio button yes/no",
+    "yes/no",
+    "radio button"
+  ],
+  "select:single": [
+    "single select",
+    "single selection",
+    "dropdown single select",
+    "drop down single selection"
+  ],
+  "select:multiple": [
+    "multi select",
+    "multiple select",
+    "multiple selection",
+    "dropdown multi select",
+    "dropdown multiple select",
+    "drop down multiple selection"
+  ],
+  "checkbox": [
+    "checkbox",
+    "check box"
+  ],
+  "currency": [
+    "currency"
+  ]
+}

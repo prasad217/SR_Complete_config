@@ -1,0 +1,102 @@
+{
+  "version": "1.2.0",
+  "syntheticOnly": true,
+  "cases": [
+    {
+      "case": "radio custom answers",
+      "status": "REVIEW_REQUIRED",
+      "code": "UNSUPPORTED_ANSWERS",
+      "writeRequests": 0
+    },
+    {
+      "case": "info answers",
+      "status": "REVIEW_REQUIRED",
+      "code": "UNSUPPORTED_ANSWERS",
+      "writeRequests": 0
+    },
+    {
+      "case": "conflicting currency Values",
+      "status": "CONFLICT",
+      "code": "CURRENCY_CONFLICT",
+      "writeRequests": 0
+    },
+    {
+      "case": "Diversity Active",
+      "status": "REVIEW_REQUIRED",
+      "code": "BOOLEAN_REVIEW",
+      "writeRequests": 0
+    },
+    {
+      "case": "unknown three-letter type",
+      "status": "REVIEW_REQUIRED",
+      "code": "QUESTION_TYPE_REVIEW",
+      "writeRequests": 0
+    },
+    {
+      "case": "text supplied answers",
+      "status": "REVIEW_REQUIRED",
+      "code": "UNSUPPORTED_ANSWERS",
+      "writeRequests": 0
+    },
+    {
+      "case": "checkbox custom answers",
+      "status": "REVIEW_REQUIRED",
+      "code": "UNSUPPORTED_ANSWERS",
+      "writeRequests": 0
+    },
+    {
+      "case": "irrelevant input size",
+      "status": "REVIEW_REQUIRED",
+      "code": "UNSUPPORTED_INPUT_SIZE",
+      "writeRequests": 0
+    },
+    {
+      "case": "currency column conflict",
+      "status": "CONFLICT",
+      "code": "CURRENCY_CONFLICT",
+      "writeRequests": 0
+    },
+    {
+      "case": "currency on info",
+      "status": "REVIEW_REQUIRED",
+      "code": "UNSUPPORTED_CURRENCY",
+      "writeRequests": 0
+    },
+    {
+      "case": "unflagged ParentChild Logic",
+      "status": "REVIEW_REQUIRED",
+      "code": "UNFLAGGED_BRANCH_CONFIGURATION",
+      "writeRequests": 0
+    },
+    {
+      "case": "unflagged email template",
+      "status": "REVIEW_REQUIRED",
+      "code": "UNFLAGGED_REJECTION_CONFIGURATION",
+      "writeRequests": 0
+    },
+    {
+      "case": "wrong question text",
+      "status": "REVIEW_REQUIRED",
+      "code": "ASSIGNMENT_TEXT_MISMATCH",
+      "writeRequests": 0
+    },
+    {
+      "case": "wrong field type",
+      "status": "REVIEW_REQUIRED",
+      "code": "ASSIGNMENT_TYPE_MISMATCH",
+      "writeRequests": 0
+    },
+    {
+      "case": "wrong Diversity",
+      "status": "REVIEW_REQUIRED",
+      "code": "ASSIGNMENT_DIVERSITY_MISMATCH",
+      "writeRequests": 0
+    },
+    {
+      "case": "unproven rule removal",
+      "status": "REVIEW_REQUIRED",
+      "code": "RULE_MUTATION_CONTRACT",
+      "writeRequests": 0
+    }
+  ]
+}

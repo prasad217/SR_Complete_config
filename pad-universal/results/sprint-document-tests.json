@@ -1,0 +1,76 @@
+{
+  "passed": 17,
+  "tests": [
+    {
+      "test": ".docx local structure validated",
+      "status": "PASS"
+    },
+    {
+      "test": ".docx exact merge token extraction and content hash",
+      "status": "PASS"
+    },
+    {
+      "test": ".odt local structure validated",
+      "status": "PASS"
+    },
+    {
+      "test": ".odt exact merge token extraction and content hash",
+      "status": "PASS"
+    },
+    {
+      "test": "Remote URL rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "Network path rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "Missing file isolated",
+      "status": "PASS"
+    },
+    {
+      "test": "Empty file rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "Invalid ZIP rejected",
+      "status": "PASS"
+    },
+    {
+      "test": "DOC signature alone never establishes Word document validation",
+      "status": "PASS"
+    },
+    {
+      "test": "Document size follows documented maximum",
+      "status": "PASS"
+    },
+    {
+      "test": "Document XML rejects DTD and external entities",
+      "status": "PASS"
+    },
+    {
+      "test": "Embedded OLE objects rejected per SAP Academy",
+      "status": "PASS"
+    },
+    {
+      "test": "Saved workbook relative document paths resolve beside workbook",
+      "status": "PASS"
+    },
+    {
+      "test": "AccessGroups_Synthetic module detection",
+      "status": "PASS"
+    },
+    {
+      "test": "JobSpecificSets_Synthetic module detection",
+      "status": "PASS"
+    },
+    {
+      "test": "OfferTemplates_Synthetic module detection",
+      "status": "PASS"
+    }
+  ],
+  "failed": 0,
+  "runtime": "7.4.6",
+  "nativeWindows51": "NOT_RUN"
+}

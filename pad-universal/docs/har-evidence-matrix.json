@@ -1,0 +1,58 @@
+{
+  "rawCapturesIncluded": false,
+  "totalEntries": 112,
+  "classification": "historical browser-observed internal request/response evidence, not public API support or current authorization",
+  "captures": [
+    {
+      "file": "www.smartrecruiters.comjSCREENING2.har",
+      "entries": 48,
+      "observation": "POST set returned 422 with questionSetId; activation PUT returned 422; later GET listed same identity inactive.",
+      "writeEntriesZeroBased": [
+        36,
+        40
+      ],
+      "laterGetEntryZeroBased": 44
+    },
+    {
+      "file": "www.smartrecruiters.comjSCREENxsING2.har",
+      "entries": 47,
+      "observation": "Org-question POST 200 followed by detail GET; set POST 422 returned questionSetId; later GET listed that identity inactive.",
+      "writeEntriesZeroBased": [
+        33,
+        36
+      ],
+      "laterGetEntryZeroBased": 43
+    },
+    {
+      "file": "test update.har",
+      "entries": 11,
+      "observation": "Set detail/list and PUT 200 show assignments, required/visibility flags, organization criteria and conditional rules.",
+      "writeEntriesZeroBased": [
+        6
+      ]
+    },
+    {
+      "file": "activation.har",
+      "entries": 6,
+      "observation": "Full set PUT 200 with active true and explicit knockout configuration; later GET lists same identity active. Captured email delay enum ONE_HOUR.",
+      "writeEntriesZeroBased": [
+        1
+      ],
+      "laterGetEntryZeroBased": 2
+    }
+  ],
+  "questionSetListContract": {
+    "envelope": "questionSets array",
+    "summaryFields": [
+      "active",
+      "applicantPicturesEnabled",
+      "defaultSet",
+      "id",
+      "jobAdType",
+      "modifiedAt",
+      "name",
+      "orgFieldCriteriaConfiguration"
+    ],
+    "fullAssignments": "read separately from set detail; summary fixture corrected to this historical observed shape"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "version": "1.2.0",
+  "rawInputsIncluded": false,
+  "originalEvidenceUnchanged": true,
+  "priorVersion": "1.1.2",
+  "recovered": [
+    "WorkbookReader and browser editor controls from audit/source packs",
+    "Job-Specific historical execution evidence and tests",
+    "Access Group create/list and criteria field/value contract from historical handover and captures",
+    "Screening Set create/update/detail/activation request shapes"
+  ],
+  "reconstructed": [
+    "Shared deterministic normalization",
+    "Cooperative persistent executor and compact bridge",
+    "Complete five PAD clipboard pages",
+    "Fictional workbook fixtures",
+    "Local Offer Template document preflight",
+    "Capability gates for missing live contracts"
+  ],
+  "missing": "See CAPABILITIES.md; native/live NOT_RUN"
+}

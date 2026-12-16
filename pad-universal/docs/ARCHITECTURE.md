@@ -1,0 +1,17 @@
+> v1.2.0 scope extension: the existing three write modules remain active. Three additional logical queues are validation/planning/reporting gated as described in CAPABILITIES.md. The five-page contracts below are retained. No credential provider or OS HTTP client was added.
+
+# Architecture
+
+Five pages form one PAD flow. Main selects/resumes a workbook, attaches Chrome and advances the cooperative engine. WorkbookReader embeds Windows PowerShell for OOXML reading, file dialogs and settings. LibraryLookupEngine embeds deterministic interpretation, normalization, discovery, planning and the three engines. DispatchRequest executes one approved browser request or normal editor step and polls bounded asynchronous work. ReportEngine embeds durable state, approvals, reporting and the dashboard.
+
+The engine is replayable: each requested operation has a stable tag, durable intent, nonce and receipt. Confirmed receipts are replayed in memory without another dispatch. Updates compare a fresh independent baseline with the approved baseline. Unknown write outcomes enter reconciliation; no automatic write retry exists. Question creation uses historically observed scoped request shapes for supported variants and normal scope-specific editors for text, Job-Specific multi-select and updates. Question Sets use the historically captured create/full-update shapes through the manually authenticated browser, subject to explicit integration authorization.
+
+A hashed immutable context file holds workbook/model/plan inventory. Compact mutable capsules carry phase, cursor, current trace and worker identity between PAD and browser. Browser context loss returns NEED_CONTEXT; PowerShell checks the context SHA-256 and rebuilds verified identities from durable outcome history. The cooperative core validates operation and batch fingerprints before execution. These detect accidental changes, not malicious local-file tampering.
+
+Question Set dependencies execute after questions. Only fully independently verified new questions enter the reusable inventory. The set engine also works without question creation, using existing exact scoped identities. Workbook order leads; omitted existing assignments and unrelated rules survive updates. New sets are first saved inactive, read back, then activated only when explicitly approved Active = Yes and fresh overlap checks pass. Existing active updates preserve the approved active state.
+
+Workbook intelligence traverses actual OOXML cells in bulk, retaining raw values, merge metadata, styles, fill information and source locations. The JS pass finds tables by headers rather than fixed worksheet positions, combines two-row headings, interprets merged/grouped and repeated-row tables, and builds one common canonical model. Unrecognized supplied business columns require review. Exact business text and answer content remain JSON data. Unknown values never become executable source.
+
+Local filesystem guards serialize tenant ownership and receipt compare-and-swap. Locks are scoped to one Windows user/machine; they cannot coordinate other machines or tenant administrators. Fresh reads reduce concurrent-change risk but are not server-side transactions. Reporting folds append-only outcomes into snapshots every 20 records/error/halt/final and shows actual results only.
+
+Historical code and v1.0.0 are preserved in the development workspace outside this delivery. The revised package excludes the retired module and all separate authentication handlers.

@@ -1,0 +1,13 @@
+{
+  "src/universal.js": "d7dd4c58540ba26816f29c270e7455f7fc026bd7ddd84bb788089093e813e7c5",
+  "src/browser-adapter.js": "b2ee4b1686f4615b41ed6da9c2a29b21c1493daa3c2729ad9c37d0c0bbc9e7e3",
+  "src/runtime-bridge.js": "093846fd419495305a3ce55f7bcd7cc10195af0764116ed17bcc0eabd606e788",
+  "src/windows.ps1": "f209f56d5eb54fe5c7d07f9ead21263028b4925f3e9e43bf9773972a5dad2271",
+  "src/dashboard.html": "4a325c27eb9eef1588c982bdac828ae056b2214802c932f2b133aecbaa5ac760",
+  "src/read-only-diagnostics.js": "b0311c680ccbd4c8c93efdaad0c524d08227ee4a753f650e40bac2b36b53663e",
+  "pad/DispatchRequest.txt": "b34ae2bf3cb9e3bb59cd34308c795abf18ea7f23f2f312aba0a0483282e66a58",
+  "pad/WorkbookReader.txt": "95edb5e0c35f895cdc528d3c44aaf9f3118c19f43d8050c6750bc61e7fbc6a47",
+  "pad/MAIN.txt": "f69e4de7a5a1fde639abfa8b42c830591ec428666300abc98abac087db0d74f1",
+  "pad/LibraryLookupEngine.txt": "e339bd74b53c5639857f25179f6def9e42c9ca100b41f8b95bb7ee190aed21ae",
+  "pad/ReportEngine.txt": "46d3d5303dbc0f7855bee0ad0ae251dd1b2ef4f0a5e0029faeff6a533c00bdc3"
+}

@@ -1,0 +1,17 @@
+{
+  "version": "1.2.0",
+  "nativePAD": "NOT_RUN",
+  "liveTenant": "NOT_RUN",
+  "writeEnabledModules": [
+    "screening_questions",
+    "job_specific_questions",
+    "question_sets"
+  ],
+  "gatedModules": [
+    "job_specific_sets",
+    "access_groups",
+    "offer_templates"
+  ],
+  "security": "Existing manually authenticated browser session; no credentials extracted or stored",
+  "details": "CAPABILITIES.md"
+}

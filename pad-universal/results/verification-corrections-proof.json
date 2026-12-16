@@ -1,0 +1,54 @@
+{
+  "version": "1.1.2",
+  "baselineVersion": "1.1.1",
+  "baselineSourceSha256": "a415027fdc7025449372af4f62c90a0288ead480d08706f9a0b30f0e4a5a4904",
+  "baselineMatchesPreservedRelease": true,
+  "before": {
+    "tests": 16,
+    "pass": 6,
+    "fail": 10
+  },
+  "after": {
+    "tests": 44,
+    "pass": 44,
+    "fail": 0
+  },
+  "samePreviouslyFailingCasesNowPass": [
+    "DEF-006 rejects contradictory simultaneous assignments: identity",
+    "DEF-006 rejects contradictory simultaneous assignments: required",
+    "DEF-006 rejects contradictory simultaneous assignments: visibility",
+    "DEF-006 rejects contradictory simultaneous assignments: order",
+    "DEF-006 rejects contradictory simultaneous assignments: empty",
+    "DEF-007 rejects contradictory simultaneous knockout: reason",
+    "DEF-007 rejects contradictory simultaneous knockout: trigger",
+    "DEF-007 rejects contradictory simultaneous knockout: email",
+    "DEF-007 rejects contradictory simultaneous knockout: lower-null",
+    "DEF-007 rejects contradictory simultaneous knockout: upper-null"
+  ],
+  "fullSuite": {
+    "tests": 255,
+    "pass": 255,
+    "fail": 0
+  },
+  "dependencyTests": [
+    "fresh dependency Diversity change skips affected set and continues",
+    "fresh dependency deleted question change skips affected set and continues",
+    "fresh dependency scope change skips affected set and continues",
+    "fresh dependency selection metadata change skips affected set and continues",
+    "fresh dependency check includes retained assignments omitted from workbook",
+    "fresh dependency check runs again before activation and preserves inactive ID",
+    "fresh dependency answer order change skips affected set and continues",
+    "fresh dependency canonical identity change skips affected set and continues",
+    "fresh dependency record identity change skips affected set and continues",
+    "fresh dependency answer identity change skips affected set and continues",
+    "fresh dependency question text change skips affected set and continues",
+    "fresh dependency question type change skips affected set and continues",
+    "fresh dependency removed metadata change skips affected set and continues",
+    "unchanged referenced dependencies use a fresh bulk read at each write boundary",
+    "fresh dependency answer label change skips affected set and continues"
+  ],
+  "nativePAD": "NOT_RUN",
+  "liveSmartRecruiters": "NOT_RUN",
+  "currentSourceSha256": "8980551dda6065ff7c997134e695355575ea4eefa70512d4577b14b0ec59e1a8",
+  "sameBatchPlanningPreserved": true
+}

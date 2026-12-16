@@ -1,0 +1,26 @@
+CALL WorkbookReader
+IF Boot['status'] <> $'''READY''' THEN
+    EXIT Code: 0
+END
+SET FrameB64 TO Boot['frameB64']
+WebAutomation.LaunchChrome.AttachToChromeByUrl TabUrl: $'''smartrecruiters.com''' AttachTimeout: 30 BrowserInstance=> Browser
+WebAutomation.GoToWebPage.GoToWebPage BrowserInstance: Browser Url: $'''https://www.smartrecruiters.com/settings/screening-questions/library''' WaitForPageToLoadTimeout: 60
+SET Finished TO False
+LOOP EngineCycle FROM 1 TO 1000000 STEP 1
+    CALL LibraryLookupEngine
+    CALL ReportEngine
+    IF Control['status'] = $'''REQUEST''' THEN
+        CALL DispatchRequest
+    ELSE
+        IF Control['status'] = $'''CONTINUE''' THEN
+            SET FrameB64 TO Control['frameB64']
+        ELSE
+            SET Finished TO True
+            EXIT LOOP
+        END
+    END
+END
+IF Finished = False THEN
+    EXIT Code: 1 ErrorMessage: $'''Processing safety boundary reached. Resume the saved checkpoint; no write should be retried manually.'''
+END
+Display.ShowMessageDialog.ShowMessage Title: $'''SmartRecruiters execution result''' Message: ControlJson Icon: Display.Icon.None Buttons: Display.Buttons.OK DefaultButton: Display.DefaultButton.Button1 IsTopMost: True ButtonPressed=> ButtonPressed
