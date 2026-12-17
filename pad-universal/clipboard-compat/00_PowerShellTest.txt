@@ -1,0 +1,12 @@
+Scripting.RunPowershellScript Script: $'''Write-Output 12345''' ScriptOutput=> PowershellOutput ScriptError=> ScriptError
+
+# [ControlRepository][PowerAutomateDesktop]
+
+{
+  "ControlRepositorySymbols": [],
+  "ImageRepositorySymbol": {
+    "Name": "imgrepo",
+    "ImportMetadata": {},
+    "Repository": "{\r\n \"Folders\": [],\r\n \"Images\": [],\r\n \"Version\": 1\r\n}"
+  }
+}
