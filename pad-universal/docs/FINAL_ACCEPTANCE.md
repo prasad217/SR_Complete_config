@@ -1,13 +1,11 @@
-# Final sprint acceptance
+# v1.2.1 correction delivery
 
-Delivered 16 December 2026 as v1.2.0, extending and preserving the v1.1.2 runtime. All five complete PAD pages, reusable engines, 13 fictional XLSX workbooks, local document fixtures, automated tests, exact results, coverage matrix, installation/security/recovery documentation and dashboard are included.
+The five complete PAD pages and embedded engines were corrected for module selection, empty Job-Specific libraries, workbook progress/cancellation, exact target-label fallback and approval binding. Native clipboard serialization defects were corrected and a whole-page copy helper included. See USABILITY_V121.md for each fix and its evidence boundary.
 
-Three established modules execute supported create/update operations: Screening Questions, Job-Specific Questions and Screening Sets. Their complete persistent synthetic write lifecycles, independent readback and recovery tests pass. The other three module queues are implemented to preflight/report and stop at explicit capability gates. This delivery therefore does **not** claim that all requested P0/P1 live writes are finished.
+All runtime regressions, embedded syntax/equivalence checks, clipboard literal checks, PowerShell reader/settings/report tests and persistent synthetic lifecycle/scale tests are recorded in results/validation-summary.json. The source hashes and ZIP manifest identify the exact build. Existing DEF-001–007 and recovery/duplicate safeguards are retained.
 
-DEF-001–007 regressions pass. Assignments and knockout survive updates, workbook fields are not silently lost, missing metadata/wrong IDs cannot verify, contradictory duplicate representations fail, and approved dependencies are refreshed before set writes/activation. Valid independent sets continue after deterministic conflicts. No existing set is deleted/deactivated to force an assignment. Unknown writes halt and reconcile without retry.
+This is an offline-tested correction, not a claim that every installed PAD version or SmartRecruiters tenant has been accepted. Native PAD, native Windows Forms/clipboard, Windows PowerShell 5.1 and live SmartRecruiters remain NOT_RUN. No live authorization was provided and no tenant was connected to or changed during this round.
 
-The remaining user/environment-dependent work is consolidated in CAPABILITIES.md and DEV_ACCEPTANCE.md: native Windows/PAD acceptance, live DEV tenant acceptance/options, full Access Group browser criteria-readback/update evidence or approved public API credential integration, Job-Specific Set product/save/readback definition, and Offer Template upload/readback/merge-field contracts. P1 definition writes beyond these modules remain catalogued rather than implemented.
+Screening Questions, Job-Specific Questions and Screening Sets retain implemented real write paths. Access Groups, Job-Specific Sets and Offer Templates retain their explicit contract gates. The new optional tenant identification does not remove those gates. Original client workbook acceptance also remains unverified.
 
-Native PAD / Windows PowerShell 5.1 / live SmartRecruiters: **NOT_RUN**. Original confidential client workbooks: **NOT_RUN**. No successful tenant configuration changes are claimed.
-
-No raw HARs, tenant-specific IDs, credentials/cookies, employee/candidate records, confidential documents or client workbooks are included in the package or GitHub delivery. All sample execution records and documents are fictional synthetic fixtures.
+Install using Copy-PAD-Page.ps1 and docs/INSTALLATION.md. Prior-version checkpoints must be resumed only with their matching preserved runtime.

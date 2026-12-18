@@ -1,49 +1,52 @@
-Subflow,Static action index,Action,Input / output contract,Failure handling
-DispatchRequest,1,SET RequestB64 TO Control['requestB64'],See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-DispatchRequest,2,SET FrameB64 TO Control['frameB64'],See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-DispatchRequest,3,Scripting.RunPowershellScript Script: [complete embedded literal] ScriptOutput=> LeaseStatus ScriptError=> ScriptError,See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-DispatchRequest,4,IF ScriptError <> [complete embedded literal] THEN,See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-DispatchRequest,5,EXIT Code: 1 ErrorMessage: ScriptError,See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-DispatchRequest,6,SET ResponseB64 TO [complete embedded literal],See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-DispatchRequest,7,LOOP PollIndex FROM 1 TO 160 STEP 1,See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-DispatchRequest,8,WebAutomation.ExecuteJavascript BrowserInstance: Browser Javascript: [complete embedded literal] Result=> PollJson,See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-DispatchRequest,9,Variables.ConvertJsonToCustomObject Json: PollJson CustomObject=> Poll,See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-DispatchRequest,10,IF Poll['pending'] = False THEN,See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-DispatchRequest,11,SET ResponseB64 TO Poll['responseB64'],See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-DispatchRequest,12,EXIT LOOP,See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-DispatchRequest,13,WAIT 0.2,See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-DispatchRequest,14,Scripting.RunPowershellScript Script: [complete embedded literal] ScriptOutput=> ControlJson ScriptError=> ScriptError,See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-DispatchRequest,15,IF ScriptError <> [complete embedded literal] THEN,See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-DispatchRequest,16,EXIT Code: 1 ErrorMessage: ScriptError,See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-DispatchRequest,17,Variables.ConvertJsonToCustomObject Json: ControlJson CustomObject=> Control,See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-DispatchRequest,18,SET FrameB64 TO Control['frameB64'],See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-LibraryLookupEngine,1,WebAutomation.ExecuteJavascript BrowserInstance: Browser Javascript: [complete embedded literal] Result=> TickB64,See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-MAIN,1,CALL WorkbookReader,See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-MAIN,2,IF Boot['status'] <> [complete embedded literal] THEN,See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-MAIN,3,EXIT Code: 0,See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-MAIN,4,SET FrameB64 TO Boot['frameB64'],See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-MAIN,5,WebAutomation.LaunchChrome.AttachToChromeByUrl TabUrl: [complete embedded literal] AttachTimeout: 30 BrowserInstance=> Browser,See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-MAIN,6,WebAutomation.GoToWebPage.GoToWebPage BrowserInstance: Browser Url: [complete embedded literal] WaitForPageToLoadTimeout: 60,See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-MAIN,7,SET Finished TO False,See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-MAIN,8,LOOP EngineCycle FROM 1 TO 1000000 STEP 1,See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-MAIN,9,CALL LibraryLookupEngine,See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-MAIN,10,CALL ReportEngine,See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-MAIN,11,IF Control['status'] = [complete embedded literal] THEN,See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-MAIN,12,CALL DispatchRequest,See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-MAIN,13,IF Control['status'] = [complete embedded literal] THEN,See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-MAIN,14,SET FrameB64 TO Control['frameB64'],See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-MAIN,15,SET Finished TO True,See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-MAIN,16,EXIT LOOP,See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-MAIN,17,IF Finished = False THEN,See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-MAIN,18,EXIT Code: 1 ErrorMessage: [complete embedded literal],See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-MAIN,19,Display.ShowMessageDialog.ShowMessage Title: [complete embedded literal] Message: ControlJson Icon: Display.Icon.None Buttons: Display.Buttons.OK DefaultButton: Display.DefaultButton.Button1 IsTopMost: True ButtonPressed=> ButtonPressed,See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-ReportEngine,1,Scripting.RunPowershellScript Script: [complete embedded literal] ScriptOutput=> ControlJson ScriptError=> ScriptError,See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-ReportEngine,2,IF ScriptError <> [complete embedded literal] THEN,See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-ReportEngine,3,EXIT Code: 1 ErrorMessage: ScriptError,See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-ReportEngine,4,Variables.ConvertJsonToCustomObject Json: ControlJson CustomObject=> Control,See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-WorkbookReader,1,Scripting.RunPowershellScript Script: [complete embedded literal] ScriptOutput=> BootJson ScriptError=> ScriptError,See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-WorkbookReader,2,IF ScriptError <> [complete embedded literal] THEN,See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-WorkbookReader,3,EXIT Code: 1 ErrorMessage: ScriptError,See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-WorkbookReader,4,Variables.ConvertJsonToCustomObject Json: BootJson CustomObject=> Boot,See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-WorkbookReader,5,IF Boot['status'] = [complete embedded literal] THEN,See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
-WorkbookReader,6,EXIT Code: 1 ErrorMessage: Boot['message'],See CONTRACTS.md; all page variables shared in one flow,Stop on infrastructure failure; preserve intent; reconcile uncertain writes
+Subflow,Static action index,Action,Contract
+DispatchRequest,1,SET RequestB64 TO Control['requestB64'],Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+DispatchRequest,2,SET FrameB64 TO Control['frameB64'],Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+DispatchRequest,3,Scripting.RunPowershellScript Script: LITERAL ScriptOutput=> LeaseStatus ScriptError=> ScriptError,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+DispatchRequest,4,IF ScriptError <> LITERAL THEN,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+DispatchRequest,5,EXIT Code: 1 ErrorMessage: ScriptError,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+DispatchRequest,6,SET ResponseB64 TO LITERAL,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+DispatchRequest,7,LOOP PollIndex FROM 1 TO 160 STEP 1,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+DispatchRequest,8,WebAutomation.ExecuteJavascript BrowserInstance: Browser Javascript: LITERAL Result=> PollJson,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+DispatchRequest,9,Variables.ConvertJsonToCustomObject Json: PollJson CustomObject=> Poll,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+DispatchRequest,10,IF Poll['pending'] = False THEN,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+DispatchRequest,11,SET ResponseB64 TO Poll['responseB64'],Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+DispatchRequest,12,EXIT LOOP,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+DispatchRequest,13,WAIT 0.2,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+DispatchRequest,14,Scripting.RunPowershellScript Script: LITERAL ScriptOutput=> ControlJson ScriptError=> ScriptError,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+DispatchRequest,15,IF ScriptError <> LITERAL THEN,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+DispatchRequest,16,EXIT Code: 1 ErrorMessage: ScriptError,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+DispatchRequest,17,Variables.ConvertJsonToCustomObject Json: ControlJson CustomObject=> Control,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+DispatchRequest,18,SET FrameB64 TO Control['frameB64'],Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+LibraryLookupEngine,1,WebAutomation.ExecuteJavascript BrowserInstance: Browser Javascript: LITERAL Result=> TickB64,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+MAIN,1,CALL WorkbookReader,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+MAIN,2,IF Boot['status'] <> LITERAL THEN,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+MAIN,3,EXIT Code: 0,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+MAIN,4,SET FrameB64 TO Boot['frameB64'],Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+MAIN,5,SET RunFolder TO Boot['runDir'],Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+MAIN,6,SET TargetURL TO Boot['targetUrl'],Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+MAIN,7,WebAutomation.LaunchChrome.AttachToChromeByUrl TabUrl: LITERAL AttachTimeout: 30 BrowserInstance=> Browser,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+MAIN,8,WebAutomation.GoToWebPage.GoToWebPage BrowserInstance: Browser Url: TargetURL WaitForPageToLoadTimeout: 60,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+MAIN,9,SET Finished TO False,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+MAIN,10,LOOP EngineCycle FROM 1 TO 1000000 STEP 1,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+MAIN,11,CALL LibraryLookupEngine,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+MAIN,12,CALL ReportEngine,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+MAIN,13,IF Control['status'] = LITERAL THEN,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+MAIN,14,CALL DispatchRequest,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+MAIN,15,IF Control['status'] = LITERAL THEN,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+MAIN,16,SET FrameB64 TO Control['frameB64'],Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+MAIN,17,SET Finished TO True,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+MAIN,18,EXIT LOOP,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+MAIN,19,IF Finished = False THEN,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+MAIN,20,EXIT Code: 1 ErrorMessage: LITERAL,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+MAIN,21,SET StatusText TO Control['status'],Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+MAIN,22,Display.ShowMessageDialog.ShowMessage Title: LITERAL Message: LITERAL Icon: Display.Icon.None Buttons: Display.Buttons.OK DefaultButton: Display.DefaultButton.Button1 IsTopMost: True ButtonPressed=> ButtonPressed,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+ReportEngine,1,Scripting.RunPowershellScript Script: LITERAL ScriptOutput=> ControlJson ScriptError=> ScriptError,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+ReportEngine,2,IF ScriptError <> LITERAL THEN,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+ReportEngine,3,EXIT Code: 1 ErrorMessage: ScriptError,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+ReportEngine,4,Variables.ConvertJsonToCustomObject Json: ControlJson CustomObject=> Control,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+WorkbookReader,1,Scripting.RunPowershellScript Script: LITERAL ScriptOutput=> BootJson ScriptError=> ScriptError,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+WorkbookReader,2,IF ScriptError <> LITERAL THEN,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+WorkbookReader,3,EXIT Code: 1 ErrorMessage: ScriptError,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+WorkbookReader,4,Variables.ConvertJsonToCustomObject Json: BootJson CustomObject=> Boot,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+WorkbookReader,5,IF Boot['status'] = LITERAL THEN,Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md
+WorkbookReader,6,EXIT Code: 1 ErrorMessage: Boot['message'],Shared variables within the one flow; full literal bodies in the page; see CONTRACTS.md

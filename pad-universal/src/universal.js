@@ -1,7 +1,7 @@
 /* SR Universal runtime. No external runtime dependencies. Also loaded by the offline harness. */
 (function (root) {
 'use strict';
-const VERSION='1.2.0';
+const VERSION='1.2.1';
 class Review extends Error { constructor(code,message,details={}){super(message);this.code=code;Object.assign(this,details);} }
 const check=(ok,code,message,details)=>{if(!ok)throw new Review(code,message,details);};
 const raw=v=>v==null?'':String(v);
@@ -141,12 +141,12 @@ const SCOPE={library:'ORG_SPECIFIC',job_specific:'JOB_SPECIFIC'};
 function list(x,label){if(Array.isArray(x))return x;if(x&&Array.isArray(x.questionSets)&&!Object.hasOwn(x,'content'))return x.questionSets;check(x&&Array.isArray(x.content),'RESPONSE_SCHEMA',label+' has an unsupported response shape.');return x.content;}
 function discover(model,settings,r){
  check(settings.modules?.length&&settings.modules.every(m=>['screening_questions','job_specific_questions','question_sets','job_specific_sets','access_groups','offer_templates'].includes(m)),'MODULE_SCOPE','Select a recognized configuration module.');const modules=new Set(settings.modules),inv={questions:[],sets:[],org:[],currencies:[],groups:[]};
- const requested=String(settings.discoveryMode||'AUTO').toUpperCase();check(['AUTO','FULL','TARGETED'].includes(requested),'DISCOVERY_MODE','Choose AUTO, FULL or TARGETED.');const references=model.objects.filter(o=>modules.has(o.module)&&o.scope).map(o=>({name:o.name,scope:o.scope})).concat(model.objects.filter(o=>modules.has(o.module)&&o.module==='question_sets').flatMap(o=>o.assignments.map(a=>({name:raw(a.data.title),scope:'library'}))));const targets=[...new Map(references.map(x=>[x.scope+'|'+x.name,x])).values()];const safeTargets=targets.every(t=>t.name===t.name.normalize('NFKC').replace(/[\s\u00a0]+/gu,' ').trim());check(requested!=='TARGETED'||safeTargets,'TARGETED_NAME_REVIEW','Use FULL discovery for names containing compatibility characters or irregular whitespace.');const targeted=safeTargets&&(requested==='TARGETED'||requested==='AUTO'&&targets.length<=25);inv.discoveryMode=targeted?'TARGETED':'FULL';
+ const requested=String(settings.discoveryMode||'AUTO').toUpperCase();check(['AUTO','FULL','TARGETED'].includes(requested),'DISCOVERY_MODE','Choose AUTO, FULL or TARGETED.');const references=model.objects.filter(o=>modules.has(o.module)&&!o.invalid&&o.scope).map(o=>({name:o.name,scope:o.scope})).concat(model.objects.filter(o=>modules.has(o.module)&&o.module==='question_sets').flatMap(o=>o.assignments.map(a=>({name:raw(a.data.title),scope:'library'}))));const targets=[...new Map(references.map(x=>[x.scope+'|'+x.name,x])).values()];const safeTargets=targets.every(t=>t.name===t.name.normalize('NFKC').replace(/[\s\u00a0]+/gu,' ').trim());check(requested!=='TARGETED'||safeTargets,'TARGETED_NAME_REVIEW','Use FULL discovery for names containing compatibility characters or irregular whitespace.');const targeted=safeTargets&&(requested==='TARGETED'||requested==='AUTO'&&targets.length<=25);inv.discoveryMode=targeted?'TARGETED':'FULL';
  if(modules.has('screening_questions')||modules.has('job_specific_questions')||modules.has('question_sets')){
   check(settings.internalApproved,'INTERNAL_METHOD_NOT_APPROVED','Permission to use the captured internal integration must be established.');
-  if(targeted){for(const t of targets){const found=list(r('LOOKUP','/settings/api/screening-questions',t,'targeted:'+t.scope+':'+t.name),'Scoped lookup');for(const q of found){const detail=r('GET','/settings/api/screening-questions/'+encodeURIComponent(q.id),null,'targeted-detail:'+q.id);check(detail.id===q.id&&detail.scope===SCOPE[t.scope],'TARGET_SCOPE_MISMATCH','Target lookup detail identity/scope differs.');inv.questions.push(detail);}}}else inv.questions=list(r('GET','/settings/api/screening-questions',null,'question-inventory'),'Question inventory').filter(q=>q.deleted!==true);
+  if(targeted){for(const t of targets){const found=list(r('LOOKUP','/settings/api/screening-questions',t,'targeted:'+t.scope+':'+t.name),'Scoped lookup');for(const q of found){const detail=r('GET','/settings/api/screening-questions/'+encodeURIComponent(q.id),null,'targeted-detail:'+q.id);check(detail.id===q.id&&detail.scope===SCOPE[t.scope],'TARGET_SCOPE_MISMATCH','Target lookup detail identity/scope differs.');inv.questions.push(detail);}}}else if(modules.has('screening_questions')||modules.has('question_sets'))inv.questions=list(r('GET','/settings/api/screening-questions',null,'question-inventory'),'Question inventory').filter(q=>q.deleted!==true&&q.scope==='ORG_SPECIFIC');
   check(new Set(inv.questions.map(q=>q.id)).size===inv.questions.length,'DUPLICATE_INVENTORY_ID','Question inventory repeats identities.');
-  inv.currencies=list(r('GET','/settings/api/dictionary/currencies',null,'currencies'),'Currencies').map(c=>c.id);
+  if(model.objects.some(o=>modules.has(o.module)&&!o.invalid&&o.type==='currency'))inv.currencies=list(r('GET','/settings/api/dictionary/currencies',null,'currencies'),'Currencies').map(c=>c.id);
  }
  if(modules.has('job_specific_questions')&&!targeted){
   const qs=[];let ids=new Set(),total=null;
@@ -159,11 +159,11 @@ function discover(model,settings,r){
  }
  if(modules.has('question_sets')||modules.has('access_groups')){
   inv.org=list(r('GET','/backoffice/web/criteria/fields?includeInactive=true&useLegacyCriteriaKeys=true&providePermittedInfo=false',null,'organization-fields'),'Organization fields').filter(f=>f.active===true);
-  const wanted=new Set(model.objects.filter(o=>o.module==='question_sets'||o.module==='access_groups').flatMap(o=>Object.keys(o.data).filter(k=>k.startsWith('org:')&&raw(o.data[k]).trim()&&!['all','allselected'].includes(token(o.data[k]))).map(k=>key(k.slice(4)))));
+  const wanted=new Set(model.objects.filter(o=>modules.has(o.module)&&(o.module==='question_sets'||o.module==='access_groups')).flatMap(o=>Object.keys(o.data).filter(k=>k.startsWith('org:')&&raw(o.data[k]).trim()&&!['all','allselected'].includes(token(o.data[k]))).map(k=>key(k.slice(4)))));
   for(const f of inv.org)if(wanted.has(key(f.label)))f.values=orgValues(r,f);
  }
  if(modules.has('question_sets')){
-  for(const s of inv.sets)if(model.objects.some(o=>o.module==='question_sets'&&key(o.name)===key(s.name)))Object.assign(s,r('GET','/settings/api/criteria-question-sets/'+encodeURIComponent(s.id),null,'set-detail:'+s.id));
+  for(const s of inv.sets)if(model.objects.some(o=>modules.has(o.module)&&o.module==='question_sets'&&key(o.name)===key(s.name)))Object.assign(s,r('GET','/settings/api/criteria-question-sets/'+encodeURIComponent(s.id),null,'set-detail:'+s.id));
  }
  return inv;
 }
@@ -302,6 +302,7 @@ function planAdditional(op,inv){const o=op.object;
 }
 function additionalReport(op,workbook){return {workbook:raw(workbook).split(/[\\/]/).pop(),worksheet:op.object.source.sheet,sourceRow:op.object.source.row,name:op.name,existingSystemId:op.baseline?.id||null,reason:op.message,errorCategory:op.code,action:'SKIP_AFFECTED_CONFIGURATION',suggestedCorrection:op.message,creationStatus:op.baseline?'EXISTING':'NOT_CREATED',verificationStatus:'NOT_VERIFIED',activationStatus:'NOT_ATTEMPTED',capabilityGate:true,expected:op.expected};}
 
+function executionBinding(settings){return {mode:settings.mode,modules:[...settings.modules].sort(),tenantId:settings.tenantId||'',target:settings.target||null,internalApproved:settings.internalApproved===true};}
 function plan(model,inv,settings){const ops=[];for(const o of model.objects.filter(o=>settings.modules.includes(o.module))){let op={object:o,key:o.key,module:o.module,name:o.name,status:'READY',operation:'CREATE',baseline:null};try{
  check(!o.invalid,o.validation?.code||'SOURCE_INVALID',o.validation?.message||'Source rows contain unresolved validation issues.');if(o.standard){op.status='STANDARD_NOT_CREATED';ops.push(op);continue;}
  if(['access_groups','job_specific_sets','offer_templates'].includes(o.module)){planAdditional(op,inv);throw new Review(op.code,op.message);}
@@ -319,7 +320,7 @@ function plan(model,inv,settings){const ops=[];for(const o of model.objects.filt
  const reserved=[],counts=new Map(['PUBLIC','INTERNAL'].map(t=>[t,inv.sets.filter(s=>s.jobAdType===t).length]));
  for(const op of ops.filter(op=>op.module==='question_sets'&&op.status==='READY')){const conflict=setConflict(op.expected,reserved.map(p=>({...p.expected,id:p.key,name:p.name,defaultSet:false})));if(conflict){op.status=conflict.code==='DUPLICATE_ORG_ASSIGNMENT'?'DUPLICATE_SKIPPED':'CONFLICT';op.code=conflict.code==='POTENTIAL_ORG_OVERLAP'?'INCOMING_ORG_OVERLAP':conflict.code;op.message=conflict.message;op.conflictingConfiguration=conflict.conflictingConfiguration;continue;}const type=op.expected.jobAdType;if(!op.baseline&&(counts.get(type)||0)>=SETS_PER_TYPE){op.status='REVIEW_REQUIRED';op.code='QUESTION_SET_TYPE_LIMIT';op.message='SAP Academy permits at most 500 sets per Public/Internal advertisement type; existing and ready incoming sets are counted.';continue;}reserved.push(op);if(!op.baseline)counts.set(type,(counts.get(type)||0)+1);}
  for(const op of ops){if(['access_groups','job_specific_sets','offer_templates'].includes(op.module))op.report=additionalReport(op,model.source);if(op.module==='question_sets')op.report=reportDetails(op,inv,{status:op.status,code:op.code,message:op.message,source:op.source},raw(model.source).split(/[\\/]/).pop());op.fingerprint=hash(op);}
- return {version:VERSION,workbookFingerprint:model.fingerprint,workbookName:raw(model.source).split(/[\\/]/).pop(),ops,fingerprint:hash(ops.map(o=>o.fingerprint)),issues:model.issues};}
+ return {version:VERSION,workbookFingerprint:model.fingerprint,workbookName:raw(model.source).split(/[\\/]/).pop(),ops,executionBinding:executionBinding(settings),fingerprint:hash({operations:ops.map(o=>o.fingerprint),executionBinding:executionBinding(settings)}),issues:model.issues};}
 function setView(v){return {name:v.name,active:v.active,applicantPicturesEnabled:v.applicantPicturesEnabled,jobAdType:v.jobAdType,orgFieldCriteriaConfiguration:canonicalCriteria(v),questionAssignments:baselineAssignments(v),conditionalConfiguration:normalizeRules(v.conditionalConfiguration),knockOutConfiguration:normalizeRules(baselineKnockout(v))};}
 function normalizeRules(v){if(!v)return null;const c=clone(v);for(const r of c.rules||[]){delete r.questionId;delete r.conditionalQuestionIds;}return c;}
 function equivalent(expected,current,module){if(module!=='question_sets')return false;const actual=setView(current);if(expected.questionAssignments?.some(a=>a.unresolved&&!a.id))return false;return stable(setView(expected))===stable(actual);}
@@ -394,7 +395,7 @@ class NeedRequest {constructor(request){this.request=request;}}
 function tick(frame){
  try{
   let pos=0;frame.trace=frame.trace||[];const r=(method,path,body,tag,transport='browser',write=false)=>{
-   const request={method,path,body,tag,transport,write,tenantId:frame.settings.tenantId,internalApproved:frame.settings.internalApproved===true};const prior=frame.trace[pos++];
+   const request={method,path,body,tag,transport,write,tenantId:frame.settings.tenantId,internalApproved:frame.settings.internalApproved===true,...(frame.settings.target?{target:frame.settings.target}:{})};const prior=frame.trace[pos++];
    if(!prior)throw new NeedRequest(request);check(stable(prior.request)===stable(request),'REPLAY_MISMATCH','Checkpoint request trace does not match the current runtime.');
    check(prior.response,'UNRESOLVED_INTENT','Previous request has no response. Reconcile before retry.');const res=prior.response;
    if(res.status===0)throw new Review('NETWORK_UNCERTAIN','Request response was lost. Reconcile before retry.');
@@ -406,7 +407,7 @@ function tick(frame){
    frame.model=frame.model||parseWorkbook(frame.workbook,frame.settings.policy);delete frame.workbook;const inv=discover(frame.model,frame.settings,r);frame.inventory=inv;frame.plan=plan(frame.model,inv,frame.settings);delete frame.model;frame.trace=[];frame.phase='APPROVAL';return {kind:'APPROVAL',frame};
   }
   if(frame.phase==='APPROVAL')return {kind:'APPROVAL',frame};
-  check(frame.phase==='EXECUTE','STATE','Unexpected runtime phase.');check(frame.approvedFingerprint===frame.plan.fingerprint&&frame.plan.fingerprint===hash(frame.plan.ops.map(o=>o.fingerprint)),'APPROVED_PLAN_CHANGED','Approved plan changed. Replan and approve the changed batch.');
+  check(frame.phase==='EXECUTE','STATE','Unexpected runtime phase.');check(frame.approvedFingerprint===frame.plan.fingerprint&&frame.plan.fingerprint===hash({operations:frame.plan.ops.map(o=>o.fingerprint),executionBinding:executionBinding(frame.settings)})&&stable(frame.plan.executionBinding)===stable(executionBinding(frame.settings)),'APPROVED_PLAN_CHANGED','Approved plan changed. Replan and approve the changed batch.');
   if(frame.cursor>=frame.plan.ops.length)return {kind:'COMPLETE',frame};
   const op=frame.plan.ops[frame.cursor];const approved={...op};delete approved.fingerprint;check(op.fingerprint===hash(approved),'APPROVED_PLAN_CHANGED','Current operation differs from its approved configuration.');let outcome;
   if(op.status!=='READY')outcome={status:op.status,code:op.code,message:op.message,source:op.source||op.object.source,conflictingConfiguration:op.conflictingConfiguration,conflictingAssignment:op.conflictingAssignment,proposedAttributes:op.proposedAttributes};

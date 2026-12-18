@@ -29,7 +29,7 @@ function Expand-SRContext($Frame){
 function Read-SRXml($Zip,[string]$Part) {
     $entry=$Zip.GetEntry($Part);if(!$entry){throw "Missing workbook XML part: $Part"}
     $stream=$entry.Open();$reader=$null
-    try{$settings=New-Object Xml.XmlReaderSettings;$settings.DtdProcessing=[Xml.DtdProcessing]::Prohibit;$settings.XmlResolver=$null;$reader=[Xml.XmlReader]::Create($stream,$settings);$doc=New-Object Xml.XmlDocument;$doc.XmlResolver=$null;$doc.Load($reader);return ,$doc}
+    try{$settings=New-Object Xml.XmlReaderSettings;$settings.DtdProcessing=[Xml.DtdProcessing]::Prohibit;$settings.XmlResolver=$null;$settings.MaxCharactersInDocument=67108864;$reader=[Xml.XmlReader]::Create($stream,$settings);$doc=New-Object Xml.XmlDocument;$doc.XmlResolver=$null;$doc.Load($reader);return ,$doc}
     finally{if($reader){$reader.Dispose()};$stream.Dispose()}
 }
 function Get-SRText($Node) { (@($Node.SelectNodes(".//*[local-name()='t' and not(ancestor::*[local-name()='rPh'])]"))|ForEach-Object{$_.InnerText}) -join '' }
@@ -49,14 +49,16 @@ function Resolve-SRFill($Fill,$Theme,[bool]$Conditional) {
     }else{$result.effectiveKnown=$false}
     return $result
 }
-function Read-SRWorkbook([string]$WorkbookPath) {
+function Read-SRWorkbook([string]$WorkbookPath,[switch]$SkipDocuments,[scriptblock]$OnProgress,[int]$MaxSeconds=180) {
+    $progressState=@{rows=0};$progress={param($Stage,$Sheet,$Row,$Done,$Total) if($watch.Elapsed.TotalSeconds -gt $MaxSeconds){throw 'Workbook processing exceeded its 180-second boundary. Split very large sheets or inspect the workbook; no write occurred.'};if($OnProgress){& $OnProgress $Stage $Sheet $Row $Done $Total}}
     $watch=[Diagnostics.Stopwatch]::StartNew()
     if(!(Test-Path -LiteralPath $WorkbookPath -PathType Leaf)){throw 'Select a saved local workbook.'}
     if([IO.Path]::GetExtension($WorkbookPath) -notin @('.xlsx','.xlsm')){throw 'Only XLSX and XLSM files are supported.'}
     Add-Type -AssemblyName System.IO.Compression.FileSystem
+    & $progress 'Opening workbook' '' 0 0 0
     $zip=[IO.Compression.ZipFile]::OpenRead($WorkbookPath)
     try{
-        $expanded=($zip.Entries|Measure-Object Length -Sum).Sum
+        $expanded=($zip.Entries|Measure-Object Length -Sum).Sum;$fillCache=@{};$parts=New-Object 'System.Collections.Generic.HashSet[string]';foreach($entry in $zip.Entries){if(!$parts.Add($entry.FullName)){throw 'Workbook contains duplicate archive parts.'}}
         if($expanded -gt 268435456){throw 'Workbook expanded XML exceeds the 256 MB processing safety boundary.'}
         $wb=Read-SRXml $zip 'xl/workbook.xml';$date1904=$false;$wbPr=$wb.SelectSingleNode("//*[local-name()='workbookPr']");if($wbPr){$date1904=$wbPr.GetAttribute('date1904') -in @('1','true')};$rels=Read-SRXml $zip 'xl/_rels/workbook.xml.rels';$targets=@{}
         foreach($r in $rels.SelectNodes("//*[local-name()='Relationship']")){if($r.GetAttribute('TargetMode') -ne 'External'){$targets[$r.GetAttribute('Id')]=$r.GetAttribute('Target')}}
@@ -72,14 +74,16 @@ function Read-SRWorkbook([string]$WorkbookPath) {
         }
         $sheets=New-Object 'System.Collections.Generic.List[object]'
         foreach($sh in $wb.SelectNodes("//*[local-name()='sheets']/*[local-name()='sheet']")){
-            $name=$sh.GetAttribute('name');$state=$sh.GetAttribute('state');if(!$state){$state='visible'}
+            $name=$sh.GetAttribute('name');& $progress 'Reading worksheet' $name 0 0 0;$state=$sh.GetAttribute('state');if(!$state){$state='visible'}
             $id=($sh.Attributes|Where-Object{$_.LocalName -eq 'id'}|Select-Object -First 1).Value
             $target=$targets[$id];if(!$target){throw 'Workbook worksheet relationship is missing.'}
             $part=([Uri]::new([Uri]'https://local.invalid/xl/workbook.xml',$target)).AbsolutePath.TrimStart('/')
             if($part -notmatch '^xl/worksheets/'){continue}
             if($state -ne 'visible'){$sheets.Add(@{name=$name;state=$state;rows=@();merges=@()});continue}
             $doc=Read-SRXml $zip $part;$columns=@($doc.SelectNodes("//*[local-name()='cols']/*"));$hasConditional=($doc.SelectNodes("//*[local-name()='conditionalFormatting']").Count -gt 0);$rows=New-Object 'System.Collections.Generic.List[object]'
-            foreach($row in $doc.SelectNodes("//*[local-name()='sheetData']/*[local-name()='row']")){
+            $rowNodes=$doc.SelectNodes("//*[local-name()='sheetData']/*[local-name()='row']");$sheetRows=0
+            foreach($row in $rowNodes){
+                if($sheetRows % 200 -eq 0){& $progress 'Reading rows' $name ([int]$row.GetAttribute('r')) $sheetRows $rowNodes.Count};$sheetRows++;$progressState.rows++
                 $cells=[ordered]@{}
                 foreach($c in $row.SelectNodes("./*[local-name()='c']")){
                     $ref=$c.GetAttribute('r');if($ref -notmatch '^([A-Z]+)[0-9]+$'){throw 'Invalid cell reference.'};$col=$Matches[1]
@@ -94,7 +98,8 @@ function Read-SRWorkbook([string]$WorkbookPath) {
                     $formula=$c.SelectSingleNode("./*[local-name()='f']")
                     $conditional=$hasConditional
                     $dateValue=$null;if((!$t -or $t -eq 'n') -and $original -and (($style -lt $xfs.Count -and $xfs[$style].numFmtId -in @(14,15,16,17,18,19,20,21,22,45,46,47)) -or $numberFormat -match '(?i)[yd]')){try{$serial=[double]::Parse($original,[Globalization.CultureInfo]::InvariantCulture);if($date1904){$serial+=1462};$dateValue=[DateTime]::FromOADate($serial).ToString('o')}catch{}}
-                    $cells[$col]=@{value=$value;raw=$original;type=$t;style=$style;fill=$fill;fillInfo=(Resolve-SRFill $fill $theme $conditional);numberFormat=$numberFormat;dateValue=$dateValue;formula=if($formula){$formula.InnerText}else{$null};cachedResultAvailable=($null -ne $node);precisionRisk=((!$t -or $t -eq 'n') -and $original -match '(?i)e[+-]?\d|^\d{16,}$')}
+                    $fillKey=[string]$style+'|'+[string]$conditional;if(!$fillCache.ContainsKey($fillKey)){$fillCache[$fillKey]=Resolve-SRFill $fill $theme $conditional}
+                    $cells[$col]=@{value=$value;raw=$original;type=$t;style=$style;fill=$fill;fillInfo=$fillCache[$fillKey];numberFormat=$numberFormat;dateValue=$dateValue;formula=if($formula){$formula.InnerText}else{$null};cachedResultAvailable=($null -ne $node);precisionRisk=((!$t -or $t -eq 'n') -and $original -match '(?i)e[+-]?\d|^\d{16,}$')}
                 }
                 $rows.Add(@{r=[int]$row.GetAttribute('r');hidden=($row.GetAttribute('hidden') -eq '1');cells=$cells})
             }
@@ -103,7 +108,7 @@ function Read-SRWorkbook([string]$WorkbookPath) {
         }
     }finally{$zip.Dispose()}
     $fileHash=(Get-FileHash -LiteralPath $WorkbookPath -Algorithm SHA256).Hash.ToLowerInvariant();$watch.Stop()
-    $book=@{path=$WorkbookPath;fingerprint=$fileHash;sheets=$sheets.ToArray();parseMilliseconds=$watch.Elapsed.TotalMilliseconds;macrosExecuted=$false};$book.documents=Get-SRWorkbookDocuments $book;return $book
+    $book=@{path=$WorkbookPath;fingerprint=$fileHash;sheets=$sheets.ToArray();parseMilliseconds=$watch.Elapsed.TotalMilliseconds;macrosExecuted=$false};$book.documents=if($SkipDocuments){@()}else{Get-SRWorkbookDocuments $book};& $progress 'Workbook ready' '' 0 $progressState.rows $progressState.rows;return $book
 }
 function Test-SROfferDocument([string]$RequestedPath,[string]$WorkbookDirectory) {
     $result=@{requestedPath=$RequestedPath;status='INVALID';reason='';validationBoundary='Local file structure only; vendor merge-token/availability/language validation NOT_RUN'}
@@ -165,29 +170,58 @@ function Get-SRDetectedModules($Book) {
     }}
     return ,@($detected)
 }
+function Read-SRWorkbookInteractive([string]$Path) {
+    Add-Type -AssemblyName System.Windows.Forms;Add-Type -AssemblyName System.Drawing
+    $f=New-Object Windows.Forms.Form;$f.Text='Reading implementation workbook';$f.Size=New-Object Drawing.Size(620,210);$f.StartPosition='CenterScreen';$f.FormBorderStyle='FixedDialog';$f.MaximizeBox=$false
+    $label=New-Object Windows.Forms.Label;$label.SetBounds(20,20,560,60);$label.Text='Opening saved workbook. No Excel or macros will run.';$f.Controls.Add($label)
+    $bar=New-Object Windows.Forms.ProgressBar;$bar.SetBounds(20,85,560,22);$bar.Style='Marquee';$f.Controls.Add($bar)
+    $cancel=New-Object Windows.Forms.Button;$cancel.Text='Cancel import';$cancel.SetBounds(440,120,140,30);$f.Controls.Add($cancel)
+    $state=@{cancelled=$false};$cancel.Add_Click({$state.cancelled=$true;$cancel.Enabled=$false;$label.Text='Cancelling import...'});$f.Add_FormClosing({$state.cancelled=$true})
+    $progress={param($stage,$sheet,$row,$done,$total) [Windows.Forms.Application]::DoEvents();if($state.cancelled){throw [OperationCanceledException]::new('Workbook import cancelled. No writes occurred.')};$label.Text=$stage+$(if($sheet){' - '+$sheet}else{''})+$(if($row){' - worksheet row '+$row}else{''});if($total -gt 0){$bar.Style='Continuous';$bar.Maximum=$total;$bar.Value=[Math]::Min($total,$done)};[Windows.Forms.Application]::DoEvents()}
+    try{$f.Show();[Windows.Forms.Application]::DoEvents();return Read-SRWorkbook $Path -SkipDocuments -OnProgress $progress}finally{$f.Dispose()}
+}
+function New-SRRunSettings($Modules,[string]$Mode,[string]$TenantId,[string]$VisibleLabel,[bool]$Confirmed,[bool]$Authorized,[string]$Discovery,[bool]$Hidden,[int]$DiversityPolicy) {
+    $allowed=@('screening_questions','job_specific_questions','question_sets','job_specific_sets','access_groups','offer_templates')
+    if(!@($Modules).Count -or @($Modules|Where-Object{$_ -notin $allowed}).Count){throw 'Select at least one recognized configuration module.'}
+    if($Mode -notin @('Analyze','Create','Update')){throw 'Select Analyze, Create or Update.'}
+    $tenant=$TenantId.Trim();$target=$null
+    if($tenant){if($tenant -notmatch '^[a-zA-Z0-9_-]{3,100}$'){throw 'Tenant ID must match the visible banner exactly.'}}
+    else {$label=$VisibleLabel.Normalize([Text.NormalizationForm]::FormKC).Trim() -replace '\s+',' ';if(!$Confirmed -or $label.Length -gt 180 -or $label -notmatch '(?i)\b(dev|test|demo|sandbox)\b'){throw 'Without a tenant ID, supply the exact unique visible DEV/test/demo/sandbox label and confirm the test environment. A company name alone is insufficient.'};$target=@{kind='VISIBLE_TEST_LABEL';label=$label;testConfirmed=$true}}
+    if($Mode -ne 'Analyze' -and !$Authorized){throw 'Execution requires explicit authorization for the captured integration in the selected test environment.'}
+    $settings=@{modules=@($Modules|Select-Object -Unique);mode=$Mode;tenantId=$tenant;internalApproved=$Authorized;discoveryMode=$Discovery;policy=@{includeHiddenRows=$Hidden;diversityBlankNo=($DiversityPolicy -eq 1);diversityColorPolicy=if($DiversityPolicy -eq 2){'BLACK_BLANK_NO'}else{'STRICT'}}}
+    if($target){$settings.target=$target};return $settings
+}
 function Show-SRSettings($Book) {
     Add-Type -AssemblyName System.Windows.Forms;Add-Type -AssemblyName System.Drawing
-    $f=New-Object Windows.Forms.Form;$f.Text='SmartRecruiters Universal Configuration';$f.Size=New-Object Drawing.Size(720,590);$f.StartPosition='CenterScreen'
-    $detected=Get-SRDetectedModules $Book
-    $label=New-Object Windows.Forms.Label;$label.Text='Workbook interpreted. Detected modules are selected below. Merged and repeated-row tables are recognized automatically. All writes require batch review.';$label.SetBounds(18,16,670,38);$f.Controls.Add($label)
-    $list=New-Object Windows.Forms.CheckedListBox;$list.SetBounds(18,58,325,115)
-    $moduleNames=@('screening_questions','job_specific_questions','question_sets','job_specific_sets','access_groups','offer_templates');$displayNames=@('Screening Questions','Job-Specific Questions','Screening Sets','Job-Specific Sets (gated)','Access Groups (gated)','Offer Templates (offline)')
-    for($i=0;$i -lt $moduleNames.Count;$i++){[void]$list.Items.Add($displayNames[$i],($detected -contains $moduleNames[$i]))};$f.Controls.Add($list)
-    $mode=New-Object Windows.Forms.ComboBox;$mode.DropDownStyle='DropDownList';$mode.SetBounds(365,58,280,28);[void]$mode.Items.AddRange(@('Analyze','Create','Update'));$mode.SelectedIndex=0;$f.Controls.Add($mode)
-    $tenantLabel=New-Object Windows.Forms.Label;$tenantLabel.Text='Approved test tenant identifier (shown in the browser banner)';$tenantLabel.SetBounds(18,180,660,24);$f.Controls.Add($tenantLabel)
-    $tenant=New-Object Windows.Forms.TextBox;$tenant.SetBounds(18,209,650,26);$f.Controls.Add($tenant)
-    $checks=@();$texts=@('I am authorized to use the captured same-origin integration in this test tenant','Include hidden / filtered data rows','Verified workbook policy: blank Diversity means No (Diversity only)')
-    for($i=0;$i -lt $texts.Count;$i++){$c=New-Object Windows.Forms.CheckBox;$c.Text=$texts[$i];$c.SetBounds(18,(252+$i*35),670,28);$f.Controls.Add($c);$checks+=$c}
-    $checks[2].Visible=$false;$colorPolicy=New-Object Windows.Forms.ComboBox;$colorPolicy.DropDownStyle='DropDownList';$colorPolicy.SetBounds(18,322,650,28);[void]$colorPolicy.Items.AddRange(@('Diversity: explicit Yes/No','Verified Diversity policy: blank means No','Verified Diversity policy: black-filled blank means No'));$colorPolicy.SelectedIndex=0;$f.Controls.Add($colorPolicy)
-    $discovery=New-Object Windows.Forms.ComboBox;$discovery.DropDownStyle='DropDownList';$discovery.SetBounds(365,105,280,28);[void]$discovery.Items.AddRange(@('AUTO','FULL','TARGETED'));$discovery.SelectedIndex=0;$f.Controls.Add($discovery)
-    $notice=New-Object Windows.Forms.Label;$notice.Text='Use the manually signed-in test browser. Update mode preserves omitted Question Set assignments. No credentials are requested or stored. Review ambiguous values before execution.';$notice.SetBounds(18,400,670,60);$f.Controls.Add($notice)
-    $ok=New-Object Windows.Forms.Button;$ok.Text='Analyze workbook';$ok.SetBounds(400,480,150,32);$ok.DialogResult='OK';$f.Controls.Add($ok);$f.AcceptButton=$ok
-    $cancel=New-Object Windows.Forms.Button;$cancel.Text='Cancel';$cancel.SetBounds(560,480,100,32);$cancel.DialogResult='Cancel';$f.Controls.Add($cancel)
-    if($f.ShowDialog() -ne 'OK'){return $null}
-    if($tenant.Text.Trim() -notmatch '^[a-zA-Z0-9_-]{3,100}$'){throw 'Enter the exact approved test tenant identifier.'}
-    $names=@('screening_questions','job_specific_questions','question_sets','job_specific_sets','access_groups','offer_templates');$modules=@();foreach($i in $list.CheckedIndices){$modules+=$names[$i]};if(!$modules.Count){throw 'Select at least one module.'}
-    return @{modules=$modules;mode=[string]$mode.SelectedItem;tenantId=$tenant.Text.Trim();internalApproved=$checks[0].Checked;discoveryMode=[string]$discovery.SelectedItem;policy=@{includeHiddenRows=$checks[1].Checked;diversityBlankNo=($colorPolicy.SelectedIndex -eq 1);diversityColorPolicy=if($colorPolicy.SelectedIndex -eq 2){'BLACK_BLANK_NO'}else{'STRICT'}}}
+    $f=New-Object Windows.Forms.Form;$f.Text='SmartRecruiters - Choose what to build';$f.Size=New-Object Drawing.Size(900,760);$f.MinimumSize=New-Object Drawing.Size(900,760);$f.StartPosition='CenterScreen';$f.AutoScaleMode='Dpi'
+    $layout=New-Object Windows.Forms.TableLayoutPanel;$layout.Dock='Fill';$layout.Padding=New-Object Windows.Forms.Padding(20);$layout.ColumnCount=2;$layout.RowCount=10
+    [void]$layout.ColumnStyles.Add((New-Object Windows.Forms.ColumnStyle('Percent',55)));[void]$layout.ColumnStyles.Add((New-Object Windows.Forms.ColumnStyle('Percent',45)))
+    foreach($height in @(54,28,160,36,45,55,55,62,95,45)){[void]$layout.RowStyles.Add((New-Object Windows.Forms.RowStyle('Absolute',$height)))};$f.Controls.Add($layout)
+    $intro=New-Object Windows.Forms.Label;$intro.Text=([IO.Path]::GetFileName($Book.path))+' - '+$Book.sheets.Count+' worksheets. Select only the configurations you want. Other modules will not be executed.';$intro.Dock='Fill';$layout.Controls.Add($intro,0,0);$layout.SetColumnSpan($intro,2)
+    $title=New-Object Windows.Forms.Label;$title.Text='1. What do you want to build?';$title.Dock='Fill';$layout.Controls.Add($title,0,1)
+    $modeLabel=New-Object Windows.Forms.Label;$modeLabel.Text='2. Review or execute';$modeLabel.Dock='Fill';$layout.Controls.Add($modeLabel,1,1)
+    $detected=Get-SRDetectedModules $Book;$ids=@('screening_questions','job_specific_questions','question_sets','job_specific_sets','access_groups','offer_templates');$names=@('Screening Questions','Job-Specific Questions','Screening Question Sets','Job-Specific Sets - review only','Access Groups - review only','Offer Templates - local validation only')
+    $list=New-Object Windows.Forms.CheckedListBox;$list.Dock='Fill';$list.CheckOnClick=$true;$list.IntegralHeight=$false
+    for($i=0;$i -lt $ids.Count;$i++){[void]$list.Items.Add($names[$i]+$(if($detected -contains $ids[$i]){' [table detected]'}else{' [no table detected]'}),$false)};$layout.Controls.Add($list,0,2)
+    $modePanel=New-Object Windows.Forms.FlowLayoutPanel;$modePanel.Dock='Fill';$modePanel.FlowDirection='TopDown';$modePanel.WrapContents=$false
+    $mode=New-Object Windows.Forms.ComboBox;$mode.DropDownStyle='DropDownList';$mode.Width=320;[void]$mode.Items.AddRange(@('Analyze','Create','Update'));$mode.SelectedIndex=0;$modePanel.Controls.Add($mode)
+    $modeHelp=New-Object Windows.Forms.Label;$modeHelp.Size=New-Object Drawing.Size(320,90);$modeHelp.Text='Analyze produces a review report. Create and Update request batch approval before any supported write. Unsupported capabilities remain explicit review records.';$modePanel.Controls.Add($modeHelp);$layout.Controls.Add($modePanel,1,2)
+    $choose=New-Object Windows.Forms.FlowLayoutPanel;$choose.Dock='Fill';$chooseDetected=New-Object Windows.Forms.Button;$chooseDetected.Text='Select detected';$chooseDetected.Width=150;$choose.Controls.Add($chooseDetected);$clear=New-Object Windows.Forms.Button;$clear.Text='Clear selection';$clear.Width=150;$choose.Controls.Add($clear);$layout.Controls.Add($choose,0,3)
+    $chooseDetected.Add_Click({for($i=0;$i -lt $ids.Count;$i++){$list.SetItemChecked($i,($detected -contains $ids[$i]))}});$clear.Add_Click({for($i=0;$i -lt $ids.Count;$i++){$list.SetItemChecked($i,$false)}})
+    $targetTitle=New-Object Windows.Forms.Label;$targetTitle.Text='3. Identify the authorized test environment. Use the ID OR an exact visible test label.';$targetTitle.Dock='Fill';$layout.Controls.Add($targetTitle,0,4);$layout.SetColumnSpan($targetTitle,2)
+    $tenant=New-Object Windows.Forms.TextBox;$tenant.Dock='Top';$tenant.AccessibleName='Tenant ID (optional when using visible test label)';$tenantLabel=New-Object Windows.Forms.Label;$tenantLabel.Text='Tenant ID shown in banner (if available)';$tenantLabel.Dock='Top';$tenantPanel=New-Object Windows.Forms.Panel;$tenantPanel.Dock='Fill';$tenantPanel.Controls.Add($tenant);$tenant.Top=24;$tenant.Dock='None';$tenant.Width=420;$tenantPanel.Controls.Add($tenantLabel);$layout.Controls.Add($tenantPanel,0,5)
+    $visibleLabel=New-Object Windows.Forms.TextBox;$visibleLabel.Width=335;$visibleLabel.Top=24;$visibleLabel.AccessibleName='Exact visible DEV/test/demo/sandbox label';$labelCaption=New-Object Windows.Forms.Label;$labelCaption.Text='Exact visible DEV/test label when ID is absent';$labelCaption.Dock='Top';$labelPanel=New-Object Windows.Forms.Panel;$labelPanel.Dock='Fill';$labelPanel.Controls.Add($visibleLabel);$labelPanel.Controls.Add($labelCaption);$layout.Controls.Add($labelPanel,1,5)
+    $confirm=New-Object Windows.Forms.CheckBox;$confirm.Text='I confirm the unique visible label identifies the authorized test environment';$confirm.Dock='Fill';$layout.Controls.Add($confirm,0,6);$layout.SetColumnSpan($confirm,2)
+    $authorize=New-Object Windows.Forms.CheckBox;$authorize.Text='I am authorized to use the captured integration in this test environment. No credentials or cookies are collected.';$authorize.Dock='Fill';$layout.Controls.Add($authorize,0,7);$layout.SetColumnSpan($authorize,2)
+    $options=New-Object Windows.Forms.FlowLayoutPanel;$options.Dock='Fill';$options.FlowDirection='TopDown';$options.WrapContents=$false
+    $hidden=New-Object Windows.Forms.CheckBox;$hidden.Text='Include hidden / filtered workbook rows';$hidden.Width=400;$options.Controls.Add($hidden)
+    $diversity=New-Object Windows.Forms.ComboBox;$diversity.DropDownStyle='DropDownList';$diversity.Width=420;[void]$diversity.Items.AddRange(@('Diversity: require explicit Yes/No','Reviewed policy: blank Diversity means No','Reviewed policy: black-filled blank means No'));$diversity.SelectedIndex=0;$options.Controls.Add($diversity);$layout.Controls.Add($options,0,8)
+    $discovery=New-Object Windows.Forms.ComboBox;$discovery.DropDownStyle='DropDownList';$discovery.Width=320;[void]$discovery.Items.AddRange(@('AUTO','FULL','TARGETED'));$discovery.SelectedIndex=0;$layout.Controls.Add($discovery,1,8)
+    $buttons=New-Object Windows.Forms.FlowLayoutPanel;$buttons.Dock='Fill';$buttons.FlowDirection='RightToLeft';$cancel=New-Object Windows.Forms.Button;$cancel.Text='Cancel';$cancel.DialogResult='Cancel';$buttons.Controls.Add($cancel);$ok=New-Object Windows.Forms.Button;$ok.Text='Review selected modules';$ok.Width=200;$buttons.Controls.Add($ok);$layout.Controls.Add($buttons,0,9);$layout.SetColumnSpan($buttons,2);$f.CancelButton=$cancel
+    $state=@{settings=$null};$ok.Add_Click({try{$modules=@();foreach($i in $list.CheckedIndices){$modules+=$ids[$i]};$state.settings=New-SRRunSettings $modules ([string]$mode.SelectedItem) $tenant.Text $visibleLabel.Text $confirm.Checked $authorize.Checked ([string]$discovery.SelectedItem) $hidden.Checked $diversity.SelectedIndex;$f.DialogResult='OK';$f.Close()}catch{[void][Windows.Forms.MessageBox]::Show($_.Exception.Message,'Review selection','OK','Warning')}})
+    try{if($f.ShowDialog() -ne 'OK'){return $null};return $state.settings}finally{$f.Dispose()}
 }
+
 function Reset-SRResumeTrace($Frame){if($Frame.phase -ne 'EXECUTE'){return};if(@($Frame.trace|Where-Object{$_.request.write}).Count){Set-SRProperty $Frame 'reconcile' $true};Set-SRProperty $Frame 'trace' @()}
 function Invoke-SRBootstrap {
     Add-Type -AssemblyName System.Windows.Forms
@@ -198,25 +232,25 @@ function Invoke-SRBootstrap {
         if($picker.ShowDialog() -ne 'OK'){return @{status='CANCELLED'}}
         $frame=Get-Content -LiteralPath $picker.FileName -Raw -Encoding UTF8|ConvertFrom-Json
         if(@($frame.settings.modules|Where-Object{$_ -notin @('screening_questions','job_specific_questions','question_sets','job_specific_sets','access_groups','offer_templates')}).Count){throw 'This checkpoint contains a module outside the current product scope. Use the preserved historical runtime.'}
-        if($frame.version -ne '1.2.0'){throw 'Checkpoint runtime version differs.'}
+        if($frame.version -ne '1.2.1'){throw 'Checkpoint runtime version differs.'}
         if($frame.phase -eq 'COMPLETE'){throw 'This run is already complete. Its reports remain available.'}
         $frame.runDir=[IO.Path]::GetDirectoryName($picker.FileName)
         Set-SRProperty $frame 'workerId' ([Guid]::NewGuid().ToString('N'))
         if($frame.phase -eq 'EXECUTE'){if([Windows.Forms.MessageBox]::Show('Confirm the previous PAD execution has stopped. Active worker leases cannot be taken over; wait 120 seconds after prior activity.','Resume ownership','YesNo') -ne 'Yes'){return @{status='CANCELLED'}};Set-SRProperty $frame 'resumeConfirmedStop' $true;Enter-SRTenantLock $frame}
         Reset-SRResumeTrace $frame
         Add-SRJournal $frame.runDir @{at=[DateTime]::UtcNow.ToString('o');event='RESUME';cursor=$frame.cursor;reconcile=$frame.reconcile}
-        return @{status='READY';frameB64=(ConvertTo-SRB64 (Get-SRCompact $frame))}
+        return @{status='READY';runDir=$frame.runDir;targetUrl=if(@($frame.settings.modules|Where-Object{$_ -in @('screening_questions','job_specific_questions','question_sets')}).Count){'https://www.smartrecruiters.com/settings/screening-questions/library'}elseif($frame.settings.modules -contains 'access_groups'){'https://www.smartrecruiters.com/settings/permissions/access-groups'}else{'https://www.smartrecruiters.com/settings/'};frameB64=(ConvertTo-SRB64 (Get-SRCompact $frame))}
     }
     $picker=New-Object Windows.Forms.OpenFileDialog;$picker.Title='Select implementation workbook';$picker.Filter='Excel workbooks|*.xlsx;*.xlsm'
     if($picker.ShowDialog() -ne 'OK'){return @{status='CANCELLED'}}
-    $book=Read-SRWorkbook $picker.FileName
-    $settings=Show-SRSettings $book;if(!$settings){return @{status='CANCELLED'}}
+    $book=Read-SRWorkbookInteractive $picker.FileName
+    $settings=Show-SRSettings $book;if(!$settings){return @{status='CANCELLED'}};if($settings.modules -contains 'offer_templates'){$book.documents=Get-SRWorkbookDocuments $book}
     $runId=[DateTime]::Now.ToString('yyyyMMdd_HHmmss')+'_'+[Guid]::NewGuid().ToString('N').Substring(0,8)
     $runDir=Join-Path $env:LOCALAPPDATA ('SR_Universal\Runs\'+$runId);[void][IO.Directory]::CreateDirectory($runDir)
-    $frame=@{version='1.2.0';runId=$runId;runDir=$runDir;phase='DISCOVER';settings=$settings;workbook=$book;trace=@();cursor=0;reconcile=$false;approvedFingerprint='';startedAt=[DateTime]::UtcNow.ToString('o')}
+    $frame=@{version='1.2.1';runId=$runId;runDir=$runDir;phase='DISCOVER';settings=$settings;workbook=$book;trace=@();cursor=0;reconcile=$false;approvedFingerprint='';startedAt=[DateTime]::UtcNow.ToString('o')}
     Save-SRCheckpoint $frame
     Add-SRJournal $runDir @{at=[DateTime]::UtcNow.ToString('o');event='RUN_STARTED';workbookHash=$book.fingerprint;settings=$settings}
-    return @{status='READY';frameB64=(ConvertTo-SRB64 (Get-SRCompact $frame))}
+    return @{status='READY';runDir=$frame.runDir;targetUrl=if(@($frame.settings.modules|Where-Object{$_ -in @('screening_questions','job_specific_questions','question_sets')}).Count){'https://www.smartrecruiters.com/settings/screening-questions/library'}elseif($frame.settings.modules -contains 'access_groups'){'https://www.smartrecruiters.com/settings/permissions/access-groups'}else{'https://www.smartrecruiters.com/settings/'};frameB64=(ConvertTo-SRB64 (Get-SRCompact $frame))}
 }
 function Merge-SROutcome($Record,$Outcome){foreach($name in @('status','code','message','recordId','elapsedMs','details','creationStatus','verificationStatus','activationStatus','action')){if($null -ne $Outcome.$name){Set-SRProperty $Record $name $Outcome.$name}}}
 function Get-SRSummary($Records){
@@ -267,16 +301,17 @@ function Write-SRReport($Frame,$Outcome,[string]$DashboardTemplate,[switch]$Fina
 function Enter-SRTenantLock($Frame) {
     if(!$Frame.workerId){Set-SRProperty $Frame 'workerId' ([Guid]::NewGuid().ToString('N'))}
     $dir=Join-Path $env:LOCALAPPDATA 'SR_Universal\Locks';[void][IO.Directory]::CreateDirectory($dir)
-    $name=([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($Frame.settings.tenantId)))).Replace('-','')+'.json';$path=Join-Path $dir $name
-    $guard=[IO.File]::Open(($path+'.guard'),[IO.FileMode]::OpenOrCreate,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None)
+    $name=([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($(if($Frame.settings.tenantId){$Frame.settings.tenantId}elseif($Frame.settings.target.kind -eq 'VISIBLE_TEST_LABEL'){'NO_ID_TEST_ENVIRONMENT'}else{throw 'Target identity is missing; no execution lock can be acquired.'}))))).Replace('-','')+'.json';$path=Join-Path $dir $name
+    $guard=[IO.File]::Open((Join-Path $dir 'admission.guard'),[IO.FileMode]::OpenOrCreate,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None)
     try {
+        $noId=!$Frame.settings.tenantId;foreach($other in Get-ChildItem -LiteralPath $dir -Filter '*.json'){$entry=Get-Content -LiteralPath $other.FullName -Raw|ConvertFrom-Json;if($entry.runId -ne $Frame.runId -and ($noId -or $entry.identityMode -eq 'VISIBLE_TEST_LABEL')){throw 'An unresolved run owns a possible matching target. Resume that run before starting a no-ID or overlapping execution.'}}
         if(Test-Path -LiteralPath $path){$owner=Get-Content -LiteralPath $path -Raw|ConvertFrom-Json
             if($owner.runId -ne $Frame.runId){throw 'Another unresolved run owns this tenant. Resume that run.'}
             if($owner.workerId -ne $Frame.workerId){$stale=$owner.heartbeatUtc -and ([DateTime]::UtcNow-(ConvertTo-SRUtc $owner.heartbeatUtc)).TotalSeconds -gt 120
                 if(!$stale -or !$Frame.resumeConfirmedStop){throw 'Another worker owns this run. Stop the prior PAD execution, wait 120 seconds after its last activity, and explicitly resume; no write was dispatched.'}
             }
         }
-        Write-SRAtomic $path (ConvertTo-Json -InputObject @{runId=$Frame.runId;runDir=$Frame.runDir;workerId=$Frame.workerId;heartbeatUtc=[DateTime]::UtcNow.ToString('o')} -Compress)
+        Write-SRAtomic $path (ConvertTo-Json -InputObject @{runId=$Frame.runId;runDir=$Frame.runDir;workerId=$Frame.workerId;identityMode=if($Frame.settings.tenantId){'TENANT_ID'}else{'VISIBLE_TEST_LABEL'};heartbeatUtc=[DateTime]::UtcNow.ToString('o')} -Compress)
     }finally{$guard.Dispose()}
 }
 function Exit-SRTenantLock($Frame) {
@@ -303,7 +338,7 @@ function Invoke-SRProcessTick([string]$TickB64,[string]$DashboardTemplate) {
             if($frame.settings.mode -eq 'Analyze'){$frame.phase='COMPLETE';Write-SRReport $frame $null $DashboardTemplate -Final;Save-SRCheckpoint $frame;return @{status='COMPLETE';runDir=$dir}}
             Add-Type -AssemblyName System.Windows.Forms
             $counts=($frame.plan.ops|Group-Object status|ForEach-Object{$_.Name+': '+$_.Count}) -join [Environment]::NewLine
-            $message='Review dashboard and plan.json before approval.'+[Environment]::NewLine+'Tenant: '+$frame.settings.tenantId+[Environment]::NewLine+'Mode: '+$frame.settings.mode+[Environment]::NewLine+$counts+[Environment]::NewLine+'Approve this complete batch, including activation of sets explicitly marked Active = Yes after inactive readback?' 
+            $message='Review dashboard and plan.json before approval.'+[Environment]::NewLine+'Target: '+$(if($frame.settings.tenantId){$frame.settings.tenantId}else{$frame.settings.target.label})+[Environment]::NewLine+'Mode: '+$frame.settings.mode+[Environment]::NewLine+$counts+[Environment]::NewLine+'Approve this complete batch, including activation of sets explicitly marked Active = Yes after inactive readback?' 
             if([Windows.Forms.MessageBox]::Show($message,'Approve actual configuration writes','YesNo') -ne 'Yes'){return @{status='CANCELLED';runDir=$dir}}
             Enter-SRTenantLock $frame;$frame.approvedFingerprint=$frame.plan.fingerprint;$frame.phase='EXECUTE';$frame.cursor=0;$frame.trace=@();$frame.reconcile=$false
             $frame|Add-Member -NotePropertyName objectStartedAt -NotePropertyValue ([DateTime]::UtcNow.ToString('o')) -Force

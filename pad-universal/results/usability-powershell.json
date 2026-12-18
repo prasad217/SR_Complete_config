@@ -1,0 +1,68 @@
+{
+  "liveTenant": "NOT_RUN",
+  "nativeWindowsForms": "NOT_RUN",
+  "runtime": "7.4.6",
+  "failed": 0,
+  "progressEvents": 57,
+  "tests": [
+    {
+      "status": "PASS",
+      "test": "10000-row workbook emits bounded progress updates through completion"
+    },
+    {
+      "status": "PASS",
+      "test": "Preview workbook retains all sheets and skips unselected document IO"
+    },
+    {
+      "status": "PASS",
+      "test": "Import cancellation propagates without any configuration write"
+    },
+    {
+      "status": "PASS",
+      "test": "Workbook processing has an explicit time boundary"
+    },
+    {
+      "status": "PASS",
+      "test": "Settings preserve only the explicitly selected module"
+    },
+    {
+      "status": "PASS",
+      "test": "Tenant ID mode remains available"
+    },
+    {
+      "status": "PASS",
+      "test": "No-ID mode preserves exact test label without a fabricated tenant ID"
+    },
+    {
+      "status": "PASS",
+      "test": "A plain company name cannot bypass test-environment identification"
+    },
+    {
+      "status": "PASS",
+      "test": "Missing write authorization fails at selection rather than halfway through a batch"
+    },
+    {
+      "status": "PASS",
+      "test": "Empty module selection stays in the settings dialog for correction"
+    },
+    {
+      "status": "PASS",
+      "test": "No-ID runs retain mutual exclusion by exact normalized target label"
+    },
+    {
+      "status": "PASS",
+      "test": "No-ID mode cannot bypass an unresolved ID-based target lock"
+    },
+    {
+      "status": "PASS",
+      "test": "ID-based execution cannot bypass an unresolved no-ID run"
+    },
+    {
+      "status": "PASS",
+      "test": "Unicode clipboard helper syntax parses; native Windows clipboard acceptance NOT_RUN"
+    }
+  ],
+  "workbook10000Milliseconds": 2922.7581,
+  "passed": 14,
+  "nativePAD": "NOT_RUN"
+}

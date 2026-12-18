@@ -1,22 +1,26 @@
 """Decode generated PAD literals and syntax-check exactly what is embedded."""
 from pathlib import Path
 import re,json,subprocess,sys
+from pad_text import literals
 root=Path(__file__).resolve().parents[1]
 out=Path(sys.argv[1]);out.mkdir(parents=True,exist_ok=True)
 ps_exe=sys.argv[2]
 entries=[]
 source=lambda name:(root/'src'/name).read_text()
 for file in (root/'pad').glob('*.txt'):
-    text=file.read_text()
-    for i,m in enumerate(re.finditer(r"(Scripting\.RunPowershellScript Script:|WebAutomation\.ExecuteJavascript BrowserInstance: Browser Javascript:) \$'''([\s\S]*?)'''",text)):
-        code=m.group(2).replace('\\\\','\\').replace('%%','%')
+    text=file.read_text(encoding='utf-8-sig')
+    scripts=[]
+    for start,end,decoded in literals(text):
+        prefix=text[:start].split('\n')[-1].strip()
+        if prefix in ['Scripting.RunPowershellScript Script:','WebAutomation.ExecuteJavascript BrowserInstance: Browser Javascript:']:scripts.append((prefix.strip(),decoded))
+    for i,(action,code) in enumerate(scripts):
         for name in ['FrameB64','TickB64','RequestB64','ResponseB64']: code=code.replace('%'+name+'%','e30=')
-        if m.group(1).startswith('Scripting'):assert code.startswith(source('windows.ps1')+'\n'),file
+        if action.startswith('Scripting'):assert code.startswith(source('windows.ps1')+'\n'),file
         elif file.stem=='LibraryLookupEngine':
             for name in ['universal.js','runtime-bridge.js','browser-adapter.js']:assert source(name) in code,(file,name)
         else:assert source('browser-adapter.js') in code,file
         if file.stem=='ReportEngine':assert __import__('base64').b64encode(source('dashboard.html').encode()).decode() in code
-        extension='ps1' if m.group(1).startswith('Scripting') else 'js'
+        extension='ps1' if action.startswith('Scripting') else 'js'
         target=out/(file.stem+'-'+str(i)+'.'+extension);target.write_text(code)
         if extension=='js':cmd=['node','--check',str(target)]
         else:

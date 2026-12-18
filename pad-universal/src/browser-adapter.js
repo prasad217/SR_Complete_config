@@ -4,13 +4,18 @@ const U=()=>root.SRUniversal;
 const scan=(root,selector)=>{const out=new Set(),seen=new Set();function walk(r){if(!r||seen.has(r))return;seen.add(r);if(r.matches?.(selector))out.add(r);r.querySelectorAll(selector).forEach(e=>out.add(e));if(r.shadowRoot)walk(r.shadowRoot);r.querySelectorAll('*').forEach(e=>{if(e.shadowRoot)walk(e.shadowRoot);});}walk(root);return [...out].filter(e=>e.isConnected);};
 const visible=e=>!!e?.isConnected&&e.getClientRects().length>0&&!e.hidden&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden';
 const one=(a,name)=>{if(a.length!==1)throw Error(name+': expected one control, found '+a.length);return a[0];};
-function guard(tenantId){
+function guard(tenantId,target){
  if(location.protocol!=='https:'||!['www.smartrecruiters.com','smartrecruiters.com'].includes(location.hostname)||!location.pathname.startsWith('/settings/'))throw Error('Wrong origin or settings route.');
  if(scan(document,'input[type=password]').some(visible))throw Error('Authentication required.');
  const banners=scan(document,'[role=alert],[role=alertdialog]');if(banners.some(e=>visible(e)&&/session expired|access denied|captcha|unusual activity|temporarily restricted/i.test(e.textContent)))throw Error('Authentication or permission interruption.');
  const owned=e=>{for(let n=e;n;n=n.parentElement||n.getRootNode()?.host){if(n.getAttribute?.('data-test')==='sq-question-editor-dialog')return true;}return false;};
  if(scan(document,'dialog[open],[aria-modal=true],[role=alertdialog]').some(e=>visible(e)&&!owned(e)))throw Error('Blocking dialog present.');
- const nodes=scan(document,'*');if(!nodes.some(e=>visible(e)&&e.textContent.length<350&&/\btest\s*2?\b|\bdemo\b|\bsandbox\b/i.test(e.textContent)&&e.textContent.includes('('+tenantId+')')))throw Error('Approved test tenant banner identity is not visible.');
+ const nodes=scan(document,'*'),testLabel=/\btest\b|\bdemo\b|\bsandbox\b|\bdev\b/i;
+ const norm=x=>String(x||'').normalize('NFKC').replace(/\s+/g,' ').trim();
+ if(target?.kind==='VISIBLE_TEST_LABEL'){
+  if(tenantId||target.testConfirmed!==true||!norm(target.label)||norm(target.label).length>180||!testLabel.test(target.label))throw Error('No-ID mode requires an explicitly confirmed, unique visible DEV/test/demo/sandbox label.');
+  if(!nodes.some(e=>visible(e)&&norm(e.textContent)===norm(target.label)))throw Error('Approved visible test environment label changed or is missing.');
+ }else if(!tenantId||!nodes.some(e=>visible(e)&&e.textContent.length<350&&testLabel.test(e.textContent)&&e.textContent.includes('('+tenantId+')')))throw Error('Approved test tenant banner identity is not visible.');
 }
 function allowed(q){if(q.transport!=='browser')throw Error('Only the existing browser session is supported.');if(q.internalApproved!==true)throw Error('Captured same-origin integration is not explicitly authorized.');
  const p=q.path.split('?')[0];const get=/^\/(settings\/api\/(screening-questions(?:\/[^/]+)?|criteria-question-sets(?:\/[^/]+)?|dictionary\/currencies|permissions\/access-groups)|backoffice\/web\/criteria\/(fields|[^/]+\/values))$/.test(p);
@@ -19,7 +24,12 @@ function allowed(q){if(q.transport!=='browser')throw Error('Only the existing br
 function targetLookup(q,id){const stateKey='SRUniversal:lookup:'+id;let state=JSON.parse(sessionStorage.getItem(stateKey)||'null')||{started:Date.now(),stage:'SEARCH'};if(Date.now()-state.started>30000)return {status:409,body:{message:'Scoped target search timed out; no write.'}};
  const job=q.body.scope==='job_specific',section=one(scan(document,'[data-test="'+(job?'screeningQuestions-library-jssqAccordion':'screeningQuestions-library-defaultQuestionsAccordion')+'"]'),'Scoped library');
  const toggles=scan(section,'[data-test="spl-accordion-toggle"]').filter(visible);if(toggles.length===1&&toggles[0].getAttribute('aria-expanded')==='false'){toggles[0].click();sessionStorage.setItem(stateKey,JSON.stringify(state));return {status:102,body:{message:'Opening scoped library.'}};}
- if(scan(document,'[data-test="sq-question-editor-dialog"]').some(e=>e.open===true))throw Error('Existing draft blocks target lookup.');const input=one(scan(section,'input[aria-label="'+(job?'Search job-specific questions':'Search default questions')+'"]').filter(visible),'Scoped search');
+ if(scan(document,'[data-test="sq-question-editor-dialog"]').some(e=>e.open===true))throw Error('Existing draft blocks target lookup.');
+ const busy=scan(section,'[aria-busy=true]').some(visible),empty=scan(section,'*').some(e=>visible(e)&&String(e.textContent).trim()==='No questions found');
+ const searchBoxes=scan(section,'input[aria-label="'+(job?'Search job-specific questions':'Search default questions')+'"]').filter(visible);
+ if(empty&&!busy&&(!searchBoxes.length||searchBoxes.length===1&&(!searchBoxes[0].value||searchBoxes[0].value===q.body.name))){const pagers=scan(section,'spl-pagination').filter(visible),tables=scan(section,'[data-test="sq-questions-list"]').filter(visible);const names=tables.flatMap(t=>[...t.children].filter(e=>(e.getAttribute('slot')||'').startsWith('td_name_')));if(names.length||pagers.some(p=>Number(p.totalItems)!==0))return {status:409,body:{message:'Contradictory empty-library evidence; no write.'}};
+  if(state.sample!=='CONFIRMED_EMPTY'){state.sample='CONFIRMED_EMPTY';state.stableAt=Date.now();sessionStorage.setItem(stateKey,JSON.stringify(state));return {status:102,body:{message:'Confirming empty scoped library.'}};}if(Date.now()-state.stableAt<350)return {status:102,body:{message:'Confirming empty scoped library.'}};return {status:200,body:[]};}
+ const input=one(scan(section,'input[aria-label="'+(job?'Search job-specific questions':'Search default questions')+'"]').filter(visible),'Scoped search');
  if(state.stage==='SEARCH'){Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,q.body.name);for(const t of ['input','change'])input.dispatchEvent(new Event(t,{bubbles:true,composed:true}));state.stage='WAIT';state.sample='';state.changed=Date.now();sessionStorage.setItem(stateKey,JSON.stringify(state));return {status:102,body:{message:'Waiting for scoped target results.'}};}
  if(input.value!==q.body.name||scan(section,'[aria-busy=true]').some(visible))return {status:102,body:{message:'Scoped search is loading.'}};
  const tables=scan(section,'[data-test="sq-questions-list"]').filter(visible),pagers=scan(section,'spl-pagination').filter(visible);let records=[],total=0;
@@ -102,14 +112,14 @@ function uiStep(q,id){
 function dispatch(request,runId,objectKey){
  const id=runId+':'+objectKey+':'+request.tag;
  try{
-  guard(request.tenantId);allowed(request);
+  guard(request.tenantId,request.target);allowed(request);
   if(request.method==='LOOKUP')return targetLookup(request,id);
   if(request.method==='UI')return uiStep(request,id);
   root.__SRRequests=root.__SRRequests||{};const previous=root.__SRRequests[id];if(previous)return previous;
   const marker='SRUniversal:request:'+id;
   if(request.write&&sessionStorage.getItem(marker))return {status:0,body:{message:'Write was started in a previous browser execution; reconcile before retry.'}};
   const x=new XMLHttpRequest();root.__SRRequests[id]={status:102,body:{message:'Network request pending.'}};
-  x.open(request.method,request.path,true);x.timeout=30000;x.setRequestHeader('Accept','application/json');x.setRequestHeader('Cache-Control','no-cache');if(request.path.split('?')[0]==='/settings/api/permissions/access-groups')x.setRequestHeader('X-Caller-Company-Id',request.tenantId);if(request.body!==null)x.setRequestHeader('Content-Type','application/json');
+  x.open(request.method,request.path,true);x.timeout=30000;x.setRequestHeader('Accept','application/json');x.setRequestHeader('Cache-Control','no-cache');if(request.path.split('?')[0]==='/settings/api/permissions/access-groups'&&request.tenantId)x.setRequestHeader('X-Caller-Company-Id',request.tenantId);if(request.body!==null)x.setRequestHeader('Content-Type','application/json');
   x.onload=()=>{try{if(new URL(x.responseURL).origin!==location.origin)throw Error('Unexpected response origin.');if(request.method==='GET'&&/rel=[\"']?next/.test(x.getResponseHeader('Link')||'')){root.__SRRequests[id]={status:409,body:{message:'Incomplete paginated inventory; continuation contract is not established. No write.'}};return;}root.__SRRequests[id]={status:x.status,body:x.responseText?JSON.parse(x.responseText):null,retryAfter:x.getResponseHeader('Retry-After')};}catch(_){root.__SRRequests[id]={status:0,body:{message:'Non-JSON or redirected response; reconcile any write.'}};}};
   x.onerror=x.ontimeout=()=>root.__SRRequests[id]={status:0,body:{message:'Lost or timed-out response; reconcile any write.'}};
   if(request.write)sessionStorage.setItem(marker,'WRITE_INTENT');x.send(request.body===null?null:JSON.stringify(request.body));return root.__SRRequests[id];

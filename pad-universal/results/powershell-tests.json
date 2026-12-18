@@ -1,133 +1,133 @@
 {
-  "failed": 0,
-  "passed": 31,
-  "os": "Unix 27.0.1",
-  "runtime": "7.4.6",
-  "nativeWindowsPAD": "NOT_RUN",
   "tests": [
     {
-      "test": "PowerShell source syntax",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "PowerShell source syntax"
     },
     {
-      "test": "OOXML workbook contains 10000 actual configuration and assignment rows",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "OOXML workbook contains 10000 actual configuration and assignment rows"
     },
     {
-      "test": "Workbook parsing never launches Excel or macros",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "Workbook parsing never launches Excel or macros"
     },
     {
-      "test": "Module selection automatically detects all three workbook modules",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "Module selection automatically detects all three workbook modules"
     },
     {
-      "test": "Merged cell metadata preserved",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "Merged cell metadata preserved"
     },
     {
-      "test": "XLSM extension is read as OOXML without macro execution",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "XLSM extension is read as OOXML without macro execution"
     },
     {
-      "test": "Write request is returned only after durable intent processing",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "Write request is returned only after durable intent processing"
     },
     {
-      "test": "Unresolved write intent survives a crash boundary",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "Unresolved write intent survives a crash boundary"
     },
     {
-      "test": "Execution journal records write intent before dispatch",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "Execution journal records write intent before dispatch"
     },
     {
-      "test": "Request receipt updates persisted checkpoint",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "Request receipt updates persisted checkpoint"
     },
     {
-      "test": "Verified outcome advances to next configuration",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "Verified outcome advances to next configuration"
     },
     {
-      "test": "JSON report matches actual verified outcome",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "JSON report matches actual verified outcome"
     },
     {
-      "test": "CSV formula injection is escaped",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "CSV formula injection is escaped"
     },
     {
-      "test": "Dashboard contains actual encoded execution data",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "Dashboard contains actual encoded execution data"
     },
     {
-      "test": "Final report and checkpoint complete together",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "Final report and checkpoint complete together"
     },
     {
-      "test": "Final report records completion time",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "Final report records completion time"
     },
     {
-      "test": "Atomic writes leave no temporary files",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "Atomic writes leave no temporary files"
     },
     {
-      "test": "Actual OOXML direct black-fill resolution",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "Actual OOXML direct black-fill resolution"
     },
     {
-      "test": "Actual OOXML indexed black-fill resolution",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "Actual OOXML indexed black-fill resolution"
     },
     {
-      "test": "Actual OOXML theme black-fill resolution",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "Actual OOXML theme black-fill resolution"
     },
     {
-      "test": "Conditional formatting uncertainty is explicit",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "Conditional formatting uncertainty is explicit"
     },
     {
-      "test": "Theme tint is applied before black-fill policy",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "Theme tint is applied before black-fill policy"
     },
     {
-      "test": "Checkpoint excludes immutable plan and inventory",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "Checkpoint excludes immutable plan and inventory"
     },
     {
-      "test": "Hashed context restores the original plan",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "Hashed context restores the original plan"
     },
     {
-      "test": "Duplicate or stale receipt cannot overwrite advanced checkpoint",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "Duplicate or stale receipt cannot overwrite advanced checkpoint"
     },
     {
-      "test": "New approval context cannot invalidate an older crash checkpoint",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "New approval context cannot invalidate an older crash checkpoint"
     },
     {
-      "test": "Module selection detects split two-row question headings",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "Module selection detects split two-row question headings"
     },
     {
-      "test": "Browser guard errors are persisted in actual dashboard report",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "Browser guard errors are persisted in actual dashboard report"
     },
     {
-      "test": "Resume discards cached read receipts so dependency checks are fresh",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "Resume discards cached read receipts so dependency checks are fresh"
     },
     {
-      "test": "Resume with any write intent still enters read-only reconciliation",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "Resume with any write intent still enters read-only reconciliation"
     },
     {
-      "test": "Resume cannot clear an unresolved reconciliation flag",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "Resume cannot clear an unresolved reconciliation flag"
     }
-  ]
+  ],
+  "nativeWindowsPAD": "NOT_RUN",
+  "os": "Unix 27.0.1",
+  "passed": 31,
+  "failed": 0,
+  "runtime": "7.4.6"
 }

@@ -1,0 +1,14 @@
+{
+  "passed": 7,
+  "failed": 0,
+  "scope": [
+    "quote/backslash/percent/Unicode/newline round-trip",
+    "legacy unescaped quote rejected",
+    "unterminated literal rejected",
+    "interpolation allowlist",
+    "balanced generated blocks / known action names",
+    "Windows line endings",
+    "Observed empty ControlRepository footer"
+  ],
+  "nativePAD": "NOT_RUN"
+}

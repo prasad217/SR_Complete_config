@@ -9,7 +9,7 @@ with zipfile.ZipFile(p) as z:
  assert not any('/archive/' in n or '/node_modules/' in n or n.endswith(('.har','.zip','.sqlite3','.pyc')) or '.raw.' in n for n in names)
  m=json.loads(z.read(prefix+'SHA256SUMS.json'));assert set(names)=={prefix+n for n in m}|{prefix+'SHA256SUMS.json'}
  for n,h in m.items():assert hashlib.sha256(z.read(prefix+n)).hexdigest()==h,n
- s=json.loads(z.read(prefix+'results/validation-summary.json'));assert s['version']=='1.2.0' and len(s['modules'])==6 and len(s['writeEnabledModules'])==3
+ s=json.loads(z.read(prefix+'results/validation-summary.json'));assert s['version']=='1.2.1' and len(s['modules'])==6 and len(s['writeEnabledModules'])==3
  assert s['javascriptAndDom']['fail']==0 and s['powershell']['failed']==0
  assert s['nativePADPasteAndExecution']==s['nativeWindowsPowerShell51']==s['liveSmartRecruiters']=='NOT_RUN'
  assert len([n for n in names if n.endswith('.xlsx')])==13

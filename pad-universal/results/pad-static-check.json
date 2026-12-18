@@ -1,4 +1,6 @@
 {
+  "clipboardLiteralEscapes": "PASS",
+  "dialect": "Classic PAD (Power Fx disabled)",
   "subflows": [
     "DispatchRequest",
     "LibraryLookupEngine",
@@ -6,7 +8,7 @@
     "ReportEngine",
     "WorkbookReader"
   ],
-  "static_action_lines": 48,
+  "static_action_lines": 51,
   "calls": [
     "WorkbookReader",
     "LibraryLookupEngine",

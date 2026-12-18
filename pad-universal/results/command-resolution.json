@@ -25,11 +25,17 @@
       "command": "Full JavaScript worker interruption",
       "result": "One verification worker consumed CPU without finishing; no assertion failure reported",
       "resolution": "Retained partial log, isolated all 44 verification cases (PASS), then ran complete final suite (285 PASS). Cause of the one-off worker stall not reproduced; final complete run finished normally."
+    },
+    {
+      "command": "Generated PAD text validation",
+      "result": "Found unescaped source quotes, plus BOM/indentation blind spots in static counting and embedded extraction",
+      "resolution": "Added escape-aware literal codec, explicit UTF-8 BOM handling, CRLF output, stripped action prefixes and exact six-script count. All six scripts and all five pages are checked. Native installed-version acceptance NOT_RUN."
     }
   ],
   "notRun": [
     "Native PAD",
     "Windows PowerShell 5.1",
     "Live SmartRecruiters"
-  ]
+  ],
+  "version": "1.2.1"
 }

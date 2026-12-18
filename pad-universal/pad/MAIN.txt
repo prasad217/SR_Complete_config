@@ -1,10 +1,12 @@
-CALL WorkbookReader
+﻿CALL WorkbookReader
 IF Boot['status'] <> $'''READY''' THEN
     EXIT Code: 0
 END
 SET FrameB64 TO Boot['frameB64']
+SET RunFolder TO Boot['runDir']
+SET TargetURL TO Boot['targetUrl']
 WebAutomation.LaunchChrome.AttachToChromeByUrl TabUrl: $'''smartrecruiters.com''' AttachTimeout: 30 BrowserInstance=> Browser
-WebAutomation.GoToWebPage.GoToWebPage BrowserInstance: Browser Url: $'''https://www.smartrecruiters.com/settings/screening-questions/library''' WaitForPageToLoadTimeout: 60
+WebAutomation.GoToWebPage.GoToWebPage BrowserInstance: Browser Url: TargetURL WaitForPageToLoadTimeout: 60
 SET Finished TO False
 LOOP EngineCycle FROM 1 TO 1000000 STEP 1
     CALL LibraryLookupEngine
@@ -23,4 +25,18 @@ END
 IF Finished = False THEN
     EXIT Code: 1 ErrorMessage: $'''Processing safety boundary reached. Resume the saved checkpoint; no write should be retried manually.'''
 END
-Display.ShowMessageDialog.ShowMessage Title: $'''SmartRecruiters execution result''' Message: ControlJson Icon: Display.Icon.None Buttons: Display.Buttons.OK DefaultButton: Display.DefaultButton.Button1 IsTopMost: True ButtonPressed=> ButtonPressed
+SET StatusText TO Control['status']
+Display.ShowMessageDialog.ShowMessage Title: $'''SmartRecruiters execution result''' Message: $'''Result: %StatusText%
+Reports and checkpoint: %RunFolder%
+If execution was halted, inspect errors.json and resume the checkpoint. Do not retry Save manually.''' Icon: Display.Icon.None Buttons: Display.Buttons.OK DefaultButton: Display.DefaultButton.Button1 IsTopMost: True ButtonPressed=> ButtonPressed
+
+# [ControlRepository][PowerAutomateDesktop]
+
+{
+  "ControlRepositorySymbols": [],
+  "ImageRepositorySymbol": {
+    "Name": "imgrepo",
+    "ImportMetadata": {},
+    "Repository": "{\r\n \"Folders\": [],\r\n \"Images\": [],\r\n \"Version\": 1\r\n}"
+  }
+}

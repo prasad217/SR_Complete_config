@@ -1,80 +1,80 @@
 [
   {
+    "parseMilliseconds": 182.1722,
+    "sha256": "9de181fb90adc3a26f7739668f4d64cdc499efabfca68f0b86d13b4f5e8ce978",
     "status": "PARSED",
-    "workbook": "AccessGroups_Synthetic.xlsx",
-    "parseMilliseconds": 276.7544,
-    "sha256": "9de181fb90adc3a26f7739668f4d64cdc499efabfca68f0b86d13b4f5e8ce978"
+    "workbook": "AccessGroups_Synthetic.xlsx"
   },
   {
+    "parseMilliseconds": 861.2383,
+    "sha256": "3376a4cba449921be6cae0d5b10616cc17b4d5c5f5a3fae5bc8d1ae527189910",
     "status": "PARSED",
-    "workbook": "Combined_3000.xlsx",
-    "parseMilliseconds": 5057.6774,
-    "sha256": "3376a4cba449921be6cae0d5b10616cc17b4d5c5f5a3fae5bc8d1ae527189910"
+    "workbook": "Combined_3000.xlsx"
   },
   {
+    "parseMilliseconds": 113.6962,
+    "sha256": "84100c5e469ca7fe1f3b3c4b42b22b5271ef861032aa9aa544beaedb42d6646c",
     "status": "PARSED",
-    "workbook": "Execution_300.xlsx",
-    "parseMilliseconds": 348.5495,
-    "sha256": "84100c5e469ca7fe1f3b3c4b42b22b5271ef861032aa9aa544beaedb42d6646c"
+    "workbook": "Execution_300.xlsx"
   },
   {
+    "parseMilliseconds": 11.7218,
+    "sha256": "05d79080c0b047794e037d70c21335408e135cdadf90a716755738358218231c",
     "status": "PARSED",
-    "workbook": "Format_A_Merged.xlsx",
-    "parseMilliseconds": 28.7393,
-    "sha256": "05d79080c0b047794e037d70c21335408e135cdadf90a716755738358218231c"
+    "workbook": "Format_A_Merged.xlsx"
   },
   {
+    "parseMilliseconds": 14.8576,
+    "sha256": "f3d65fcb5a1516479d229ee42ace24af090bf53385d1183bd452f642d199a85c",
     "status": "PARSED",
-    "workbook": "Format_B_Repeated.xlsx",
-    "parseMilliseconds": 22.3095,
-    "sha256": "f3d65fcb5a1516479d229ee42ace24af090bf53385d1183bd452f642d199a85c"
+    "workbook": "Format_B_Repeated.xlsx"
   },
   {
+    "parseMilliseconds": 22.3026,
+    "sha256": "3d60594f5228e4fc52198aa16e0a6db1d82abcc648a216aab73464275ede635f",
     "status": "PARSED",
-    "workbook": "Hybrid_All_Modules.xlsx",
-    "parseMilliseconds": 36.9891,
-    "sha256": "3d60594f5228e4fc52198aa16e0a6db1d82abcc648a216aab73464275ede635f"
+    "workbook": "Hybrid_All_Modules.xlsx"
   },
   {
+    "parseMilliseconds": 9.8533,
+    "sha256": "5f98dd1c3d831c83e4f9fc2ee7c46adda3bd30c590142ca3b0eaa51fcf546673",
     "status": "PARSED",
-    "workbook": "Independent_Review_v11.xlsx",
-    "parseMilliseconds": 23.6257,
-    "sha256": "5f98dd1c3d831c83e4f9fc2ee7c46adda3bd30c590142ca3b0eaa51fcf546673"
+    "workbook": "Independent_Review_v11.xlsx"
   },
   {
+    "parseMilliseconds": 311.8903,
+    "sha256": "0d1a108ad6aa1bbe931abd8073d0c7dfe0f0ff84c6b815f8b0463c11cf01a9d4",
     "status": "PARSED",
-    "workbook": "JobSpecific_1000.xlsx",
-    "parseMilliseconds": 1017.7932,
-    "sha256": "0d1a108ad6aa1bbe931abd8073d0c7dfe0f0ff84c6b815f8b0463c11cf01a9d4"
+    "workbook": "JobSpecific_1000.xlsx"
   },
   {
+    "parseMilliseconds": 7.0491,
+    "sha256": "970dfd281b23af39c967851af7772aea3fb943b2c534e5f6eadd1ebdbbc2d923",
     "status": "PARSED",
-    "workbook": "JobSpecificSets_Synthetic.xlsx",
-    "parseMilliseconds": 13.4753,
-    "sha256": "970dfd281b23af39c967851af7772aea3fb943b2c534e5f6eadd1ebdbbc2d923"
+    "workbook": "JobSpecificSets_Synthetic.xlsx"
   },
   {
+    "parseMilliseconds": 6.1875,
+    "sha256": "58a02b5c99b74ad9dfda4c8d22287aaa866bf8b0c549fd95528b91a564ef7ee3",
     "status": "PARSED",
-    "workbook": "Negative_Review.xlsx",
-    "parseMilliseconds": 40.0381,
-    "sha256": "58a02b5c99b74ad9dfda4c8d22287aaa866bf8b0c549fd95528b91a564ef7ee3"
+    "workbook": "Negative_Review.xlsx"
   },
   {
+    "parseMilliseconds": 5.4892,
+    "sha256": "49461eaea3220ec059a3c39fc4c48e7ac8095aca6580806d8dcc1c50173641d4",
     "status": "PARSED",
-    "workbook": "OfferTemplates_Synthetic.xlsx",
-    "parseMilliseconds": 12.9558,
-    "sha256": "49461eaea3220ec059a3c39fc4c48e7ac8095aca6580806d8dcc1c50173641d4"
+    "workbook": "OfferTemplates_Synthetic.xlsx"
   },
   {
+    "parseMilliseconds": 10.4199,
+    "sha256": "ffdb8e0b82aedfe531e1114c19a7f6cc8f7e2720cc416efc4f81cb8d459ab43f",
     "status": "PARSED",
-    "workbook": "QuestionSet_Functional_Examples.xlsx",
-    "parseMilliseconds": 46.4216,
-    "sha256": "ffdb8e0b82aedfe531e1114c19a7f6cc8f7e2720cc416efc4f81cb8d459ab43f"
+    "workbook": "QuestionSet_Functional_Examples.xlsx"
   },
   {
+    "parseMilliseconds": 2049.4237,
+    "sha256": "791ff2d9faddbfc91bca94648a8d2ad20535cfa4960a9c31e92c649455dc1458",
     "status": "PARSED",
-    "workbook": "Stress_10000.xlsx",
-    "parseMilliseconds": 11067.2122,
-    "sha256": "791ff2d9faddbfc91bca94648a8d2ad20535cfa4960a9c31e92c649455dc1458"
+    "workbook": "Stress_10000.xlsx"
   }
 ]

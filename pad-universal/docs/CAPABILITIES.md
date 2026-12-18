@@ -1,3 +1,5 @@
+> v1.2.1: target identification may use an exact confirmed visible DEV/test/demo/sandbox label when the tenant ID is absent. This does not establish API authentication or enable gated Access Group writes. No live authorization was provided; native/live acceptance is NOT_RUN.
+
 # Capability matrix
 
 | Configuration | Create / update in this PAD runtime | Independent verification | Classification / gate |

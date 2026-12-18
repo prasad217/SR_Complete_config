@@ -1,76 +1,76 @@
 {
-  "passed": 17,
+  "nativeWindows51": "NOT_RUN",
   "tests": [
     {
-      "test": ".docx local structure validated",
-      "status": "PASS"
+      "status": "PASS",
+      "test": ".docx local structure validated"
     },
     {
-      "test": ".docx exact merge token extraction and content hash",
-      "status": "PASS"
+      "status": "PASS",
+      "test": ".docx exact merge token extraction and content hash"
     },
     {
-      "test": ".odt local structure validated",
-      "status": "PASS"
+      "status": "PASS",
+      "test": ".odt local structure validated"
     },
     {
-      "test": ".odt exact merge token extraction and content hash",
-      "status": "PASS"
+      "status": "PASS",
+      "test": ".odt exact merge token extraction and content hash"
     },
     {
-      "test": "Remote URL rejected",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "Remote URL rejected"
     },
     {
-      "test": "Network path rejected",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "Network path rejected"
     },
     {
-      "test": "Missing file isolated",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "Missing file isolated"
     },
     {
-      "test": "Empty file rejected",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "Empty file rejected"
     },
     {
-      "test": "Invalid ZIP rejected",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "Invalid ZIP rejected"
     },
     {
-      "test": "DOC signature alone never establishes Word document validation",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "DOC signature alone never establishes Word document validation"
     },
     {
-      "test": "Document size follows documented maximum",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "Document size follows documented maximum"
     },
     {
-      "test": "Document XML rejects DTD and external entities",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "Document XML rejects DTD and external entities"
     },
     {
-      "test": "Embedded OLE objects rejected per SAP Academy",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "Embedded OLE objects rejected per SAP Academy"
     },
     {
-      "test": "Saved workbook relative document paths resolve beside workbook",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "Saved workbook relative document paths resolve beside workbook"
     },
     {
-      "test": "AccessGroups_Synthetic module detection",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "AccessGroups_Synthetic module detection"
     },
     {
-      "test": "JobSpecificSets_Synthetic module detection",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "JobSpecificSets_Synthetic module detection"
     },
     {
-      "test": "OfferTemplates_Synthetic module detection",
-      "status": "PASS"
+      "status": "PASS",
+      "test": "OfferTemplates_Synthetic module detection"
     }
   ],
-  "failed": 0,
   "runtime": "7.4.6",
-  "nativeWindows51": "NOT_RUN"
+  "failed": 0,
+  "passed": 17
 }

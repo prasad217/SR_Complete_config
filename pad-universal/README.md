@@ -1,6 +1,9 @@
-# SmartRecruiters PAD Universal Configuration v1.2.0
+# SmartRecruiters PAD Universal Configuration v1.2.1
 
-Final sprint delivery, 16 December 2026. Five complete native PAD clipboard pages, embedded JavaScript and PowerShell. This is an extension of v1.1.2; the three established write engines and DEF-001–007 safeguards remain in place. Prior release ZIPs are preserved locally.
+
+Usability correction, 18 December 2026: explicit module selection, responsive cancellable import, empty Job-Specific library creation, strict selected-module discovery and optional visible test-label targeting when a tenant ID is absent. Embedded quotes are escaped in the generated PAD text, and Copy-PAD-Page.ps1 copies whole pages as Unicode. Native paste/runtime and the Windows UI remain NOT_RUN; no claim of universal installed-version compatibility is made.
+
+Continues the verified 16 December delivery. Five complete native PAD clipboard pages, embedded JavaScript and PowerShell. This is an extension of v1.1.2; the three established write engines and DEF-001–007 safeguards remain in place. Prior release ZIPs are preserved locally.
 
 **Execution boundary:** Screening Questions, Job-Specific Questions and Screening Question Sets have implemented create/update/readback/recovery paths, exercised against durable synthetic HTTP and browser DOM fixtures. Native PAD, Windows PowerShell 5.1 and live tenant acceptance are NOT_RUN. Access Groups, Job-Specific Sets and Offer Templates are recognized and reported, but live writes are gated for the precise reasons below. This is not a claim of completed live automation for all requested P0/P1 modules.
 

@@ -1,0 +1,26 @@
+{
+  "baselineVersion": "1.2.0",
+  "version": "1.2.1",
+  "baselineMatchesPreservedRelease": true,
+  "before": {
+    "tests": 23,
+    "pass": 0,
+    "fail": 8,
+    "skipped": 15
+  },
+  "after": {
+    "tests": 23,
+    "pass": 8,
+    "fail": 0,
+    "skipped": 15
+  },
+  "cases": "empty scoped UI, unrelated selected-module extraction, approval binding to target/mode/modules/authorization",
+  "fullSuite": {
+    "pass": 308,
+    "fail": 0,
+    "skipped": 0
+  },
+  "currentCoreSha256": "5b7be5b232b7d29b3f053d6ffd2c1f194f693132fd8b7c14ee3c909ce2da7db5",
+  "liveTenant": "NOT_RUN",
+  "nativePAD": "NOT_RUN"
+}
