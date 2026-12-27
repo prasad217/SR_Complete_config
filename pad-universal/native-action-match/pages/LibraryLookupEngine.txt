@@ -73,27 +73,72 @@ $f=Read-Checkpoint
 $flag=Join-Path $dir \'transport-context-required.flag\'
 $hydrate=([int]\'%EngineCycle%\' -eq 1) -or (Test-Path -LiteralPath $flag -PathType Leaf)
 Set-Progress \'PREPARE_FRAME\' (\'cycle \'+[string]\'%EngineCycle%\'+\'; phase \'+$f.phase)
-if($hydrate){$f=Expand-SRContext $f}
-$packet=ConvertTo-SRB64 $f
-if($packet.Length -gt 67108864){throw \'Workbook context exceeds the 64 MiB transport boundary. Split large worksheets; do not retry a save manually.\'}
+$mem=[IO.MemoryStream]::new()
+$gz=[IO.Compression.GZipStream]::new($mem,[IO.Compression.CompressionMode]::Compress,$true)
+try{
+ $raw=$hydrate -and $f.phase -eq \'DISCOVER\'
+ if($hydrate -and !$raw){$f=Expand-SRContext $f}
+ $prefix=[Text.Encoding]::UTF8.GetBytes((\'[\'+(ConvertTo-Json -InputObject $f -Depth 100 -Compress)))
+ $gz.Write($prefix,0,$prefix.Length)
+ if($raw){
+  $ctx=[IO.File]::OpenRead($f.contextFile)
+  try{
+   $actual=(Get-FileHash -InputStream $ctx -Algorithm SHA256).Hash
+   if($actual -ne $f.contextHash){throw \'Immutable workbook hash differs.\'}
+   $ctx.Position=0
+   $gz.WriteByte(44)
+   $ctx.CopyTo($gz)
+  }finally{$ctx.Dispose()}
+ }
+ $gz.WriteByte(93)
+}finally{$gz.Dispose()}
+$packet=[Convert]::ToBase64String($mem.ToArray());$mem.Dispose()
 $id=[Guid]::NewGuid().ToString(\'N\')
 $source=[IO.File]::ReadAllText((Get-SRVerifiedFile \'LibraryLookupEngine.js\' \'49e4b4c5d729b63f3b5f46b16df61392111f202bbf11b44504bd234ae3c49c9d\'),[Text.Encoding]::UTF8)
 $marker=\"const frame=decode(\'__SR_FRAME_PACKET__\');\"
 if(!$source.Contains($marker)){throw \'Library adapter marker differs.\'}
-$last=-1;$hash=\'\'
-if($packet.Length -le 65536){$source=$source.Replace($marker,\"const frame=decode(\'\"+$packet+\"\');\")}
+$last=-1;$hash=\'\';$inline=\'\'
+if($packet.Length -le 65536){$inline=$packet}
 else{
  [IO.File]::WriteAllText((PacketPath $id \'frame\'),$packet,[Text.Encoding]::ASCII)
  $hash=(Get-FileHash -LiteralPath (PacketPath $id \'frame\') -Algorithm SHA256).Hash
  $last=[int][Math]::Ceiling($packet.Length/65536.0)-1
- $replacement=\"const p=window.__SRPadFrame;if(!p||p.id!==\'\"+$id+\"\'||p.parts.length!==\"+($last+1)+\"||p.length!==\"+$packet.Length+\")throw Error(\'Incomplete frame upload\');const frame=decode(p.parts.join(\'\'));delete window.__SRPadFrame;\"
- $source=$source.Replace($marker,$replacement)
 }
-$source=$source.Replace(\'function ExecuteScript() {\',\'function __SRPadTick() {\')
+$source=$source.Replace($marker,\'const frame=inputFrame;\').Replace(\'function ExecuteScript() {\',\'function __SRPadTick(inputFrame) {\')
 $meta=@\'
-function __SRPadMeta(value,id){if(typeof value!==\'string\'||value.length<1||value.length>67108864||!/^[A-Za-z0-9+/]+={0,2}$/.test(value))throw Error(\'Invalid or oversized automation packet.\');if(value.length<=12000){delete window.__SRPadOutput;return {id,length:value.length,lastIndex:-1,inlineB64:value};}window.__SRPadOutput={id,value};return {id,length:value.length,lastIndex:Math.ceil(value.length/12000)-1,inlineB64:\'\'};}
+function __SRPadMeta(value,id){if(typeof value!==\'string\'||value.length<1||value.length>536870912||!/^[A-Za-z0-9+/]+={0,2}$/.test(value))throw Error(\'Invalid or oversized automation packet.\');if(value.length<=12000){delete window.__SRPadOutput;return {id,length:value.length,lastIndex:-1,inlineB64:value};}window.__SRPadOutput={id,value};return {id,length:value.length,lastIndex:Math.ceil(value.length/12000)-1,inlineB64:\'\'};}
+function startTransfer(id,parts,length,data){
+ const state=window.__srTransfer={id,result:{status:\'WAIT\'}};
+ (async()=>{
+  if(parts){
+   const p=window.__SRPadFrame;
+   if(!p||p.id!==id||p.parts.length!==parts||p.length!==length)throw Error(\'Incomplete frame upload\');
+   data=p.parts;
+   delete window.__SRPadFrame;
+  }else data=[data];
+  const bytes=data.map(s=>{const b=atob(s),v=new Uint8Array(b.length);for(let i=0;i<b.length;i++)v[i]=b.charCodeAt(i);return v});
+  const input=new Blob(bytes).stream().pipeThrough(new DecompressionStream(\'gzip\'));
+  const [frame,context]=JSON.parse(await new Response(input).text());
+  if(context){
+   if(context.runId!==frame.runId)throw Error(\'Workbook run identity differs\');
+   Object.assign(context,frame);delete context.bridge;
+  }
+  const tick=__SRPadTick(context||frame);
+  const compressed=tick.length>12000;
+  let value=tick;
+  if(compressed){
+   const stream=new Blob([tick]).stream().pipeThrough(new CompressionStream(\'gzip\'));
+   const raw=new Uint8Array(await new Response(stream).arrayBuffer()),chunks=[];
+   for(let i=0;i<raw.length;i+=24576)chunks.push(btoa(String.fromCharCode(...raw.subarray(i,i+24576))));
+   value=chunks.join(\'\');
+  }
+  state.result={...__SRPadMeta(value,id),status:\'READY\',codec:compressed?\'gzip\':\'plain\'};
+ })().catch(e=>{state.result={status:\'ERROR\',message:String(e.message||e)}});
+ return \'STARTED\';
+}
+
 \'@
-$wrapper=\"return JSON.stringify(__SRPadMeta(__SRPadTick(),\'\"+$id+\"\'));}\"
+$wrapper=\"return startTransfer(\'\"+$id+\"\',\"+($last+1)+\",\"+$packet.Length+\",\'\"+$inline+\"\');}\"
 if($hydrate -and (Test-Path -LiteralPath $flag)){Remove-Item -LiteralPath $flag}
 Set-Progress \'FRAME_READY\' (\'cycle \'+[string]\'%EngineCycle%\'+\'; \'+$packet.Length+\' Base64 chars; \'+($last+1)+\' transfer chunks\')
 @{status=\'READY\';id=$id;lastIndex=$last;length=$packet.Length;hash=$hash;script=(\"function ExecuteScript() {`n\"+$source+\"`n\"+$meta+\"`n\"+$wrapper)}|ConvertTo-Json -Depth 4 -Compress
@@ -126,7 +171,7 @@ function PacketPath([string]$Id,[string]$Kind){
 }
 
 $id=\'%LibraryTransferId%\';$index=[int]\'%UploadIndex%\';$length=[int]\'%LibraryLength%\'
-if($index -lt 0 -or $length -lt 1 -or $length -gt 67108864){throw \'Invalid frame chunk parameters.\'}
+if($index -lt 0 -or $length -lt 1){throw \'Invalid frame chunk parameters.\'}
 $p=PacketPath $id \'frame\';if($index -eq 0 -and (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash -cne \'%LibraryHash%\'){throw \'Staged frame hash differs.\'};$stream=[IO.File]::OpenRead($p)
 try{
  if($stream.Length -ne $length){throw \'Frame staging length differs.\'}
@@ -155,8 +200,23 @@ $js=\"function ExecuteScript(){const id=\'\"+$id+\"\',i=\"+$index+\",s=\'\"+$chu
     END
 END
 SET ProgressText TO $'''Running library analysis (cycle %EngineCycle%)'''
-WebAutomation.ExecuteJavascript BrowserInstance: Browser Javascript: LibraryScript Result=> TickInfoJson
-Variables.ConvertJsonToCustomObject Json: TickInfoJson CustomObject=> TickInfo
+WebAutomation.ExecuteJavascript BrowserInstance: Browser Javascript: LibraryScript Result=> TransferStart
+SET TransferPoll TO $'''function ExecuteScript(){const s=window.__srTransfer;return JSON.stringify(s&&s.id===\'%LibraryTransferId%\'?s.result:{status:\'ERROR\',message:\'Browser page changed during analysis.\'});}'''
+LOOP TransferIndex FROM 1 TO 600 STEP 1
+    WebAutomation.ExecuteJavascript BrowserInstance: Browser Javascript: TransferPoll Result=> TickInfoJson
+    Variables.ConvertJsonToCustomObject Json: TickInfoJson CustomObject=> TickInfo
+    IF TickInfo['status'] = $'''READY''' THEN
+        EXIT LOOP
+    END
+    IF TickInfo['status'] = $'''ERROR''' THEN
+        EXIT Code: 1 ErrorMessage: TickInfo['message']
+    END
+    WAIT 0.2
+END
+IF TickInfo['status'] <> $'''READY''' THEN
+    EXIT Code: 1 ErrorMessage: $'''Browser analysis timed out. Check progress.json and resume the checkpoint.'''
+END
+SET TickCodec TO TickInfo['codec']
 
 # [ControlRepository][PowerAutomateDesktop]
 

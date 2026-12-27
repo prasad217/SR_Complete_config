@@ -1,3 +1,9 @@
+# Large workbook correction
+
+Replace LibraryLookupEngine and ReportEngine together if already using the bounded DispatchRequest page. Main and WorkbookReader are unchanged. Discovery verifies and streams the existing context file through gzip before chunking. Large ticks use gzip on the return path. The browser must support CompressionStream and DecompressionStream. The compressed tick limit is 512 MiB. Dispatch response limits remain unchanged. Memory and workbook reader limits still apply. Seven JS and seven structural tests passed, including a synthetic 52 MiB padded context. Native PAD and Windows PowerShell remain untested.
+
+## Earlier transport notes (superseded where different)
+
 # Bounded packet transport for the existing five-page flow
 
 The user's screenshot reached LibraryLookupEngine (PowerShell action 2, EngineCycle 2), establishing that workbook selection and browser selection had already completed. The previous path returned an entire hydrated workbook from NEED_CONTEXT and substituted its Base64 into the next PAD PowerShell script. That is a plausible cause of the observed stall; a screenshot alone cannot establish whether a Windows process was blocked by this or another local issue.

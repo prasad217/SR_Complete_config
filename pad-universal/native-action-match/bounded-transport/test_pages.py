@@ -47,7 +47,7 @@ class Pages(unittest.TestCase):
         self.assertIn('Frame chunk order differs',T)
         self.assertIn('Incomplete frame upload',T)
         for s in [R,D]:
-            for text in ['67108864','12000','Output packet chunk order differs','Incomplete automation response packet','FileMode]::CreateNew']:
+            for text in [('536870912' if s==R else '67108864'),'12000','Output packet chunk order differs','Incomplete automation response packet','FileMode]::CreateNew']:
                 self.assertIn(text,s)
     def test_pinned_runtime(self):
         pins=json.loads((RUNTIME/'SHA256SUMS.json').read_text())

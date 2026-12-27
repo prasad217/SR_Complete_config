@@ -75,33 +75,49 @@ $f=Read-Checkpoint
 $flag=Join-Path $dir 'transport-context-required.flag'
 $hydrate=([int]'%EngineCycle%' -eq 1) -or (Test-Path -LiteralPath $flag -PathType Leaf)
 Set-Progress 'PREPARE_FRAME' ('cycle '+[string]'%EngineCycle%'+'; phase '+$f.phase)
-if($hydrate){{$f=Expand-SRContext $f}}
-$packet=ConvertTo-SRB64 $f
-if($packet.Length -gt {MAX}){{throw 'Workbook context exceeds the 64 MiB transport boundary. Split large worksheets; do not retry a save manually.'}}
+$mem=[IO.MemoryStream]::new()
+$gz=[IO.Compression.GZipStream]::new($mem,[IO.Compression.CompressionMode]::Compress,$true)
+try{{
+ $raw=$hydrate -and $f.phase -eq 'DISCOVER'
+ if($hydrate -and !$raw){{$f=Expand-SRContext $f}}
+ $prefix=[Text.Encoding]::UTF8.GetBytes(('['+(ConvertTo-Json -InputObject $f -Depth 100 -Compress)))
+ $gz.Write($prefix,0,$prefix.Length)
+ if($raw){{
+  $ctx=[IO.File]::OpenRead($f.contextFile)
+  try{{
+   $actual=(Get-FileHash -InputStream $ctx -Algorithm SHA256).Hash
+   if($actual -ne $f.contextHash){{throw 'Immutable workbook hash differs.'}}
+   $ctx.Position=0
+   $gz.WriteByte(44)
+   $ctx.CopyTo($gz)
+  }}finally{{$ctx.Dispose()}}
+ }}
+ $gz.WriteByte(93)
+}}finally{{$gz.Dispose()}}
+$packet=[Convert]::ToBase64String($mem.ToArray());$mem.Dispose()
 $id=[Guid]::NewGuid().ToString('N')
 $source=[IO.File]::ReadAllText((Get-SRVerifiedFile 'LibraryLookupEngine.js' '{pins['LibraryLookupEngine.js']}'),[Text.Encoding]::UTF8)
 $marker="const frame=decode('__SR_FRAME_PACKET__');"
 if(!$source.Contains($marker)){{throw 'Library adapter marker differs.'}}
-$last=-1;$hash=''
-if($packet.Length -le {IN}){{$source=$source.Replace($marker,"const frame=decode('"+$packet+"');")}}
+$last=-1;$hash='';$inline=''
+if($packet.Length -le {IN}){{$inline=$packet}}
 else{{
  [IO.File]::WriteAllText((PacketPath $id 'frame'),$packet,[Text.Encoding]::ASCII)
  $hash=(Get-FileHash -LiteralPath (PacketPath $id 'frame') -Algorithm SHA256).Hash
  $last=[int][Math]::Ceiling($packet.Length/{IN}.0)-1
- $replacement="const p=window.__SRPadFrame;if(!p||p.id!=='"+$id+"'||p.parts.length!=="+($last+1)+"||p.length!=="+$packet.Length+")throw Error('Incomplete frame upload');const frame=decode(p.parts.join(''));delete window.__SRPadFrame;"
- $source=$source.Replace($marker,$replacement)
 }}
-$source=$source.Replace('function ExecuteScript() {{','function __SRPadTick() {{')
+$source=$source.Replace($marker,'const frame=inputFrame;').Replace('function ExecuteScript() {{','function __SRPadTick(inputFrame) {{')
 $meta=@'
-{meta_js}
+{meta_js.replace(str(MAX),'536870912')}
+{(HERE/'bridge.js').read_text()}
 '@
-$wrapper="return JSON.stringify(__SRPadMeta(__SRPadTick(),'"+$id+"'));}}"
+$wrapper="return startTransfer('"+$id+"',"+($last+1)+","+$packet.Length+",'"+$inline+"');}}"
 if($hydrate -and (Test-Path -LiteralPath $flag)){{Remove-Item -LiteralPath $flag}}
 Set-Progress 'FRAME_READY' ('cycle '+[string]'%EngineCycle%'+'; '+$packet.Length+' Base64 chars; '+($last+1)+' transfer chunks')
 @{{status='READY';id=$id;lastIndex=$last;length=$packet.Length;hash=$hash;script=("function ExecuteScript() {{`n"+$source+"`n"+$meta+"`n"+$wrapper)}}|ConvertTo-Json -Depth 4 -Compress""")
 upload=ps(runpath()+pathfn()+f"""
 $id='%LibraryTransferId%';$index=[int]'%UploadIndex%';$length=[int]'%LibraryLength%'
-if($index -lt 0 -or $length -lt 1 -or $length -gt {MAX}){{throw 'Invalid frame chunk parameters.'}}
+if($index -lt 0 -or $length -lt 1){{throw 'Invalid frame chunk parameters.'}}
 $p=PacketPath $id 'frame';if($index -eq 0 -and (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash -cne '%LibraryHash%'){{throw 'Staged frame hash differs.'}};$stream=[IO.File]::OpenRead($p)
 try{{
  if($stream.Length -ne $length){{throw 'Frame staging length differs.'}}
@@ -134,8 +150,23 @@ IF UploadLastIndex >= 0 THEN
     END
 END
 SET ProgressText TO $'''Running library analysis (cycle %EngineCycle%)'''
-WebAutomation.ExecuteJavascript BrowserInstance: Browser Javascript: LibraryScript Result=> TickInfoJson
-Variables.ConvertJsonToCustomObject Json: TickInfoJson CustomObject=> TickInfo
+WebAutomation.ExecuteJavascript BrowserInstance: Browser Javascript: LibraryScript Result=> TransferStart
+SET TransferPoll TO $'''function ExecuteScript(){const s=window.__srTransfer;return JSON.stringify(s&&s.id===\\'%LibraryTransferId%\\'?s.result:{status:\\'ERROR\\',message:\\'Browser page changed during analysis.\\'});}'''
+LOOP TransferIndex FROM 1 TO 600 STEP 1
+    WebAutomation.ExecuteJavascript BrowserInstance: Browser Javascript: TransferPoll Result=> TickInfoJson
+    Variables.ConvertJsonToCustomObject Json: TickInfoJson CustomObject=> TickInfo
+    IF TickInfo['status'] = $'''READY''' THEN
+        EXIT LOOP
+    END
+    IF TickInfo['status'] = $'''ERROR''' THEN
+        EXIT Code: 1 ErrorMessage: TickInfo['message']
+    END
+    WAIT 0.2
+END
+IF TickInfo['status'] <> $'''READY''' THEN
+    EXIT Code: 1 ErrorMessage: $'''Browser analysis timed out. Check progress.json and resume the checkpoint.'''
+END
+SET TickCodec TO TickInfo['codec']
 """
 # Browser output retrieval and local appending. Splitting ensures no multi-megabyte PAD -> PowerShell substitution.
 append=ps(runpath()+pathfn()+f"""
@@ -180,6 +211,12 @@ function Remove-OutputPacket {{
 report_finish=ps(runpath()+runtime()+checkpoint+pathfn()+readout+f"""
 Set-Progress 'PROCESS_TICK' ('cycle '+[string]'%EngineCycle%')
 $b64=Read-OutputPacket
+if('%TickCodec%' -eq 'gzip'){{
+ $mem=[IO.MemoryStream]::new([Convert]::FromBase64String($b64),$false)
+ $gz=[IO.Compression.GZipStream]::new($mem,[IO.Compression.CompressionMode]::Decompress)
+ $reader=[IO.StreamReader]::new($gz,[Text.Encoding]::ASCII)
+ try{{$b64=$reader.ReadToEnd()}}finally{{$reader.Dispose();$mem.Dispose()}}
+}}
 $tick=ConvertFrom-SRB64 $b64;$disk=Read-Checkpoint
 if($tick.frame.runId -cne $disk.runId -or [IO.Path]::GetFullPath([string]$tick.frame.runDir) -ine $dir -or $tick.frame.cursor -ne $disk.cursor){{throw 'Tick identity differs from saved checkpoint.'}}
 $template=[IO.File]::ReadAllText((Get-SRVerifiedFile 'dashboard.html' '{pins['dashboard.html']}'),[Text.Encoding]::UTF8)
@@ -247,6 +284,7 @@ END
 SET ControlJson TO $''''''
 """+action(dispatch_finish,'ControlJson')+guard('ControlJson','Control')+"""SET FrameB64 TO Control['frameB64']
 """
+report=report.replace(str(MAX),'536870912')
 for name,body in [('LibraryLookupEngine',library),('ReportEngine',report),('DispatchRequest',dispatch)]:
     (PAGES/(name+'.txt')).write_bytes((body.rstrip('\n')+'\n'+footer).replace('\n','\r\n').encode('ascii'))
     print(name,len(body),len((PAGES/(name+'.txt')).read_bytes()))

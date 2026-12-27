@@ -22,7 +22,7 @@ function PacketPath([string]$Id,[string]$Kind){
 
 $id=\'%ReceiveId%\';$kind=\'%ReceiveKind%\';$index=[int]\'%ReceiveIndex%\';$length=[int]\'%ReceiveLength%\'
 $chunk=\'%ReceiveChunk%\'
-if($index -lt 0 -or $length -lt 1 -or $length -gt 67108864){throw \'Invalid output packet parameters.\'}
+if($index -lt 0 -or $length -lt 1 -or $length -gt 536870912){throw \'Invalid output packet parameters.\'}
 $start=[long]$index*12000;$expected=[int][Math]::Min(12000,$length-$start)
 if($expected -le 0 -or $chunk.Length -ne $expected -or $chunk -cnotmatch \'^[A-Za-z0-9+/]+={0,2}$\'){throw \'Output packet length or format differs.\'}
 $p=PacketPath $id $kind
@@ -73,7 +73,7 @@ function PacketPath([string]$Id,[string]$Kind){
 
 function Read-OutputPacket {
  $id=\'%ReceiveId%\';$kind=\'%ReceiveKind%\';$length=[int]\'%ReceiveLength%\';$last=[int]\'%ReceiveLastIndex%\'
- if($length -lt 1 -or $length -gt 67108864){throw \'Output packet outside supported size.\'}
+ if($length -lt 1 -or $length -gt 536870912){throw \'Output packet outside supported size.\'}
  if($last -lt 0){$b64=\'%ReceiveInline%\'}else{$p=PacketPath $id $kind;$b64=[IO.File]::ReadAllText($p,[Text.Encoding]::ASCII)}
  if($b64.Length -ne $length -or $b64 -cnotmatch \'^[A-Za-z0-9+/]+={0,2}$\'){throw \'Incomplete automation response packet.\'}
  return $b64
@@ -84,6 +84,12 @@ function Remove-OutputPacket {
 
 Set-Progress \'PROCESS_TICK\' (\'cycle \'+[string]\'%EngineCycle%\')
 $b64=Read-OutputPacket
+if(\'%TickCodec%\' -eq \'gzip\'){
+ $mem=[IO.MemoryStream]::new([Convert]::FromBase64String($b64),$false)
+ $gz=[IO.Compression.GZipStream]::new($mem,[IO.Compression.CompressionMode]::Decompress)
+ $reader=[IO.StreamReader]::new($gz,[Text.Encoding]::ASCII)
+ try{$b64=$reader.ReadToEnd()}finally{$reader.Dispose();$mem.Dispose()}
+}
 $tick=ConvertFrom-SRB64 $b64;$disk=Read-Checkpoint
 if($tick.frame.runId -cne $disk.runId -or [IO.Path]::GetFullPath([string]$tick.frame.runDir) -ine $dir -or $tick.frame.cursor -ne $disk.cursor){throw \'Tick identity differs from saved checkpoint.\'}
 $template=[IO.File]::ReadAllText((Get-SRVerifiedFile \'dashboard.html\' \'bed121d1d2397d2f9c77e38fc782d8af454148a1528795d988c64ad2c8d9f757\'),[Text.Encoding]::UTF8)
