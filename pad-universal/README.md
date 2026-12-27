@@ -1,5 +1,7 @@
 # SmartRecruiters PAD Universal Configuration v1.3.3 — group updates and email template creation
 
+**PowerShell Unknown action?** [System action compatibility candidate](system-action-compat/README.md) | [Download ZIP](system-action-compat/SR_Universal_v1.3.3_System_Action_Candidate.zip). Test the one-action smoke page before installing; five-page and single-Main variants included. Native acceptance NOT_RUN.
+
 **New single-page installation candidate:** [Full-page paste instructions](full-page/README.md) | [Complete ZIP](full-page/SR_Universal_v1.3.3_FullPage_Candidate.zip) | [MAIN_FULL_PAGE.txt](full-page/MAIN_FULL_PAGE.txt). No extra subflows; existing v1.3.3 pages are preserved. Native Windows paste remains untested.
 
 **Current release:** [New save/readback contracts](docs/V1_3_3_GROUP_AND_EMAIL.md), [native installation](docs/NATIVE_EDITOR_INSTALL.md), [operation selector](src/operation-selector.html), [sample workbook](templates/SR_Universal_Sample_Workbook.xlsx), [validation](results/validation-summary.json).

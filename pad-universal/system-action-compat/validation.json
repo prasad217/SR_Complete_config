@@ -1,0 +1,78 @@
+{
+  "files": [
+    {
+      "file": "00_PASTE_SMOKE.txt",
+      "size": 302,
+      "systemPowerShellActions": 0,
+      "reverseEquivalence": "PASS",
+      "asciiCRLFNoBOM": "PASS",
+      "footer": "PASS",
+      "sha256": "09415c141fc7cf4fe27f1b543e021ffefe5141ff333ea14ce60a5f72cd6ab0f9"
+    },
+    {
+      "file": "01_POWERSHELL_SMOKE.txt",
+      "size": 384,
+      "systemPowerShellActions": 1,
+      "reverseEquivalence": "PASS",
+      "asciiCRLFNoBOM": "PASS",
+      "footer": "PASS",
+      "sha256": "9b87d3db11543ff317a4df18ac39484478b6cd9ac142fd4c9973f2d91d53c489"
+    },
+    {
+      "file": "MAIN_FULL_PAGE.txt",
+      "size": 3142,
+      "systemPowerShellActions": 2,
+      "reverseEquivalence": "PASS",
+      "asciiCRLFNoBOM": "PASS",
+      "footer": "PASS",
+      "sha256": "4e0b8d072a45e54970dc7c6e9638832cee20b0a8ac1e8f8fd2f8a00bf80d6353"
+    },
+    {
+      "file": "pages/DispatchRequest.txt",
+      "size": 3385,
+      "systemPowerShellActions": 2,
+      "reverseEquivalence": "PASS",
+      "asciiCRLFNoBOM": "PASS",
+      "footer": "PASS",
+      "sha256": "5b606745c2a954e585c56fc71f5017684b60f9522bdcddb84e21f8f1f78cbb8f"
+    },
+    {
+      "file": "pages/LibraryLookupEngine.txt",
+      "size": 1469,
+      "systemPowerShellActions": 1,
+      "reverseEquivalence": "PASS",
+      "asciiCRLFNoBOM": "PASS",
+      "footer": "PASS",
+      "sha256": "85d0f90993eab5c0ed926a653c184fc73dada077df33bf06172f3774258aa127"
+    },
+    {
+      "file": "pages/MAIN.txt",
+      "size": 1706,
+      "systemPowerShellActions": 0,
+      "reverseEquivalence": "PASS",
+      "asciiCRLFNoBOM": "PASS",
+      "footer": "PASS",
+      "sha256": "09433f439962625741777b016d14f018001e1a502b12a27cca6425b7630378d3"
+    },
+    {
+      "file": "pages/ReportEngine.txt",
+      "size": 1473,
+      "systemPowerShellActions": 1,
+      "reverseEquivalence": "PASS",
+      "asciiCRLFNoBOM": "PASS",
+      "footer": "PASS",
+      "sha256": "6830cce8b926c47996652ff5b15115792a4ac06d8d99170ce1eed87d503bc21a"
+    },
+    {
+      "file": "pages/WorkbookReader.txt",
+      "size": 1593,
+      "systemPowerShellActions": 1,
+      "reverseEquivalence": "PASS",
+      "asciiCRLFNoBOM": "PASS",
+      "footer": "PASS",
+      "sha256": "baaab44b969528dedb26167e665e1ca82c27ff9f019f0b725439e205cb8aeec6"
+    }
+  ],
+  "nativePAD": "NOT_RUN",
+  "liveTenant": "NOT_RUN"
+}
