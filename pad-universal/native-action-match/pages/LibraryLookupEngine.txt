@@ -1,23 +1,162 @@
-SET LibraryScript TO $''''''
-Scripting.RunPowershellScript.RunScript Script: $'''$ErrorActionPreference=\'Stop\'
+SET ProgressText TO $'''Preparing library context for engine cycle %EngineCycle%'''
+IF EngineCycle = 1 THEN
+    Scripting.RunPowershellScript.RunScript Script: $'''$ErrorActionPreference=\'Stop\'
+try{
+$dir=@\'
+%RunFolder%
+\'@
+$dir=[IO.Path]::GetFullPath($dir)
+if(!(Test-Path -LiteralPath $dir -PathType Container)){throw \'Run directory missing.\'}
 $runtime=Join-Path $env:LOCALAPPDATA \'SR_Universal\\Runtime\\v1.3.3\'
 function Get-SRVerifiedFile([string]$Name,[string]$Expected){
-  $p=Join-Path $runtime $Name
-  if(!(Test-Path -LiteralPath $p -PathType Leaf)){throw (\'Missing runtime file: \'+$p+\'. Extract and install the supplied runtime directory.\')}
-  if((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant() -ne $Expected){throw (\'Runtime SHA-256 differs: \'+$Name)}
-  return $p
+ $p=Join-Path $runtime $Name
+ if(!(Test-Path -LiteralPath $p -PathType Leaf)){throw (\'Missing runtime file: \'+$Name)}
+ if((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant() -ne $Expected){throw (\'Runtime SHA-256 differs: \'+$Name)}
+ return $p
 }
-$script=[IO.File]::ReadAllText((Get-SRVerifiedFile \'LibraryLookupEngine.js\' \'49e4b4c5d729b63f3b5f46b16df61392111f202bbf11b44504bd234ae3c49c9d\'),[Text.Encoding]::UTF8)
-$FrameB64=\'%FrameB64%\'
-[void][Convert]::FromBase64String($FrameB64)
-if($FrameB64 -notmatch \'^[A-Za-z0-9+/]+={0,2}$\'){throw \'Invalid Base64 transport packet.\'}
-$script=$script.Replace(\'__SR_FRAME_PACKET__\',$FrameB64)
-Write-Output $script
-''' ScriptOutput=> LibraryScript
-IF LibraryScript = $'''''' THEN
-    EXIT Code: 1 ErrorMessage: $'''PowerShell returned no output. Stop and inspect the action error. Resume the checkpoint if a save may have started.'''
+. (Get-SRVerifiedFile \'windows.ps1\' \'2d240269f42e94dd30b39b82f2002300fa08fc1757b617b91125dbc465ff93af\')
+function Read-Checkpoint {
+ $p=Join-Path $dir \'checkpoint.json\'
+ $f=Get-Content -LiteralPath $p -Raw -Encoding UTF8|ConvertFrom-Json
+ if($f.version -ne \'1.3.3\' -or !$f.runId -or [IO.Path]::GetFullPath([string]$f.runDir) -ine $dir){throw \'Run checkpoint identity differs.\'}
+ return $f
+}
+function Set-Progress([string]$Stage,[string]$Detail){
+ Write-SRAtomic (Join-Path $dir \'progress.json\') (ConvertTo-Json -InputObject @{stage=$Stage;detail=$Detail;updatedAt=[DateTime]::UtcNow.ToString(\'o\')} -Compress)
+}
+$fresh=ConvertFrom-SRB64 \'%FrameB64%\'
+$disk=Read-Checkpoint
+if($fresh.runId -cne $disk.runId -or $fresh.contextHash -cne $disk.contextHash -or $fresh.cursor -ne $disk.cursor -or [IO.Path]::GetFullPath([string]$fresh.runDir) -ine $dir -or $fresh.phase -ne $disk.phase){throw \'Bootstrap checkpoint differs. Stop and resume the correct checkpoint.\'}
+if($fresh.phase -eq \'EXECUTE\'){Enter-SRTenantLock $fresh}
+Save-SRCheckpoint $fresh
+@{status=\'READY\'}|ConvertTo-Json -Compress
+}catch{@{status=\'ERROR\';message=$_.Exception.Message}|ConvertTo-Json -Compress}''' ScriptOutput=> BootSyncJson
+    IF BootSyncJson = $'''''' THEN
+        EXIT Code: 1 ErrorMessage: $'''PowerShell returned no output. Inspect the highlighted action; resume the checkpoint if execution may have started.'''
+    END
+    Variables.ConvertJsonToCustomObject Json: BootSyncJson CustomObject=> BootSync
+    IF BootSync['status'] = $'''ERROR''' THEN
+        EXIT Code: 1 ErrorMessage: BootSync['message']
+    END
 END
-WebAutomation.ExecuteJavascript BrowserInstance: Browser Javascript: LibraryScript Result=> TickB64
+SET LibraryPacketJson TO $''''''
+Scripting.RunPowershellScript.RunScript Script: $'''$ErrorActionPreference=\'Stop\'
+try{
+$dir=@\'
+%RunFolder%
+\'@
+$dir=[IO.Path]::GetFullPath($dir)
+if(!(Test-Path -LiteralPath $dir -PathType Container)){throw \'Run directory missing.\'}
+$runtime=Join-Path $env:LOCALAPPDATA \'SR_Universal\\Runtime\\v1.3.3\'
+function Get-SRVerifiedFile([string]$Name,[string]$Expected){
+ $p=Join-Path $runtime $Name
+ if(!(Test-Path -LiteralPath $p -PathType Leaf)){throw (\'Missing runtime file: \'+$Name)}
+ if((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant() -ne $Expected){throw (\'Runtime SHA-256 differs: \'+$Name)}
+ return $p
+}
+. (Get-SRVerifiedFile \'windows.ps1\' \'2d240269f42e94dd30b39b82f2002300fa08fc1757b617b91125dbc465ff93af\')
+function Read-Checkpoint {
+ $p=Join-Path $dir \'checkpoint.json\'
+ $f=Get-Content -LiteralPath $p -Raw -Encoding UTF8|ConvertFrom-Json
+ if($f.version -ne \'1.3.3\' -or !$f.runId -or [IO.Path]::GetFullPath([string]$f.runDir) -ine $dir){throw \'Run checkpoint identity differs.\'}
+ return $f
+}
+function Set-Progress([string]$Stage,[string]$Detail){
+ Write-SRAtomic (Join-Path $dir \'progress.json\') (ConvertTo-Json -InputObject @{stage=$Stage;detail=$Detail;updatedAt=[DateTime]::UtcNow.ToString(\'o\')} -Compress)
+}
+function PacketPath([string]$Id,[string]$Kind){
+ if($Id -cnotmatch \'^[a-f0-9]{32}$\' -or $Kind -notin @(\'frame\',\'tick\',\'response\')){throw \'Invalid transfer identifier.\'}
+ return (Join-Path $dir (\'transport-\'+$Kind+\'-\'+$Id+\'.b64\'))
+}
+
+$f=Read-Checkpoint
+$flag=Join-Path $dir \'transport-context-required.flag\'
+$hydrate=([int]\'%EngineCycle%\' -eq 1) -or (Test-Path -LiteralPath $flag -PathType Leaf)
+Set-Progress \'PREPARE_FRAME\' (\'cycle \'+[string]\'%EngineCycle%\'+\'; phase \'+$f.phase)
+if($hydrate){$f=Expand-SRContext $f}
+$packet=ConvertTo-SRB64 $f
+if($packet.Length -gt 67108864){throw \'Workbook context exceeds the 64 MiB transport boundary. Split large worksheets; do not retry a save manually.\'}
+$id=[Guid]::NewGuid().ToString(\'N\')
+$source=[IO.File]::ReadAllText((Get-SRVerifiedFile \'LibraryLookupEngine.js\' \'49e4b4c5d729b63f3b5f46b16df61392111f202bbf11b44504bd234ae3c49c9d\'),[Text.Encoding]::UTF8)
+$marker=\"const frame=decode(\'__SR_FRAME_PACKET__\');\"
+if(!$source.Contains($marker)){throw \'Library adapter marker differs.\'}
+$last=-1;$hash=\'\'
+if($packet.Length -le 65536){$source=$source.Replace($marker,\"const frame=decode(\'\"+$packet+\"\');\")}
+else{
+ [IO.File]::WriteAllText((PacketPath $id \'frame\'),$packet,[Text.Encoding]::ASCII)
+ $hash=(Get-FileHash -LiteralPath (PacketPath $id \'frame\') -Algorithm SHA256).Hash
+ $last=[int][Math]::Ceiling($packet.Length/65536.0)-1
+ $replacement=\"const p=window.__SRPadFrame;if(!p||p.id!==\'\"+$id+\"\'||p.parts.length!==\"+($last+1)+\"||p.length!==\"+$packet.Length+\")throw Error(\'Incomplete frame upload\');const frame=decode(p.parts.join(\'\'));delete window.__SRPadFrame;\"
+ $source=$source.Replace($marker,$replacement)
+}
+$source=$source.Replace(\'function ExecuteScript() {\',\'function __SRPadTick() {\')
+$meta=@\'
+function __SRPadMeta(value,id){if(typeof value!==\'string\'||value.length<1||value.length>67108864||!/^[A-Za-z0-9+/]+={0,2}$/.test(value))throw Error(\'Invalid or oversized automation packet.\');if(value.length<=12000){delete window.__SRPadOutput;return {id,length:value.length,lastIndex:-1,inlineB64:value};}window.__SRPadOutput={id,value};return {id,length:value.length,lastIndex:Math.ceil(value.length/12000)-1,inlineB64:\'\'};}
+\'@
+$wrapper=\"return JSON.stringify(__SRPadMeta(__SRPadTick(),\'\"+$id+\"\'));}\"
+if($hydrate -and (Test-Path -LiteralPath $flag)){Remove-Item -LiteralPath $flag}
+Set-Progress \'FRAME_READY\' (\'cycle \'+[string]\'%EngineCycle%\'+\'; \'+$packet.Length+\' Base64 chars; \'+($last+1)+\' transfer chunks\')
+@{status=\'READY\';id=$id;lastIndex=$last;length=$packet.Length;hash=$hash;script=(\"function ExecuteScript() {`n\"+$source+\"`n\"+$meta+\"`n\"+$wrapper)}|ConvertTo-Json -Depth 4 -Compress
+}catch{@{status=\'ERROR\';message=$_.Exception.Message}|ConvertTo-Json -Compress}''' ScriptOutput=> LibraryPacketJson
+IF LibraryPacketJson = $'''''' THEN
+    EXIT Code: 1 ErrorMessage: $'''PowerShell returned no output. Inspect the highlighted action; resume the checkpoint if execution may have started.'''
+END
+Variables.ConvertJsonToCustomObject Json: LibraryPacketJson CustomObject=> LibraryPacket
+IF LibraryPacket['status'] = $'''ERROR''' THEN
+    EXIT Code: 1 ErrorMessage: LibraryPacket['message']
+END
+SET LibraryTransferId TO LibraryPacket['id']
+SET LibraryLength TO LibraryPacket['length']
+SET LibraryHash TO LibraryPacket['hash']
+SET UploadLastIndex TO LibraryPacket['lastIndex']
+SET LibraryScript TO LibraryPacket['script']
+IF UploadLastIndex >= 0 THEN
+    LOOP UploadIndex FROM 0 TO UploadLastIndex STEP 1
+        SET ProgressText TO $'''Uploading workbook context chunk %UploadIndex% / %UploadLastIndex% (zero-based)'''
+        Scripting.RunPowershellScript.RunScript Script: $'''$ErrorActionPreference=\'Stop\'
+try{
+$dir=@\'
+%RunFolder%
+\'@
+$dir=[IO.Path]::GetFullPath($dir)
+if(!(Test-Path -LiteralPath $dir -PathType Container)){throw \'Run directory missing.\'}
+function PacketPath([string]$Id,[string]$Kind){
+ if($Id -cnotmatch \'^[a-f0-9]{32}$\' -or $Kind -notin @(\'frame\',\'tick\',\'response\')){throw \'Invalid transfer identifier.\'}
+ return (Join-Path $dir (\'transport-\'+$Kind+\'-\'+$Id+\'.b64\'))
+}
+
+$id=\'%LibraryTransferId%\';$index=[int]\'%UploadIndex%\';$length=[int]\'%LibraryLength%\'
+if($index -lt 0 -or $length -lt 1 -or $length -gt 67108864){throw \'Invalid frame chunk parameters.\'}
+$p=PacketPath $id \'frame\';if($index -eq 0 -and (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash -cne \'%LibraryHash%\'){throw \'Staged frame hash differs.\'};$stream=[IO.File]::OpenRead($p)
+try{
+ if($stream.Length -ne $length){throw \'Frame staging length differs.\'}
+ $start=[long]$index*65536;if($start -ge $length){throw \'Frame chunk outside staging file.\'}
+ $count=[int][Math]::Min(65536,$length-$start);$part=New-Object byte[] $count
+ [void]$stream.Seek($start,[IO.SeekOrigin]::Begin);$read=0
+ while($read -lt $count){$n=$stream.Read($part,$read,$count-$read);if($n -le 0){throw \'Incomplete frame read.\'};$read+=$n}
+}finally{$stream.Dispose()}
+$chunk=[Text.Encoding]::ASCII.GetString($part)
+if($chunk -cnotmatch \'^[A-Za-z0-9+/]+={0,2}$\'){throw \'Invalid staged Base64 chunk.\'}
+$js=\"function ExecuteScript(){const id=\'\"+$id+\"\',i=\"+$index+\",s=\'\"+$chunk+\"\';if(i===0)window.__SRPadFrame={id,parts:[],length:0};const p=window.__SRPadFrame;if(!p||p.id!==id||p.parts.length!==i)throw Error(\'Frame chunk order differs\');p.parts.push(s);p.length+=s.length;return \'OK\';}\"
+@{status=\'READY\';script=$js}|ConvertTo-Json -Compress
+}catch{@{status=\'ERROR\';message=$_.Exception.Message}|ConvertTo-Json -Compress}''' ScriptOutput=> UploadJson
+        IF UploadJson = $'''''' THEN
+            EXIT Code: 1 ErrorMessage: $'''PowerShell returned no output. Inspect the highlighted action; resume the checkpoint if execution may have started.'''
+        END
+        Variables.ConvertJsonToCustomObject Json: UploadJson CustomObject=> UploadChunk
+        IF UploadChunk['status'] = $'''ERROR''' THEN
+            EXIT Code: 1 ErrorMessage: UploadChunk['message']
+        END
+        SET UploadScript TO UploadChunk['script']
+        WebAutomation.ExecuteJavascript BrowserInstance: Browser Javascript: UploadScript Result=> UploadAck
+        IF UploadAck <> $'''OK''' THEN
+            EXIT Code: 1 ErrorMessage: $'''Browser rejected the context chunk. Stop and resume the saved checkpoint.'''
+        END
+    END
+END
+SET ProgressText TO $'''Running library analysis (cycle %EngineCycle%)'''
+WebAutomation.ExecuteJavascript BrowserInstance: Browser Javascript: LibraryScript Result=> TickInfoJson
+Variables.ConvertJsonToCustomObject Json: TickInfoJson CustomObject=> TickInfo
 
 # [ControlRepository][PowerAutomateDesktop]
 

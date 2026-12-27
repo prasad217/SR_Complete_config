@@ -1,56 +1,169 @@
-SET RequestB64 TO Control['requestB64']
-SET FrameB64 TO Control['frameB64']
-SET DispatchScript TO $''''''
+SET ProgressText TO $'''Preparing next authorized request'''
+SET DispatchPacketJson TO $''''''
 Scripting.RunPowershellScript.RunScript Script: $'''$ErrorActionPreference=\'Stop\'
+try{
+$dir=@\'
+%RunFolder%
+\'@
+$dir=[IO.Path]::GetFullPath($dir)
+if(!(Test-Path -LiteralPath $dir -PathType Container)){throw \'Run directory missing.\'}
 $runtime=Join-Path $env:LOCALAPPDATA \'SR_Universal\\Runtime\\v1.3.3\'
 function Get-SRVerifiedFile([string]$Name,[string]$Expected){
-  $p=Join-Path $runtime $Name
-  if(!(Test-Path -LiteralPath $p -PathType Leaf)){throw (\'Missing runtime file: \'+$p+\'. Extract and install the supplied runtime directory.\')}
-  if((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant() -ne $Expected){throw (\'Runtime SHA-256 differs: \'+$Name)}
-  return $p
+ $p=Join-Path $runtime $Name
+ if(!(Test-Path -LiteralPath $p -PathType Leaf)){throw (\'Missing runtime file: \'+$Name)}
+ if((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant() -ne $Expected){throw (\'Runtime SHA-256 differs: \'+$Name)}
+ return $p
 }
 . (Get-SRVerifiedFile \'windows.ps1\' \'2d240269f42e94dd30b39b82f2002300fa08fc1757b617b91125dbc465ff93af\')
-$f=ConvertFrom-SRB64 \'%FrameB64%\';if($f.phase -eq \'EXECUTE\'){Enter-SRTenantLock $f}
-$script=[IO.File]::ReadAllText((Get-SRVerifiedFile \'DispatchRequest.js\' \'6c1683d482a57007975bc41015de623540726a04a1ff03b5506f4474d3fdcd29\'),[Text.Encoding]::UTF8)
-$FrameB64=\'%FrameB64%\'
-[void][Convert]::FromBase64String($FrameB64)
-if($FrameB64 -notmatch \'^[A-Za-z0-9+/]+={0,2}$\'){throw \'Invalid Base64 transport packet.\'}
-$script=$script.Replace(\'__SR_FRAME_PACKET__\',$FrameB64)
-$RequestB64=\'%RequestB64%\'
-[void][Convert]::FromBase64String($RequestB64)
-if($RequestB64 -notmatch \'^[A-Za-z0-9+/]+={0,2}$\'){throw \'Invalid Base64 transport packet.\'}
-$script=$script.Replace(\'__SR_REQUEST_PACKET__\',$RequestB64)
-Write-Output $script
-''' ScriptOutput=> DispatchScript
-IF DispatchScript = $'''''' THEN
-    EXIT Code: 1 ErrorMessage: $'''PowerShell returned no output. Stop and inspect the action error. Resume the checkpoint if a save may have started.'''
+function Read-Checkpoint {
+ $p=Join-Path $dir \'checkpoint.json\'
+ $f=Get-Content -LiteralPath $p -Raw -Encoding UTF8|ConvertFrom-Json
+ if($f.version -ne \'1.3.3\' -or !$f.runId -or [IO.Path]::GetFullPath([string]$f.runDir) -ine $dir){throw \'Run checkpoint identity differs.\'}
+ return $f
+}
+function Set-Progress([string]$Stage,[string]$Detail){
+ Write-SRAtomic (Join-Path $dir \'progress.json\') (ConvertTo-Json -InputObject @{stage=$Stage;detail=$Detail;updatedAt=[DateTime]::UtcNow.ToString(\'o\')} -Compress)
+}
+
+$f=Read-Checkpoint;$pending=@($f.trace)[-1]
+if(!$pending -or !$pending.request -or !$pending.nonce -or $null -ne $pending.response){throw \'No pending request in checkpoint; no request dispatched.\'}
+if($f.phase -eq \'EXECUTE\'){Enter-SRTenantLock $f}
+Set-Progress \'DISPATCH_REQUEST\' ([string]$pending.request.tag)
+$id=[Guid]::NewGuid().ToString(\'N\')
+$mini=@{runId=$f.runId;objectKey=$f.objectKey;workerId=$f.workerId;trace=@(@{nonce=$pending.nonce})}
+$source=[IO.File]::ReadAllText((Get-SRVerifiedFile \'DispatchRequest.js\' \'6c1683d482a57007975bc41015de623540726a04a1ff03b5506f4474d3fdcd29\'),[Text.Encoding]::UTF8)
+$source=$source.Replace(\'__SR_FRAME_PACKET__\',(ConvertTo-SRB64 $mini)).Replace(\'__SR_REQUEST_PACKET__\',(ConvertTo-SRB64 $pending.request)).Replace(\'function ExecuteScript() {\',\'function __SRPadDispatch() {\')
+$meta=@\'
+function __SRPadMeta(value,id){if(typeof value!==\'string\'||value.length<1||value.length>67108864||!/^[A-Za-z0-9+/]+={0,2}$/.test(value))throw Error(\'Invalid or oversized automation packet.\');if(value.length<=12000){delete window.__SRPadOutput;return {id,length:value.length,lastIndex:-1,inlineB64:value};}window.__SRPadOutput={id,value};return {id,length:value.length,lastIndex:Math.ceil(value.length/12000)-1,inlineB64:\'\'};}
+\'@
+$wrapper=\"const r=JSON.parse(__SRPadDispatch());if(r.pending)return JSON.stringify({pending:true});return JSON.stringify({pending:false,...__SRPadMeta(r.responseB64,\'\"+$id+\"\')});}\"
+@{status=\'READY\';id=$id;nonce=$pending.nonce;script=(\"function ExecuteScript() {`n\"+$source+\"`n\"+$meta+\"`n\"+$wrapper)}|ConvertTo-Json -Depth 4 -Compress
+}catch{@{status=\'ERROR\';message=$_.Exception.Message}|ConvertTo-Json -Compress}''' ScriptOutput=> DispatchPacketJson
+IF DispatchPacketJson = $'''''' THEN
+    EXIT Code: 1 ErrorMessage: $'''PowerShell returned no output. Inspect the highlighted action; resume the checkpoint if execution may have started.'''
 END
-SET ResponseB64 TO $'''eyJzdGF0dXMiOiAwLCAiYm9keSI6IHsibWVzc2FnZSI6ICJCb3VuZGVkIHRyYW5zcG9ydCBwb2xsaW5nIGV4cGlyZWQuIFJlY29uY2lsZSBhbnkgd3JpdGUuIn19'''
+Variables.ConvertJsonToCustomObject Json: DispatchPacketJson CustomObject=> DispatchPacket
+IF DispatchPacket['status'] = $'''ERROR''' THEN
+    EXIT Code: 1 ErrorMessage: DispatchPacket['message']
+END
+SET PendingNonce TO DispatchPacket['nonce']
+SET DispatchScript TO DispatchPacket['script']
+SET ResponseReady TO False
 LOOP PollIndex FROM 1 TO 160 STEP 1
+    SET ProgressText TO $'''Waiting for request response (poll %PollIndex% of 160)'''
     WebAutomation.ExecuteJavascript BrowserInstance: Browser Javascript: DispatchScript Result=> PollJson
     Variables.ConvertJsonToCustomObject Json: PollJson CustomObject=> Poll
     IF Poll['pending'] = False THEN
-        SET ResponseB64 TO Poll['responseB64']
+        SET ResponseReady TO True
         EXIT LOOP
     END
     WAIT 0.2
 END
+IF ResponseReady = False THEN
+    SET PollJson TO $'''{"id":"00000000000000000000000000000000","length":1,"lastIndex":-1,"inlineB64":""}'''
+    Variables.ConvertJsonToCustomObject Json: PollJson CustomObject=> Poll
+END
+SET ReceiveId TO Poll['id']
+SET ReceiveLength TO Poll['length']
+SET ReceiveLastIndex TO Poll['lastIndex']
+SET ReceiveInline TO Poll['inlineB64']
+SET ReceiveKind TO $'''response'''
+IF ReceiveLastIndex >= 0 THEN
+    LOOP ReceiveIndex FROM 0 TO ReceiveLastIndex STEP 1
+        SET ProgressText TO $'''Receiving response chunk %ReceiveIndex% / %ReceiveLastIndex% (zero-based)'''
+        SET ReceiveScript TO $'''function ExecuteScript(){const p=window.__SRPadOutput;if(!p||p.id!==\'%ReceiveId%\'||p.value.length!==%ReceiveLength%)throw Error(\'Output transfer changed\');return p.value.slice(%ReceiveIndex%*12000,(%ReceiveIndex%+1)*12000);}'''
+        WebAutomation.ExecuteJavascript BrowserInstance: Browser Javascript: ReceiveScript Result=> ReceiveChunk
+        Scripting.RunPowershellScript.RunScript Script: $'''$ErrorActionPreference=\'Stop\'
+try{
+$dir=@\'
+%RunFolder%
+\'@
+$dir=[IO.Path]::GetFullPath($dir)
+if(!(Test-Path -LiteralPath $dir -PathType Container)){throw \'Run directory missing.\'}
+function PacketPath([string]$Id,[string]$Kind){
+ if($Id -cnotmatch \'^[a-f0-9]{32}$\' -or $Kind -notin @(\'frame\',\'tick\',\'response\')){throw \'Invalid transfer identifier.\'}
+ return (Join-Path $dir (\'transport-\'+$Kind+\'-\'+$Id+\'.b64\'))
+}
+
+$id=\'%ReceiveId%\';$kind=\'%ReceiveKind%\';$index=[int]\'%ReceiveIndex%\';$length=[int]\'%ReceiveLength%\'
+$chunk=\'%ReceiveChunk%\'
+if($index -lt 0 -or $length -lt 1 -or $length -gt 67108864){throw \'Invalid output packet parameters.\'}
+$start=[long]$index*12000;$expected=[int][Math]::Min(12000,$length-$start)
+if($expected -le 0 -or $chunk.Length -ne $expected -or $chunk -cnotmatch \'^[A-Za-z0-9+/]+={0,2}$\'){throw \'Output packet length or format differs.\'}
+$p=PacketPath $id $kind
+if($index -eq 0){$stream=[IO.File]::Open($p,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None)}
+else{$stream=[IO.File]::Open($p,[IO.FileMode]::Append,[IO.FileAccess]::Write,[IO.FileShare]::None)}
+try{if($stream.Length -ne $start){throw \'Output packet chunk order differs.\'};$bytes=[Text.Encoding]::ASCII.GetBytes($chunk);$stream.Write($bytes,0,$bytes.Length);$stream.Flush()}finally{$stream.Dispose()}
+@{status=\'READY\'}|ConvertTo-Json -Compress
+}catch{@{status=\'ERROR\';message=$_.Exception.Message}|ConvertTo-Json -Compress}''' ScriptOutput=> AppendJson
+        IF AppendJson = $'''''' THEN
+            EXIT Code: 1 ErrorMessage: $'''PowerShell returned no output. Inspect the highlighted action; resume the checkpoint if execution may have started.'''
+        END
+        Variables.ConvertJsonToCustomObject Json: AppendJson CustomObject=> AppendStatus
+        IF AppendStatus['status'] = $'''ERROR''' THEN
+            EXIT Code: 1 ErrorMessage: AppendStatus['message']
+        END
+    END
+END
+SET ProgressText TO $'''Recording request receipt'''
 SET ControlJson TO $''''''
 Scripting.RunPowershellScript.RunScript Script: $'''$ErrorActionPreference=\'Stop\'
+try{
+$dir=@\'
+%RunFolder%
+\'@
+$dir=[IO.Path]::GetFullPath($dir)
+if(!(Test-Path -LiteralPath $dir -PathType Container)){throw \'Run directory missing.\'}
 $runtime=Join-Path $env:LOCALAPPDATA \'SR_Universal\\Runtime\\v1.3.3\'
 function Get-SRVerifiedFile([string]$Name,[string]$Expected){
-  $p=Join-Path $runtime $Name
-  if(!(Test-Path -LiteralPath $p -PathType Leaf)){throw (\'Missing runtime file: \'+$p+\'. Extract and install the supplied runtime directory.\')}
-  if((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant() -ne $Expected){throw (\'Runtime SHA-256 differs: \'+$Name)}
-  return $p
+ $p=Join-Path $runtime $Name
+ if(!(Test-Path -LiteralPath $p -PathType Leaf)){throw (\'Missing runtime file: \'+$Name)}
+ if((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant() -ne $Expected){throw (\'Runtime SHA-256 differs: \'+$Name)}
+ return $p
 }
 . (Get-SRVerifiedFile \'windows.ps1\' \'2d240269f42e94dd30b39b82f2002300fa08fc1757b617b91125dbc465ff93af\')
-Invoke-SRCompleteRequest \'%FrameB64%\' \'%ResponseB64%\' | ConvertTo-Json -Depth 10 -Compress
-''' ScriptOutput=> ControlJson
+function Read-Checkpoint {
+ $p=Join-Path $dir \'checkpoint.json\'
+ $f=Get-Content -LiteralPath $p -Raw -Encoding UTF8|ConvertFrom-Json
+ if($f.version -ne \'1.3.3\' -or !$f.runId -or [IO.Path]::GetFullPath([string]$f.runDir) -ine $dir){throw \'Run checkpoint identity differs.\'}
+ return $f
+}
+function Set-Progress([string]$Stage,[string]$Detail){
+ Write-SRAtomic (Join-Path $dir \'progress.json\') (ConvertTo-Json -InputObject @{stage=$Stage;detail=$Detail;updatedAt=[DateTime]::UtcNow.ToString(\'o\')} -Compress)
+}
+function PacketPath([string]$Id,[string]$Kind){
+ if($Id -cnotmatch \'^[a-f0-9]{32}$\' -or $Kind -notin @(\'frame\',\'tick\',\'response\')){throw \'Invalid transfer identifier.\'}
+ return (Join-Path $dir (\'transport-\'+$Kind+\'-\'+$Id+\'.b64\'))
+}
+
+function Read-OutputPacket {
+ $id=\'%ReceiveId%\';$kind=\'%ReceiveKind%\';$length=[int]\'%ReceiveLength%\';$last=[int]\'%ReceiveLastIndex%\'
+ if($length -lt 1 -or $length -gt 67108864){throw \'Output packet outside supported size.\'}
+ if($last -lt 0){$b64=\'%ReceiveInline%\'}else{$p=PacketPath $id $kind;$b64=[IO.File]::ReadAllText($p,[Text.Encoding]::ASCII)}
+ if($b64.Length -ne $length -or $b64 -cnotmatch \'^[A-Za-z0-9+/]+={0,2}$\'){throw \'Incomplete automation response packet.\'}
+ return $b64
+}
+function Remove-OutputPacket {
+ if([int]\'%ReceiveLastIndex%\' -ge 0){$p=PacketPath \'%ReceiveId%\' \'%ReceiveKind%\';if(Test-Path -LiteralPath $p -PathType Leaf){Remove-Item -LiteralPath $p -Force}}
+}
+
+$f=Read-Checkpoint;$pending=@($f.trace)[-1]
+if(!$pending -or $pending.nonce -cne \'%PendingNonce%\' -or $null -ne $pending.response){throw \'Pending request changed; do not repeat a save.\'}
+if(\'%ResponseReady%\' -eq \'True\'){$response=Read-OutputPacket}
+else{$response=\'eyJzdGF0dXMiOiAwLCAiYm9keSI6IHsibWVzc2FnZSI6ICJCb3VuZGVkIHRyYW5zcG9ydCBwb2xsaW5nIGV4cGlyZWQuIFJlY29uY2lsZSBhbnkgd3JpdGUuIn19\'}
+$result=Invoke-SRCompleteRequest (ConvertTo-SRB64 $f) $response
+if(\'%ResponseReady%\' -eq \'True\'){Remove-OutputPacket}
+$result.frameB64=\'\'
+Set-Progress \'REQUEST_RECEIPT\' ([string]$pending.request.tag)
+$result|ConvertTo-Json -Depth 10 -Compress
+}catch{@{status=\'ERROR\';message=$_.Exception.Message}|ConvertTo-Json -Compress}''' ScriptOutput=> ControlJson
 IF ControlJson = $'''''' THEN
-    EXIT Code: 1 ErrorMessage: $'''PowerShell returned no output. Stop and inspect the action error. Resume the checkpoint if a save may have started.'''
+    EXIT Code: 1 ErrorMessage: $'''PowerShell returned no output. Inspect the highlighted action; resume the checkpoint if execution may have started.'''
 END
 Variables.ConvertJsonToCustomObject Json: ControlJson CustomObject=> Control
+IF Control['status'] = $'''ERROR''' THEN
+    EXIT Code: 1 ErrorMessage: Control['message']
+END
 SET FrameB64 TO Control['frameB64']
 
 # [ControlRepository][PowerAutomateDesktop]

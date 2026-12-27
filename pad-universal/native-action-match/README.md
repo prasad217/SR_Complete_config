@@ -1,6 +1,10 @@
-# Five-page PAD flow - simplified operation selection
+# Five-page PAD flow - bounded transport and simplified operation selection
 
-**Replace only [WorkbookReader.txt](pages/WorkbookReader.txt)** if the other four native-action-match subflows are already pasted. Keep MAIN, LibraryLookupEngine, DispatchRequest and ReportEngine unchanged.
+**Latest transport correction:** If your simplified selector already works, replace all three of [LibraryLookupEngine.txt](pages/LibraryLookupEngine.txt), [ReportEngine.txt](pages/ReportEngine.txt), and [DispatchRequest.txt](pages/DispatchRequest.txt) together. Keep MAIN and WorkbookReader unchanged. [Transport notes and validation](bounded-transport/README.md). The revised pages stream large context/results in bounded chunks and expose `ProgressText` plus `progress.json`. Stop the old flow before replacement; resume a checkpoint if a save may have started.
+
+## Existing selector and workbook behavior
+
+The current [WorkbookReader.txt](pages/WorkbookReader.txt) is unchanged; fresh installations need all five current pages.
 
 1. Copy and replace the complete WorkbookReader subflow; run Main in the classic desktop flow (Power Fx disabled).
 2. Select the implementation workbook (.xlsx/.xlsm) or checkpoint.json to resume. The runtime is automatically verified/prepared; no manual runtime files, folder selection or JSON download.

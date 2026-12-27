@@ -1,6 +1,6 @@
 # SmartRecruiters PAD Universal Configuration v1.3.3 — group updates and email template creation
 
-**Simplified browser selection (five-page native action flow):** [Replace WorkbookReader only](native-action-match/pages/WorkbookReader.txt). [Instructions](native-action-match/README.md). Module buttons, operation, one tenant input and OK - Continue. No advanced settings, confirmation checkboxes, runtime download, folder selection, or selection JSON. Native Windows execution of this revision remains untested.
+**Bounded transport and simplified selector:** [Current five-page paste instructions](native-action-match/README.md). Existing simplified-selector users replace LibraryLookupEngine, ReportEngine and DispatchRequest together; MAIN and WorkbookReader remain unchanged. [Transport details](native-action-match/bounded-transport/README.md). Native Windows execution of the changed transport is untested.
 
 **Matched to the user's working PAD export:** [Native .RunScript action pages](native-action-match/README.md) | [Smoke test](native-action-match/00_NATIVE_SMOKE.txt). Includes five-page and single-Main variants; runtime unchanged.
 
