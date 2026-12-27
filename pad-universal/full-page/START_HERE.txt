@@ -1,0 +1,184 @@
+SMARTRECRUITERS UNIVERSAL v1.3.3 — ONE MAIN, NATIVE ACTION SETUP
+No PAD canvas paste, no subflows, no Power Fx, no external service.
+
+WHY THIS PACKAGE
+If Ctrl+V silently does nothing in the PAD action canvas, do not keep
+trying the generated five-page files. PAD's supported flow sharing text
+depends on the designer and its action schema. The exact cause on your
+machine has NOT been established. This package avoids that entire
+clipboard-based installation mechanism. It uses the existing v1.3.3
+runtime, with a new small transport adapter.
+
+1. INSTALL THE FILES (Windows File Explorer, not PAD)
+   a. Extract the ZIP to a local folder. Keep these extracted files.
+   b. In File Explorer enter %LOCALAPPDATA% in the address bar and Enter.
+   c. Copy/drag the extracted SR_Universal folder into LocalAppData.
+      Merge folders if Windows asks. This adds the NEW NativeOneFlow
+      directory only; it must NOT remove or overwrite existing Runtime,
+      Runs or Locks folders. Confirm the following file exists:
+      %LOCALAPPDATA%\SR_Universal\NativeOneFlow\v1.3.3\NativeOneFlow.ps1
+   d. Keep signed-in SmartRecruiters open in Chrome, one matching tab.
+      Use the existing authorized PAD Chrome browser extension.
+   e. Create a NEW desktop flow in PAD called SR_Universal_OneFlow.
+      Disable Power Fx when creating it. Main is the only subflow.
+      Add actions using the left Actions search, drag/drop or double click.
+      Do not paste any script as an action into the empty design canvas.
+
+2. CHOOSE INSTALLATION METHOD
+   METHOD A (short text-field paste): Use two short text files, 01_START
+     and 02_STEP, in the PowerShell action's code field ONLY.
+   METHOD B (ZERO CODE PASTE): If your PAD cannot paste text even into
+     script fields, use the Read text from file and Replace text actions
+     indicated below. You only type small variable names, not source code.
+   Both methods run the identical driver. Do not mix them.
+
+3. MAIN — FOLLOW THIS EXACT ORDER
+   Items indented inside the Loop or If must be nested in that action.
+   All variable names below are case-sensitive for clarity. Rename
+   produced variables in the action's Variables produced section; if
+   prompted to reuse/overwrite the existing variable, do so.
+
+   [METHOD B ONLY] Read text from file
+      File path: Browse to extracted 01_START.ps1.txt
+      Store content as: Single text value; Encoding: UTF-8
+      Output: StartCode
+   [METHOD B ONLY] Read text from file
+      File path: Browse to extracted 02_STEP_FILE.ps1.txt
+      Store content as: Single text value; Encoding: UTF-8
+      Output: StepTemplate
+
+   01. Run PowerShell script
+       METHOD A: Open 01_START.ps1.txt in Notepad, Ctrl+A, Ctrl+C;
+         click INSIDE PowerShell code to run, then Ctrl+V.
+       METHOD B: PowerShell code to run = %StartCode%
+       Fail after timeout: No (interactive workbook/selector dialogs).
+       Outputs: ScriptOutput -> ControlJson; ScriptError -> ScriptError
+   02. If %ScriptError% Is not empty
+          Stop flow (with error message %ScriptError%)
+       End
+   03. Convert JSON to custom object
+       JSON = %ControlJson%; output CustomObject -> Control
+   04. If %Control['status']% <> READY (not equal)
+          Display message = %Control['message']%
+          Stop flow (successfully for cancel; no browser action executes)
+       End
+   05. Launch new Chrome
+       Launch mode = Attach to running instance
+       Attach to Chrome tab = By URL
+       Tab URL = smartrecruiters.com
+       Attach timeout = 30 seconds
+       Output BrowserInstance -> Browser
+   06. Go to web page
+       Web browser instance = %Browser%
+       URL = %Control['targetUrl']%
+       Wait for page to load = Yes; timeout = 60 seconds
+   07. Loop
+       Start from 1, End to 1000000, Increment by 1
+       Output LoopIndex -> EngineCycle
+       07a. Set variable
+            Variable: StateB64; Value: %Control['stateB64']%
+       07b. Set variable
+            Variable: BrowserScript; Value: %Control['script']%
+       07c. Run JavaScript function on web page
+            Web browser instance = %Browser%
+            JavaScript function = %BrowserScript%
+            DELETE the default function ExecuteScript() {...} placeholder.
+            The entire field must be just %BrowserScript%.
+            Output Result -> BrowserResultB64
+       [METHOD B ONLY — inside Loop, immediately after 07c]
+            Replace text
+              Text to parse = %StepTemplate%
+              Text to find = __NF_STATE_B64__
+              Use regular expressions = No
+              Replace with = %StateB64%
+              Activate escape sequences = No (if present)
+              Output ReplacedText -> StepWithState
+            Replace text
+              Text to parse = %StepWithState%
+              Text to find = __NF_BROWSER_B64__
+              Use regular expressions = No
+              Replace with = %BrowserResultB64%
+              Activate escape sequences = No (if present)
+              Output ReplacedText -> StepCode
+       07d. Run PowerShell script
+            METHOD A: Open 02_STEP.ps1.txt in Notepad, copy all, paste
+              INSIDE PowerShell code to run.
+            METHOD B: PowerShell code to run = %StepCode%
+            Fail after timeout: No (approval dialog must stay open).
+            Outputs: ScriptOutput -> ControlJson; ScriptError -> ScriptError
+       07e. If %ScriptError% Is not empty
+                Stop flow (with error message %ScriptError%)
+            End
+       07f. Convert JSON to custom object
+            JSON = %ControlJson%; output CustomObject -> Control
+       07g. If %Control['status']% <> READY
+                Exit loop
+            End
+       07h. Wait 0.2 seconds
+       End Loop
+   08. If %Control['status']% = READY
+          Stop flow with error:
+          Processing limit reached. Resume checkpoint; do not retry saves.
+       End
+   09. Display message
+       Title = SmartRecruiters execution result
+       Message =
+       Status: %Control['status']%
+       %Control['message']%
+       Reports: %Control['runDir']%
+       End.
+
+   Save the flow. Set each action's error policy to stop the flow.
+   Do NOT select automatic retry/continue-on-error for script or browser actions.
+
+4. FIRST RUN / ACTUAL CONFIGURATION
+   Run Main. Choose No on the resume prompt to select a new workbook.
+   Choose SR_Universal_Sample_Workbook.xlsx (fictional demonstration data)
+   or an appropriate client-specific workbook. The operation-selection
+   webpage opens. Select only the intended modules. Enter and confirm
+   the exact visible tenant identity requested by the existing runtime.
+   Analyze is recommended for the first connection check; this does NOT
+   save anything. For actual supported writes select Create or Update
+   as appropriate, inspect the generated plan, and approve the batch.
+   The v1.3.3 write-capable paths are retained. This installation method
+   does not expand the existing module-specific verification contracts,
+   supported write scope, tenant permissions, or approval gates.
+   Do NOT send email or use the fictional workbook on a production tenant.
+
+   Reports/checkpoints are stored in:
+       %LOCALAPPDATA%\SR_Universal\Runs
+   If there is a failure after a potential write: STOP. Do not press Save
+   manually or launch a second run. Inspect the report, then resume the
+   same checkpoint only after prior execution has stopped. The existing
+   lease/receipt/reconciliation protection remains in place.
+
+5. QUICK DIAGNOSTIC IF THERE IS STILL A PROBLEM
+   In a separate scratch PAD flow, add Run PowerShell script.
+   Type (not paste): Write-Output 12345
+   Run it. ScriptOutput must be 12345; ScriptError must be empty.
+   If typing or running that action is blocked by organizational policy,
+   do not disable these policies. Ask the administrator for an approved
+   PAD action or an exported desktop flow/solution from a matching
+   Windows PAD installation.
+   If PowerShell works but JavaScript fails, use a scratch flow to attach
+   to your already signed-in Chrome tab and run the following function
+   in Run JavaScript function on web page:
+       function ExecuteScript() { return 'SR_PAD_OK'; }
+   Only a return of SR_PAD_OK confirms this basic browser action.
+   Do not proceed to Execute if the diagnostics fail.
+
+VALIDATION
+   Existing v1.3.3 runtime is copied byte-for-byte and pinned by SHA-256.
+   Five new offline tests passed: original engine guard, dispatch pending
+   and receipt (no duplicate request), wrong tenant rejection, runtime
+   hashes and driver pin, and file-based substitution equivalence.
+   The new PowerShell adapter and native PAD designer, Windows native
+   action execution, browser extension and live tenant: NOT RUN.
+   No tenant data was changed. Actual PAD compatibility cannot be
+   guaranteed without a Windows installation running this Main flow.
+
+Microsoft action reference:
+https://learn.microsoft.com/power-automate/desktop-flows/actions-reference/scripting
+https://learn.microsoft.com/power-automate/desktop-flows/actions-reference/webautomation
+https://learn.microsoft.com/power-automate/desktop-flows/actions-reference/file
+https://learn.microsoft.com/power-automate/desktop-flows/actions-reference/text

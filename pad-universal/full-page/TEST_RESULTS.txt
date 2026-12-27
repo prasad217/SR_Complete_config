@@ -1,0 +1,13 @@
+✔ native engine result is Base64; original guard prohibits mismatched tenant (326.959025ms)
+✔ wrapped dispatcher yields Base64 pending & receipt without redispatch (89.702341ms)
+✔ wrapped dispatcher rejects wrong tenant without network request (56.456432ms)
+✔ runtime file hashes and driver pin consistent (7.238995ms)
+✔ file loader replacement reproduces the exact short-code invocation (2.593237ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2279.341249

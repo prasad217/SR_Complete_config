@@ -1,5 +1,7 @@
 # SmartRecruiters PAD Universal Configuration v1.3.3 — group updates and email template creation
 
+**New single-page installation candidate:** [Full-page paste instructions](full-page/README.md) | [Complete ZIP](full-page/SR_Universal_v1.3.3_FullPage_Candidate.zip) | [MAIN_FULL_PAGE.txt](full-page/MAIN_FULL_PAGE.txt). No extra subflows; existing v1.3.3 pages are preserved. Native Windows paste remains untested.
+
 **Current release:** [New save/readback contracts](docs/V1_3_3_GROUP_AND_EMAIL.md), [native installation](docs/NATIVE_EDITOR_INSTALL.md), [operation selector](src/operation-selector.html), [sample workbook](templates/SR_Universal_Sample_Workbook.xlsx), [validation](results/validation-summary.json).
 
 Five modules have create paths: Screening Questions, Job-Specific Questions, Screening Question Sets, restricted Access Groups, and generic single-language Communication Templates. Access Groups now support Update using full detail readback on both writes. Email template creation checks the full persisted subject, body, locale and organization criteria, and never sends an email. Application Fields remain exactly as before: validation/report only. Job-Specific Sets and Offer Templates remain gated. Exact authorized tenant ID required for Access Group and Communication Template writes. No unrestricted Access Group writes, communication updates, other communication types, or multilingual saves. Native Windows/PAD paste, PowerShell 5.1, and live execution of this release are NOT_RUN.

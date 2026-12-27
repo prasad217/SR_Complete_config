@@ -1,0 +1,51 @@
+SR UNIVERSAL v1.3.3 — SINGLE FULL-PAGE PASTE CANDIDATE
+
+This replaces the five-page INSTALLATION METHOD, not the configuration
+engine. The old pad/ and pad-compact/ pages remain available unchanged.
+This new Main file eliminates cross-subflow calls and pasted multiline
+PowerShell bodies. Its two short loader statements use the same v1.3.3
+runtime via the OneFlow adapter. The file is ASCII (no BOM), CRLF and
+includes the standard empty ControlRepository footer.
+
+INSTALL AND PASTE (only ONE full page):
+1. Extract this ZIP locally. Copy the extracted SR_Universal folder into
+   %LOCALAPPDATA% using Windows File Explorer. Merge folders if prompted;
+   preserve any existing Runtime, Runs and Locks folders.
+   Check:
+   %LOCALAPPDATA%\SR_Universal\NativeOneFlow\v1.3.3\NativeOneFlow.ps1
+2. Create a new classic Power Automate Desktop flow, Power Fx OFF.
+   Main is the only subflow. No other subflows need creation.
+3. Open MAIN_FULL_PAGE.txt in local Windows Notepad. Ctrl+A, Ctrl+C.
+   Click the empty Main action canvas. Ctrl+V once.
+   You should see the PowerShell, JSON, If, Chrome and Loop actions.
+   Save the flow. Native PowerShell actions must have Fail after timeout
+   disabled (interactive dialogs); check this setting before first run.
+4. Sign in to the intended SmartRecruiters instance in a single
+   Chrome tab. Run Main. Select a workbook and the operation(s).
+   Analyze first for native compatibility. Create/Update with approval
+   performs the supported actual writes, subject to the v1.3.3 gates.
+   Use the sample workbook only with fictional/test data in authorized
+   test environments. Do not use it against production.
+
+IF CTRL+V SILENTLY DOES NOTHING:
+- In an empty disposable classic flow, paste the entire 00_PASTE_SMOKE.txt.
+  Expect exactly one Set variable action, SRPasteCheck = SR_PAD_OK.
+- If that works, clear it and paste 01_POWERSHELL_SMOKE.txt. Expect exactly
+  one Run PowerShell script action; run it to see 12345.
+- If both pass but MAIN_FULL_PAGE.txt does not, the installed designer
+  may have a different schema for one of the remaining actions.
+- If even SET fails, no automation-engine change can fix a system-wide
+  clipboard/designer issue. Do not downgrade PAD or bypass IT policy.
+  Export a harmless native action from the same PAD version: create a
+  Run PowerShell script with Write-Output 12345, select that action,
+  Ctrl+C, paste to local Notepad, and send its exact text. Include PAD
+  version and whether the flow has Power Fx enabled. Only that evidence
+  can distinguish the installed designer's schema mismatch from a
+  clipboard limitation. No credentials or client data are needed.
+
+VALIDATION: Six offline full-page serialization/orchestration checks and
+five previously passed adapter checks. Original runtime SHA-256 verified.
+NATIVE WINDOWS PAD PASTE, WINDOWS POWERSHELL AND TENANT: NOT RUN.
+This is a compatibility candidate, not a proven fix for the installed
+designer. The earlier manual native action recipe remains in START_HERE.txt
+only if the full-page paste is blocked. Do not use it unless needed.

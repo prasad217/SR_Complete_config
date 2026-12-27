@@ -1,0 +1,5 @@
+$ErrorActionPreference='Stop'
+$p=Join-Path $env:LOCALAPPDATA 'SR_Universal\NativeOneFlow\v1.3.3\NativeOneFlow.ps1'
+if((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant() -ne '27802fde22c25703123a022e5f4abca2e187f92ff222dee7538a759b76cb53fd'){throw 'Native driver hash mismatch'}
+. $p
+Invoke-NFStep '%StateB64%' '%BrowserResultB64%' | ConvertTo-Json -Depth 30 -Compress

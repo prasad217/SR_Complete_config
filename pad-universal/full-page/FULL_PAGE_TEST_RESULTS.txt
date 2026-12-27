@@ -1,0 +1,12 @@
+test_ascii_and_footer (__main__.FullPage.test_ascii_and_footer) ... ok
+test_bounded_size (__main__.FullPage.test_bounded_size) ... ok
+test_nesting (__main__.FullPage.test_nesting) ... ok
+test_reproducibility (__main__.FullPage.test_reproducibility) ... ok
+test_single_main_control_flow (__main__.FullPage.test_single_main_control_flow) ... ok
+test_two_loader_equivalence (__main__.FullPage.test_two_loader_equivalence) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.069s
+
+OK
+Full Main bytes: 3148
