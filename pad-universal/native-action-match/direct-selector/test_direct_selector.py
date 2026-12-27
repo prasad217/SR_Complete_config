@@ -6,8 +6,8 @@ BUNDLE=HERE.parent/'bundled-startup'
 if not BUNDLE.is_dir(): BUNDLE=HERE.parent/'no-manual-runtime'
 RUNTIME=HERE.parents[1]/'runtime'
 if not RUNTIME.is_dir():RUNTIME=HERE.parent/'repo'/'pad-universal'/'runtime'
-PAGE=HERE.parent/'pages'/'WorkbookReader.txt'
-if not PAGE.is_file():PAGE=HERE/'WorkbookReader.txt'
+PAGE=HERE/'WorkbookReader.txt'
+if not PAGE.is_file():raise SystemExit('Run build_direct_selector.py first to test this historical candidate.')
 page=PAGE.read_text(encoding='ascii')
 base=(BUNDLE/'WorkbookReader.txt').read_text(encoding='ascii')
 helper=(HERE/'direct-selector.ps1').read_text(encoding='ascii')

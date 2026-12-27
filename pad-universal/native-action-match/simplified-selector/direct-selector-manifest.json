@@ -1,0 +1,7 @@
+{
+  "baselineSha256": "68af8936ca848b5dc4de7923b03cb68a4318a283ca95e0c23de4f939b2a8d389",
+  "pageSha256": "d29a10bdef76672d946a5dacaeba2dcfba287bf1ba89c1cac1cdb383814074ea",
+  "pageBytes": 147735,
+  "decodedBootstrapChars": 17198,
+  "nativePAD": "PRIOR_DIRECT_PAGE_OPEN_OBSERVED_SIMPLIFIED_SUBMIT_NOT_RUN"
+}

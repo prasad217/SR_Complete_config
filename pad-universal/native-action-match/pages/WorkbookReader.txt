@@ -423,42 +423,15 @@ function Get-SRVerifiedFile([string]$Name,[string]$Expected){
 }
 . (Get-SRVerifiedFile \'windows.ps1\' $expected[\'windows.ps1\'])
 $script:SRSelectorPath=Get-SRVerifiedFile \'operation-selector.html\' $expected[\'operation-selector.html\']
-# Serve only the verified local selection page for this fresh run.
-# No vendor request, credentials, download, or file dialog is involved.
+# Embedded original selection webpage (gzip-compressed HTML asset, no executable PowerShell payload).
 function Get-SRDirectWebPage([string]$Path) {
-    $html=[IO.File]::ReadAllText($Path,[Text.Encoding]::UTF8)
-    $marker=\"document.addEventListener(\'input\',update);document.addEventListener(\'change\',update);\"
-    $index=$html.IndexOf($marker,[StringComparison]::Ordinal)
-    if($index -lt 0){throw \'Verified operation page format differs.\'}
-    $html=$html.Substring(0,$index)
-    $html=$html.Replace(\'Download run selection\',\'OK - Continue\').Replace(\'Ready to download. PAD will validate the selection and prepare the plan.\',\'Ready to continue. PAD will validate the selection and prepare the plan.\').Replace(\'No tenant data is sent from this page.\',\'Selection goes only to this desktop flow.\').Replace(\'No data is sent from this webpage.\',\'Selection goes only to this desktop flow.\')
-    $html=$html.Replace(\'<button id=\"download\" disabled>OK - Continue</button>\',\'<div class=\"actions\"><button id=\"cancel\" type=\"button\">Cancel</button><button id=\"download\" disabled type=\"button\">OK - Continue</button></div>\')
-    $html=$html.Replace(\'</style>\',\'header{padding-top:16px;padding-bottom:16px}main{margin:16px auto;gap:14px}section,footer{padding:18px}.module{padding:8px 0}label.field{margin-top:10px}.check{margin-top:10px}.actions{display:flex;gap:10px;flex-wrap:wrap}#cancel{color:#334155;background:#e2e8f0}footer{position:sticky;bottom:12px;z-index:2}#download{min-width:160px} @media(max-width:760px){footer{position:static}}</style>\')
-    $html=$html.Replace(\'$(\'\'download\'\').disabled=!!error\',\'$(\'\'download\'\').disabled=!!error||busy||finished\')
-    # Preserve original selection and validation functions, replacing only the handoff.
-    return $html+@\'
-let busy=false,finished=false;
-async function sendSelection(cancel){
- if(busy||finished)return;
- const s=selection();if(!cancel&&validate(s)){update();return}
- busy=true;update();$(\'cancel\').disabled=true;$(\'feedback\').textContent=cancel?\'Cancelling...\':\'Sending selection to PAD...\';
- try{
-  const response=await fetch(location.pathname,{method:\'POST\',headers:{\'Content-Type\':\'application/json\'},credentials:\'omit\',cache:\'no-store\',redirect:\'error\',body:JSON.stringify(cancel?{cancel:true}:s)});
-  const result=await response.json();
-  if(!response.ok||!result.ok)throw new Error(result.message||\'Selection not accepted.\');
-  finished=true;
-  document.querySelectorAll(\'input,select,button\').forEach(x=>x.disabled=true);
-  $(\'feedback\').textContent=cancel?\'Run cancelled. You can close this tab.\':\'Selection accepted. Return to PAD; the plan will be prepared automatically.\';
-  $(\'feedback\').className=\'good\';
- }catch(e){busy=false;update();$(\'cancel\').disabled=false;$(\'feedback\').textContent=e.message||\'PAD did not receive the selection. Try again.\';$(\'feedback\').className=\'\'}
-}
-document.addEventListener(\'input\',update);document.addEventListener(\'change\',update);
-$(\'download\').addEventListener(\'click\',()=>sendSelection(false));$(\'cancel\').addEventListener(\'click\',()=>sendSelection(true));update();
-</script></body></html>
-\'@
+    $bytes=[Convert]::FromBase64String(\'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\')
+    $mem=[IO.MemoryStream]::new($bytes,$false)
+    $zip=[IO.Compression.GZipStream]::new($mem,[IO.Compression.CompressionMode]::Decompress)
+    $reader=[IO.StreamReader]::new($zip,[Text.Encoding]::UTF8)
+    try{$html=$reader.ReadToEnd();if($html.Length -gt 32768){throw \'Embedded selection page exceeds limit.\'};return $html}finally{$reader.Dispose();$mem.Dispose()}
 }
 function Read-SRDirectRequest($Stream,[string]$Authority,[string]$Route) {
-    # Bounded HTTP/1.x parser; never follows arbitrary paths or accepts other origins.
     $watch=[Diagnostics.Stopwatch]::StartNew()
     $head=New-Object \'Collections.Generic.List[byte]\'
     while($head.Count -lt 12288){
@@ -492,11 +465,15 @@ function Send-SRDirectResponse($Stream,[int]$Status,[string]$Type,[string]$Body)
 }
 function Convert-SRDirectSelection([string]$Body) {
     $j=ConvertFrom-Json -InputObject $Body -ErrorAction Stop
-    if($j.schema -cne \'SR_RUN_SELECTION_V1\' -or $j.modules -isnot [Array] -or $j.confirmed -isnot [bool] -or $j.authorized -isnot [bool] -or $j.hidden -isnot [bool] -or ($j.diversityPolicy -isnot [int] -and $j.diversityPolicy -isnot [long])){throw \'Invalid operation selection.\'}
-    foreach($k in @(\'mode\',\'tenantId\',\'visibleLabel\',\'discovery\')){if($j.$k -isnot [string]){throw (\'Invalid settings field: \'+$k)}}
+    if($j.schema -cne \'SR_SIMPLE_SELECTION_V2\' -or $j.modules -isnot [Array] -or $j.mode -isnot [string] -or $j.tenant -isnot [string] -or $j.intent -cne \'AUTHORIZED_TARGET_AND_INTEGRATION\'){throw \'Invalid operation selection.\'}
     if(@($j.modules|Where-Object{$_ -isnot [string]}).Count){throw \'Invalid module identifiers.\'}
-    if(!$j.confirmed -or !$j.authorized -or !$j.visibleLabel.Trim()){throw \'Confirm the authorized target and integration.\'}
-    return New-SRRunSettings $j.modules $j.mode $j.tenantId $j.visibleLabel $j.confirmed $j.authorized $j.discovery $j.hidden $j.diversityPolicy
+    $value=$j.tenant.Normalize([Text.NormalizationForm]::FormKC).Trim() -replace \'\\s+\',\' \'
+    $tenant=\'\';$label=\'\'
+    if($value.Length -le 350 -and $value -cmatch \'\\(([A-Za-z0-9_-]{3,100})\\)$\'){$tenant=$Matches[1];$label=$value}
+    elseif($value -cmatch \'^[A-Za-z0-9_-]{3,100}$\'){$tenant=$value}
+    elseif($value.Length -le 180 -and $value -match \'(?i)\\b(dev|test|demo|sandbox)\\b\'){$label=$value}
+    else{throw \'Enter the tenant ID or exact visible tenant banner.\'}
+    return New-SRRunSettings $j.modules $j.mode $tenant $label $true $true \'AUTO\' $false 0
 }
 function Show-SRDirectSettings($Book) {
     $listener=$null;$fallback=$false
@@ -532,8 +509,6 @@ function Show-SRDirectSettings($Book) {
         return $null
     }catch{$fallback=$true}finally{if($listener){$listener.Stop()}}
     if($fallback){
-        # If corporate browser/network policy disallows loopback, use the existing
-        # native form directly, NOT the legacy browser/download picker.
         $oldPath=$script:SRSelectorPath;$script:SRSelectorPath=$null
         try{return Show-SRSettings $Book}finally{$script:SRSelectorPath=$oldPath}
     }

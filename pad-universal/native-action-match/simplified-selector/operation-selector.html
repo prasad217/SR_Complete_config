@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SR Complete Automation — Run selection</title>
+<style>
+:root{font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#142537;background:#edf1f5;color-scheme:light}*{box-sizing:border-box}body{margin:0}header{background:#233b50;color:white;padding:27px max(24px,calc((100% - 1060px)/2));}header h1{font-size:26px;margin:0}header p{color:#d4e1e9;margin:4px 0 0}main{max-width:1100px;margin:24px auto;padding:0 20px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px}section,footer{background:white;border:1px solid #d4dfe6;border-radius:12px;padding:24px;box-shadow:0 2px 6px #233b5010}h2{font-size:20px;margin:0 0 8px}p{margin:0 0 14px;color:#526477}.module{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid #edf1f5}.module:last-child{border:0}.module input{margin-top:6px;width:18px;height:18px;accent-color:#336b87}.module strong{display:block;font-size:15px}.module small{color:#526477}.tag{font-size:12px;border-radius:5px;padding:2px 7px;margin-left:auto;white-space:nowrap;background:#edf5f1;color:#21634a}.gate{background:#f8f0df;color:#755521}label.field{display:block;font-weight:600;margin-top:14px}input[type=text],select{font:inherit;color:#142537;width:100%;border:1px solid #aabcc8;border-radius:6px;padding:9px;margin-top:5px;background:white}input:focus,select:focus,button:focus{outline:3px solid #91b6cf;outline-offset:2px}.check{display:flex;align-items:flex-start;gap:8px;font-size:14px;margin-top:13px}.check input{margin-top:5px;accent-color:#336b87}.mode-grid{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.mode-grid label{border:1px solid #c3d0d9;padding:8px 12px;border-radius:7px}.mode-grid :has(input:checked){background:#e1edf3;border-color:#336b87}.mode-grid input{accent-color:#336b87}.hint{font-size:13px;color:#526477;margin-top:5px}details{border-top:1px solid #d4dfe6;padding-top:12px;margin-top:16px}summary{cursor:pointer;font-weight:600}footer{grid-column:1/-1;display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap}button{font:inherit;border:0;border-radius:7px;padding:12px 20px;background:#336b87;color:white;font-weight:650;cursor:pointer}button:disabled{background:#a6b3bd;cursor:not-allowed}#feedback{font-size:14px;margin:3px 0;color:#9a3412}#feedback.good{color:#21634a}#count{font-weight:700}.subtle{font-size:13px;color:#526477}@media(max-width:760px){main{grid-template-columns:1fr}section{padding:18px}footer{grid-column:1}}
+header{padding-block:14px}main{margin:14px auto;gap:14px;grid-template-columns:1.2fr 1fr}section,footer{padding:16px}#modules{display:grid;gap:6px}.module{color:#142537;background:white;border:1px solid #d4dfe6!important;border-radius:8px;text-align:left;width:100%;padding:8px 12px;align-items:center;font-weight:500}.module[aria-pressed=true],.mode[aria-pressed=true]{background:#e2f1f4;border-color:#336b87!important;box-shadow:inset 3px 0 #336b87}.module:hover,.mode:hover{border-color:#336b87!important}.mode{color:#142537;background:white;border:1px solid #c3d0d9;padding:9px 16px}.module small{display:block;font-weight:400;font-size:12px}.module .tag{font-weight:500}.actions{display:flex;gap:10px}#cancel{color:#334155;background:#e2e8f0}#download{min-width:140px}footer{position:sticky;bottom:10px;z-index:2}#tenant{margin-bottom:7px}#feedback{min-height:18px}@media(max-width:760px){main{grid-template-columns:1fr}footer{position:static}.module .tag{white-space:normal}}</style></head>
+<body><header><h1>SR Complete Automation</h1></header><main>
+<section><h2>Select modules</h2><div id="modules" aria-label="Configuration modules"></div></section>
+<section><h2>Run settings</h2><label class="field">Operation</label>
+<div class="mode-grid" role="group" aria-label="Operation"><button class="mode" type="button" aria-pressed="true" data-mode="Analyze">Analyze</button><button class="mode" type="button" aria-pressed="false" data-mode="Create">Create</button><button class="mode" type="button" aria-pressed="false" data-mode="Update">Update</button></div>
+<label class="field" for="tenant">Target tenant</label><input id="tenant" type="text" maxlength="350" autocomplete="off" spellcheck="false" placeholder="Paste the tenant ID or exact tenant banner">
+<p class="hint">Test: tenant ID or exact DEV/test banner. Non-test: full visible banner ending in (tenant ID). Access Group and Communication Template writes require an ID.</p>
+<p id="modehelp">Analyze prepares the plan without saving.</p>
+<p class="hint">By clicking OK, you confirm that this is your authorized tenant and you may use this integration. Create and Update require separate approval before saving.</p></section>
+<footer><div><div id="count">0 modules selected</div><div id="feedback" role="status" aria-live="polite"></div></div><div class="actions"><button id="cancel" type="button">Cancel</button><button id="download" type="button">OK - Continue</button></div></footer></main>
+<script>
+'use strict';
+const modules=[
+ ['screening_questions','Screening Questions','Question library','Supported'],
+ ['job_specific_questions','Job-Specific Questions','Job-specific library','Supported'],
+ ['question_sets','Screening Question Sets','Question assignments and conditions','Supported'],
+ ['job_specific_sets','Job-Specific Sets','Validate assignments','Review only'],
+ ['access_groups','Access Groups','Create or update restricted groups by exact organization code or ID; full detail readback','Supported'],
+ ['offer_templates','Offer Templates','Validate document and merge fields','Review only'],
+ ['application_fields','Application Fields','Standard/custom fields, placements and visibility','Review only'],
+ ['communication_templates','Communication Templates','Create generic single-language email templates; verify saved content and criteria','Create only']
+];
+
+const $=id=>document.getElementById(id),norm=x=>x.normalize('NFKC').replace(/\s+/g,' ').trim();
+const chosen=new Set();let mode='Analyze',busy=false,finished=false;
+modules.forEach(([id,name,description,capability])=>{const row=document.createElement('button');row.type='button';row.className='module';row.setAttribute('aria-pressed','false');row.setAttribute('data-module',id);const words=document.createElement('span'),strong=document.createElement('strong'),small=document.createElement('small');strong.textContent=name;small.textContent=description;words.append(strong,small);const tag=document.createElement('span');tag.className='tag'+(capability!=='Supported'?' gate':'');tag.textContent=capability;row.append(words,tag);row.addEventListener('click',()=>{if(busy||finished)return;chosen.has(id)?chosen.delete(id):chosen.add(id);row.setAttribute('aria-pressed',String(chosen.has(id)));update()});$('modules').append(row)});
+const modeButtons=[...document.querySelectorAll('[data-mode]')];modeButtons.forEach(b=>b.addEventListener('click',()=>{if(busy||finished)return;mode=b.getAttribute('data-mode');modeButtons.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));update()}));
+function parseTarget(value){const v=norm(value),id=/^[A-Za-z0-9_-]{3,100}$/,m=v.match(/\(([A-Za-z0-9_-]{3,100})\)$/);if(m&&v.length<=350)return {id:m[1]};if(id.test(v))return {id:v};if(v.length<=180&&/\b(dev|test|demo|sandbox)\b/i.test(v))return {id:''};return null}
+function selection(){return {schema:'SR_SIMPLE_SELECTION_V2',modules:modules.filter(m=>chosen.has(m[0])).map(m=>m[0]),mode,tenant:norm($('tenant').value),intent:'AUTHORIZED_TARGET_AND_INTEGRATION'}}
+function validate(s){if(!s.modules.length)return 'Select at least one module.';const t=parseTarget(s.tenant);if(!t)return 'Enter the tenant ID or exact visible tenant banner.';if(s.mode!=='Analyze'&&!t.id&&s.modules.some(id=>['access_groups','communication_templates'].includes(id)))return 'Access Group and Communication Template saves require the tenant ID.';return ''}
+function update(){const s=selection();$('count').textContent=s.modules.length+' module'+(s.modules.length===1?'':'s')+' selected';$('modehelp').textContent=mode==='Analyze'?'Analyze prepares the plan without saving.':mode==='Create'?'Create new supported configurations after plan approval.':'Update supported existing configurations after plan approval.';$('feedback').textContent='';$('feedback').className='';$('download').disabled=busy||finished}
+async function sendSelection(cancel){
+ if(busy||finished)return;
+ const s=selection(),err=cancel?'':validate(s);if(err){$('feedback').textContent=err;return}
+ busy=true;update();$('cancel').disabled=true;$('feedback').textContent=cancel?'Cancelling...':'Sending selection to PAD...';
+ try{
+  const response=await fetch(location.pathname,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',cache:'no-store',redirect:'error',body:JSON.stringify(cancel?{cancel:true}:s)});
+  const result=await response.json();
+  if(!response.ok||!result.ok)throw new Error(result.message||'Selection not accepted.');
+  finished=true;document.querySelectorAll('input,button').forEach(x=>x.disabled=true);
+  $('feedback').textContent=cancel?'Run cancelled. You can close this tab.':'Selection accepted. PAD is preparing the plan.';$('feedback').className='good';
+ }catch(e){busy=false;update();$('cancel').disabled=false;$('feedback').textContent=e.message||'PAD did not receive the selection. Try again.';$('feedback').className=''}
+}
+$('tenant').addEventListener('input',update);$('download').addEventListener('click',()=>sendSelection(false));$('cancel').addEventListener('click',()=>sendSelection(true));update();
+</script></body></html>
