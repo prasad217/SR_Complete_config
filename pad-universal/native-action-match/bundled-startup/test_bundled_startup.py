@@ -4,8 +4,8 @@ from pathlib import Path
 HERE=Path(__file__).resolve().parent
 RUNTIME=HERE.parents[1]/'runtime'
 if not RUNTIME.is_dir(): RUNTIME=HERE.parent/'repo'/'pad-universal'/'runtime'
-PAGE=HERE.parent/'pages'/'WorkbookReader.txt'
-if not PAGE.is_file(): PAGE=HERE/'WorkbookReader.txt'
+PAGE=HERE/'WorkbookReader.txt'
+if not PAGE.is_file(): raise SystemExit('Run build_no_manual_runtime.py first to test the original bundled baseline.')
 raw=PAGE.read_bytes()
 page=raw.decode('ascii').replace('\r\n','\n')
 old=(HERE/'source-WorkbookReader.txt').read_text()

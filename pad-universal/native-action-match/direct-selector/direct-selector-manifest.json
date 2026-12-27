@@ -1,0 +1,7 @@
+{
+  "baselineSha256": "68af8936ca848b5dc4de7923b03cb68a4318a283ca95e0c23de4f939b2a8d389",
+  "pageSha256": "63500ccdfc0529a6c9dc266e14df7f92a8ef4579c9064cc246ef5a8830163e1b",
+  "pageBytes": 145515,
+  "decodedBootstrapChars": 14856,
+  "nativePAD": "PRIOR_BUNDLED_STARTUP_OBSERVED_DIRECT_SELECTOR_NOT_RUN"
+}

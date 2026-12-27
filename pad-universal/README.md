@@ -1,6 +1,6 @@
 # SmartRecruiters PAD Universal Configuration v1.3.3 — group updates and email template creation
 
-**Automatic bundled startup (five-page native action flow):** [Replace WorkbookReader only](native-action-match/pages/WorkbookReader.txt). [Instructions](native-action-match/README.md). The native workbook picker is first; all five runtime files are embedded and verified automatically on first use. No separate download, extraction, or runtime folder selection. Native acceptance pending.
+**Direct browser selection (five-page native action flow):** [Replace WorkbookReader only](native-action-match/pages/WorkbookReader.txt). [Instructions](native-action-match/README.md). Select the workbook, choose modules/mode/tenant in the webpage, and click OK - Continue directly. No runtime download, folder selection, or selection JSON. The direct listener remains native Windows/PAD untested.
 
 **Matched to the user's working PAD export:** [Native .RunScript action pages](native-action-match/README.md) | [Smoke test](native-action-match/00_NATIVE_SMOKE.txt). Includes five-page and single-Main variants; runtime unchanged.
 
