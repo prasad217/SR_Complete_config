@@ -1,0 +1,56 @@
+{
+  "nativeActionObservedInUserScreenshot": "Scripting.RunPowershellScript.RunScript",
+  "outputObserved": "ScriptOutput",
+  "checks": [
+    {
+      "file": "MAIN_FULL_PAGE.txt",
+      "actions": 2,
+      "scriptBodiesIdentical": true,
+      "reverseEquivalent": true,
+      "footerValid": true,
+      "noScriptError": true
+    },
+    {
+      "file": "pages/WorkbookReader.txt",
+      "actions": 1,
+      "scriptBodiesIdentical": true,
+      "reverseEquivalent": true,
+      "footerValid": true,
+      "noScriptError": true
+    },
+    {
+      "file": "pages/LibraryLookupEngine.txt",
+      "actions": 1,
+      "scriptBodiesIdentical": true,
+      "reverseEquivalent": true,
+      "footerValid": true,
+      "noScriptError": true
+    },
+    {
+      "file": "pages/DispatchRequest.txt",
+      "actions": 2,
+      "scriptBodiesIdentical": true,
+      "reverseEquivalent": true,
+      "footerValid": true,
+      "noScriptError": true
+    },
+    {
+      "file": "pages/ReportEngine.txt",
+      "actions": 1,
+      "scriptBodiesIdentical": true,
+      "reverseEquivalent": true,
+      "footerValid": true,
+      "noScriptError": true
+    },
+    {
+      "file": "pages/MAIN.txt",
+      "actions": 0,
+      "scriptBodiesIdentical": true,
+      "reverseEquivalent": true,
+      "footerValid": true,
+      "noScriptError": true
+    }
+  ],
+  "nativeNewPages": "NOT_RUN",
+  "runtime": "unchanged"
+}
