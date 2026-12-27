@@ -1,0 +1,30 @@
+﻿Scripting.RunPowershellScript Script: $'''$ErrorActionPreference=\'Stop\'
+$runtime=Join-Path $env:LOCALAPPDATA \'SR_Universal\\Runtime\\v1.3.3\'
+function Get-SRVerifiedFile([string]$Name,[string]$Expected){
+  $p=Join-Path $runtime $Name
+  if(!(Test-Path -LiteralPath $p -PathType Leaf)){throw (\'Missing runtime file: \'+$p+\'. Extract and install the supplied runtime directory.\')}
+  if((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant() -ne $Expected){throw (\'Runtime SHA-256 differs: \'+$Name)}
+  return $p
+}
+$script=[IO.File]::ReadAllText((Get-SRVerifiedFile \'LibraryLookupEngine.js\' \'49e4b4c5d729b63f3b5f46b16df61392111f202bbf11b44504bd234ae3c49c9d\'),[Text.Encoding]::UTF8)
+$FrameB64=\'%FrameB64%\'
+[void][Convert]::FromBase64String($FrameB64)
+if($FrameB64 -notmatch \'^[A-Za-z0-9+/]+={0,2}$\'){throw \'Invalid Base64 transport packet.\'}
+$script=$script.Replace(\'__SR_FRAME_PACKET__\',$FrameB64)
+Write-Output $script
+''' ScriptOutput=> LibraryScript ScriptError=> ScriptError
+IF ScriptError <> $'''''' THEN
+    EXIT Code: 1 ErrorMessage: ScriptError
+END
+WebAutomation.ExecuteJavascript BrowserInstance: Browser Javascript: LibraryScript Result=> TickB64
+
+# [ControlRepository][PowerAutomateDesktop]
+
+{
+  "ControlRepositorySymbols": [],
+  "ImageRepositorySymbol": {
+    "Name": "imgrepo",
+    "ImportMetadata": {},
+    "Repository": "{\r\n \"Folders\": [],\r\n \"Images\": [],\r\n \"Version\": 1\r\n}"
+  }
+}

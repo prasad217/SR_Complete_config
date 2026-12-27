@@ -1,9 +1,11 @@
 ﻿WebAutomation.ExecuteJavascript BrowserInstance: Browser Javascript: $'''function ExecuteScript() {
-if(!window.SRUniversal||window.SRUniversal.VERSION!==\"1.2.1\"||!window.SRBridge||window.__SRBuild!==\"99a0f26975815fc08cd92e1fcddcb1eeb916a9a1c8f497ae8355a01d655bf4a8\"){
+if(!window.SRUniversal||window.SRUniversal.VERSION!==\"1.3.3\"||!window.SRBridge||window.__SRBuild!==\"b2efec88b93333a05dcde63d65f3ef4aaa99f2e378b14b2537f229a96fb516e7\"){
 /* SR Universal runtime. No external runtime dependencies. Also loaded by the offline harness. */
 (function (root) {
 \'use strict\';
-const VERSION=\'1.2.1\';
+const VERSION=\'1.3.3\';
+const MODULES=[\'screening_questions\',\'job_specific_questions\',\'question_sets\',\'job_specific_sets\',\'access_groups\',\'offer_templates\',\'application_fields\',\'communication_templates\'];
+const GATED=[\'job_specific_sets\',\'offer_templates\',\'application_fields\'];
 class Review extends Error { constructor(code,message,details={}){super(message);this.code=code;Object.assign(this,details);} }
 const check=(ok,code,message,details)=>{if(!ok)throw new Review(code,message,details);};
 const raw=v=>v==null?\'\':String(v);
@@ -63,6 +65,7 @@ const HEADERS=Object.fromEntries(Object.entries(HEADER_GROUPS).flatMap(([k,vs])=
 Object.assign(HEADERS,{accessgroupname:\'groupName\',groupname:\'groupName\',description:\'description\',offertemplatename:\'templateName\',templatename:\'templateName\',documentpath:\'documentPath\',filepath:\'documentPath\',dateformat:\'dateFormat\',language:\'language\',availability:\'availability\',mergefields:\'mergeFields\',offertokens:\'mergeFields\',jobspecificquestionsetname:\'setName\'});
 Object.assign(HEADERS,{rejectionreasonid:\'reasonId\',rejectionemailsubject:\'emailSubject\',rejectionemailcontent:\'emailContent\'});
 Object.assign(HEADERS,{questionposition:\'position\',assignmentposition:\'position\',position:\'position\',recordid:\'recordId\',questionid:\'recordId\',ruleaction:\'ruleAction\',decision:\'decision\',notes:\'notes\',comments:\'comments\',region:\'region\'});
+Object.assign(HEADERS,{applicationfieldname:\'fieldName\',fieldname:\'fieldName\',fieldkind:\'fieldKind\',applicationfieldkind:\'fieldKind\',standardfieldid:\'standardFieldId\',sapsfcandidateprofileapplicationfieldequivalent:\'sourceField\',candidateprofile:\'candidateProfile\',offerform:\'offerForm\',offerapprovalform:\'offerForm\',newhireform:\'newHireForm\',candidateprofilerequired:\'candidateRequired\',offerformrequired:\'offerRequired\',newhireformrequired:\'newHireRequired\',reapproval:\'reapproval\',fieldvalidationtype:\'validationType\',validationpattern:\'validationPattern\',valuesdropdownonly:\'values\',offertemplate:\'offerTemplate\',orgfields:\'sourceOrgFields\',otherorgfields:\'otherOrgFields\',applytoallorgfields:\'allOrgFields\',communicationtemplatename:\'communicationName\',templatetype:\'templateType\',communicationtype:\'templateType\',emailsubject:\'subject\',emailbody:\'body\',emailcontent:\'body\',bodyformat:\'bodyFormat\',locale:\'locale\',defaultlanguage:\'defaultLanguage\'});
 const INFORMATIONAL=new Set([\'decision\',\'notes\',\'comments\',\'region\']);
 function disposition(record,implemented,preserved=[]){record.dispositions={};for(const [field,value] of Object.entries(record.data)){const supplied=raw(value).trim()!==\'\';record.dispositions[field]={raw:value,source:record.cells?.[field]?.cell||null,status:!supplied?\'preserved_unspecified\':INFORMATIONAL.has(field)?\'ignored_established_informational_policy\':preserved.includes(field)?\'preserved\':implemented.includes(field)||field.startsWith(\'org:\')?\'implemented\':\'review_required\'};check(!supplied||record.dispositions[field].status!==\'review_required\',\'UNHANDLED_CONFIGURATION_FIELD\',\'Configuration field \'+field+\' has no implemented disposition.\');}}
 function combinedScope(d,sheetHint,policy){if(!raw(d.combined).trim())return;let parts=raw(d.combined).split(/[|;\\r\\n]+/).map(x=>x.trim()).filter(Boolean);let s=parts.map(scope).filter(Boolean),b=parts.filter(x=>[\'yes\',\'no\',\'true\',\'false\'].includes(token(x)));if(parts.length===1&&sheetHint&&b.length===1)s=[sheetHint];check(s.length===1&&b.length===1&&parts.length<=2,\'COMBINED_SCOPE_REVIEW\',\'Combined Diversity Scope must explicitly contain one Yes/No and one recognized scope, or a Boolean with an established worksheet scope.\');check(!raw(d.scope).trim()||scope(d.scope)===s[0],\'CONFLICTING_SCOPE\',\'Combined and separate Scope disagree.\');check(!raw(d.diversity).trim()||boolean(d.diversity,\'diversity\')===boolean(b[0],\'diversity\'),\'CONFLICTING_DIVERSITY\',\'Combined and separate Diversity disagree.\');d.scope=s[0];d.diversity=b[0];}
@@ -71,9 +74,10 @@ function scope(v){const t=token(v);if([\'library\',\'screening\',\'screeningques
 function sheetScope(name){if(token(name).includes(\'jobspecific\'))return \'job_specific\';if(/screeningquestions|screeningquestionlibrary/.test(token(name)))return \'library\';return null;}
 function parseWorkbook(book,policy={}){
  const model={version:VERSION,objects:[],issues:[],sheets:[],normalizations:[],source:book.path||\'\',fingerprint:book.fingerprint||hash(book)};
- const questionRows=[],answerRows=[],setGroups=new Map();
+ const questionRows=[],answerRows=[],setGroups=new Map(),communicationGroups=new Map();
  const issue=(code,message,source)=>model.issues.push({code,message,source});
  for(const sheet of book.sheets){
+  if(sheet.name===\'Instructions\'){model.sheets.push({name:sheet.name,status:\'IGNORED_INSTRUCTIONS\'});continue;}
   if(sheet.state&&sheet.state!==\'visible\'){model.sheets.push({name:sheet.name,status:\'IGNORED_HIDDEN\'});continue;}
   model.sheets.push({name:sheet.name,status:\'READ\'});let map=null,kind=null,table=0,sectionCategory=\'\',previousHeader=null;
   const rowMap=new Map(sheet.rows.map(r=>[Number(r.r),r]));
@@ -84,7 +88,8 @@ function parseWorkbook(book,policy={}){
    const columns=new Set([...Object.keys(row.cells),...Object.keys(previousHeader?.cells||{})]);for(const col of columns){const h=raw(valueAt(row,col).value).trim(),above=previousHeader?raw(valueAt(previousHeader,col).value).trim():\'\';let k=identify(h);if(!k&&above)k=identify(above+\' \'+h);headings[col]=h||above;
     if(k){if(candidate[k])dupes.push(k);else candidate[k]=col;}
    }
-   let next=candidate.groupName?\'groups\':candidate.templateName&&candidate.documentPath?\'templates\':candidate.setName&&candidate.title?\'sets\':candidate.title&&candidate.question&&candidate.type?\'questions\':candidate.title&&candidate.answer?\'answers\':null;
+   let next=candidate.fieldName&&candidate.type?\'application\':(candidate.communicationName||candidate.templateName)&&candidate.templateType&&candidate.subject&&candidate.body?\'communication\':candidate.groupName?\'groups\':candidate.templateName&&candidate.documentPath?\'templates\':candidate.setName&&candidate.title?\'sets\':candidate.title&&candidate.question&&candidate.type?\'questions\':candidate.title&&candidate.answer?\'answers\':null;
+   if(next===\'groups\'){for(const [k,col] of Object.entries(candidate)){if(![\'groupName\',\'description\',\'otherOrgFields\',\'decision\',\'notes\',\'comments\'].includes(k)&&!k.startsWith(\'org:\')){delete candidate[k];candidate[\'org:\'+headings[col]]=col;}}}
    if(next){map=candidate;kind=next;table++;if(dupes.length){issue(\'DUPLICATE_HEADER\',\'Duplicate recognized headings: \'+dupes.join(\', \'),{sheet:sheet.name,row:row.r});map=null;}else for(const [col,h] of Object.entries(headings))if(h&&!Object.values(map).includes(col))map[(next===\'groups\'?\'org:\':\'unmapped:\')+h]=col;previousHeader=null;continue;}
    if(!map){previousHeader=row;continue;}
    const filled=Object.values(row.cells).map(c=>raw(c.value)).filter(v=>v.trim());if(filled.length<=3){const s=token(filled.join(\' \'));if(s.includes(\'preconfiguredquestions\')){sectionCategory=\'Standard\';continue;}if(s.includes(\'customapplicationscreeningquestions\')){sectionCategory=\'Custom\';continue;}}
@@ -94,7 +99,9 @@ function parseWorkbook(book,policy={}){
    if(!Object.values(data).some(v=>raw(v).trim()))continue;
    if(row.hidden&&!policy.includeHiddenRows){issue(\'HIDDEN_ROW_POLICY\',\'Hidden/filtered data row requires an explicit import policy.\',source);invalid=true;}
    const record={data,cells,source,invalid,sheetScope:sheetScope(sheet.name)};
-   if(kind===\'groups\'||kind===\'templates\'){const o={...record,module:kind===\'groups\'?\'access_groups\':\'offer_templates\',name:raw(data[kind===\'groups\'?\'groupName\':\'templateName\'])};try{disposition(o,kind===\'groups\'?[\'groupName\',\'description\']:[\'templateName\',\'documentPath\',\'language\',\'availability\',\'mergeFields\',\'dateFormat\']);check(o.name.trim(),\'MISSING_NAME\',\'Configuration name is required.\');if(kind===\'groups\'){check(raw(data.description).trim(),\'GROUP_DESCRIPTION\',\'An explicit Access Group description is required.\');check(Object.keys(data).some(k=>k.startsWith(\'org:\')),\'GROUP_CRITERIA\',\'Supply organization criterion columns; blanks never mean All.\');}else{check(raw(data.documentPath).trim(),\'DOCUMENT_REQUIRED\',\'Supply the offer template document path.\');o.document=(book.documents||[]).find(x=>x.requestedPath===raw(data.documentPath));check(o.document?.status===\'VALID\',\'DOCUMENT_REVIEW\',o.document?.reason||\'Document has not passed local file validation.\');check(o.name.length<=400,\'OFFER_TEMPLATE_NAME_LIMIT\',\'SAP Academy limits offer template names to 400 characters.\');o.mergeFields=raw(data.mergeFields).trim()?answers(data.mergeFields):[];if(Array.isArray(o.document.mergeTokens))check(o.mergeFields.every(t=>o.document.mergeTokens.includes(t)),\'MERGE_TOKEN_MISSING\',\'Requested merge fields are missing from the selected document. Tenant token existence still requires independent validation.\');}}catch(e){o.invalid=true;o.validation={code:e.code||\'VALIDATION\',message:e.message};issue(o.validation.code,o.validation.message,source);}model.objects.push(o);}
+   if(kind===\'application\'){const o={...record,module:\'application_fields\',name:raw(data.fieldName)};try{normalizeApplication(o);}catch(e){o.invalid=true;o.validation={code:e.code||\'VALIDATION\',message:e.message};issue(o.validation.code,o.validation.message,source);}model.objects.push(o);}
+   if(kind===\'communication\'){const name=raw(data.communicationName||data.templateName);const id=sheet.name+\'|\'+table+\'|\'+key(name);let o=communicationGroups.get(id);if(!o){o={...record,module:\'communication_templates\',name,variants:[],invalid:false};communicationGroups.set(id,o);model.objects.push(o);}o.invalid=o.invalid||record.invalid;o.variants.push(record);}
+   if(kind===\'groups\'||kind===\'templates\'){const o={...record,module:kind===\'groups\'?\'access_groups\':\'offer_templates\',name:raw(data[kind===\'groups\'?\'groupName\':\'templateName\'])};try{disposition(o,kind===\'groups\'?[\'groupName\',\'description\',\'otherOrgFields\']:[\'templateName\',\'documentPath\',\'language\',\'availability\',\'mergeFields\',\'dateFormat\']);check(o.name.trim(),\'MISSING_NAME\',\'Configuration name is required.\');if(kind===\'groups\'){check(raw(data.description).trim(),\'GROUP_DESCRIPTION\',\'An explicit Access Group description is required.\');check(Object.keys(data).some(k=>k.startsWith(\'org:\')),\'GROUP_CRITERIA\',\'Supply organization criterion columns; blanks never mean All.\');}else{check(raw(data.documentPath).trim(),\'DOCUMENT_REQUIRED\',\'Supply the offer template document path.\');o.document=(book.documents||[]).find(x=>x.requestedPath===raw(data.documentPath));check(o.document?.status===\'VALID\',\'DOCUMENT_REVIEW\',o.document?.reason||\'Document has not passed local file validation.\');check(o.name.length<=400,\'OFFER_TEMPLATE_NAME_LIMIT\',\'SAP Academy limits offer template names to 400 characters.\');o.mergeFields=raw(data.mergeFields).trim()?answers(data.mergeFields):[];if(Array.isArray(o.document.mergeTokens))check(o.mergeFields.every(t=>o.document.mergeTokens.includes(t)),\'MERGE_TOKEN_MISSING\',\'Requested merge fields are missing from the selected document. Tenant token existence still requires independent validation.\');}}catch(e){o.invalid=true;o.validation={code:e.code||\'VALIDATION\',message:e.message};issue(o.validation.code,o.validation.message,source);}model.objects.push(o);}
    if(kind===\'questions\'){record.data.category=record.data.category||sectionCategory;questionRows.push(record);}
    if(kind===\'answers\')answerRows.push(record);
    if(kind===\'sets\'){
@@ -132,9 +139,62 @@ function parseWorkbook(book,policy={}){
   model.objects.push(q);
  }
  for(const a of answerRows)if(!usedAnswers.has(a))issue(\'ORPHAN_ANSWERS\',\'External answer was not associated with one valid scoped question.\',a.source);
+ for(const o of communicationGroups.values()){try{normalizeCommunication(o);}catch(e){o.invalid=true;o.validation={code:e.code||\'VALIDATION\',message:e.message};issue(o.validation.code,o.validation.message,o.source);}}
  const identities=new Map();for(const o of model.objects){const k=o.module+\'|\'+key(o.name);if(!identities.has(k))identities.set(k,[]);identities.get(k).push(o);}
  for(const os of identities.values())if(os.length>1)for(const o of os){o.invalid=true;o.validation={code:\'DUPLICATE_WORKBOOK_IDENTITY\',message:\'Multiple configuration objects have the same scoped identity.\'};issue(o.validation.code,o.validation.message,o.source);}
  model.objects.forEach((o,i)=>o.key=o.module+\':\'+i+\':\'+hash([o.module,o.name,o.source]));return model;
+}
+function orgMode(d){
+ const all=raw(d.allOrgFields).trim()?boolean(d.allOrgFields,\'apply to all org fields\'):false;
+ const other=raw(d.otherOrgFields).trim();check(!other||allCriterion(other),\'OTHER_ORG_FIELDS\',\'Other org fields must explicitly say All, or be blank with all fields supplied.\');
+ const columns=Object.entries(d).filter(([k,v])=>k.startsWith(\'org:\')&&raw(v).trim());
+ check(!all||columns.every(([,v])=>allCriterion(v)),\'ORG_SCOPE_CONFLICT\',\'Apply to all org fields cannot be combined with restricted criteria.\');
+ check(all||columns.length>0||allCriterion(other),\'ORG_SCOPE_REQUIRED\',\'Specify Apply to all org fields = Yes or explicit org criteria.\');
+ return {all,otherAll:allCriterion(other)};
+}
+function placement(v,required,label){
+ const t=token(v),m={yesrequired:[true,true],yesnotrequired:[true,false],no:[false,false],yes:[true,null],true:[true,null],false:[false,false],required:[true,true],optional:[true,false],notrequired:[true,false]};
+ let a=m[t];if(!a){if(/^yesrequired/.test(t))a=[true,true];else if(/^yesnotrequired/.test(t))a=[true,false];else if(/^nodo/.test(t))a=[false,false];}
+ check(a,\'PLACEMENT_REVIEW\',\'Specify \'+label+\' as No, Yes (Required), Yes (Not Required), or Yes with its Required column.\');
+ const explicit=raw(required).trim()?boolean(required,\'required\'):null;
+ check(explicit===null||a[1]===null||explicit===a[1],\'PLACEMENT_CONFLICT\',label+\' Required disagrees with placement.\');
+ const req=explicit===null?a[1]:explicit;check(req!==null&&(!req||a[0]),\'PLACEMENT_REQUIRED\',label+\' requires an explicit compatible Required value.\');return {display:a[0],required:req};
+}
+function normalizeApplication(o){
+ const d=o.data;disposition(o,[\'fieldName\',\'fieldKind\',\'standardFieldId\',\'sourceField\',\'type\',\'validationType\',\'validationPattern\',\'values\',\'delimiter\',\'candidateProfile\',\'candidateRequired\',\'offerForm\',\'offerRequired\',\'newHireForm\',\'newHireRequired\',\'reapproval\',\'visibility\',\'allOrgFields\',\'otherOrgFields\'],[\'offerTemplate\',\'sourceOrgFields\']);
+ check(o.name.trim()&&o.name.length<=1000,\'APPLICATION_FIELD_NAME\',\'Application field name is required (maximum 1000 characters).\');
+ const kind=token(d.fieldKind);check([\'standard\',\'custom\'].includes(kind),\'APPLICATION_FIELD_KIND\',\'Explicitly select Standard or Custom; no automatic custom creation.\');
+ const types={freetext:\'Free text\',datepicker:\'Date picker\',date:\'Date picker\',singleselect:\'Single-select\',multiselect:\'Multi-select\',multipleselect:\'Multi-select\',country:\'Country\',region:\'Region\',number:\'Number\',currency:\'Currency\'};
+ const fieldType=types[token(d.type)];check(fieldType,\'APPLICATION_FIELD_TYPE\',\'Unknown Application Field type; confirm the tenant option.\');
+ const validation={none:\'None\',email:\'Email\',custompattern:\'Custom pattern\'}[token(d.validationType)];
+ check(fieldType!==\'Free text\'||validation,\'APPLICATION_VALIDATION\',\'Free text requires None, Email, or Custom pattern.\');
+ check(fieldType===\'Free text\'||!raw(d.validationType).trim()||validation===\'None\',\'APPLICATION_VALIDATION\',\'Validation type is only supported for Free text.\');
+ check(validation===\'Custom pattern\'?raw(d.validationPattern).trim():!raw(d.validationPattern).trim(),\'APPLICATION_PATTERN\',\'Custom pattern requires an explicit pattern; other validation types cannot have one.\');
+ const values=raw(d.values).trim()?answers(d.values,d.delimiter):[];const select=[\'Single-select\',\'Multi-select\'].includes(fieldType);
+ check(select?values.length>0:!values.length,\'APPLICATION_VALUES\',\'Select types require options; non-select types cannot have options.\');
+ const placements={candidateProfile:placement(d.candidateProfile,d.candidateRequired,\'Candidate profile\'),offerForm:placement(d.offerForm,d.offerRequired,\'Offer form\'),newHireForm:placement(d.newHireForm,d.newHireRequired,\'New hire form\')};
+ const reapproval=boolean(d.reapproval,\'reapproval\');check(!reapproval||placements.offerForm.display,\'APPLICATION_REAPPROVAL\',\'Reapproval requires Offer form placement.\');
+ const visibilityTypes={all:\'All\',userswithfullaccess:\'Users with full access\',fullaccess:\'Users with full access\'};
+ const vtext=raw(d.visibility).trim(),vis=visibilityTypes[token(vtext)]||(/^ALL\\s*[-–]/i.test(vtext)?\'All\':null);check(vis,\'APPLICATION_VISIBILITY\',\'Specify All or Users with full access.\');
+ o.normalized={kind,fieldType,validation:validation||null,pattern:raw(d.validationPattern),values,placements,reapproval,visibility:vis,standardFieldId:raw(d.standardFieldId),sourceField:raw(d.sourceField),org:orgMode(d),preservedOfferTemplate:raw(d.offerTemplate),preservedSourceOrgFields:raw(d.sourceOrgFields)};
+}
+function normalizeCommunication(o){
+ const data=o.data;check(o.name.trim(),\'COMMUNICATION_NAME\',\'Template name is required.\');
+ const t=raw(data.templateType).trim();check(t,\'COMMUNICATION_TYPE\',\'Specify the exact template type identifier.\');
+ let defaults=0;const seen=new Set(),variants=[];
+ const common=d=>stable({type:raw(d.templateType).trim(),all:orgMode(d),criteria:Object.fromEntries(Object.entries(d).filter(([k])=>k.startsWith(\'org:\')).map(([k,v])=>[k,raw(v)]))});
+ for(const r of o.variants){const d=r.data;disposition(r,[\'communicationName\',\'templateName\',\'templateType\',\'language\',\'locale\',\'defaultLanguage\',\'subject\',\'body\',\'bodyFormat\',\'allOrgFields\',\'otherOrgFields\']);check(common(d)===common(data),\'COMMUNICATION_VARIANT_CONFLICT\',\'Template type and organization criteria must agree across language rows.\');
+  const locale=raw(d.locale||d.language).trim();check(/^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(locale),\'COMMUNICATION_LOCALE\',\'Use an exact locale code, e.g. en or en-GB.\');check(!seen.has(key(locale)),\'COMMUNICATION_DUPLICATE_LOCALE\',\'Duplicate template language.\');seen.add(key(locale));
+  const def=boolean(d.defaultLanguage,\'default language\');if(def)defaults++;
+  check(raw(d.subject).trim()&&raw(d.body).trim(),\'COMMUNICATION_CONTENT\',\'Both subject and body are required.\');
+  const format=token(d.bodyFormat);check([\'plaintext\',\'html\'].includes(format),\'COMMUNICATION_FORMAT\',\'Specify Plain text or HTML; content is preserved for review only.\');
+  variants.push({locale,default:def,subject:raw(d.subject),body:raw(d.body),format,source:r.source});
+ }check(defaults===1,\'COMMUNICATION_DEFAULT_LANGUAGE\',\'Exactly one language must be marked default.\');
+ o.normalized={type:t,variants,org:orgMode(data)};
+}
+function additionalCriteria(o,fields,audit){
+ if(o.normalized.org.all){check(fields.length,\'ORG_FIELDS\',\'No active organization field inventory is available.\');return Object.fromEntries(fields.map(f=>[f.criteriaKey,{everyValueSupported:true,ids:[]}]))}
+ return resolveCriteria(o.data,fields,null,audit);
 }
 function colNumber(s){let n=0;for(const c of s)n=n*26+c.charCodeAt(0)-64;return n;}
 function colName(n){let s=\'\';for(;n;n=Math.floor((n-1)/26))s=String.fromCharCode(65+(n-1)%%26)+s;return s;}
@@ -142,7 +202,7 @@ function range(s){const m=s.match(/^([A-Z]+)(\\d+):([A-Z]+)(\\d+)$/);check(m,\'M
 const SCOPE={library:\'ORG_SPECIFIC\',job_specific:\'JOB_SPECIFIC\'};
 function list(x,label){if(Array.isArray(x))return x;if(x&&Array.isArray(x.questionSets)&&!Object.hasOwn(x,\'content\'))return x.questionSets;check(x&&Array.isArray(x.content),\'RESPONSE_SCHEMA\',label+\' has an unsupported response shape.\');return x.content;}
 function discover(model,settings,r){
- check(settings.modules?.length&&settings.modules.every(m=>[\'screening_questions\',\'job_specific_questions\',\'question_sets\',\'job_specific_sets\',\'access_groups\',\'offer_templates\'].includes(m)),\'MODULE_SCOPE\',\'Select a recognized configuration module.\');const modules=new Set(settings.modules),inv={questions:[],sets:[],org:[],currencies:[],groups:[]};
+ check(settings.modules?.length&&settings.modules.every(m=>MODULES.includes(m)),\'MODULE_SCOPE\',\'Select a recognized configuration module.\');const modules=new Set(settings.modules),inv={questions:[],sets:[],org:[],currencies:[],groups:[],communicationTemplates:[],communicationTypes:[],communicationRequiredMerge:{},communicationLanguages:[]};
  const requested=String(settings.discoveryMode||\'AUTO\').toUpperCase();check([\'AUTO\',\'FULL\',\'TARGETED\'].includes(requested),\'DISCOVERY_MODE\',\'Choose AUTO, FULL or TARGETED.\');const references=model.objects.filter(o=>modules.has(o.module)&&!o.invalid&&o.scope).map(o=>({name:o.name,scope:o.scope})).concat(model.objects.filter(o=>modules.has(o.module)&&o.module===\'question_sets\').flatMap(o=>o.assignments.map(a=>({name:raw(a.data.title),scope:\'library\'}))));const targets=[...new Map(references.map(x=>[x.scope+\'|\'+x.name,x])).values()];const safeTargets=targets.every(t=>t.name===t.name.normalize(\'NFKC\').replace(/[\\s\\u00a0]+/gu,\' \').trim());check(requested!==\'TARGETED\'||safeTargets,\'TARGETED_NAME_REVIEW\',\'Use FULL discovery for names containing compatibility characters or irregular whitespace.\');const targeted=safeTargets&&(requested===\'TARGETED\'||requested===\'AUTO\'&&targets.length<=25);inv.discoveryMode=targeted?\'TARGETED\':\'FULL\';
  if(modules.has(\'screening_questions\')||modules.has(\'job_specific_questions\')||modules.has(\'question_sets\')){
   check(settings.internalApproved,\'INTERNAL_METHOD_NOT_APPROVED\',\'Permission to use the captured internal integration must be established.\');
@@ -155,14 +215,29 @@ function discover(model,settings,r){
   for(let page=0;page<10000;page++){const d=r(\'GET\',\'/settings/api/screening-questions/library-questions?scope=JOB_SPECIFIC&page=\'+page+\'&size=20\',null,\'jssq:\'+page);check(d&&Array.isArray(d.content)&&d.page===page&&Number.isInteger(d.totalElements)&&d.size>0,\'JSSQ_PAGINATION_SCHEMA\',\'Job-specific pagination contract is not established for this tenant.\');if(total===null)total=d.totalElements;check(total===d.totalElements,\'STALE_INVENTORY\',\'Question count changed during discovery.\');for(const q of d.content){check(q.scope===\'JOB_SPECIFIC\'&&q.id&&!ids.has(q.id),\'JSSQ_SCOPE\',\'Invalid or repeated scoped question.\');ids.add(q.id);qs.push(q);}if(qs.length===total)break;check(d.content.length>0&&qs.length<total,\'JSSQ_PAGINATION_INCOMPLETE\',\'Incomplete job-specific inventory.\');}
   inv.questions=inv.questions.filter(q=>q.scope!==\'JOB_SPECIFIC\').concat(qs.filter(q=>q.deleted!==true));
  }
- if(modules.has(\'access_groups\')){check(settings.internalApproved,\'INTERNAL_METHOD_NOT_APPROVED\',\'Permission to use the captured integration must be established.\');inv.groups=list(r(\'GET\',\'/settings/api/permissions/access-groups\',null,\'group-inventory\'),\'Access Groups\');check(inv.groups.every(g=>g.id&&typeof g.name===\'string\')&&new Set(inv.groups.map(g=>g.id)).size===inv.groups.length,\'GROUP_INVENTORY_SCHEMA\',\'Access Group identities are missing or repeated.\');}
+ if(modules.has(\'access_groups\')){check(settings.internalApproved,\'INTERNAL_METHOD_NOT_APPROVED\',\'Permission to use the captured integration must be established.\');inv.groups=list(r(\'GET\',\'/settings/api/permissions/access-groups\',null,\'group-inventory\'),\'Access Groups\');check(inv.groups.every(g=>g.id&&typeof g.name===\'string\')&&new Set(inv.groups.map(g=>g.id)).size===inv.groups.length,\'GROUP_INVENTORY_SCHEMA\',\'Access Group identities are missing or repeated.\');
+  const targets=new Set(model.objects.filter(o=>o.module===\'access_groups\'&&!o.invalid).map(o=>key(o.name)));
+  for(const g of inv.groups)if(targets.has(key(g.name))&&inv.groups.filter(x=>key(x.name)===key(g.name)).length===1){const saved=r(\'GET\',\'/settings/api/permissions/access-groups/\'+encodeURIComponent(g.id),null,\'group-detail:\'+g.id);check(saved?.id===g.id&&saved.name===g.name&&saved.description===g.description,\'GROUP_IDENTITY_READBACK\',\'Access Group list and detail disagree.\');Object.assign(g,saved);}
+ }
  if(modules.has(\'question_sets\')){
   inv.sets=list(r(\'GET\',\'/settings/api/criteria-question-sets\',null,\'set-inventory\'),\'Question Sets\');
  }
- if(modules.has(\'question_sets\')||modules.has(\'access_groups\')){
+ if(modules.has(\'communication_templates\')){
+  check(settings.internalApproved,\'INTERNAL_METHOD_NOT_APPROVED\',\'Permission to use the captured integration must be established.\');
+  const base=\'/settings/api/communication-templates\';
+  inv.communicationTypes=list(r(\'GET\',base+\'/types\',null,\'communication-types\'),\'Communication types\');check(inv.communicationTypes.every(t=>typeof t===\'string\'),\'COMMUNICATION_TYPES_SCHEMA\',\'Template type dictionary is incomplete.\');
+  const records=list(r(\'GET\',base,null,\'communication-inventory\'),\'Communication templates\');
+  check(records.every(v=>v.template?.id&&typeof v.template.name===\'string\'&&typeof v.template.type===\'string\'),\'COMMUNICATION_INVENTORY_SCHEMA\',\'Template inventory identity missing.\');
+  const names=new Set(model.objects.filter(o=>o.module===\'communication_templates\'&&!o.invalid).map(o=>key(o.name)));inv.communicationMergeTokens=observedCommunicationTokens(records);
+  inv.communicationTemplates=records.map(v=>({id:v.template.id,name:v.template.name,type:v.template.type,defaultLocale:v.template.defaultLocale,availableLocales:v.availableLocales,...(names.has(key(v.template.name))?{configuration:v}:{})}));check(new Set(inv.communicationTemplates.map(v=>v.id)).size===inv.communicationTemplates.length,\'COMMUNICATION_INVENTORY_SCHEMA\',\'Repeated template IDs.\');
+  inv.communicationRequiredMerge=r(\'GET\',\'/settings/api/required-merge-fields\',null,\'communication-required-merge\');check(inv.communicationRequiredMerge&&typeof inv.communicationRequiredMerge===\'object\'&&!Array.isArray(inv.communicationRequiredMerge),\'COMMUNICATION_MERGE_SCHEMA\',\'Merge requirements missing.\');
+  inv.communicationLanguages=list(r(\'GET\',base+\'/languages\',null,\'communication-languages\'),\'Communication languages\').map(x=>x.locale);check(inv.communicationLanguages.every(x=>typeof x===\'string\'),\'COMMUNICATION_LANGUAGES_SCHEMA\',\'Locale dictionary invalid.\');
+ }
+ if([\'question_sets\',\'access_groups\',\'application_fields\',\'communication_templates\'].some(m=>modules.has(m))){
+  check(settings.internalApproved,\'INTERNAL_METHOD_NOT_APPROVED\',\'Permission to use the captured integration must be established.\');
   inv.org=list(r(\'GET\',\'/backoffice/web/criteria/fields?includeInactive=true&useLegacyCriteriaKeys=true&providePermittedInfo=false\',null,\'organization-fields\'),\'Organization fields\').filter(f=>f.active===true);
-  const wanted=new Set(model.objects.filter(o=>modules.has(o.module)&&(o.module===\'question_sets\'||o.module===\'access_groups\')).flatMap(o=>Object.keys(o.data).filter(k=>k.startsWith(\'org:\')&&raw(o.data[k]).trim()&&![\'all\',\'allselected\'].includes(token(o.data[k]))).map(k=>key(k.slice(4)))));
-  for(const f of inv.org)if(wanted.has(key(f.label)))f.values=orgValues(r,f);
+  const wanted=new Map();for(const o of model.objects.filter(o=>modules.has(o.module)&&!o.invalid&&([\'question_sets\',\'access_groups\',\'application_fields\',\'communication_templates\'].includes(o.module)))){for(const [k,v] of Object.entries(o.data).filter(([k,v])=>k.startsWith(\'org:\')&&raw(v).trim()&&!allCriterion(v))){try{const id=orgColumn(k.slice(4),inv.org).field.id;if(!wanted.has(id))wanted.set(id,new Set());wanted.get(id).add(o);}catch(_){/* Row-level plan reports unknown/ambiguous fields; never guess a field. */}}}
+  for(const f of inv.org)if(wanted.has(f.id)){try{f.values=orgValues(r,f);}catch(e){if(!(e instanceof Review)||!/^ORG_/.test(e.code||\'\'))throw e;f.values=null;f.valuesError={code:e.code,message:e.message};if(e.code===\'ORG_CURSOR_CONTRACT\'){const labels=new Set();for(const o of wanted.get(f.id)){try{for(const label of organizationSearchLabels(o.data,inv.org,f)||[])labels.add(label);}catch(_){/* The affected source row will be rejected by its plan. */}}f.searchResults=[...labels].map(label=>readOrgSearch(r,f,label));}}}
  }
  if(modules.has(\'question_sets\')){
   for(const s of inv.sets)if(model.objects.some(o=>modules.has(o.module)&&o.module===\'question_sets\'&&key(o.name)===key(s.name)))Object.assign(s,r(\'GET\',\'/settings/api/criteria-question-sets/\'+encodeURIComponent(s.id),null,\'set-detail:\'+s.id));
@@ -176,15 +251,111 @@ function orgValues(r,f){let out=[],cursor=\'\',seen=new Set(),ids=new Set();for(
  for(const v of d.values){check(v.id&&!ids.has(v.id),\'ORG_PAGINATION_REPEAT\',\'Missing/repeated value IDs; cursor parameter is not validated for this tenant.\');ids.add(v.id);out.push(v);}
  if(!d.nextChunkId)return out;check(f.cursorParameter&&[\'chunkId\',\'nextChunkId\'].includes(f.cursorParameter),\'ORG_CURSOR_CONTRACT\',\'The capture shows a continuation token but not its request parameter. Supply a vendor-permitted pagination contract before restricted Question Set criteria can use this incomplete inventory.\');check(d.values.length&&typeof d.nextChunkId===\'string\'&&!seen.has(d.nextChunkId),\'ORG_CURSOR\',\'Invalid or repeated organization cursor.\');seen.add(d.nextChunkId);cursor=d.nextChunkId;
  }throw new Review(\'ORG_PAGINATION_LIMIT\',\'Organization inventory did not terminate.\');}
-function resolveCriteria(data,fields,existing){
- const out=clone(existing||{}),used=new Set();
- for(const [k,v] of Object.entries(data).filter(([k])=>k.startsWith(\'org:\'))){
-  const label=k.slice(4),found=fields.filter(f=>key(f.label)===key(label));check(found.length===1,\'ORG_FIELD_REVIEW\',\'Organization field \'+label+\' is missing or ambiguous; aliases are not inferred.\');const f=found[0],id=f.criteriaKey;check(id,\'ORG_FIELD_KEY\',\'Organization field has no contract key.\');check(!used.has(id),\'DUPLICATE_ORG_COLUMN\',\'Several workbook columns map to \'+label);used.add(id);
-  if(!raw(v).trim()){check(existing&&Object.hasOwn(existing,id),\'BLANK_CRITERION\',\'Blank organization criterion \'+label+\' is unspecified, not All.\');continue;}
-  if([\'all\',\'allselected\'].includes(token(v))){out[id]={everyValueSupported:true,ids:[]};continue;}
-  check(Array.isArray(f.values),\'ORG_VALUES_MISSING\',\'Complete values have not been loaded for \'+label);const labels=answers(v),values=labels.map(l=>{const vs=f.values.filter(x=>key(x.label)===key(l)&&(!Object.hasOwn(x,\'available\')||x.available===true));check(vs.length===1,\'ORG_VALUE_REVIEW\',\'Missing, unavailable or ambiguous value for \'+label+\': \'+l);return vs[0].id;});out[id]={everyValueSupported:false,ids:values};
+// Organization criteria resolve against persisted identities, not display labels alone.
+const allCriterion=v=>[\'all\',\'allselected\'].includes(token(v));
+const CODE_FIELDS=[\'code\',\'externalCode\',\'crossSystemDataCode\']; // only explicitly code-named response properties; other keys require explicit selectors
+function exactCode(v){return typeof v===\'string\'?v.trim():typeof v===\'number\'&&Number.isSafeInteger(v)?String(v):null;}
+function orgColumn(heading,fields){
+ const text=raw(heading).trim();let match=fields.filter(f=>key(f.label)===key(text));
+ if(match.length){check(match.length===1,\'ORG_FIELD_REVIEW\',\'Organization field \'+text+\' is ambiguous.\');return {field:match[0],mode:\'auto\',heading:text};}
+ const m=text.match(/^(.*?)\\s*(?:\\[(code|id|label|name|externalCode|crossSystemDataCode|externalId|key)\\]|\\s+(code|id|label|name))$/i);
+ if(m){const base=m[1].trim(),mode=(m[2]||m[3]).toLowerCase();match=fields.filter(f=>key(f.label)===key(base));
+  // Common workbook companion headings: Company Code / Company Name; applies to every org field, not just company.
+  if(!match.length&&!m[2])match=fields.filter(f=>key(raw(f.label).replace(/\\s+(name|label)$/i,\'\'))===key(base));
+  check(match.length===1,\'ORG_FIELD_REVIEW\',\'Organization field \'+text+\' is missing or ambiguous; use Org Field: <exact label> [Code/ID/Label].\');
+  return {field:match[0],mode:mode===\'name\'?\'label\':mode,heading:text};
  }
- for(const f of fields){const id=f.criteriaKey;check(Object.hasOwn(out,id),\'MISSING_ORG_CRITERION\',\'Specify \'+f.label+\' explicitly; missing fields do not mean All.\');}
+ throw new Review(\'ORG_FIELD_REVIEW\',\'Organization field \'+text+\' is missing or ambiguous; aliases are not inferred.\');
+}
+function criterionList(value,allowDuplicateLabels=false){
+ try{return answers(value);}catch(e){if(!allowDuplicateLabels||e.code!==\'DUPLICATE_ANSWERS\')throw e;}
+ // Preserve repeated display labels only while independently cross-checking a complete code/ID list.
+ if(Array.isArray(value))return value.slice();
+ const x=raw(value).replace(/\\r\\n?/g,\'\\n\');let a;
+ if(/^\\s*\\[/.test(x)){a=JSON.parse(x);check(Array.isArray(a)&&a.every(v=>typeof v===\'string\'),\'ANSWER_JSON\',\'Expected label strings.\');}
+ else if(x.includes(\';\')&&!x.includes(\'|\'))a=csv(x,\';\');else if(x.includes(\'|\')&&!x.includes(\';\'))a=csv(x,\'|\');else if(x.includes(\'\\n\'))a=x.split(\'\\n\').filter(v=>v.trim());else if(/^\\s*\"/.test(x))a=csv(x,\',\');else throw new Review(\'ORG_LABEL_LIST\',\'Use aligned semicolon-separated names or a JSON array.\');
+ check(a.every(v=>typeof v===\'string\'&&v.trim()),\'ORG_LABEL_LIST\',\'Blank companion labels are not permitted.\');return a;
+}
+// The 27-Dec capture demonstrates query-by-label and an explicitly terminal null cursor.
+// A search is NOT a complete field inventory. Only explicitly specified labels (or aligned name/code pairs)
+// may use its complete filtered results. A code-only request still requires complete inventory.
+function searchLabel(input,mode,companion=false){
+ const t=raw(input).trim(),tag=t.match(/^(code|id|label|name|externalCode|crossSystemDataCode|externalId|key)\\s*:\\s*(.+)$/i);
+ const label=companion?t:tag&&[\'label\',\'name\'].includes(tag[1].toLowerCase())?tag[2].trim():!tag&&mode===\'label\'?t:null;
+ if(!label||label.length>500||label!==label.normalize(\'NFKC\').replace(/\\s+/g,\' \').trim()||/[\\u0000-\\u001f\\u007f]/.test(label))return null;
+ return label;
+}
+function searchLabelsFor(columns){
+ const filled=columns.filter(c=>raw(c.value).trim());if(!filled.length||filled.some(c=>allCriterion(c.value)))return null;
+ const technical=filled.filter(c=>![\'auto\',\'label\'].includes(c.mode)),labels=filled.filter(c=>[\'auto\',\'label\'].includes(c.mode));
+ if(technical.length>1||labels.length!==1)return null;
+ const primary=technical[0]||labels[0],selectors=criterionList(primary.value,true),names=technical.length?criterionList(labels[0].value,true):selectors;
+ if(names.length!==selectors.length)return null;
+ const out=names.map(x=>searchLabel(x,labels[0].mode,technical.length>0));
+ return out.every(Boolean)?out:null;
+}
+function organizationSearchLabels(data,fields,f){
+ const columns=[];for(const [k,v] of Object.entries(data).filter(([k])=>k.startsWith(\'org:\'))){try{const c=orgColumn(k.slice(4),fields);if(c.field.id===f.id)columns.push({...c,value:v});}catch(_){/* unrelated invalid criterion is reported by planning */}}
+ return searchLabelsFor(columns);
+}
+function readOrgSearch(r,f,label){
+ try{
+  const p=\'/backoffice/web/criteria/\'+encodeURIComponent(f.id)+\'/values?query=\'+encodeURIComponent(label)+\'&applyCriteriaAvailability=false\';
+  const d=r(\'GET\',p,null,\'org-label-search:\'+f.id+\':\'+label);
+  check(d&&Array.isArray(d.values)&&Object.hasOwn(d,\'nextChunkId\'),\'ORG_SEARCH_SCHEMA\',\'Filtered organization response is incomplete.\');
+  check(d.nextChunkId===null,\'ORG_SEARCH_INCOMPLETE\',\'Filtered organization search for \'+label+\' still has a continuation token; no selection is assumed.\');
+  const ids=new Set();for(const v of d.values){check(v&&typeof v.id===\'string\'&&v.id&&typeof v.label===\'string\'&&typeof v.available===\'boolean\'&&!ids.has(v.id),\'ORG_SEARCH_SCHEMA\',\'Search response contains invalid or repeated identities.\');ids.add(v.id);}
+  return {label,values:d.values.filter(v=>key(v.label)===key(label)),complete:true};
+ }catch(e){if(!(e instanceof Review)||!/^ORG_/.test(e.code||\'\'))throw e;return {label,error:{code:e.code,message:e.message},complete:false};}
+}
+function scopedValueField(f,label){
+ const result=f.searchResults?.find(x=>x.label===label);
+ check(result?.complete,result?.error?.code||\'ORG_SEARCH_REQUIRED\',result?.error?.message||\'No complete exact-label search for \'+f.label+\': \'+label+\'.\');
+ return {...f,values:result.values};
+}
+function loadedValues(f){return Array.isArray(f.values)?f.values:(f.searchResults||[]).flatMap(x=>x.complete?x.values:[]);}
+function valueAttributes(v){return Object.fromEntries([\'id\',\'label\',...CODE_FIELDS,\'externalId\',\'key\'].filter(k=>Object.hasOwn(v,k)).map(k=>[k,v[k]]));}
+function matchOrgValue(field,input,mode){
+ const text=raw(input).trim(),tag=text.match(/^(code|id|label|name|externalCode|crossSystemDataCode|externalId|key)\\s*:\\s*(.+)$/i),chosen=tag?tag[1].toLowerCase():mode,needle=tag?tag[2].trim():text;
+ const type=chosen===\'name\'?\'label\':chosen;
+ check(!tag||mode===\'auto\'||mode===type||mode===\'code\'&&[\'code\',\'externalcode\',\'crosssystemdatacode\',\'id\',\'externalid\',\'key\'].includes(type),\'ORG_SELECTOR_CONFLICT\',\'Value selector \'+chosen+\' conflicts with the column qualifier \'+mode+\'.\');
+ check(needle,\'ORG_VALUE_REVIEW\',\'Empty value selector for \'+field.label+\'.\');
+ const available=field.values.filter(x=>x.id&&(!Object.hasOwn(x,\'available\')||x.available===true)&&x.active!==false&&x.archived!==true&&x.deleted!==true);
+ const properties=type===\'auto\'?[\'label\',\'id\',...CODE_FIELDS]:type===\'code\'?[...CODE_FIELDS]:type===\'externalcode\'?[\'externalCode\']:type===\'crosssystemdatacode\'?[\'crossSystemDataCode\']:type===\'externalid\'?[\'externalId\']:[type];
+ const matches=available.map(v=>({v,matched:properties.filter(p=>p===\'label\'?key(v.label)===key(needle):exactCode(v[p])===needle)})).filter(m=>m.matched.length);
+ check(matches.length===1,\'ORG_VALUE_REVIEW\',\'Missing, unavailable or ambiguous value for \'+field.label+\': \'+text+\'. Supply an exact code/ID with an unambiguous selector.\');
+ return {value:matches[0].v,selector:type,input:text,matchedBy:matches[0].matched};
+}
+function resolveCriteria(data,fields,existing,audit){
+ const out=clone(existing||{}),groups=new Map();
+ for(const [k,v] of Object.entries(data).filter(([k])=>k.startsWith(\'org:\'))){
+  const resolved=orgColumn(k.slice(4),fields),f=resolved.field,id=f.criteriaKey;
+  check(id,\'ORG_FIELD_KEY\',\'Organization field has no contract key.\');
+  if(!groups.has(id))groups.set(id,{field:f,columns:[]});
+  const group=groups.get(id);
+  check(group.field.id===f.id&&!group.columns.some(c=>c.mode===resolved.mode),\'DUPLICATE_ORG_COLUMN\',\'Several workbook columns map to the same \'+resolved.mode+\' selector for \'+f.label);
+  group.columns.push({...resolved,value:v});
+ }
+ for(const [id,{field:f,columns}] of groups){
+  const filled=columns.filter(c=>raw(c.value).trim());
+  if(!filled.length){check(existing&&Object.hasOwn(existing,id),\'BLANK_CRITERION\',\'Blank organization criterion \'+f.label+\' is unspecified, not All.\');continue;}
+  if(filled.some(c=>allCriterion(c.value))){check(filled.every(c=>allCriterion(c.value)),\'ORG_CRITERION_CONFLICT\',\'All and restricted selectors conflict for \'+f.label);out[id]={everyValueSupported:true,ids:[]};if(audit)audit.push({field:f.label,criteriaKey:id,all:true,columns:filled.map(c=>c.heading),matches:[]});continue;}
+  const technical=filled.filter(c=>![\'auto\',\'label\'].includes(c.mode)),labels=filled.filter(c=>[\'auto\',\'label\'].includes(c.mode));
+  check(technical.length<=1&&labels.length<=1,\'DUPLICATE_ORG_COLUMN\',\'Use one exact technical selector and at most one companion display-label column for \'+f.label);
+  const primary=technical[0]||labels[0],selectors=criterionList(primary.value,true);check(!selectors.some(allCriterion),\'ORG_CRITERION_CONFLICT\',\'All must be standalone for \'+f.label+\'; use label:All only for a literal value named All.\');
+  const full=Array.isArray(f.values)&&!f.valuesError,searchLabels=full?null:searchLabelsFor(columns);
+  check(full||f.valuesError?.code===\'ORG_CURSOR_CONTRACT\'&&searchLabels,f.valuesError?.code||\'ORG_VALUES_MISSING\',f.valuesError?.message||\'Complete values have not been loaded for \'+f.label+\'. A paginated code-only lookup requires an aligned display label or verified full inventory.\');
+  const selected=selectors.map((v,i)=>matchOrgValue(full?f:scopedValueField(f,searchLabels[i]),v,primary.mode));
+  if(technical.length&&labels.length){
+   const names=criterionList(labels[0].value,true);check(names.length===selected.length,\'ORG_NAME_CODE_CONFLICT\',\'Name/code counts differ for \'+f.label+\'; pair in the same order.\');
+   for(let i=0;i<names.length;i++)check(key(names[i])===key(selected[i].value.label),\'ORG_NAME_CODE_CONFLICT\',\'Name/code mismatch for \'+f.label+\' at selection \'+(i+1)+\'.\');
+  }
+  const ids=selected.map(x=>x.value.id);
+  check(new Set(ids).size===ids.length,\'ORG_VALUE_REVIEW\',\'Several selectors resolve to the same value for \'+f.label+\'.\');
+  out[id]={everyValueSupported:false,ids};
+  if(audit)audit.push({field:f.label,criteriaKey:id,all:false,scope:full?\'FULL_FIELD\':\'COMPLETE_EXACT_LABEL_SEARCH\',columns:filled.map(c=>c.heading),matches:selected.map(x=>({...valueAttributes(x.value),input:x.input,selector:x.selector,matchedBy:x.matchedBy}))});
+ }
+ for(const f of fields){const id=f.criteriaKey;if(!Object.hasOwn(out,id)&&allCriterion(data.otherOrgFields))out[id]={everyValueSupported:true,ids:[]};check(Object.hasOwn(out,id),\'MISSING_ORG_CRITERION\',\'Specify \'+f.label+\' explicitly; missing fields do not mean All.\');}
  return out;
 }
 function qView(q){const f=Array.isArray(q.fields)?q.fields[0]:null;return {scope:q.scope,name:q.name||q.title,text:q.label,type:q.type,diversity:q.scope===\'JOB_SPECIFIC\'?false:typeof q.diversity===\'boolean\'?q.diversity:null,inputSize:q.inputSize||q.metadata?.inputSize||f?.inputSize||f?.size||null,selection:q.type===\'select\'?(typeof f?.multipleChoice===\'boolean\'?(f.multipleChoice?\'multiple\':\'single\'):null):null,currency:q.metadata?.currency||q.currency||null,answers:(f?.values||[]).map(v=>v.label)};}
@@ -238,7 +409,7 @@ function validateCompleteSet(payload,current,inv,allowMissing=false,future=[]){
  return payload;
 }
 function correction(code){if(/QUESTION_DEPENDENCY/.test(code||\'\'))return \'Refresh the library, review the changed dependency/answer identities and re-analyze and approve this configuration. Preserve any reported inactive set ID.\';if(/DUPLICATE|ROOT_BRANCH/.test(code||\'\'))return \'Keep one assignment per resolved question/set identity; separate organization criteria or remove the redundant workbook configuration. Do not delete existing system records.\';if(/OVERLAP/.test(code||\'\'))return \'Review the conflicting set and provide distinct, explicit organizational criteria; do not remove criteria or assume matching precedence.\';if(/BRANCH/.test(code||\'\'))return \'Use a single-select dropdown parent, exact saved trigger and one unique child position at one level.\';if(/KNOCKOUT|REJECTION|DELAY|EMAIL/.test(code||\'\'))return \'Supply the approved reason ID and supported answer/email settings; capture authorized tenant options before using an unverified delay.\';if(/LIMIT/.test(code||\'\'))return \'Reduce the question count to 100 or request an administrator review of the 500-set limit for this advertisement type.\';if(/DEPENDENCY|QUESTION_/.test(code||\'\'))return \'Correct or create the missing exact Screening-library dependency, verify it, then reprocess this set.\';if(/ACTIVATION/.test(code||\'\'))return \'Preserve the reported inactive system ID, resolve the conflict and run a reviewed Update batch; never repeat creation blindly.\';return \'Review the exact source row and existing configuration, correct the workbook and run Analyze before a new approved batch.\';}
-function reportDetails(op,inv,outcome,workbook){const o=op.object,e=op.expected||{},criteria=e.orgFieldCriteriaConfiguration?.matchingCriteria;return {workbook:workbook||\'\',worksheet:outcome.source?.sheet||o.source.sheet,sourceRow:outcome.source?.row||o.source.row,questionSetName:o.name,existingSystemId:op.baseline?.id||null,existingConfiguration:op.baseline?{...configurationRef(op.baseline),questions:(op.baseline.questions||[]).map(q=>({id:q.id,canonicalId:q.canonicalId,title:q.name,required:q.required,visibleToAll:q.visibleToAll})),conditionalConfiguration:op.baseline.conditionalConfiguration,knockoutConfiguration:op.baseline.knockoutConfiguration}:null,systemId:outcome.recordId||op.baseline?.id||null,jobAdType:e.jobAdType||raw(o.data.jobAdType).toUpperCase(),organization:criteria?Object.entries(criteria).map(([id,v])=>{const f=inv.org.find(f=>f.criteriaKey===id);return {fieldId:id,field:f?.label||id,all:v.everyValueSupported,valueIds:v.ids,values:v.ids.map(id=>f?.values?.find(x=>x.id===id)?.label||id)};}):Object.entries(o.data).filter(([k])=>k.startsWith(\'org:\')).map(([field,values])=>({field:field.slice(4),requested:values})),questions:o.assignments.map(a=>{const q=inv.questions.find(q=>q.scope===\'ORG_SPECIFIC\'&&q.name===raw(a.data.title));return {title:raw(a.data.title),id:q?.id||null,canonicalId:identity(q),source:a.source,required:a.data.required,visibility:a.data.visibility,position:a.data.position||\'Auto\'};}),questionTitle:outcome.questionTitle||op.questionTitle||null,questionId:outcome.questionId||op.questionId||null,errorCategory:outcome.code||null,reason:outcome.message||\'\',conflictingConfiguration:outcome.conflictingConfiguration||op.conflictingConfiguration||null,conflictingAssignment:outcome.conflictingAssignment||op.conflictingAssignment||null,proposedAttributes:outcome.proposedAttributes||op.proposedAttributes||null,action:outcome.action||(/EXISTING/.test(outcome.status)?\'NO_WRITE_ALREADY_EXISTING\':/UNCONFIRMED/.test(outcome.status)?\'HALT_AND_RECONCILE\':/ACTIVATION_FAILED|CREATED_INACTIVE/.test(outcome.status)?\'PRESERVE_INACTIVE_SKIP_ACTIVATION\':/VERIFIED$/.test(outcome.status)?outcome.status:\'SKIP_AFFECTED_SET\'),suggestedCorrection:correction(outcome.code),creationStatus:outcome.creationStatus||(op.baseline?\'EXISTING\':outcome.recordId?\'CREATED\':\'NOT_CREATED\'),verificationStatus:outcome.verificationStatus||(/VERIFIED$/.test(outcome.status)||[\'CREATED_INACTIVE\',\'ACTIVATION_FAILED\'].includes(outcome.status)?\'VERIFIED\':\'NOT_VERIFIED\'),activationStatus:outcome.activationStatus||(/EXISTING|VERIFIED$/.test(outcome.status)?(e.active?\'ACTIVE\':\'INACTIVE\'):\'NOT_ATTEMPTED\'),notices:(op.notices||[]).map(n=>{const q=inv.questions.find(q=>q.scope===\'ORG_SPECIFIC\'&&q.name===n.questionTitle);return {...n,questionId:q?.id||n.questionId,canonicalQuestionId:identity(q)||n.canonicalQuestionId};})};}
+function reportDetails(op,inv,outcome,workbook){const o=op.object,e=op.expected||{},criteria=e.orgFieldCriteriaConfiguration?.matchingCriteria;return {workbook:workbook||\'\',worksheet:outcome.source?.sheet||o.source.sheet,sourceRow:outcome.source?.row||o.source.row,questionSetName:o.name,existingSystemId:op.baseline?.id||null,existingConfiguration:op.baseline?{...configurationRef(op.baseline),questions:(op.baseline.questions||[]).map(q=>({id:q.id,canonicalId:q.canonicalId,title:q.name,required:q.required,visibleToAll:q.visibleToAll})),conditionalConfiguration:op.baseline.conditionalConfiguration,knockoutConfiguration:op.baseline.knockoutConfiguration}:null,systemId:outcome.recordId||op.baseline?.id||null,jobAdType:e.jobAdType||raw(o.data.jobAdType).toUpperCase(),organization:criteria?Object.entries(criteria).map(([id,v])=>{const f=inv.org.find(f=>f.criteriaKey===id);return {fieldId:id,field:f?.label||id,all:v.everyValueSupported,valueIds:v.ids,values:v.ids.map(id=>(f?loadedValues(f):[]).find(x=>x.id===id)?.label||id)};}):Object.entries(o.data).filter(([k])=>k.startsWith(\'org:\')).map(([field,values])=>({field:field.slice(4),requested:values})),questions:o.assignments.map(a=>{const q=inv.questions.find(q=>q.scope===\'ORG_SPECIFIC\'&&q.name===raw(a.data.title));return {title:raw(a.data.title),id:q?.id||null,canonicalId:identity(q),source:a.source,required:a.data.required,visibility:a.data.visibility,position:a.data.position||\'Auto\'};}),questionTitle:outcome.questionTitle||op.questionTitle||null,questionId:outcome.questionId||op.questionId||null,errorCategory:outcome.code||null,reason:outcome.message||\'\',conflictingConfiguration:outcome.conflictingConfiguration||op.conflictingConfiguration||null,conflictingAssignment:outcome.conflictingAssignment||op.conflictingAssignment||null,proposedAttributes:outcome.proposedAttributes||op.proposedAttributes||null,action:outcome.action||(/EXISTING/.test(outcome.status)?\'NO_WRITE_ALREADY_EXISTING\':/UNCONFIRMED/.test(outcome.status)?\'HALT_AND_RECONCILE\':/ACTIVATION_FAILED|CREATED_INACTIVE/.test(outcome.status)?\'PRESERVE_INACTIVE_SKIP_ACTIVATION\':/VERIFIED$/.test(outcome.status)?outcome.status:\'SKIP_AFFECTED_SET\'),suggestedCorrection:correction(outcome.code),creationStatus:outcome.creationStatus||(op.baseline?\'EXISTING\':outcome.recordId?\'CREATED\':\'NOT_CREATED\'),verificationStatus:outcome.verificationStatus||(/VERIFIED$/.test(outcome.status)||[\'CREATED_INACTIVE\',\'ACTIVATION_FAILED\'].includes(outcome.status)?\'VERIFIED\':\'NOT_VERIFIED\'),activationStatus:outcome.activationStatus||(/EXISTING|VERIFIED$/.test(outcome.status)?(e.active?\'ACTIVE\':\'INACTIVE\'):\'NOT_ATTEMPTED\'),notices:(op.notices||[]).map(n=>{const q=inv.questions.find(q=>q.scope===\'ORG_SPECIFIC\'&&q.name===n.questionTitle);return {...n,questionId:q?.id||n.questionId,canonicalQuestionId:identity(q)||n.canonicalQuestionId};})};}
 
 function baselineAssignments(v){const a=v.questionAssignments,b=v.questions,hasA=a!==undefined,hasB=b!==undefined;check(hasA||hasB,\'ASSIGNMENT_METADATA_MISSING\',\'Persisted assignment inventory is missing; refusing to infer an empty set.\');check(!hasA||Array.isArray(a),\'ASSIGNMENT_SCHEMA\',\'Persisted questionAssignments metadata is not an array.\');check(!hasB||Array.isArray(b),\'ASSIGNMENT_SCHEMA\',\'Persisted questions metadata is not an array.\');const view=xs=>xs.map(q=>{check(q&&q.id&&typeof q.required===\'boolean\'&&typeof q.visibleToAll===\'boolean\',\'ASSIGNMENT_METADATA_MISSING\',\'Persisted assignment identity/Required/visibility metadata is incomplete.\');return {id:q.id,required:q.required,visibleToAll:q.visibleToAll};});const out=view(hasA?a:b);if(hasA&&hasB)check(stable(out)===stable(view(b)),\'ASSIGNMENT_SCHEMA_CONFLICT\',\'Persisted assignment representations disagree.\');return out;}
 function baselineKnockout(v){const a=v.knockOutConfiguration,b=v.knockoutConfiguration,hasA=a!==undefined,hasB=b!==undefined;if(hasA&&hasB)check(stable(a)===stable(b),\'KNOCKOUT_SCHEMA_CONFLICT\',\'Persisted knockout representations disagree.\');const out=hasA?a:hasB?b:null;check(out===null||typeof out===\'object\'&&!Array.isArray(out),\'KNOCKOUT_SCHEMA\',\'Persisted knockout metadata must be an object or null.\');return out;}
@@ -281,33 +452,47 @@ function buildSet(o,current,inv,allowMissing=false,futureQuestions=[],audit=[]){
 }
 function overlap(a,b){if(raw(a.jobAdType).toUpperCase()!==raw(b.jobAdType).toUpperCase()||b.defaultSet||b.active!==true)return false;const x=a.orgFieldCriteriaConfiguration?.matchingCriteria,y=b.orgFieldCriteriaConfiguration?.matchingCriteria;if(!x||!y)return true;return [...new Set([...Object.keys(x),...Object.keys(y)])].every(k=>!x[k]||!y[k]||x[k].everyValueSupported||y[k].everyValueSupported||x[k].ids.some(id=>y[k].ids.includes(id)));}
 
-// Browser Access Group create was captured, but its list omits persisted criteria.
-// A public API contract does not establish authentication/readback for the captured browser route.
-function groupPayload(o,fields){
+// Captured browser creation returns complete criteria; independent inventory verifies identity only.
+function groupPayload(o,fields,audit){
  check(Array.isArray(fields)&&fields.length>0,\'GROUP_FIELDS\',\'Active organization fields are required.\');
  check(fields.every(f=>f.active===true&&typeof f.id===\'string\'&&typeof f.criteriaKey===\'string\'&&f.criteriaKey),\'GROUP_FIELD_SCHEMA\',\'Every active field requires an identity and criteria key.\');
  check(new Set(fields.map(f=>f.criteriaKey)).size===fields.length,\'GROUP_FIELD_SCHEMA\',\'Several fields share a criteria identity.\');
- const criteria=resolveCriteria(o.data,fields),include={};
+ const criteria=resolveCriteria(o.data,fields,null,audit),include={};
  for(const [id,v] of Object.entries(criteria)){check(v.everyValueSupported||v.ids.length>0,\'EMPTY_GROUP_CRITERION\',\'Restricted criteria require at least one resolved value.\');include[id]={all:v.everyValueSupported,values:v.ids};}
  check(Object.values(include).some(v=>!v.all),\'UNRESTRICTED_ACCESS_GROUP\',\'All criteria are unrestricted; no permission broadening is approved.\');
  return {name:o.name,description:raw(o.data.description),criteria:{include:[include]}};
 }
 function planAdditional(op,inv){const o=op.object;
- if(o.module===\'access_groups\'){
-  const matches=(inv.groups||[]).filter(g=>key(g.name)===key(o.name));check(matches.length<=1,\'DUPLICATE_CONFLICT\',\'Multiple existing Access Groups share the requested name.\');op.baseline=matches[0]||null;op.operation=op.baseline?\'UPDATE\':\'CREATE\';op.expected=groupPayload(o,inv.org);
-  op.code=op.baseline?\'ACCESS_GROUP_UPDATE_CONTRACT\':\'ACCESS_GROUP_CRITERIA_READBACK\';op.message=op.baseline?\'Existing ID \'+op.baseline.id+\' preserved. The captured browser evidence has no update request or independent criteria readback.\':\'Creation POST is observed, but fresh inventory contains no criteria. Capture independent persisted criteria readback before enabling writes.\';
+ if(o.module===\'application_fields\'){
+  op.criteriaResolution=[];op.expected={name:o.name,...o.normalized,criteria:additionalCriteria(o,inv.org,op.criteriaResolution)};
+  op.code=\'APPLICATION_FIELD_SAVE_CONTRACT\';op.message=\'Application field workbook and organization criteria validated. Inventory, exact standard-field identity, editor save and independent readback were not captured; no writes.\';
+ }else if(o.module===\'communication_templates\'){
+  const n=o.normalized;const type=n.type===\'Generic message\'?\'NORMAL_MESSAGE\':n.type;
+  check(inv.communicationTypes.includes(type),\'COMMUNICATION_TYPE_REVIEW\',\'Template type is not in the captured tenant dictionary.\');
+  const req=inv.communicationRequiredMerge[type];check(Array.isArray(req)&&req.every(x=>typeof x===\'string\'),\'COMMUNICATION_MERGE_SCHEMA\',\'Required merge-field contract missing for this type.\');
+  for(const v of n.variants)check(req.every(x=>v.body.includes(x)||v.subject.includes(x)),\'COMMUNICATION_REQUIRED_MERGE\',\'Missing required merge field for \'+v.locale+\': \'+req.filter(x=>!v.body.includes(x)&&!v.subject.includes(x)).join(\', \'));
+  const matches=inv.communicationTemplates.filter(t=>key(t.name)===key(o.name));check(matches.length<=1,\'DUPLICATE_CONFLICT\',\'Multiple communication templates share the requested name.\');op.baseline=matches[0]||null;op.operation=op.baseline?\'UPDATE\':\'CREATE\';if(op.baseline)check(op.baseline.type===type,\'COMMUNICATION_TYPE_CONFLICT\',\'Existing template name has a different type.\');
+  op.criteriaResolution=[];op.expected={name:o.name,...n,type,criteria:additionalCriteria(o,inv.org,op.criteriaResolution),requiredMergeFields:req,localeInventoryNotice:n.variants.filter(v=>!inv.communicationLanguages.includes(v.locale)).map(v=>v.locale)};
+  op.message=\'Email template preflight complete; create and independent list content/criteria verification available for eligible generic single-language templates.\';
+ }else if(o.module===\'access_groups\'){
+  const matches=(inv.groups||[]).filter(g=>key(g.name)===key(o.name));check(matches.length<=1,\'DUPLICATE_CONFLICT\',\'Multiple existing Access Groups share the requested name.\');op.baseline=matches[0]||null;op.operation=op.baseline?\'UPDATE\':\'CREATE\';op.criteriaResolution=[];op.expected=groupPayload(o,inv.org,op.criteriaResolution);
+  op.message=\'Eligible for exact tenant-scoped group write and independent detail criteria verification.\';
  }else if(o.module===\'job_specific_sets\'){
   check(o.assignments.length>0,\'MISSING_QUESTION\',\'Provide at least one Job-Specific Question assignment.\');
   const seen=new Map();for(const a of o.assignments){check(!a.invalid,\'SOURCE_INVALID\',\'A Job-Specific assignment source is invalid.\');const d=a.data;disposition(a,[\'setName\',\'title\',\'scope\',\'required\',\'position\']);check(!raw(d.scope).trim()||scope(d.scope)===\'job_specific\',\'SET_SCOPE_CONFLICT\',\'Job-Specific Set assignments must use Job-Specific scope.\');if(raw(d.required).trim())boolean(d.required,\'required\');if(raw(d.position).trim())check(/^\\d+$/.test(raw(d.position))&&Number(d.position)>0,\'POSITION_REVIEW\',\'Question position must be a positive integer.\');const k=key(d.title);check(!seen.has(k),\'DUPLICATE_ASSIGNMENT_CONFLICT\',\'Repeated Job-Specific assignment needs a verified canonical identity and settings review.\');seen.set(k,a);}
   op.expected={name:o.name,scope:\'JOB_SPECIFIC\',assignments:o.assignments.map(a=>({title:raw(a.data.title),required:raw(a.data.required).trim()?boolean(a.data.required,\'required\'):null,position:raw(a.data.position).trim()?Number(a.data.position):null,source:a.source}))};op.code=\'JOB_SPECIFIC_SET_CONTRACT\';op.message=\'Job-Specific Set inventory, save and association-readback contracts are not captured. Screening Set endpoints will not be reused.\';
  }else{op.expected={name:o.name,document:o.document,language:raw(o.data.language),availability:raw(o.data.availability),dateFormat:raw(o.data.dateFormat),organization:Object.fromEntries(Object.entries(o.data).filter(([k])=>k.startsWith(\'org:\'))),mergeFields:o.mergeFields};op.code=\'OFFER_TEMPLATE_CONTRACT\';op.message=\'Document validated locally. Settings Offer Template inventory, upload/save, metadata and independent download/readback contracts are missing. Candidate offer APIs do not configure templates.\';}
 }
-function additionalReport(op,workbook){return {workbook:raw(workbook).split(/[\\\\/]/).pop(),worksheet:op.object.source.sheet,sourceRow:op.object.source.row,name:op.name,existingSystemId:op.baseline?.id||null,reason:op.message,errorCategory:op.code,action:\'SKIP_AFFECTED_CONFIGURATION\',suggestedCorrection:op.message,creationStatus:op.baseline?\'EXISTING\':\'NOT_CREATED\',verificationStatus:\'NOT_VERIFIED\',activationStatus:\'NOT_ATTEMPTED\',capabilityGate:true,expected:op.expected};}
+function additionalReport(op,workbook){return {workbook:raw(workbook).split(/[\\\\/]/).pop(),worksheet:op.object.source.sheet,sourceRow:op.object.source.row,name:op.name,existingSystemId:op.baseline?.id||null,reason:op.message,errorCategory:op.code,action:\'SKIP_AFFECTED_CONFIGURATION\',suggestedCorrection:op.message,creationStatus:op.baseline?\'EXISTING\':\'NOT_CREATED\',verificationStatus:\'NOT_VERIFIED\',activationStatus:\'NOT_ATTEMPTED\',capabilityGate:true,expected:op.expected,criteriaResolution:op.criteriaResolution||null};}
 
 function executionBinding(settings){return {mode:settings.mode,modules:[...settings.modules].sort(),tenantId:settings.tenantId||\'\',target:settings.target||null,internalApproved:settings.internalApproved===true};}
 function plan(model,inv,settings){const ops=[];for(const o of model.objects.filter(o=>settings.modules.includes(o.module))){let op={object:o,key:o.key,module:o.module,name:o.name,status:\'READY\',operation:\'CREATE\',baseline:null};try{
  check(!o.invalid,o.validation?.code||\'SOURCE_INVALID\',o.validation?.message||\'Source rows contain unresolved validation issues.\');if(o.standard){op.status=\'STANDARD_NOT_CREATED\';ops.push(op);continue;}
- if([\'access_groups\',\'job_specific_sets\',\'offer_templates\'].includes(o.module)){planAdditional(op,inv);throw new Review(op.code,op.message);}
+ if(o.module===\'access_groups\'){planAdditional(op,inv);check(settings.mode===\'Analyze\'||settings.mode===\'Create\'||settings.mode===\'Update\',\'ACCESS_GROUP_CREATE_MODE\',\'Choose an explicit access-group operation.\');if(settings.mode!==\'Analyze\')check(settings.tenantId&&settings.internalApproved===true,\'ACCESS_GROUP_TENANT_ID\',\'An authorized exact tenant ID is required for Access Group writes.\');op.verificationContract=\'INDEPENDENT_DETAIL\';
+  if(op.baseline){check(op.baseline.criteria,\'ACCESS_GROUP_UPDATE_CONTRACT\',\'Existing group detail must be retrieved independently before update.\');check(op.baseline.name===op.name,\'GROUP_NAME_CHANGE\',\'Existing group name differs exactly; implicit rename is not supported.\');groupScope(op.baseline,settings.tenantId);if(groupMatch(op.baseline,op.expected,settings.tenantId))op.status=\'EXISTING_VERIFIED\';else check(settings.mode!==\'Create\',\'DUPLICATE_CONFLICT\',\'Existing group differs; use Update mode with a fresh approved plan.\');}else check(settings.mode!==\'Update\',\'ACCESS_GROUP_CREATE_MODE\',\'Update mode will not create a missing group.\');
+  ops.push(op);continue;}
+ if(o.module===\'communication_templates\'){planAdditional(op,inv);const n=op.expected;check(n.type===\'NORMAL_MESSAGE\',\'COMMUNICATION_TYPE_SAVE_CONTRACT\',\'Only generic email message creation has a captured save contract.\');check(n.variants.length===1,\'COMMUNICATION_MULTILINGUAL_SAVE_CONTRACT\',\'Multiple language creation requires an observed localeVariants save structure.\');check(inv.communicationLanguages.includes(n.variants[0].locale),\'COMMUNICATION_LOCALE_SAVE_CONTRACT\',\'Locale must appear in the current tenant language inventory.\');op.payload=communicationPayload(op,inv);op.verificationContract=\'INDEPENDENT_TEMPLATE_LIST\';if(settings.mode!==\'Analyze\')check(settings.tenantId&&settings.internalApproved===true,\'COMMUNICATION_TENANT_ID\',\'An authorized exact tenant ID is required to create email templates.\');if(op.baseline){if(op.baseline.configuration&&settings.tenantId&&communicationMatch(op.baseline.configuration,op.payload,settings.tenantId))op.status=\'EXISTING_VERIFIED\';else throw new Review(\'COMMUNICATION_UPDATE_CONTRACT\',\'Existing template preserved; no captured update route or matching full readback.\');}else check(settings.mode!==\'Update\',\'COMMUNICATION_UPDATE_CONTRACT\',\'Template Update mode is not supported. Use Create for a new template.\');ops.push(op);continue;}
+ if(GATED.includes(o.module)){planAdditional(op,inv);throw new Review(op.code,op.message);}
  const all=o.module===\'question_sets\'?inv.sets:inv.questions.filter(q=>q.scope===SCOPE[o.scope]);const found=all.filter(q=>key(q.name)===key(o.name));check(found.length<=1,\'DUPLICATE_CONFLICT\',\'Multiple existing records have the same scoped identity.\',{conflictingConfiguration:found.map(configurationRef)});const current=found[0];op.baseline=current?clone(current):null;op.operation=current?\'UPDATE\':\'CREATE\';
  if(o.module===\'screening_questions\'||o.module===\'job_specific_questions\'){
   if(o.type===\'currency\')currency(o.currency,inv.currencies);
@@ -318,17 +503,22 @@ function plan(model,inv,settings){const ops=[];for(const o of model.objects.filt
  }catch(e){op.status=/DUPLICATE/.test(e.code||\'\')?\'DUPLICATE_SKIPPED\':/CONFLICT|OVERLAP/.test(e.code||\'\')?\'CONFLICT\':\'REVIEW_REQUIRED\';op.code=e.code||\'PREFLIGHT\';op.message=e.message;for(const k of [\'conflictingConfiguration\',\'conflictingAssignment\',\'proposedAttributes\',\'questionTitle\',\'questionId\',\'source\'])if(e[k]!==undefined)op[k]=e[k];}
  ops.push(op);}
  const creates=new Set(ops.filter(o=>o.status===\'READY\'&&o.module===\'screening_questions\').map(o=>o.name));for(const op of ops.filter(o=>o.module===\'question_sets\'&&o.status===\'READY\'))for(const a of op.expected.questionAssignments.filter(a=>a.unresolved))if(!creates.has(a.unresolved)){op.status=\'REVIEW_REQUIRED\';op.code=\'DEPENDENCY_BLOCKED\';op.message=\'Referenced incoming question is not eligible for execution.\';}
- ops.sort((a,b)=>({screening_questions:0,job_specific_questions:1,question_sets:2,job_specific_sets:3,access_groups:4,offer_templates:5}[a.module]-{screening_questions:0,job_specific_questions:1,question_sets:2,job_specific_sets:3,access_groups:4,offer_templates:5}[b.module]));
+ ops.sort((a,b)=>({screening_questions:0,job_specific_questions:1,question_sets:2,job_specific_sets:3,access_groups:4,offer_templates:5,application_fields:6,communication_templates:7}[a.module]-{screening_questions:0,job_specific_questions:1,question_sets:2,job_specific_sets:3,access_groups:4,offer_templates:5,application_fields:6,communication_templates:7}[b.module]));
  const reserved=[],counts=new Map([\'PUBLIC\',\'INTERNAL\'].map(t=>[t,inv.sets.filter(s=>s.jobAdType===t).length]));
  for(const op of ops.filter(op=>op.module===\'question_sets\'&&op.status===\'READY\')){const conflict=setConflict(op.expected,reserved.map(p=>({...p.expected,id:p.key,name:p.name,defaultSet:false})));if(conflict){op.status=conflict.code===\'DUPLICATE_ORG_ASSIGNMENT\'?\'DUPLICATE_SKIPPED\':\'CONFLICT\';op.code=conflict.code===\'POTENTIAL_ORG_OVERLAP\'?\'INCOMING_ORG_OVERLAP\':conflict.code;op.message=conflict.message;op.conflictingConfiguration=conflict.conflictingConfiguration;continue;}const type=op.expected.jobAdType;if(!op.baseline&&(counts.get(type)||0)>=SETS_PER_TYPE){op.status=\'REVIEW_REQUIRED\';op.code=\'QUESTION_SET_TYPE_LIMIT\';op.message=\'SAP Academy permits at most 500 sets per Public/Internal advertisement type; existing and ready incoming sets are counted.\';continue;}reserved.push(op);if(!op.baseline)counts.set(type,(counts.get(type)||0)+1);}
- for(const op of ops){if([\'access_groups\',\'job_specific_sets\',\'offer_templates\'].includes(op.module))op.report=additionalReport(op,model.source);if(op.module===\'question_sets\')op.report=reportDetails(op,inv,{status:op.status,code:op.code,message:op.message,source:op.source},raw(model.source).split(/[\\\\/]/).pop());op.fingerprint=hash(op);}
+ for(const op of ops){if(GATED.includes(op.module))op.report=additionalReport(op,model.source);if([\'access_groups\',\'communication_templates\'].includes(op.module))op.report=writeModuleReport(op,model.source);if(op.module===\'question_sets\')op.report=reportDetails(op,inv,{status:op.status,code:op.code,message:op.message,source:op.source},raw(model.source).split(/[\\\\/]/).pop());op.fingerprint=hash(op);}
  return {version:VERSION,workbookFingerprint:model.fingerprint,workbookName:raw(model.source).split(/[\\\\/]/).pop(),ops,executionBinding:executionBinding(settings),fingerprint:hash({operations:ops.map(o=>o.fingerprint),executionBinding:executionBinding(settings)}),issues:model.issues};}
 function setView(v){return {name:v.name,active:v.active,applicantPicturesEnabled:v.applicantPicturesEnabled,jobAdType:v.jobAdType,orgFieldCriteriaConfiguration:canonicalCriteria(v),questionAssignments:baselineAssignments(v),conditionalConfiguration:normalizeRules(v.conditionalConfiguration),knockOutConfiguration:normalizeRules(baselineKnockout(v))};}
 function normalizeRules(v){if(!v)return null;const c=clone(v);for(const r of c.rules||[]){delete r.questionId;delete r.conditionalQuestionIds;}return c;}
 function equivalent(expected,current,module){if(module!==\'question_sets\')return false;const actual=setView(current);if(expected.questionAssignments?.some(a=>a.unresolved&&!a.id))return false;return stable(setView(expected))===stable(actual);}
 function freshOrganization(op,inv,expected,r){const fields=inv.org;const current=list(r(\'GET\',\'/backoffice/web/criteria/fields?includeInactive=true&useLegacyCriteriaKeys=true&providePermittedInfo=false\',null,\'fresh-organization-fields\'),\'Fresh organization fields\').filter(f=>f.active===true);const criteria=expected.orgFieldCriteriaConfiguration.matchingCriteria;
  for(const f of current)check(Object.hasOwn(criteria,f.criteriaKey),\'STALE_ORG_METADATA\',\'A required active organization field was added after planning.\');
- for(const [id,v] of Object.entries(criteria)){const found=current.filter(f=>f.criteriaKey===id),original=fields.find(f=>f.criteriaKey===id);check(found.length===1&&original&&found[0].label===original.label&&found[0].id===original.id,\'STALE_ORG_METADATA\',\'An organization field identity/label/active state changed.\');if(!v.ids.length)continue;const values=orgValues(r,found[0]);for(const value of v.ids){const old=original.values?.find(x=>x.id===value),actual=values.filter(x=>x.id===value&&x.available!==false);check(old&&actual.length===1&&actual[0].label===old.label,\'STALE_ORG_VALUE\',\'An approved organization value was renamed, disabled or removed.\');}}
+ for(const [id,v] of Object.entries(criteria)){const found=current.filter(f=>f.criteriaKey===id),original=fields.find(f=>f.criteriaKey===id);check(found.length===1&&original&&found[0].label===original.label&&found[0].id===original.id,\'STALE_ORG_METADATA\',\'An organization field identity/label/active state changed.\');if(!v.ids.length)continue;
+  if(original.valuesError?.code===\'ORG_CURSOR_CONTRACT\'&&Array.isArray(original.searchResults)){const labels=organizationSearchLabels(op.object.data,current,found[0]);check(labels,\'STALE_ORG_VALUE\',\'Approved targeted criteria no longer have explicit label evidence.\');found[0].values=null;found[0].valuesError=original.valuesError;found[0].searchResults=[...new Set(labels)].map(label=>readOrgSearch(r,found[0],label));}
+  else found[0].values=orgValues(r,found[0]);
+  const values=loadedValues(found[0]),previous=loadedValues(original);
+  for(const value of v.ids){const old=previous.find(x=>x.id===value),actual=values.filter(x=>x.id===value&&x.available!==false);check(old&&actual.length===1&&stable(valueAttributes(actual[0]))===stable(valueAttributes(old)),\'STALE_ORG_VALUE\',\'An approved organization value was renamed, disabled, removed or its technical identity changed.\');}}
+ const again=resolveCriteria(op.object.data,current,criteria);check(stable(again)===stable(criteria),\'STALE_ORG_VALUE\',\'Approved organization criteria no longer resolve to the same saved identities.\');
 }
 function dependencyView(q){return {id:q.id,canonicalId:q.canonicalId,scope:q.scope,name:q.name||q.title,label:q.label,type:q.type,diversity:q.diversity,inputSize:qView(q).inputSize,currency:qView(q).currency,deleted:q.deleted,archived:q.archived,active:q.active,fields:(q.fields||[]).map(f=>({name:f.name,type:f.type,multipleChoice:f.multipleChoice,inputSize:f.inputSize,size:f.size,required:f.required,values:f.values}))};}
 function freshQuestionDependencies(op,inv,expected,r,tag){
@@ -339,8 +529,77 @@ function freshQuestionDependencies(op,inv,expected,r,tag){
  for(const id of new Set(expected.questionAssignments.map(a=>a.id))){const approved=catalog.get(id),matches=current.filter(q=>q.id===id),actual=matches.length===1?matches[0]:null;check(approved,\'QUESTION_DEPENDENCY_BASELINE_MISSING\',\'Approved dependency metadata is unavailable; re-analyze this set.\',{questionId:id});const before=dependencyView(approved),after=actual?dependencyView(actual):null;check(actual&&actual.scope===\'ORG_SPECIFIC\'&&actual.deleted!==true&&actual.archived!==true&&actual.active!==false&&stable(before)===stable(after),\'STALE_QUESTION_DEPENDENCY\',\'Referenced Screening question identity, metadata or answer identities changed after approval; no write may use the changed dependency.\',{questionId:id,questionTitle:approved.name||approved.title,conflictingAssignment:{approvedDependency:before,currentDependency:after}});}
 }
 function ensureFresh(op,current){check(current&&current.id===op.baseline.id,\'STALE_IDENTITY\',\'Existing record identity changed.\');check(stable(current)===stable(op.baseline),\'STALE_BASELINE\',\'Existing configuration changed after batch approval. Replan before writing.\');}
+function writeModuleReport(op,workbook,outcome){
+ const report=additionalReport(op,workbook),status=outcome?.status||op.status,verified=[\'CREATED_VERIFIED\',\'UPDATED_VERIFIED\',\'EXISTING_VERIFIED\',\'RECONCILED_VERIFIED\'].includes(status);
+ return {...report,requestPayload:op.payload||op.expected,previousCriteria:op.module===\'access_groups\'?op.baseline?.criteria?.include||null:null,capabilityGate:!verified&&op.status!==\'READY\',reason:outcome?.message||op.message,errorCategory:outcome?.code||op.code,action:outcome?.action||(verified?\'SAVED_CONFIGURATION_VERIFIED\':op.status===\'READY\'?op.operation===\'UPDATE\'?\'UPDATE_APPROVED_CONFIGURATION\':\'CREATE_APPROVED_CONFIGURATION\':\'SKIP_AFFECTED_CONFIGURATION\'),suggestedCorrection:outcome?.suggestedCorrection||(verified?null:op.status===\'READY\'?\'Review the exact payload and target before approval; never repeat an uncertain save.\':op.message),creationStatus:outcome?.creationStatus||(status===\'EXISTING_VERIFIED\'?\'EXISTING\':report.creationStatus),verificationStatus:verified?\'VERIFIED\':outcome?.verificationStatus||\'NOT_VERIFIED\',recordId:outcome?.recordId||op.baseline?.id||null,independentCriteriaReadback:verified,verificationContract:op.verificationContract||null};
+}
+function groupInclude(include){
+ check(Array.isArray(include)&&include.length===1&&include[0]&&typeof include[0]===\'object\'&&!Array.isArray(include[0]),\'GROUP_RECEIPT_CRITERIA\',\'Unexpected include structure.\');
+ const entries=Object.entries(include[0]);check(entries.length>0,\'GROUP_RECEIPT_CRITERIA\',\'No returned criteria.\');
+ return Object.fromEntries(entries.map(([k,v])=>{check(v&&typeof v.all===\'boolean\'&&Array.isArray(v.values)&&Object.keys(v).sort().join(\',\')===\'all,values\'&&v.values.every(id=>typeof id===\'string\'&&id.length>0)&&new Set(v.values).size===v.values.length&&(v.all?v.values.length===0:v.values.length>0),\'GROUP_RECEIPT_CRITERIA\',\'Unexpected organization criterion or value structure.\');return [k,{all:v.all,values:[...v.values].sort()}];}));
+}
+function groupScope(a,tenantId){
+ const c=a?.criteria;check(a&&typeof a.id===\'string\'&&a.id&&typeof a.name===\'string\'&&typeof a.description===\'string\'&&a.companyId===tenantId&&c&&c.companyId===tenantId&&c.active===true&&c.refType===\'EMPLOYEE_ORG_FIELDS\'&&c.refId===a.id&&typeof c.id===\'string\'&&c.id&&Array.isArray(c.exclude)&&c.exclude.length===0,\'GROUP_RECEIPT_SCOPE\',\'Tenant, group criteria identity, active state or exclusion differs.\');
+ return groupInclude(c.include);
+}
+function groupMatch(a,p,tenantId){try{return a.name===p.name&&a.description===p.description&&stable(groupScope(a,tenantId))===stable(groupInclude(p.criteria.include));}catch(_){return false;}}
+function orgMatching(include){return Object.fromEntries(Object.entries(include[0]).map(([k,v])=>[k,{everyValueSupported:v.all,ids:v.values}]));}
+function executeAccessGroup(op,inv,settings,r,reconcileOnly){
+ check(op.status===\'READY\'&&[\'CREATE\',\'UPDATE\'].includes(op.operation)&&!!op.baseline===(op.operation===\'UPDATE\')&&op.object&&op.verificationContract===\'INDEPENDENT_DETAIL\',\'ACCESS_GROUP_CREATE_CONTRACT\',\'Only an approved group operation can enter this save path.\');
+ check(settings.mode===(op.operation===\'UPDATE\'?\'Update\':\'Create\')&&settings.internalApproved===true&&typeof settings.tenantId===\'string\'&&/^[-_a-zA-Z0-9]{3,100}$/.test(settings.tenantId),\'ACCESS_GROUP_TENANT_ID\',\'The explicit mode and authorized exact tenant ID are required.\');
+ const payload=groupPayload(op.object,inv.org);check(stable(payload)===stable(op.expected),\'APPROVED_PLAN_CHANGED\',\'Access Group payload differs from the approved plan.\');
+ const path=\'/settings/api/permissions/access-groups\',tenant=settings.tenantId;
+ function inventory(tag){const rows=r(\'GET\',path,null,tag);check(Array.isArray(rows)&&rows.every(g=>g&&typeof g.id===\'string\'&&g.id&&typeof g.name===\'string\')&&new Set(rows.map(g=>g.id)).size===rows.length,\'GROUP_INVENTORY_SCHEMA\',\'Access Group inventory shape or identities are invalid.\');return rows;}
+ const matches=rows=>rows.filter(g=>key(g.name)===key(payload.name)),detail=(id,tag)=>r(\'GET\',path+\'/\'+encodeURIComponent(id),null,tag);
+ if(reconcileOnly){const found=matches(inventory(\'group-reconcile-identity\'));if(found.length===1&&(!op.baseline||found[0].id===op.baseline.id)){const saved=detail(found[0].id,\'group-reconcile-detail\');if(saved?.id===found[0].id&&groupMatch(saved,payload,tenant)&&(!op.baseline||saved.criteria.id===op.baseline.criteria.id))return {status:\'RECONCILED_VERIFIED\',recordId:saved.id,record:saved,message:\'Independent group detail matches approved configuration. No write was retried.\',creationStatus:\'PERSISTED_MATCH\',verificationStatus:\'VERIFIED\'};}return {status:\'WRITE_UNCONFIRMED\',code:\'GROUP_RECONCILIATION_REQUIRED\',message:\'No unique fully matching persisted group. No write was retried.\',creationStatus:\'UNCERTAIN\',verificationStatus:\'NOT_VERIFIED\',halt:true};}
+ const view=groupInclude(payload.criteria.include);check(Object.values(view).some(v=>!v.all),\'UNRESTRICTED_ACCESS_GROUP\',\'Unrestricted group creation or update is not approved.\');
+ freshOrganization(op,inv,{orgFieldCriteriaConfiguration:{matchingCriteria:orgMatching(payload.criteria.include)}},r);
+ const before=inventory(\'group-fresh-duplicates\'),found=matches(before);let body=payload,method=\'POST\',writePath=path;
+ if(op.baseline){check(found.length===1&&found[0].id===op.baseline.id,\'STALE_IDENTITY\',\'Approved group identity changed.\');const current=detail(op.baseline.id,\'group-fresh-detail\');groupScope(current,tenant);ensureFresh(op,current);check(Object.keys(current.criteria).sort().join(\',\')===\'active,companyId,createDate,exclude,id,include,refId,refType\'&&Number.isFinite(current.criteria.createDate),\'GROUP_UPDATE_SCHEMA\',\'Update baseline criteria metadata differs from captured contract.\');body={...payload,criteria:{...clone(current.criteria),include:payload.criteria.include}};method=\'PUT\';writePath=path+\'/\'+encodeURIComponent(current.id);}
+ else check(found.length===0,\'DUPLICATE_CONFLICT\',\'A matching Access Group exists; no create attempted.\');
+ const ack=r(method,writePath,body,op.baseline?\'group-update\':\'group-create\',\'browser\',true);
+ check(ack&&typeof ack.id===\'string\'&&ack.id&&(op.baseline?ack.id===op.baseline.id:!before.some(g=>g.id===ack.id))&&ack.name===payload.name&&ack.description===payload.description,\'GROUP_RECEIPT_IDENTITY\',\'Receipt identity, name or description differs.\');
+ check(stable(groupScope(ack,tenant))===stable(view),\'GROUP_RECEIPT_CRITERIA\',\'Receipt criteria differ from the approved organization identities.\');
+ if(op.baseline)check(ack.criteria.id===op.baseline.criteria.id&&ack.criteria.createDate===op.baseline.criteria.createDate,\'GROUP_RECEIPT_SCOPE\',\'Update changed criteria identity or creation metadata.\');
+ const fresh=matches(inventory(\'group-verify-identity\'));check(fresh.length===1&&fresh[0].id===ack.id&&fresh[0].name===payload.name&&fresh[0].description===payload.description,\'GROUP_IDENTITY_READBACK\',\'Fresh group inventory does not confirm exactly the saved identity.\');
+ const saved=detail(ack.id,\'group-verify-detail\');check(saved?.id===ack.id&&groupMatch(saved,payload,tenant)&&saved.criteria.id===ack.criteria.id,\'GROUP_CRITERIA_READBACK\',\'Independent saved group detail differs from the approved name, description, tenant, identity or full criteria.\');
+ return {status:op.baseline?\'UPDATED_VERIFIED\':\'CREATED_VERIFIED\',recordId:saved.id,record:saved,message:\'Saved Access Group verified through independent list and full detail criteria readback.\',creationStatus:op.baseline?\'EXISTING\':\'CREATED\',verificationStatus:\'VERIFIED\',activationStatus:\'NOT_APPLICABLE\'};
+}
+function observedCommunicationTokens(records){const out={};for(const row of records){const t=row?.template,email=t?.channelContent?.EMAIL;if(!t||typeof t.type!==\'string\'||t.type!==\'NORMAL_MESSAGE\'||!email)continue;const set=new Set(out[t.type]||[]);for(const v of [email.subject,email.content])if(typeof v===\'string\')for(const m of v.matchAll(/\\[m_[A-Za-z0-9_]+\\]/g))set.add(m[0]);out[t.type]=[...set].sort();}return out;}
+function emailContent(v){
+ const text=v.body.replace(/\\r\\n?/g,\'\\n\');
+ if(v.format===\'plaintext\'){const esc=s=>s.replace(/&/g,\'&amp;\').replace(/</g,\'&lt;\').replace(/>/g,\'&gt;\');return \'<p>\'+esc(text).replace(/\\n/g,\'<br>\')+\'</p>\';}
+ check(v.format===\'html\'&&!/[<>]/.test(text.replace(/<\\/?(?:p|br|b|strong|i|em|u|ul|ol|li)\\s*\\/?>/gi,\'\')),\'COMMUNICATION_HTML_REVIEW\',\'Only basic formatting tags without attributes are supported. Use plain text or safe paragraph/list formatting.\');
+ return text;
+}
+function communicationPayload(op,inv){
+ const n=op.expected,v=n.variants[0];check(v&&typeof v.subject===\'string\'&&!/[\\r\\n]/.test(v.subject),\'COMMUNICATION_SUBJECT\',\'Email subject must be a single line.\');check(n.type===\'NORMAL_MESSAGE\'&&n.variants.length===1&&v.default===true,\'COMMUNICATION_TYPE_SAVE_CONTRACT\',\'Only generic single-default-language email create is enabled.\');
+ const allowed=new Set([...(inv.communicationMergeTokens?.[n.type]||[]),...(n.requiredMergeFields||[])]);
+ for(const t of [v.subject,v.body]){check(!/\\{\\{|\\$\\{/.test(t),\'COMMUNICATION_MERGE_REVIEW\',\'Unsupported placeholder syntax; use an exact observed SmartRecruiters merge token.\');for(const m of t.matchAll(/\\[m_[^\\]\\r\\n]*\\]/g))check(allowed.has(m[0]),\'COMMUNICATION_MERGE_REVIEW\',\'Merge field \'+m[0]+\' was not observed for this email type in the current tenant.\');}
+ const include=Object.fromEntries(Object.entries(n.criteria).map(([k,v])=>[k,{all:v.everyValueSupported,values:v.ids}]));groupInclude([include]);
+ return {template:{name:op.name,type:n.type,criteriaEnabled:true,channelContent:{EMAIL:{subject:v.subject,content:emailContent(v)}},defaultLocale:v.locale,localeVariants:[],deletedLocales:[]},criteria:{include:[include]}};
+}
+function communicationMatch(row,p,tenant){try{const t=row.template,c=row.criteria,e=p.template;return t.id&&t.companyId===tenant&&t.name===e.name&&t.type===e.type&&t.criteriaEnabled===true&&t.defaultLocale===e.defaultLocale&&stable(t.channelContent)===stable(e.channelContent)&&Array.isArray(t.localeVariants)&&t.localeVariants.length===0&&stable(row.availableLocales)===stable([e.defaultLocale])&&Array.isArray(row.localesInReview)&&row.localesInReview.length===0&&c&&typeof c.id===\'string\'&&c.id&&c.active===true&&c.companyId===tenant&&c.refId===t.id&&c.refType===e.type&&Array.isArray(c.exclude)&&c.exclude.length===0&&stable(groupInclude(c.include))===stable(groupInclude(p.criteria.include));}catch(_){return false;}}
+function executeCommunication(op,inv,settings,r,reconcileOnly){
+ check(op.status===\'READY\'&&op.operation===\'CREATE\'&&!op.baseline&&op.object&&op.verificationContract===\'INDEPENDENT_TEMPLATE_LIST\',\'COMMUNICATION_CREATE_CONTRACT\',\'Only an approved new email template may enter this save path.\');
+ check(settings.mode===\'Create\'&&settings.internalApproved===true&&typeof settings.tenantId===\'string\'&&/^[-_a-zA-Z0-9]{3,100}$/.test(settings.tenantId),\'COMMUNICATION_TENANT_ID\',\'Create mode and an authorized exact tenant ID are required.\');
+ const base=\'/settings/api/communication-templates\',payload=communicationPayload(op,inv),tenant=settings.tenantId;check(stable(payload)===stable(op.payload),\'APPROVED_PLAN_CHANGED\',\'Communication payload differs from approved plan.\');
+ function inventory(tag){const rows=r(\'GET\',base,null,tag);check(Array.isArray(rows)&&rows.every(x=>typeof x?.template?.id===\'string\'&&x.template.id&&typeof x.template.name===\'string\')&&new Set(rows.map(x=>x.template.id)).size===rows.length,\'COMMUNICATION_INVENTORY_SCHEMA\',\'Template inventory identities are invalid.\');return rows;}
+ const matches=rows=>rows.filter(x=>key(x.template.name)===key(payload.template.name));
+ if(reconcileOnly){const found=matches(inventory(\'communication-reconcile\'));if(found.length===1&&communicationMatch(found[0],payload,tenant))return {status:\'RECONCILED_VERIFIED\',recordId:found[0].template.id,record:found[0],message:\'Independent list matches approved email content and criteria. No save was retried.\',creationStatus:\'PERSISTED_MATCH\',verificationStatus:\'VERIFIED\'};return {status:\'WRITE_UNCONFIRMED\',code:\'COMMUNICATION_RECONCILIATION_REQUIRED\',message:\'No unique fully matching persisted email template. No write was retried.\',creationStatus:\'UNCERTAIN\',verificationStatus:\'NOT_VERIFIED\',halt:true};}
+ freshOrganization(op,inv,{orgFieldCriteriaConfiguration:{matchingCriteria:orgMatching(payload.criteria.include)}},r);
+ const types=list(r(\'GET\',base+\'/types\',null,\'communication-fresh-types\'),\'Template types\'),languages=list(r(\'GET\',base+\'/languages\',null,\'communication-fresh-languages\'),\'Template languages\'),required=r(\'GET\',\'/settings/api/required-merge-fields\',null,\'communication-fresh-merge\');
+ check(types.includes(payload.template.type)&&languages.some(x=>x.locale===payload.template.defaultLocale)&&stable(required?.[payload.template.type])===stable(op.expected.requiredMergeFields),\'COMMUNICATION_DICTIONARY_CHANGED\',\'Template type, locale, or merge requirements changed after approval.\');
+ const before=inventory(\'communication-fresh-duplicate\');check(matches(before).length===0,\'DUPLICATE_CONFLICT\',\'A matching communication template exists; no create attempted.\');
+ check(stable(communicationPayload(op,{...inv,communicationMergeTokens:observedCommunicationTokens(before)}))===stable(payload),\'APPROVED_PLAN_CHANGED\',\'Template merge token evidence changed.\');
+ r(\'POST\',base,payload,\'communication-create\',\'browser\',true);
+ const found=matches(inventory(\'communication-verify\'));check(found.length===1&&!before.some(x=>x.template.id===found[0].template.id)&&communicationMatch(found[0],payload,tenant),\'COMMUNICATION_READBACK\',\'Independent email template name, ID, tenant, locale, channel content, or complete criteria differ.\');
+ return {status:\'CREATED_VERIFIED\',recordId:found[0].template.id,record:found[0],message:\'Email template created and independently verified from full template list; no email was sent.\',creationStatus:\'CREATED\',verificationStatus:\'VERIFIED\',activationStatus:\'NOT_APPLICABLE\'};
+}
 function execute(op,inv,settings,r,reconcileOnly=false){
- check(![\'access_groups\',\'job_specific_sets\',\'offer_templates\'].includes(op.module),\'CAPABILITY_GATED\',\'This module lacks an independently verified live write/readback contract. No write dispatched.\');
+ if(op.module===\'access_groups\')return executeAccessGroup(op,inv,settings,r,reconcileOnly);
+ if(op.module===\'communication_templates\')return executeCommunication(op,inv,settings,r,reconcileOnly);
+ check(!GATED.includes(op.module),\'CAPABILITY_GATED\',\'This module lacks an independently verified live write/readback contract. No write dispatched.\');
  const o=op.object,transport=\'browser\';check([\'screening_questions\',\'job_specific_questions\',\'question_sets\'].includes(op.module),\'MODULE_SCOPE\',\'Unsupported module.\');
  const base=op.module===\'question_sets\'?\'/settings/api/criteria-question-sets\':\'/settings/api/screening-questions\';
  let expected=op.module===\'question_sets\'?buildSet(o,op.baseline,inv):null;
@@ -414,12 +673,12 @@ function tick(frame){
   const op=frame.plan.ops[frame.cursor];const approved={...op};delete approved.fingerprint;check(op.fingerprint===hash(approved),\'APPROVED_PLAN_CHANGED\',\'Current operation differs from its approved configuration.\');let outcome;
   if(op.status!==\'READY\')outcome={status:op.status,code:op.code,message:op.message,source:op.source||op.object.source,conflictingConfiguration:op.conflictingConfiguration,conflictingAssignment:op.conflictingAssignment,proposedAttributes:op.proposedAttributes};
   else outcome=execute(op,frame.inventory,frame.settings,r,frame.reconcile===true);
-  if(op.module===\'question_sets\')outcome.details=reportDetails(op,frame.inventory,outcome,frame.plan.workbookName);
+  if(op.module===\'question_sets\')outcome.details=reportDetails(op,frame.inventory,outcome,frame.plan.workbookName);if([\'access_groups\',\'communication_templates\'].includes(op.module))outcome.details=writeModuleReport(op,frame.plan.workbookName,outcome);
   return {kind:\'OUTCOME\',frame,outcome:{...outcome,key:op.key,module:op.module,name:op.name,operation:op.operation,source:outcome.source||op.object.source}};
-  }catch(e){if(e instanceof NeedRequest)return {kind:\'REQUEST\',frame,request:e.request};const op=frame.plan?.ops?.[frame.cursor],wrote=!e.safeBeforeSave&&(frame.reconcile===true||(frame.trace||[]).some(t=>t.request.write));const outcome={key:op?.key,module:op?.module,name:op?.name,operation:op?.operation,source:e.source||op?.object.source,status:wrote?\'WRITE_UNCONFIRMED\':e.safeBeforeSave?\'FAILED_PRE_SAVE\':/DUPLICATE/.test(e.code||\'\')?\'DUPLICATE_SKIPPED\':/CONFLICT|OVERLAP/.test(e.code||\'\')?\'CONFLICT\':\'VALIDATION_FAILED\',code:e.code||\'RUNTIME_ERROR\',message:e.message,conflictingConfiguration:e.conflictingConfiguration,conflictingAssignment:e.conflictingAssignment,questionTitle:e.questionTitle,questionId:e.questionId,proposedAttributes:e.proposedAttributes,halt:wrote||/HTTP_(401|403|429)|TENANT_MISMATCH|REPLAY|APPROVED/.test(e.code||\'\')};if(op?.module===\'question_sets\')outcome.details=reportDetails(op,frame.inventory,outcome,frame.plan.workbookName);return {kind:op?\'OUTCOME\':\'ERROR\',frame,outcome,error:{code:e.code||\'RUNTIME_ERROR\',message:e.message}};}
+  }catch(e){if(e instanceof NeedRequest)return {kind:\'REQUEST\',frame,request:e.request};const op=frame.plan?.ops?.[frame.cursor],wrote=!e.safeBeforeSave&&(frame.reconcile===true||(frame.trace||[]).some(t=>t.request.write));const outcome={key:op?.key,module:op?.module,name:op?.name,operation:op?.operation,source:e.source||op?.object.source,status:wrote?\'WRITE_UNCONFIRMED\':e.safeBeforeSave?\'FAILED_PRE_SAVE\':/DUPLICATE/.test(e.code||\'\')?\'DUPLICATE_SKIPPED\':/CONFLICT|OVERLAP/.test(e.code||\'\')?\'CONFLICT\':\'VALIDATION_FAILED\',code:e.code||\'RUNTIME_ERROR\',message:e.message,conflictingConfiguration:e.conflictingConfiguration,conflictingAssignment:e.conflictingAssignment,questionTitle:e.questionTitle,questionId:e.questionId,proposedAttributes:e.proposedAttributes,halt:wrote||/HTTP_(401|403|429)|TENANT_MISMATCH|REPLAY|APPROVED/.test(e.code||\'\')};if(op?.module===\'question_sets\')outcome.details=reportDetails(op,frame.inventory,outcome,frame.plan.workbookName);if([\'access_groups\',\'communication_templates\'].includes(op?.module)){outcome.creationStatus=wrote?\'UNCERTAIN\':\'NOT_CREATED\';outcome.details=writeModuleReport(op,frame.plan.workbookName,outcome);}return {kind:op?\'OUTCOME\':\'ERROR\',frame,outcome,error:{code:e.code||\'RUNTIME_ERROR\',message:e.message}};}
 
 }
-const api={VERSION,groupPayload,Review,token,key,stable,hash,boolean,currency,questionType,answers,parseWorkbook,discover,plan,execute,tick,matchQ,buildSet,equivalent,overlap,orgValues,dependencyView,canonicalCriteria,setConflict,rejectionDelay,validateCompleteSet,reportDetails,aliases:TYPES};
+const api={VERSION,groupPayload,resolveCriteria,Review,token,key,stable,hash,boolean,currency,questionType,answers,parseWorkbook,discover,plan,execute,tick,matchQ,buildSet,equivalent,overlap,orgValues,dependencyView,canonicalCriteria,setConflict,rejectionDelay,validateCompleteSet,reportDetails,aliases:TYPES};
 if(typeof module!==\'undefined\'&&module.exports)module.exports=api;else root.SRUniversal=api;
 })(typeof globalThis!==\'undefined\'?globalThis:this);
 
@@ -437,7 +696,7 @@ function tick(input,U=root.SRUniversal){let frame;
 const api={tick,compact,clear:()=>cache.clear()};if(typeof module!==\'undefined\'&&module.exports)module.exports=api;else root.SRBridge=api;
 })(typeof globalThis!==\'undefined\'?globalThis:this);
 
-window.__SRBuild=\"99a0f26975815fc08cd92e1fcddcb1eeb916a9a1c8f497ae8355a01d655bf4a8\";
+window.__SRBuild=\"b2efec88b93333a05dcde63d65f3ef4aaa99f2e378b14b2537f229a96fb516e7\";
 }
 /* PAD adapter: starts bounded async work, then returns ordinary strings on each poll. */
 (function(root){\'use strict\';
@@ -456,12 +715,28 @@ function guard(tenantId,target){
  if(target?.kind===\'VISIBLE_TEST_LABEL\'){
   if(tenantId||target.testConfirmed!==true||!norm(target.label)||norm(target.label).length>180||!testLabel.test(target.label))throw Error(\'No-ID mode requires an explicitly confirmed, unique visible DEV/test/demo/sandbox label.\');
   if(!nodes.some(e=>visible(e)&&norm(e.textContent)===norm(target.label)))throw Error(\'Approved visible test environment label changed or is missing.\');
- }else if(!tenantId||!nodes.some(e=>visible(e)&&e.textContent.length<350&&testLabel.test(e.textContent)&&e.textContent.includes(\'(\'+tenantId+\')\')))throw Error(\'Approved test tenant banner identity is not visible.\');
+ }else if(target?.kind===\'VISIBLE_TENANT_ID\'){
+  if(!tenantId||!/^[-_a-zA-Z0-9]{3,100}$/.test(tenantId)||target.confirmed!==true||!norm(target.label)||norm(target.label).length>350||!norm(target.label).endsWith(\'(\'+tenantId+\')\'))throw Error(\'Exact authorized tenant ID and full visible banner required.\');
+  if(!nodes.some(e=>visible(e)&&norm(e.textContent)===norm(target.label)))throw Error(\'Approved tenant banner changed or is missing.\');
+ }else if(target)throw Error(\'Unknown target identity mode.\');
+ else if(!tenantId||!nodes.some(e=>visible(e)&&e.textContent.length<350&&testLabel.test(e.textContent)&&e.textContent.includes(\'(\'+tenantId+\')\')))throw Error(\'Approved test tenant banner identity is not visible.\');
 }
 function allowed(q){if(q.transport!==\'browser\')throw Error(\'Only the existing browser session is supported.\');if(q.internalApproved!==true)throw Error(\'Captured same-origin integration is not explicitly authorized.\');
- const p=q.path.split(\'?\')[0];const get=/^\\/(settings\\/api\\/(screening-questions(?:\\/[^/]+)?|criteria-question-sets(?:\\/[^/]+)?|dictionary\\/currencies|permissions\\/access-groups)|backoffice\\/web\\/criteria\\/(fields|[^/]+\\/values))$/.test(p);
+ const p=q.path.split(\'?\')[0];const get=/^\\/(settings\\/api\\/(screening-questions(?:\\/[^/]+)?|criteria-question-sets(?:\\/[^/]+)?|dictionary\\/currencies|permissions\\/access-groups(?:\\/[A-Za-z0-9_-]+)?|communication-templates(?:\\/types|\\/languages)?|required-merge-fields)|backoffice\\/web\\/criteria\\/(fields|[^/]+\\/values))$/.test(p);
  const write=q.method===\'POST\'&&([\'/settings/api/screening-questions/jssq\',\'/settings/api/screening-questions/org-questions\',\'/settings/api/criteria-question-sets\'].includes(p))||q.method===\'PUT\'&&/^\\/settings\\/api\\/criteria-question-sets\\/[^/]+(?:\\/activate)?$/.test(p);
- if(!((q.method===\'GET\'&&get)||write||[\'UI\',\'LOOKUP\'].includes(q.method)&&p===\'/settings/api/screening-questions\'))throw Error(\'Request is outside the implemented configuration allowlist.\');}
+ const groupCreate=q.method===\'POST\'&&q.path===\'/settings/api/permissions/access-groups\',groupUpdate=q.method===\'PUT\'&&/^\\/settings\\/api\\/permissions\\/access-groups\\/[A-Za-z0-9_-]+$/.test(q.path),groupWrite=groupCreate||groupUpdate,commWrite=q.method===\'POST\'&&q.path===\'/settings/api/communication-templates\';
+ const keys=(v,k)=>v&&typeof v===\'object\'&&!Array.isArray(v)&&Object.keys(v).sort().join(\',\')===k;
+ const tenant=()=>q.write===true&&typeof q.tenantId===\'string\'&&/^[-_a-zA-Z0-9]{3,100}$/.test(q.tenantId);
+ const validInclude=(c,restricted)=>{const a=c?.include,fields=Array.isArray(a)&&a.length===1&&a[0]&&typeof a[0]===\'object\'&&!Array.isArray(a[0])?Object.values(a[0]):[];return fields.length>0&&(!restricted||fields.some(v=>v?.all===false))&&fields.every(v=>keys(v,\'all,values\')&&typeof v.all===\'boolean\'&&Array.isArray(v.values)&&v.values.every(x=>typeof x===\'string\'&&x)&&new Set(v.values).size===v.values.length&&(v.all?v.values.length===0:v.values.length>0));};
+ if(groupWrite){const b=q.body,c=b?.criteria;
+  if(!tenant()||!keys(b,\'criteria,description,name\')||typeof b.name!==\'string\'||!b.name.trim()||typeof b.description!==\'string\'||!b.description.trim()||!validInclude(c,true))throw Error(\'Access Group write requires an authorized exact tenant ID and restricted criteria.\');
+  if(groupCreate&&!keys(c,\'include\'))throw Error(\'Unexpected group create metadata.\');
+  if(groupUpdate&&(!keys(c,\'active,companyId,createDate,exclude,id,include,refId,refType\')||c.companyId!==q.tenantId||c.refId!==q.path.split(\'/\').pop()||c.refType!==\'EMPLOYEE_ORG_FIELDS\'||c.active!==true||typeof c.id!==\'string\'||!c.id||!Number.isFinite(c.createDate)||!Array.isArray(c.exclude)||c.exclude.length!==0))throw Error(\'Group update must preserve captured tenant and criteria metadata.\');
+ }
+ if(commWrite){const b=q.body,t=b?.template,c=b?.criteria,e=t?.channelContent?.EMAIL;
+  if(!tenant()||!keys(b,\'criteria,template\')||!keys(c,\'include\')||!validInclude(c,false)||!keys(t,\'channelContent,criteriaEnabled,defaultLocale,deletedLocales,localeVariants,name,type\')||!keys(t.channelContent,\'EMAIL\')||!keys(e,\'content,subject\')||t.type!==\'NORMAL_MESSAGE\'||t.criteriaEnabled!==true||typeof t.name!==\'string\'||!t.name.trim()||typeof t.defaultLocale!==\'string\'||!/^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(t.defaultLocale)||!Array.isArray(t.localeVariants)||t.localeVariants.length||!Array.isArray(t.deletedLocales)||t.deletedLocales.length||typeof e.subject!==\'string\'||!e.subject.trim()||/[\\r\\n]/.test(e.subject)||typeof e.content!==\'string\'||!e.content.trim()||/[<>]/.test(e.content.replace(/<\\/?(?:p|br|b|strong|i|em|u|ul|ol|li)\\s*\\/?>/gi,\'\')))throw Error(\'Email template write is limited to authorized generic single-language email and safe formatting.\');
+ }
+ if(!((q.method===\'GET\'&&get)||write||groupWrite||commWrite||[\'UI\',\'LOOKUP\'].includes(q.method)&&p===\'/settings/api/screening-questions\'))throw Error(\'Request is outside the implemented configuration allowlist.\');}
 function targetLookup(q,id){const stateKey=\'SRUniversal:lookup:\'+id;let state=JSON.parse(sessionStorage.getItem(stateKey)||\'null\')||{started:Date.now(),stage:\'SEARCH\'};if(Date.now()-state.started>30000)return {status:409,body:{message:\'Scoped target search timed out; no write.\'}};
  const job=q.body.scope===\'job_specific\',section=one(scan(document,\'[data-test=\"\'+(job?\'screeningQuestions-library-jssqAccordion\':\'screeningQuestions-library-defaultQuestionsAccordion\')+\'\"]\'),\'Scoped library\');
  const toggles=scan(section,\'[data-test=\"spl-accordion-toggle\"]\').filter(visible);if(toggles.length===1&&toggles[0].getAttribute(\'aria-expanded\')===\'false\'){toggles[0].click();sessionStorage.setItem(stateKey,JSON.stringify(state));return {status:102,body:{message:\'Opening scoped library.\'}};}
@@ -560,7 +835,7 @@ function dispatch(request,runId,objectKey){
   const marker=\'SRUniversal:request:\'+id;
   if(request.write&&sessionStorage.getItem(marker))return {status:0,body:{message:\'Write was started in a previous browser execution; reconcile before retry.\'}};
   const x=new XMLHttpRequest();root.__SRRequests[id]={status:102,body:{message:\'Network request pending.\'}};
-  x.open(request.method,request.path,true);x.timeout=30000;x.setRequestHeader(\'Accept\',\'application/json\');x.setRequestHeader(\'Cache-Control\',\'no-cache\');if(request.path.split(\'?\')[0]===\'/settings/api/permissions/access-groups\'&&request.tenantId)x.setRequestHeader(\'X-Caller-Company-Id\',request.tenantId);if(request.body!==null)x.setRequestHeader(\'Content-Type\',\'application/json\');
+  x.open(request.method,request.path,true);x.timeout=30000;x.setRequestHeader(\'Accept\',\'application/json\');x.setRequestHeader(\'Cache-Control\',\'no-cache\');if(/^\\/settings\\/api\\/(?:permissions\\/access-groups(?:\\/[^/?]+)?|communication-templates(?:\\/(?:types|languages))?|required-merge-fields)(?:\\?|$)/.test(request.path)&&request.tenantId)x.setRequestHeader(\'X-Caller-Company-Id\',request.tenantId);if(request.body!==null)x.setRequestHeader(\'Content-Type\',\'application/json\');
   x.onload=()=>{try{if(new URL(x.responseURL).origin!==location.origin)throw Error(\'Unexpected response origin.\');if(request.method===\'GET\'&&/rel=[\\\"\']?next/.test(x.getResponseHeader(\'Link\')||\'\')){root.__SRRequests[id]={status:409,body:{message:\'Incomplete paginated inventory; continuation contract is not established. No write.\'}};return;}root.__SRRequests[id]={status:x.status,body:x.responseText?JSON.parse(x.responseText):null,retryAfter:x.getResponseHeader(\'Retry-After\')};}catch(_){root.__SRRequests[id]={status:0,body:{message:\'Non-JSON or redirected response; reconcile any write.\'}};}};
   x.onerror=x.ontimeout=()=>root.__SRRequests[id]={status:0,body:{message:\'Lost or timed-out response; reconcile any write.\'}};
   if(request.write)sessionStorage.setItem(marker,\'WRITE_INTENT\');x.send(request.body===null?null:JSON.stringify(request.body));return root.__SRRequests[id];

@@ -1,3 +1,8 @@
+## v1.2.2 correction candidate
+- DEF-009: exact org codes and IDs, duplicate labels, paired columns, field discovery, report evidence and refreshed criteria.
+- Compact five-page variant, verified local runtime, native action editor inputs, clipboard readback.
+- New module evidence checklist; no unverified new writes enabled.
+
 # v1.2.1 — 18 December 2026
 
 - Corrected PAD literal quoting and added strict round-trip/block/interpolation checks plus complete-page Unicode clipboard helper.

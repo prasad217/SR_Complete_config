@@ -1,0 +1,2680 @@
+TAP version 13
+# Subtest: DEF-012: actual restricted create, exact duplicate-label code and independent identity
+ok 1 - DEF-012: actual restricted create, exact duplicate-label code and independent identity
+  ---
+  duration_ms: 25.703238
+  type: 'test'
+  ...
+# Subtest: DEF-012: existing name remains gated for update
+ok 2 - DEF-012: existing name remains gated for update
+  ---
+  duration_ms: 4.038821
+  type: 'test'
+  ...
+# Subtest: DEF-012: Create mode requires tenant ID
+ok 3 - DEF-012: Create mode requires tenant ID
+  ---
+  duration_ms: 2.802627
+  type: 'test'
+  ...
+# Subtest: DEF-012: Update does not silently create a group
+ok 4 - DEF-012: Update does not silently create a group
+  ---
+  duration_ms: 1.934058
+  type: 'test'
+  ...
+# Subtest: DEF-012: Analyze cannot directly execute
+ok 5 - DEF-012: Analyze cannot directly execute
+  ---
+  duration_ms: 3.021923
+  type: 'test'
+  ...
+# Subtest: DEF-012: fresh duplicate blocks write
+ok 6 - DEF-012: fresh duplicate blocks write
+  ---
+  duration_ms: 4.305376
+  type: 'test'
+  ...
+# Subtest: DEF-012: fresh criterion code changed before write
+ok 7 - DEF-012: fresh criterion code changed before write
+  ---
+  duration_ms: 2.069089
+  type: 'test'
+  ...
+# Subtest: DEF-012: new active criterion requires replan
+ok 8 - DEF-012: new active criterion requires replan
+  ---
+  duration_ms: 2.437526
+  type: 'test'
+  ...
+# Subtest: DEF-012: wrong receipt tenant cannot receive success
+ok 9 - DEF-012: wrong receipt tenant cannot receive success
+  ---
+  duration_ms: 2.350637
+  type: 'test'
+  ...
+# Subtest: DEF-012: wrong criteria tenant cannot receive success
+ok 10 - DEF-012: wrong criteria tenant cannot receive success
+  ---
+  duration_ms: 2.484505
+  type: 'test'
+  ...
+# Subtest: DEF-012: wrong criteria ref cannot receive success
+ok 11 - DEF-012: wrong criteria ref cannot receive success
+  ---
+  duration_ms: 1.792469
+  type: 'test'
+  ...
+# Subtest: DEF-012: inactive criteria cannot receive success
+ok 12 - DEF-012: inactive criteria cannot receive success
+  ---
+  duration_ms: 3.968722
+  type: 'test'
+  ...
+# Subtest: DEF-012: unexpected exclude cannot receive success
+ok 13 - DEF-012: unexpected exclude cannot receive success
+  ---
+  duration_ms: 5.828035
+  type: 'test'
+  ...
+# Subtest: DEF-012: wrong ID selected cannot receive success
+ok 14 - DEF-012: wrong ID selected cannot receive success
+  ---
+  duration_ms: 2.523373
+  type: 'test'
+  ...
+# Subtest: DEF-012: unrestricted receipt cannot receive success
+ok 15 - DEF-012: unrestricted receipt cannot receive success
+  ---
+  duration_ms: 2.573036
+  type: 'test'
+  ...
+# Subtest: DEF-012: duplicate values cannot receive success
+ok 16 - DEF-012: duplicate values cannot receive success
+  ---
+  duration_ms: 2.801316
+  type: 'test'
+  ...
+# Subtest: DEF-012: missing criterion cannot receive success
+ok 17 - DEF-012: missing criterion cannot receive success
+  ---
+  duration_ms: 4.889303
+  type: 'test'
+  ...
+# Subtest: DEF-012: wrong description cannot receive success
+ok 18 - DEF-012: wrong description cannot receive success
+  ---
+  duration_ms: 4.107513
+  type: 'test'
+  ...
+# Subtest: DEF-012: existing returned ID cannot receive success
+ok 19 - DEF-012: existing returned ID cannot receive success
+  ---
+  duration_ms: 2.71054
+  type: 'test'
+  ...
+# Subtest: DEF-012: missing independent identity is not success
+ok 20 - DEF-012: missing independent identity is not success
+  ---
+  duration_ms: 4.342121
+  type: 'test'
+  ...
+# Subtest: DEF-012: duplicate independent name is not success
+ok 21 - DEF-012: duplicate independent name is not success
+  ---
+  duration_ms: 0.587792
+  type: 'test'
+  ...
+# Subtest: DEF-012: independent description mismatch is not success
+ok 22 - DEF-012: independent description mismatch is not success
+  ---
+  duration_ms: 0.767889
+  type: 'test'
+  ...
+# Subtest: DEF-012: uncertain save reconciliation never retries even with exact identity
+ok 23 - DEF-012: uncertain save reconciliation never retries even with exact identity
+  ---
+  duration_ms: 0.497578
+  type: 'test'
+  ...
+# Subtest: DEF-012: forged operation cannot issue group POST
+ok 24 - DEF-012: forged operation cannot issue group POST
+  ---
+  duration_ms: 0.538188
+  type: 'test'
+  ...
+# Subtest: DEF-012: execution report confirms independent criteria verification
+ok 25 - DEF-012: execution report confirms independent criteria verification
+  ---
+  duration_ms: 5.081568
+  type: 'test'
+  ...
+# Subtest: DEF-012: receipt mismatch after dispatch halts batch, no repeat
+ok 26 - DEF-012: receipt mismatch after dispatch halts batch, no repeat
+  ---
+  duration_ms: 2.56194
+  type: 'test'
+  ...
+# Subtest: DEF-012: lost POST response halts and does not automatically repeat
+ok 27 - DEF-012: lost POST response halts and does not automatically repeat
+  ---
+  duration_ms: 3.110234
+  type: 'test'
+  ...
+# Subtest: DEF-012: exact non-test banner and authorized tenant ID allow scoped group POST
+ok 28 - DEF-012: exact non-test banner and authorized tenant ID allow scoped group POST
+  ---
+  duration_ms: 228.824967
+  type: 'test'
+  ...
+# Subtest: DEF-012: browser rejects no ID
+ok 29 - DEF-012: browser rejects no ID
+  ---
+  duration_ms: 28.403442
+  type: 'test'
+  ...
+# Subtest: DEF-012: browser rejects non-matching banner
+ok 30 - DEF-012: browser rejects non-matching banner
+  ---
+  duration_ms: 209.965902
+  type: 'test'
+  ...
+# Subtest: DEF-012: browser rejects no authorization
+ok 31 - DEF-012: browser rejects no authorization
+  ---
+  duration_ms: 65.636241
+  type: 'test'
+  ...
+# Subtest: DEF-012: browser rejects unrestricted criteria
+ok 32 - DEF-012: browser rejects unrestricted criteria
+  ---
+  duration_ms: 62.603163
+  type: 'test'
+  ...
+# Subtest: DEF-012: browser rejects not marked write
+ok 33 - DEF-012: browser rejects not marked write
+  ---
+  duration_ms: 91.086883
+  type: 'test'
+  ...
+# Subtest: DEF-012: browser rejects PUT update
+ok 34 - DEF-012: browser rejects PUT update
+  ---
+  duration_ms: 34.37491
+  type: 'test'
+  ...
+# Subtest: DEF-012: browser rejects POST query
+ok 35 - DEF-012: browser rejects POST query
+  ---
+  duration_ms: 76.302529
+  type: 'test'
+  ...
+# Subtest: actual native DOM draft and one Save {"type":"info"}
+ok 36 - actual native DOM draft and one Save {"type":"info"}
+  ---
+  duration_ms: 1170.432568
+  type: 'test'
+  ...
+# Subtest: actual native DOM draft and one Save {"type":"text","inputSize":"small"}
+ok 37 - actual native DOM draft and one Save {"type":"text","inputSize":"small"}
+  ---
+  duration_ms: 240.273294
+  type: 'test'
+  ...
+# Subtest: actual native DOM draft and one Save {"type":"text","inputSize":"large"}
+ok 38 - actual native DOM draft and one Save {"type":"text","inputSize":"large"}
+  ---
+  duration_ms: 255.922688
+  type: 'test'
+  ...
+# Subtest: actual native DOM draft and one Save {"type":"radio"}
+ok 39 - actual native DOM draft and one Save {"type":"radio"}
+  ---
+  duration_ms: 66.521477
+  type: 'test'
+  ...
+# Subtest: actual native DOM draft and one Save {"type":"select","selection":"single","answers":["A","B"]}
+ok 40 - actual native DOM draft and one Save {"type":"select","selection":"single","answers":["A","B"]}
+  ---
+  duration_ms: 394.206775
+  type: 'test'
+  ...
+# Subtest: actual native DOM draft and one Save {"type":"select","selection":"multiple","answers":["A","Washington, D.C."]}
+ok 41 - actual native DOM draft and one Save {"type":"select","selection":"multiple","answers":["A","Washington, D.C."]}
+  ---
+  duration_ms: 590.611956
+  type: 'test'
+  ...
+# Subtest: actual native DOM draft and one Save {"type":"checkbox"}
+ok 42 - actual native DOM draft and one Save {"type":"checkbox"}
+  ---
+  duration_ms: 275.63196
+  type: 'test'
+  ...
+# Subtest: actual native DOM draft and one Save {"type":"currency","currency":"EUR"}
+ok 43 - actual native DOM draft and one Save {"type":"currency","currency":"EUR"}
+  ---
+  duration_ms: 205.882269
+  type: 'test'
+  ...
+# Subtest: existing open draft blocks another create
+ok 44 - existing open draft blocks another create
+  ---
+  duration_ms: 46.759462
+  type: 'test'
+  ...
+# Subtest: title-property mismatch blocks Save
+ok 45 - title-property mismatch blocks Save
+  ---
+  duration_ms: 37.089327
+  type: 'test'
+  ...
+# Subtest: wrong tenant blocks browser write
+ok 46 - wrong tenant blocks browser write
+  ---
+  duration_ms: 108.16601
+  type: 'test'
+  ...
+# Subtest: edit requires an ID-associated unique Edit control
+ok 47 - edit requires an ID-associated unique Edit control
+  ---
+  duration_ms: 44.348335
+  type: 'test'
+  ...
+# Subtest: arbitrary endpoints are not dispatched
+ok 48 - arbitrary endpoints are not dispatched
+  ---
+  duration_ms: 23.75681
+  type: 'test'
+  ...
+# Subtest: verified owned-draft cleanup enables safe continuation
+ok 49 - verified owned-draft cleanup enables safe continuation
+  ---
+  duration_ms: 69.061069
+  type: 'test'
+  ...
+# Subtest: genuine blocking dialogs stop browser execution
+ok 50 - genuine blocking dialogs stop browser execution
+  ---
+  duration_ms: 24.94934
+  type: 'test'
+  ...
+# Subtest: one logical custom Edit button is not counted twice across Shadow DOM
+ok 51 - one logical custom Edit button is not counted twice across Shadow DOM
+  ---
+  duration_ms: 111.197062
+  type: 'test'
+  ...
+# Subtest: recovered Job-Specific real DOM selectors {"type":"text","inputSize":"small"}
+ok 52 - recovered Job-Specific real DOM selectors {"type":"text","inputSize":"small"}
+  ---
+  duration_ms: 108.880641
+  type: 'test'
+  ...
+# Subtest: recovered Job-Specific real DOM selectors {"type":"text","inputSize":"large"}
+ok 53 - recovered Job-Specific real DOM selectors {"type":"text","inputSize":"large"}
+  ---
+  duration_ms: 103.009321
+  type: 'test'
+  ...
+# Subtest: recovered Job-Specific real DOM selectors {"type":"select","selection":"multiple","answers":["A","B"]}
+ok 54 - recovered Job-Specific real DOM selectors {"type":"select","selection":"multiple","answers":["A","B"]}
+  ---
+  duration_ms: 121.518617
+  type: 'test'
+  ...
+# Subtest: dashboard renders actual report counts and escapes customer text
+ok 55 - dashboard renders actual report counts and escapes customer text
+  ---
+  duration_ms: 43.106954
+  type: 'test'
+  ...
+# Subtest: native title disabled cannot be bypassed by script events
+ok 56 - native title disabled cannot be bypassed by script events
+  ---
+  duration_ms: 47.868847
+  type: 'test'
+  ...
+# Subtest: native title readOnly cannot be bypassed by script events
+ok 57 - native title readOnly cannot be bypassed by script events
+  ---
+  duration_ms: 30.005139
+  type: 'test'
+  ...
+# Subtest: disabled question type cannot be changed in native editor
+ok 58 - disabled question type cannot be changed in native editor
+  ---
+  duration_ms: 39.624107
+  type: 'test'
+  ...
+# Subtest: dashboard separates duplicate and activation failures and renders error details safely
+ok 59 - dashboard separates duplicate and activation failures and renders error details safely
+  ---
+  duration_ms: 35.120517
+  type: 'test'
+  ...
+# Subtest: DEF-001 preserves omitted assignments and flags via questionAssignments
+ok 60 - DEF-001 preserves omitted assignments and flags via questionAssignments
+  ---
+  duration_ms: 32.761657
+  type: 'test'
+  ...
+# Subtest: DEF-001 preserves omitted assignments and flags via questions
+ok 61 - DEF-001 preserves omitted assignments and flags via questions
+  ---
+  duration_ms: 29.738022
+  type: 'test'
+  ...
+# Subtest: DEF-002 preserves existing knockout reason email delay and rules via knockOutConfiguration
+ok 62 - DEF-002 preserves existing knockout reason email delay and rules via knockOutConfiguration
+  ---
+  duration_ms: 5.660957
+  type: 'test'
+  ...
+# Subtest: DEF-002 preserves existing knockout reason email delay and rules via knockoutConfiguration
+ok 63 - DEF-002 preserves existing knockout reason email delay and rules via knockoutConfiguration
+  ---
+  duration_ms: 7.268993
+  type: 'test'
+  ...
+# Subtest: DEF-003 nonempty unmapped workbook value remains explicit review
+ok 64 - DEF-003 nonempty unmapped workbook value remains explicit review
+  ---
+  duration_ms: 1.265427
+  type: 'test'
+  ...
+# Subtest: DEF-004 missing Diversity selection and assignment metadata cannot verify false defaults
+ok 65 - DEF-004 missing Diversity selection and assignment metadata cannot verify false defaults
+  ---
+  duration_ms: 4.141994
+  type: 'test'
+  ...
+# Subtest: DEF-005 incorrect ID cannot be accepted as partially verified text
+ok 66 - DEF-005 incorrect ID cannot be accepted as partially verified text
+  ---
+  duration_ms: 244.298855
+  type: 'test'
+  ...
+# Subtest: DEF-003 a business row without question identity is reviewed rather than discarded
+ok 67 - DEF-003 a business row without question identity is reviewed rather than discarded
+  ---
+  duration_ms: 1.204106
+  type: 'test'
+  ...
+# Subtest: DEF-013: update existing group preserves exact criteria metadata and independently verifies changed restricted code
+ok 68 - DEF-013: update existing group preserves exact criteria metadata and independently verifies changed restricted code
+  ---
+  duration_ms: 14.167856
+  type: 'test'
+  ...
+# Subtest: DEF-013: discovery obtains selected group full detail without loading unrelated details
+ok 69 - DEF-013: discovery obtains selected group full detail without loading unrelated details
+  ---
+  duration_ms: 7.986997
+  type: 'test'
+  ...
+# Subtest: DEF-013: wrong tenant detail cannot become approved update
+ok 70 - DEF-013: wrong tenant detail cannot become approved update
+  ---
+  duration_ms: 2.663381
+  type: 'test'
+  ...
+# Subtest: DEF-013: group exclusion rules cannot be silently removed
+ok 71 - DEF-013: group exclusion rules cannot be silently removed
+  ---
+  duration_ms: 2.173794
+  type: 'test'
+  ...
+# Subtest: DEF-013: existing differing group is not updated in Create mode
+ok 72 - DEF-013: existing differing group is not updated in Create mode
+  ---
+  duration_ms: 2.499167
+  type: 'test'
+  ...
+# Subtest: DEF-013: out of date approved baseline blocks before PUT
+ok 73 - DEF-013: out of date approved baseline blocks before PUT
+  ---
+  duration_ms: 3.277662
+  type: 'test'
+  ...
+# Subtest: DEF-013: update receipt wrong criteria ID is uncertain, not success
+ok 74 - DEF-013: update receipt wrong criteria ID is uncertain, not success
+  ---
+  duration_ms: 3.95696
+  type: 'test'
+  ...
+# Subtest: DEF-013: independent detail differing even though receipt exact blocks success
+ok 75 - DEF-013: independent detail differing even though receipt exact blocks success
+  ---
+  duration_ms: 3.354566
+  type: 'test'
+  ...
+# Subtest: DEF-013: re-analysis of identical group is existing verified, no duplicate
+ok 76 - DEF-013: re-analysis of identical group is existing verified, no duplicate
+  ---
+  duration_ms: 9.983649
+  type: 'test'
+  ...
+# Subtest: DEF-013: reconciliation verifies saved group detail without a second write
+ok 77 - DEF-013: reconciliation verifies saved group detail without a second write
+  ---
+  duration_ms: 1.349972
+  type: 'test'
+  ...
+# Subtest: DEF-013: unreconciled group does not retry mismatching criteria
+ok 78 - DEF-013: unreconciled group does not retry mismatching criteria
+  ---
+  duration_ms: 1.357894
+  type: 'test'
+  ...
+# Subtest: DEF-014: verified empty-body 201 create with exact company code, merge token, multiline and subject
+ok 79 - DEF-014: verified empty-body 201 create with exact company code, merge token, multiline and subject
+  ---
+  duration_ms: 7.995099
+  type: 'test'
+  ...
+# Subtest: DEF-014: discovery learns merge token names without retaining unrelated email bodies
+ok 80 - DEF-014: discovery learns merge token names without retaining unrelated email bodies
+  ---
+  duration_ms: 6.473983
+  type: 'test'
+  ...
+# Subtest: DEF-014: known observed template with exact persisted content skips duplicate
+ok 81 - DEF-014: known observed template with exact persisted content skips duplicate
+  ---
+  duration_ms: 12.014462
+  type: 'test'
+  ...
+# Subtest: DEF-014: existing mismatching template not updated
+ok 82 - DEF-014: existing mismatching template not updated
+  ---
+  duration_ms: 4.154542
+  type: 'test'
+  ...
+# Subtest: DEF-014: new template Update mode cannot create
+ok 83 - DEF-014: new template Update mode cannot create
+  ---
+  duration_ms: 5.335895
+  type: 'test'
+  ...
+# Subtest: DEF-014: missing tenant ID blocks creation
+ok 84 - DEF-014: missing tenant ID blocks creation
+  ---
+  duration_ms: 3.649614
+  type: 'test'
+  ...
+# Subtest: DEF-014: only captured generic template create is enabled
+ok 85 - DEF-014: only captured generic template create is enabled
+  ---
+  duration_ms: 4.039051
+  type: 'test'
+  ...
+# Subtest: DEF-014: unobserved locale cannot create
+ok 86 - DEF-014: unobserved locale cannot create
+  ---
+  duration_ms: 4.325205
+  type: 'test'
+  ...
+# Subtest: DEF-014: multilingual rows do not silently drop translated content
+ok 87 - DEF-014: multilingual rows do not silently drop translated content
+  ---
+  duration_ms: 4.46305
+  type: 'test'
+  ...
+# Subtest: DEF-014: unknown merge token blocked
+ok 88 - DEF-014: unknown merge token blocked
+  ---
+  duration_ms: 2.849787
+  type: 'test'
+  ...
+# Subtest: DEF-014: unsupported rich HTML blocked without executing script
+ok 89 - DEF-014: unsupported rich HTML blocked without executing script
+  ---
+  duration_ms: 4.077238
+  type: 'test'
+  ...
+# Subtest: DEF-014: basic safe HTML formatting is preserved exactly
+ok 90 - DEF-014: basic safe HTML formatting is preserved exactly
+  ---
+  duration_ms: 5.625976
+  type: 'test'
+  ...
+# Subtest: DEF-014: changed type dictionary fails before POST
+ok 91 - DEF-014: changed type dictionary fails before POST
+  ---
+  duration_ms: 5.173013
+  type: 'test'
+  ...
+# Subtest: DEF-014: disappearing merge token evidence fails before POST
+ok 92 - DEF-014: disappearing merge token evidence fails before POST
+  ---
+  duration_ms: 5.168347
+  type: 'test'
+  ...
+# Subtest: DEF-014: new duplicate before POST blocked
+ok 93 - DEF-014: new duplicate before POST blocked
+  ---
+  duration_ms: 47.956605
+  type: 'test'
+  ...
+# Subtest: DEF-014: changed content in fresh list cannot receive success
+ok 94 - DEF-014: changed content in fresh list cannot receive success
+  ---
+  duration_ms: 2.133114
+  type: 'test'
+  ...
+# Subtest: DEF-014: changed subject in fresh list cannot receive success
+ok 95 - DEF-014: changed subject in fresh list cannot receive success
+  ---
+  duration_ms: 2.354662
+  type: 'test'
+  ...
+# Subtest: DEF-014: wrong locale in fresh list cannot receive success
+ok 96 - DEF-014: wrong locale in fresh list cannot receive success
+  ---
+  duration_ms: 1.593584
+  type: 'test'
+  ...
+# Subtest: DEF-014: wrong tenant in fresh list cannot receive success
+ok 97 - DEF-014: wrong tenant in fresh list cannot receive success
+  ---
+  duration_ms: 1.669317
+  type: 'test'
+  ...
+# Subtest: DEF-014: wrong linked criteria identity in fresh list cannot receive success
+ok 98 - DEF-014: wrong linked criteria identity in fresh list cannot receive success
+  ---
+  duration_ms: 1.510651
+  type: 'test'
+  ...
+# Subtest: DEF-014: wrong criteria in fresh list cannot receive success
+ok 99 - DEF-014: wrong criteria in fresh list cannot receive success
+  ---
+  duration_ms: 2.02214
+  type: 'test'
+  ...
+# Subtest: DEF-014: unconfirmed review in fresh list cannot receive success
+ok 100 - DEF-014: unconfirmed review in fresh list cannot receive success
+  ---
+  duration_ms: 1.924725
+  type: 'test'
+  ...
+# Subtest: DEF-014: different channel in fresh list cannot receive success
+ok 101 - DEF-014: different channel in fresh list cannot receive success
+  ---
+  duration_ms: 1.443801
+  type: 'test'
+  ...
+# Subtest: DEF-014: uncertain email POST independently reconciles and never resends
+ok 102 - DEF-014: uncertain email POST independently reconciles and never resends
+  ---
+  duration_ms: 1.697208
+  type: 'test'
+  ...
+# Subtest: DEF-014: missing email during reconciliation halts without write
+ok 103 - DEF-014: missing email during reconciliation halts without write
+  ---
+  duration_ms: 0.931953
+  type: 'test'
+  ...
+# Subtest: DEF-013: browser scoped PUT and GET detail carry exact tenant header
+ok 104 - DEF-013: browser scoped PUT and GET detail carry exact tenant header
+  ---
+  duration_ms: 316.673907
+  type: 'test'
+  ...
+# Subtest: DEF-013: adapter rejects group PUT refId mismatch
+ok 105 - DEF-013: adapter rejects group PUT refId mismatch
+  ---
+  duration_ms: 59.586548
+  type: 'test'
+  ...
+# Subtest: DEF-014: browser accepts evidenced communication POST 201 with empty response
+ok 106 - DEF-014: browser accepts evidenced communication POST 201 with empty response
+  ---
+  duration_ms: 53.769299
+  type: 'test'
+  ...
+# Subtest: DEF-014: adapter blocks unapproved communication PUT and unsafe HTML POST
+ok 107 - DEF-014: adapter blocks unapproved communication PUT and unsafe HTML POST
+  ---
+  duration_ms: 68.269743
+  type: 'test'
+  ...
+# Subtest: independent review: zero writes for radio custom answers
+ok 108 - independent review: zero writes for radio custom answers
+  ---
+  duration_ms: 67.36447
+  type: 'test'
+  ...
+# Subtest: independent review: zero writes for info answers
+ok 109 - independent review: zero writes for info answers
+  ---
+  duration_ms: 68.770411
+  type: 'test'
+  ...
+# Subtest: independent review: zero writes for conflicting currency Values
+ok 110 - independent review: zero writes for conflicting currency Values
+  ---
+  duration_ms: 51.551769
+  type: 'test'
+  ...
+# Subtest: independent review: zero writes for Diversity Active
+ok 111 - independent review: zero writes for Diversity Active
+  ---
+  duration_ms: 48.320957
+  type: 'test'
+  ...
+# Subtest: independent review: zero writes for unknown three-letter type
+ok 112 - independent review: zero writes for unknown three-letter type
+  ---
+  duration_ms: 17.407381
+  type: 'test'
+  ...
+# Subtest: independent review: zero writes for text supplied answers
+ok 113 - independent review: zero writes for text supplied answers
+  ---
+  duration_ms: 42.753928
+  type: 'test'
+  ...
+# Subtest: independent review: zero writes for checkbox custom answers
+ok 114 - independent review: zero writes for checkbox custom answers
+  ---
+  duration_ms: 50.194957
+  type: 'test'
+  ...
+# Subtest: every explicit attribute: irrelevant input size
+ok 115 - every explicit attribute: irrelevant input size
+  ---
+  duration_ms: 8.87903
+  type: 'test'
+  ...
+# Subtest: every explicit attribute: currency column conflict
+ok 116 - every explicit attribute: currency column conflict
+  ---
+  duration_ms: 11.205762
+  type: 'test'
+  ...
+# Subtest: every explicit attribute: currency on info
+ok 117 - every explicit attribute: currency on info
+  ---
+  duration_ms: 29.130259
+  type: 'test'
+  ...
+# Subtest: field-specific Boolean vocabulary
+ok 118 - field-specific Boolean vocabulary
+  ---
+  duration_ms: 1.702455
+  type: 'test'
+  ...
+# Subtest: configuration field dispositions retained
+ok 119 - configuration field dispositions retained
+  ---
+  duration_ms: 32.457274
+  type: 'test'
+  ...
+# Subtest: explicit delimiter aliases and quoted newline content
+ok 120 - explicit delimiter aliases and quoted newline content
+  ---
+  duration_ms: 8.146004
+  type: 'test'
+  ...
+# Subtest: unscoped external answers do not cross combined scopes
+ok 121 - unscoped external answers do not cross combined scopes
+  ---
+  duration_ms: 11.516403
+  type: 'test'
+  ...
+# Subtest: invalid external scope cannot be discarded in favor of inline answers
+ok 122 - invalid external scope cannot be discarded in favor of inline answers
+  ---
+  duration_ms: 6.632419
+  type: 'test'
+  ...
+# Subtest: explicit historical black-blank policy: direct
+ok 123 - explicit historical black-blank policy: direct
+  ---
+  duration_ms: 4.848297
+  type: 'test'
+  ...
+# Subtest: explicit historical black-blank policy: indexed
+ok 124 - explicit historical black-blank policy: indexed
+  ---
+  duration_ms: 0.995236
+  type: 'test'
+  ...
+# Subtest: explicit historical black-blank policy: theme
+ok 125 - explicit historical black-blank policy: theme
+  ---
+  duration_ms: 3.075553
+  type: 'test'
+  ...
+# Subtest: conditional fill uncertainty never guesses Diversity
+ok 126 - conditional fill uncertainty never guesses Diversity
+  ---
+  duration_ms: 2.729203
+  type: 'test'
+  ...
+# Subtest: combined explicit scope and Diversity is resolved without altering question text
+ok 127 - combined explicit scope and Diversity is resolved without altering question text
+  ---
+  duration_ms: 10.291066
+  type: 'test'
+  ...
+# Subtest: set configuration zero writes: unflagged ParentChild Logic
+ok 128 - set configuration zero writes: unflagged ParentChild Logic
+  ---
+  duration_ms: 197.06135
+  type: 'test'
+  ...
+# Subtest: set configuration zero writes: unflagged email template
+ok 129 - set configuration zero writes: unflagged email template
+  ---
+  duration_ms: 30.339074
+  type: 'test'
+  ...
+# Subtest: set configuration zero writes: wrong question text
+ok 130 - set configuration zero writes: wrong question text
+  ---
+  duration_ms: 35.468192
+  type: 'test'
+  ...
+# Subtest: set configuration zero writes: wrong field type
+ok 131 - set configuration zero writes: wrong field type
+  ---
+  duration_ms: 12.799306
+  type: 'test'
+  ...
+# Subtest: set configuration zero writes: wrong Diversity
+ok 132 - set configuration zero writes: wrong Diversity
+  ---
+  duration_ms: 17.135648
+  type: 'test'
+  ...
+# Subtest: set configuration zero writes: unproven rule removal
+ok 133 - set configuration zero writes: unproven rule removal
+  ---
+  duration_ms: 33.087741
+  type: 'test'
+  ...
+# Subtest: HTTP 422 inactive record with wrong configuration is not verified
+ok 134 - HTTP 422 inactive record with wrong configuration is not verified
+  ---
+  duration_ms: 62.773675
+  type: 'test'
+  ...
+# Subtest: new active overlap after plan prevents a set write
+ok 135 - new active overlap after plan prevents a set write
+  ---
+  duration_ms: 70.955492
+  type: 'test'
+  ...
+# Subtest: recovered Job-Specific native variant Small Text
+ok 136 - recovered Job-Specific native variant Small Text
+  ---
+  duration_ms: 25.453045
+  type: 'test'
+  ...
+# Subtest: recovered Job-Specific native variant Large Text
+ok 137 - recovered Job-Specific native variant Large Text
+  ---
+  duration_ms: 65.47329
+  type: 'test'
+  ...
+# Subtest: recovered Job-Specific native variant Multiple Select
+ok 138 - recovered Job-Specific native variant Multiple Select
+  ---
+  duration_ms: 33.279295
+  type: 'test'
+  ...
+# Subtest: FULL, TARGETED and AUTO discovery preserve scoped duplicate protection
+ok 139 - FULL, TARGETED and AUTO discovery preserve scoped duplicate protection
+  ---
+  duration_ms: 30.561483
+  type: 'test'
+  ...
+# Subtest: compact bridge recovers context loss instead of executing without a plan
+ok 140 - compact bridge recovers context loss instead of executing without a plan
+  ---
+  duration_ms: 1.750496
+  type: 'test'
+  ...
+# Subtest: durable crash boundary intent never blindly repeats a write
+ok 141 - durable crash boundary intent never blindly repeats a write
+  ---
+  duration_ms: 48.578954
+  type: 'test'
+  ...
+# Subtest: durable crash boundary dispatch never blindly repeats a write
+ok 142 - durable crash boundary dispatch never blindly repeats a write
+  ---
+  duration_ms: 89.264365
+  type: 'test'
+  ...
+# Subtest: durable crash boundary receipt never blindly repeats a write
+ok 143 - durable crash boundary receipt never blindly repeats a write
+  ---
+  duration_ms: 76.533091
+  type: 'test'
+  ...
+# Subtest: durable crash boundary report never blindly repeats a write
+ok 144 - durable crash boundary report never blindly repeats a write
+  ---
+  duration_ms: 24.174509
+  type: 'test'
+  ...
+# Subtest: DEF-010: captured crossSystemDataCode distinguishes identical company labels
+ok 145 - DEF-010: captured crossSystemDataCode distinguishes identical company labels
+  ---
+  duration_ms: 9.050826
+  type: 'test'
+  ...
+# Subtest: DEF-010: code field qualifier matches observed exact property
+ok 146 - DEF-010: code field qualifier matches observed exact property
+  ---
+  duration_ms: 1.475158
+  type: 'test'
+  ...
+# Subtest: DEF-010: actual code preserves leading zeros and refuses ambiguous display label
+ok 147 - DEF-010: actual code preserves leading zeros and refuses ambiguous display label
+  ---
+  duration_ms: 1.842774
+  type: 'test'
+  ...
+# Subtest: application field validation preserves separate placement and requirements
+ok 148 - application field validation preserves separate placement and requirements
+  ---
+  duration_ms: 8.560338
+  type: 'test'
+  ...
+# Subtest: custom validation requires supplied pattern
+ok 149 - custom validation requires supplied pattern
+  ---
+  duration_ms: 1.835322
+  type: 'test'
+  ...
+# Subtest: reapproval cannot be set without offer form
+ok 150 - reapproval cannot be set without offer form
+  ---
+  duration_ms: 0.92315
+  type: 'test'
+  ...
+# Subtest: select options preserved without splitting comma inside JSON string
+ok 151 - select options preserved without splitting comma inside JSON string
+  ---
+  duration_ms: 1.448839
+  type: 'test'
+  ...
+# Subtest: unknown field kind cannot silently become custom
+ok 152 - unknown field kind cannot silently become custom
+  ---
+  duration_ms: 0.863591
+  type: 'test'
+  ...
+# Subtest: restricted application criteria resolve exact captured company code
+ok 153 - restricted application criteria resolve exact captured company code
+  ---
+  duration_ms: 2.636741
+  type: 'test'
+  ...
+# Subtest: apply to all cannot combine with restricted value
+ok 154 - apply to all cannot combine with restricted value
+  ---
+  duration_ms: 1.09198
+  type: 'test'
+  ...
+# Subtest: communication template includes exact multiline body and default locale
+ok 155 - communication template includes exact multiline body and default locale
+  ---
+  duration_ms: 16.293609
+  type: 'test'
+  ...
+# Subtest: multilingual rows grouped and require one default
+ok 156 - multilingual rows grouped and require one default
+  ---
+  duration_ms: 15.712817
+  type: 'test'
+  ...
+# Subtest: duplicate locale blocked
+ok 157 - duplicate locale blocked
+  ---
+  duration_ms: 3.542575
+  type: 'test'
+  ...
+# Subtest: required merge field validated from observed type dictionary
+ok 158 - required merge field validated from observed type dictionary
+  ---
+  duration_ms: 5.306031
+  type: 'test'
+  ...
+# Subtest: same template name conflicting type is not treated as a new template
+ok 159 - same template name conflicting type is not treated as a new template
+  ---
+  duration_ms: 15.141951
+  type: 'test'
+  ...
+# Subtest: communication discovery uses only observed GET routes and minimizes captured inventory
+ok 160 - communication discovery uses only observed GET routes and minimizes captured inventory
+  ---
+  duration_ms: 5.843638
+  type: 'test'
+  ...
+# Subtest: application field discovery never invents inventory or save endpoint
+ok 161 - application field discovery never invents inventory or save endpoint
+  ---
+  duration_ms: 0.758325
+  type: 'test'
+  ...
+# Subtest: unselected modules do not discover communication templates
+ok 162 - unselected modules do not discover communication templates
+  ---
+  duration_ms: 0.428796
+  type: 'test'
+  ...
+# Subtest: gated new modules cannot enter execution even if manually called
+ok 163 - gated new modules cannot enter execution even if manually called
+  ---
+  duration_ms: 1.817045
+  type: 'test'
+  ...
+# Subtest: non-test tenant exact confirmed ID and banner supported
+ok 164 - non-test tenant exact confirmed ID and banner supported
+  ---
+  duration_ms: 325.11266
+  type: 'test'
+  ...
+# Subtest: non-test wrong/incomplete target rejected ["tenant-other",{"kind":"VISIBLE_TENANT_ID","label":"Fictional Production (tenant-prod)","confirmed":true}]
+ok 165 - non-test wrong/incomplete target rejected ["tenant-other",{"kind":"VISIBLE_TENANT_ID","label":"Fictional Production (tenant-prod)","confirmed":true}]
+  ---
+  duration_ms: 69.752422
+  type: 'test'
+  ...
+# Subtest: non-test wrong/incomplete target rejected ["tenant-prod",{"kind":"VISIBLE_TENANT_ID","label":"Fictional Production (tenant-prod)","confirmed":false}]
+ok 166 - non-test wrong/incomplete target rejected ["tenant-prod",{"kind":"VISIBLE_TENANT_ID","label":"Fictional Production (tenant-prod)","confirmed":false}]
+  ---
+  duration_ms: 16.360108
+  type: 'test'
+  ...
+# Subtest: non-test wrong/incomplete target rejected ["tenant-prod",{"kind":"VISIBLE_TENANT_ID","label":"Another Production (tenant-prod)","confirmed":true}]
+ok 167 - non-test wrong/incomplete target rejected ["tenant-prod",{"kind":"VISIBLE_TENANT_ID","label":"Another Production (tenant-prod)","confirmed":true}]
+  ---
+  duration_ms: 117.951439
+  type: 'test'
+  ...
+# Subtest: non-test wrong/incomplete target rejected ["tenant-prod",null]
+ok 168 - non-test wrong/incomplete target rejected ["tenant-prod",null]
+  ---
+  duration_ms: 100.093982
+  type: 'test'
+  ...
+# Subtest: new GET routes pass allowlist but POST/PUT remain denied
+ok 169 - new GET routes pass allowlist but POST/PUT remain denied
+  ---
+  duration_ms: 127.996656
+  type: 'test'
+  ...
+# Subtest: web operation selector starts empty, validates exact tenant, only exports selected operations
+ok 170 - web operation selector starts empty, validates exact tenant, only exports selected operations
+  ---
+  duration_ms: 92.41099
+  type: 'test'
+  ...
+# Subtest: incomplete paginated company values gate restricted rows without stopping unrelated template plan
+ok 171 - incomplete paginated company values gate restricted rows without stopping unrelated template plan
+  ---
+  duration_ms: 3.140148
+  type: 'test'
+  ...
+# Subtest: DEF-009: duplicate company label resolved by standalone Company Code and preserves leading zeros
+ok 172 - DEF-009: duplicate company label resolved by standalone Company Code and preserves leading zeros
+  ---
+  duration_ms: 25.70528
+  type: 'test'
+  ...
+# Subtest: DEF-009: paired duplicate company labels and codes choose both exact identities
+ok 173 - DEF-009: paired duplicate company labels and codes choose both exact identities
+  ---
+  duration_ms: 7.019783
+  type: 'test'
+  ...
+# Subtest: DEF-009: explicitly tagged code in existing bare criterion column
+ok 174 - DEF-009: explicitly tagged code in existing bare criterion column
+  ---
+  duration_ms: 13.817977
+  type: 'test'
+  ...
+# Subtest: DEF-009: bare exact code in legacy column
+ok 175 - DEF-009: bare exact code in legacy column
+  ---
+  duration_ms: 3.613099
+  type: 'test'
+  ...
+# Subtest: DEF-009: alternate code property exposed in current metadata
+ok 176 - DEF-009: alternate code property exposed in current metadata
+  ---
+  duration_ms: 3.022283
+  type: 'test'
+  ...
+# Subtest: DEF-009: explicit persisted ID is permitted without a code
+ok 177 - DEF-009: explicit persisted ID is permitted without a code
+  ---
+  duration_ms: 0.756071
+  type: 'test'
+  ...
+# Subtest: DEF-009: plain duplicate label still rejected
+ok 178 - DEF-009: plain duplicate label still rejected
+  ---
+  duration_ms: 4.286638
+  type: 'test'
+  ...
+# Subtest: DEF-009: mismatched name/code pair is rejected
+ok 179 - DEF-009: mismatched name/code pair is rejected
+  ---
+  duration_ms: 1.270645
+  type: 'test'
+  ...
+# Subtest: DEF-009: missing leading zeros are not repaired or guessed
+ok 180 - DEF-009: missing leading zeros are not repaired or guessed
+  ---
+  duration_ms: 6.116342
+  type: 'test'
+  ...
+# Subtest: DEF-009: unavailable code rejected
+ok 181 - DEF-009: unavailable code rejected
+  ---
+  duration_ms: 4.716577
+  type: 'test'
+  ...
+# Subtest: DEF-009: duplicate code rejected even if name would select one
+ok 182 - DEF-009: duplicate code rejected even if name would select one
+  ---
+  duration_ms: 0.420795
+  type: 'test'
+  ...
+# Subtest: DEF-009: explicit All conflicts with restricted companion code
+ok 183 - DEF-009: explicit All conflicts with restricted companion code
+  ---
+  duration_ms: 1.958164
+  type: 'test'
+  ...
+# Subtest: DEF-009: bare code/label collision rejected rather than prioritized
+ok 184 - DEF-009: bare code/label collision rejected rather than prioritized
+  ---
+  duration_ms: 0.273435
+  type: 'test'
+  ...
+# Subtest: DEF-009: exact field named Company Code takes precedence over suffix inference
+ok 185 - DEF-009: exact field named Company Code takes precedence over suffix inference
+  ---
+  duration_ms: 4.315942
+  type: 'test'
+  ...
+# Subtest: DEF-009: code-only groups discover the actual company values and prepare exact restricted create
+ok 186 - DEF-009: code-only groups discover the actual company values and prepare exact restricted create
+  ---
+  duration_ms: 38.759333
+  type: 'test'
+  ...
+# Subtest: DEF-009: qualified selector header is shared with screening sets
+ok 187 - DEF-009: qualified selector header is shared with screening sets
+  ---
+  duration_ms: 3.082051
+  type: 'test'
+  ...
+# Subtest: DEF-009: case-distinct company codes are not normalized into one value
+ok 188 - DEF-009: case-distinct company codes are not normalized into one value
+  ---
+  duration_ms: 1.714864
+  type: 'test'
+  ...
+# Subtest: DEF-009: plain Region column is an organization criterion, not ignored screening metadata
+ok 189 - DEF-009: plain Region column is an organization criterion, not ignored screening metadata
+  ---
+  duration_ms: 0.557417
+  type: 'test'
+  ...
+# Subtest: DEF-009: blank name alongside valid code does not broaden
+ok 190 - DEF-009: blank name alongside valid code does not broaden
+  ---
+  duration_ms: 3.588513
+  type: 'test'
+  ...
+# Subtest: DEF-009: exact external ID selector does not assume it means a code
+ok 191 - DEF-009: exact external ID selector does not assume it means a code
+  ---
+  duration_ms: 2.864569
+  type: 'test'
+  ...
+# Subtest: DEF-009: explicit ID selector is supported inside the code column
+ok 192 - DEF-009: explicit ID selector is supported inside the code column
+  ---
+  duration_ms: 0.53283
+  type: 'test'
+  ...
+# Subtest: DEF-009: All cannot be mixed with selectors even if tenant has a literal label All
+ok 193 - DEF-009: All cannot be mixed with selectors even if tenant has a literal label All
+  ---
+  duration_ms: 3.45147
+  type: 'test'
+  ...
+# Subtest: DEF-009: formatted leading zeros remain intact and precision-risk cells are blocked
+ok 194 - DEF-009: formatted leading zeros remain intact and precision-risk cells are blocked
+  ---
+  duration_ms: 2.421832
+  type: 'test'
+  ...
+# Subtest: DEF-009: a code changing after plan cannot reach the Screening Set write
+ok 195 - DEF-009: a code changing after plan cannot reach the Screening Set write
+  ---
+  duration_ms: 71.896788
+  type: 'test'
+  ...
+# Subtest: DEF-011: paginated full company inventory uses captured complete exact-label search and caches one query for two codes
+ok 196 - DEF-011: paginated full company inventory uses captured complete exact-label search and caches one query for two codes
+  ---
+  duration_ms: 60.652298
+  type: 'test'
+  ...
+# Subtest: DEF-011: paired code cannot match a different, similarly named company
+ok 197 - DEF-011: paired code cannot match a different, similarly named company
+  ---
+  duration_ms: 3.450649
+  type: 'test'
+  ...
+# Subtest: DEF-011: filtered result with continuation token remains blocked
+ok 198 - DEF-011: filtered result with continuation token remains blocked
+  ---
+  duration_ms: 28.218147
+  type: 'test'
+  ...
+# Subtest: DEF-011: filtered response must explicitly establish terminal null cursor
+ok 199 - DEF-011: filtered response must explicitly establish terminal null cursor
+  ---
+  duration_ms: 5.687156
+  type: 'test'
+  ...
+# Subtest: DEF-011: duplicate matching code within exact label is rejected
+ok 200 - DEF-011: duplicate matching code within exact label is rejected
+  ---
+  duration_ms: 9.064776
+  type: 'test'
+  ...
+# Subtest: DEF-011: partial inventory cannot resolve a code-only workbook
+ok 201 - DEF-011: partial inventory cannot resolve a code-only workbook
+  ---
+  duration_ms: 4.048515
+  type: 'test'
+  ...
+# Subtest: DEF-011: explicit label-only lookup rejects duplicate exact names
+ok 202 - DEF-011: explicit label-only lookup rejects duplicate exact names
+  ---
+  duration_ms: 0.925392
+  type: 'test'
+  ...
+# Subtest: DEF-011: disabled matching code cannot be selected
+ok 203 - DEF-011: disabled matching code cannot be selected
+  ---
+  duration_ms: 3.258784
+  type: 'test'
+  ...
+# Subtest: DEF-011: search results never infer uniqueness from an empty result
+ok 204 - DEF-011: search results never infer uniqueness from an empty result
+  ---
+  duration_ms: 2.300403
+  type: 'test'
+  ...
+# Subtest: DEF-011: existing Screening Set save path uses the resolved exact ID and independent readback
+ok 205 - DEF-011: existing Screening Set save path uses the resolved exact ID and independent readback
+  ---
+  duration_ms: 11.641277
+  type: 'test'
+  ...
+# Subtest: DEF-011: code changes after plan block any set save
+ok 206 - DEF-011: code changes after plan block any set save
+  ---
+  duration_ms: 2.838321
+  type: 'test'
+  ...
+# Subtest: DEF-011: fresh incomplete label response stops set write
+ok 207 - DEF-011: fresh incomplete label response stops set write
+  ---
+  duration_ms: 2.317208
+  type: 'test'
+  ...
+# Subtest: canonical organizational criteria ignores label/order but retains ID/type restrictions
+ok 208 - canonical organizational criteria ignores label/order but retains ID/type restrictions
+  ---
+  duration_ms: 3.183813
+  type: 'test'
+  ...
+# Subtest: exact redundant resolved assignments deduplicate with source report entry
+ok 209 - exact redundant resolved assignments deduplicate with source report entry
+  ---
+  duration_ms: 34.192249
+  type: 'test'
+  ...
+# Subtest: same canonical identity under two resolved library names deduplicates
+ok 210 - same canonical identity under two resolved library names deduplicates
+  ---
+  duration_ms: 11.965359
+  type: 'test'
+  ...
+# Subtest: conflicting duplicate Required skips set without writes
+ok 211 - conflicting duplicate Required skips set without writes
+  ---
+  duration_ms: 119.845602
+  type: 'test'
+  ...
+# Subtest: conflicting duplicate Visibility skips set without writes
+ok 212 - conflicting duplicate Visibility skips set without writes
+  ---
+  duration_ms: 93.37693
+  type: 'test'
+  ...
+# Subtest: conflicting duplicate Position skips set without writes
+ok 213 - conflicting duplicate Position skips set without writes
+  ---
+  duration_ms: 29.215306
+  type: 'test'
+  ...
+# Subtest: conflicting duplicate Knock Out skips set without writes
+ok 214 - conflicting duplicate Knock Out skips set without writes
+  ---
+  duration_ms: 55.613554
+  type: 'test'
+  ...
+# Subtest: root and branch reuse is detected separately
+ok 215 - root and branch reuse is detected separately
+  ---
+  duration_ms: 27.325483
+  type: 'test'
+  ...
+# Subtest: a child cannot occupy branches under two parent identities
+ok 216 - a child cannot occupy branches under two parent identities
+  ---
+  duration_ms: 3.928207
+  type: 'test'
+  ...
+# Subtest: ineligible branch parent Binary
+ok 217 - ineligible branch parent Binary
+  ---
+  duration_ms: 1.477942
+  type: 'test'
+  ...
+# Subtest: ineligible branch parent Multi
+ok 218 - ineligible branch parent Multi
+  ---
+  duration_ms: 1.882773
+  type: 'test'
+  ...
+# Subtest: ineligible branch parent Diversity
+ok 219 - ineligible branch parent Diversity
+  ---
+  duration_ms: 4.863745
+  type: 'test'
+  ...
+# Subtest: existing and proposed branches are validated together for depth
+ok 220 - existing and proposed branches are validated together for depth
+  ---
+  duration_ms: 14.454251
+  type: 'test'
+  ...
+# Subtest: retained duplicate branch child is rejected rather than overwritten
+ok 221 - retained duplicate branch child is rejected rather than overwritten
+  ---
+  duration_ms: 5.441572
+  type: 'test'
+  ...
+# Subtest: complete set question limit 100
+ok 222 - complete set question limit 100
+  ---
+  duration_ms: 18.426222
+  type: 'test'
+  ...
+# Subtest: complete set question limit 101
+ok 223 - complete set question limit 101
+  ---
+  duration_ms: 5.260724
+  type: 'test'
+  ...
+# Subtest: retained assignments count toward 100 question limit
+ok 224 - retained assignments count toward 100 question limit
+  ---
+  duration_ms: 61.500066
+  type: 'test'
+  ...
+# Subtest: 500 set limit is independent per advertisement type
+ok 225 - 500 set limit is independent per advertisement type
+  ---
+  duration_ms: 304.134166
+  type: 'test'
+  ...
+# Subtest: knockout combines existing and proposed triggers and leaves an eligible answer
+ok 226 - knockout combines existing and proposed triggers and leaves an eligible answer
+  ---
+  duration_ms: 24.753087
+  type: 'test'
+  ...
+# Subtest: knockout eligibility Other
+ok 227 - knockout eligibility Other
+  ---
+  duration_ms: 2.614428
+  type: 'test'
+  ...
+# Subtest: knockout eligibility Diversity
+ok 228 - knockout eligibility Diversity
+  ---
+  duration_ms: 1.616638
+  type: 'test'
+  ...
+# Subtest: knockout requires rejection reason even with no email
+ok 229 - knockout requires rejection reason even with no email
+  ---
+  duration_ms: 1.72601
+  type: 'test'
+  ...
+# Subtest: documented 2 days stays gated until actual tenant value is verified
+ok 230 - documented 2 days stays gated until actual tenant value is verified
+  ---
+  duration_ms: 1.382971
+  type: 'test'
+  ...
+# Subtest: documented 48 hours stays gated until actual tenant value is verified
+ok 231 - documented 48 hours stays gated until actual tenant value is verified
+  ---
+  duration_ms: 1.085079
+  type: 'test'
+  ...
+# Subtest: documented 5 days stays gated until actual tenant value is verified
+ok 232 - documented 5 days stays gated until actual tenant value is verified
+  ---
+  duration_ms: 16.737187
+  type: 'test'
+  ...
+# Subtest: library question reuse across independent sets is permitted
+ok 233 - library question reuse across independent sets is permitted
+  ---
+  duration_ms: 214.93362
+  type: 'test'
+  ...
+# Subtest: duplicate set names across worksheets skip only those identities
+ok 234 - duplicate set names across worksheets skip only those identities
+  ---
+  duration_ms: 266.588673
+  type: 'test'
+  ...
+# Subtest: canonical duplicate org assignments skip without removing criteria
+ok 235 - canonical duplicate org assignments skip without removing criteria
+  ---
+  duration_ms: 20.398508
+  type: 'test'
+  ...
+# Subtest: fresh duplicate after batch approval skips and continues independent set
+ok 236 - fresh duplicate after batch approval skips and continues independent set
+  ---
+  duration_ms: 91.315883
+  type: 'test'
+  ...
+# Subtest: mixed batch continues through duplicates, overlap, dependency, branch and activation errors
+ok 237 - mixed batch continues through duplicates, overlap, dependency, branch and activation errors
+  ---
+  duration_ms: 505.269376
+  type: 'test'
+  ...
+# Subtest: deterministic create validation response is reconciled and skipped without retry
+ok 238 - deterministic create validation response is reconciled and skipped without retry
+  ---
+  duration_ms: 61.915884
+  type: 'test'
+  ...
+# Subtest: Academy forbidden custom question character < is reviewed unchanged
+ok 239 - Academy forbidden custom question character < is reviewed unchanged
+  ---
+  duration_ms: 1.488137
+  type: 'test'
+  ...
+# Subtest: Academy forbidden custom question character > is reviewed unchanged
+ok 240 - Academy forbidden custom question character > is reviewed unchanged
+  ---
+  duration_ms: 0.401236
+  type: 'test'
+  ...
+# Subtest: Academy forbidden custom question character ; is reviewed unchanged
+ok 241 - Academy forbidden custom question character ; is reviewed unchanged
+  ---
+  duration_ms: 2.22446
+  type: 'test'
+  ...
+# Subtest: duplicate canonical org detection takes priority over an earlier potential overlap
+ok 242 - duplicate canonical org detection takes priority over an earlier potential overlap
+  ---
+  duration_ms: 0.683944
+  type: 'test'
+  ...
+# Subtest: unrecognized duplicate header is reported while another valid set continues
+ok 243 - unrecognized duplicate header is reported while another valid set continues
+  ---
+  duration_ms: 41.10214
+  type: 'test'
+  ...
+# Subtest: split two-row merged headers resolve deterministically
+ok 244 - split two-row merged headers resolve deterministically
+  ---
+  duration_ms: 17.403125
+  type: 'test'
+  ...
+# Subtest: nonempty unrecognized configuration column requires review
+ok 245 - nonempty unrecognized configuration column requires review
+  ---
+  duration_ms: 12.205124
+  type: 'test'
+  ...
+# Subtest: data under a blank column heading is never silently discarded
+ok 246 - data under a blank column heading is never silently discarded
+  ---
+  duration_ms: 1.3479
+  type: 'test'
+  ...
+# Subtest: explicit record ID cannot be treated as implemented without identity validation
+ok 247 - explicit record ID cannot be treated as implemented without identity validation
+  ---
+  duration_ms: 2.351678
+  type: 'test'
+  ...
+# Subtest: separate answer rows reject unhandled business fields
+ok 248 - separate answer rows reject unhandled business fields
+  ---
+  duration_ms: 7.157837
+  type: 'test'
+  ...
+# Subtest: removed modules cannot enter discovery through stale settings
+ok 249 - removed modules cannot enter discovery through stale settings
+  ---
+  duration_ms: 2.073907
+  type: 'test'
+  ...
+# Subtest: unapproved captured integration emits no request
+ok 250 - unapproved captured integration emits no request
+  ---
+  duration_ms: 3.162832
+  type: 'test'
+  ...
+# Subtest: runtime has no OS networking or secret handling after authorized scope expansion
+ok 251 - runtime has no OS networking or secret handling after authorized scope expansion
+  ---
+  duration_ms: 3.734379
+  type: 'test'
+  ...
+# Subtest: session expiry in browser blocks transport without credential access
+ok 252 - session expiry in browser blocks transport without credential access
+  ---
+  duration_ms: 568.430421
+  type: 'test'
+  ...
+# Subtest: browser denies captured integration without explicit permission
+ok 253 - browser denies captured integration without explicit permission
+  ---
+  duration_ms: 51.220464
+  type: 'test'
+  ...
+# Subtest: Question Set engine works independently from existing scoped library
+ok 254 - Question Set engine works independently from existing scoped library
+  ---
+  duration_ms: 234.265853
+  type: 'test'
+  ...
+# Subtest: activation conflict verifies identity and full inactive configuration
+ok 255 - activation conflict verifies identity and full inactive configuration
+  ---
+  duration_ms: 60.613062
+  type: 'test'
+  ...
+# Subtest: library complete lifecycle Information statement
+ok 256 - library complete lifecycle Information statement
+  ---
+  duration_ms: 18.769822
+  type: 'test'
+  ...
+# Subtest: library complete lifecycle Small Text
+ok 257 - library complete lifecycle Small Text
+  ---
+  duration_ms: 36.058213
+  type: 'test'
+  ...
+# Subtest: library complete lifecycle Large Text
+ok 258 - library complete lifecycle Large Text
+  ---
+  duration_ms: 59.9313
+  type: 'test'
+  ...
+# Subtest: library complete lifecycle Yes/No
+ok 259 - library complete lifecycle Yes/No
+  ---
+  duration_ms: 65.179856
+  type: 'test'
+  ...
+# Subtest: library complete lifecycle Single Select
+ok 260 - library complete lifecycle Single Select
+  ---
+  duration_ms: 100.715068
+  type: 'test'
+  ...
+# Subtest: library complete lifecycle Multiple Select
+ok 261 - library complete lifecycle Multiple Select
+  ---
+  duration_ms: 159.398507
+  type: 'test'
+  ...
+# Subtest: library complete lifecycle Checkbox
+ok 262 - library complete lifecycle Checkbox
+  ---
+  duration_ms: 53.364629
+  type: 'test'
+  ...
+# Subtest: library complete lifecycle Currency (INR)
+ok 263 - library complete lifecycle Currency (INR)
+  ---
+  duration_ms: 168.31241
+  type: 'test'
+  ...
+# Subtest: job_specific complete lifecycle Information statement
+ok 264 - job_specific complete lifecycle Information statement
+  ---
+  duration_ms: 49.015708
+  type: 'test'
+  ...
+# Subtest: job_specific complete lifecycle Small Text
+ok 265 - job_specific complete lifecycle Small Text
+  ---
+  duration_ms: 64.903977
+  type: 'test'
+  ...
+# Subtest: job_specific complete lifecycle Large Text
+ok 266 - job_specific complete lifecycle Large Text
+  ---
+  duration_ms: 45.713735
+  type: 'test'
+  ...
+# Subtest: job_specific complete lifecycle Yes/No
+ok 267 - job_specific complete lifecycle Yes/No
+  ---
+  duration_ms: 114.219249
+  type: 'test'
+  ...
+# Subtest: job_specific complete lifecycle Single Select
+ok 268 - job_specific complete lifecycle Single Select
+  ---
+  duration_ms: 88.053015
+  type: 'test'
+  ...
+# Subtest: job_specific complete lifecycle Multiple Select
+ok 269 - job_specific complete lifecycle Multiple Select
+  ---
+  duration_ms: 91.778773
+  type: 'test'
+  ...
+# Subtest: job_specific complete lifecycle Checkbox
+ok 270 - job_specific complete lifecycle Checkbox
+  ---
+  duration_ms: 79.435131
+  type: 'test'
+  ...
+# Subtest: job_specific complete lifecycle Currency (INR)
+ok 271 - job_specific complete lifecycle Currency (INR)
+  ---
+  duration_ms: 51.507936
+  type: 'test'
+  ...
+# Subtest: interruption at approval returns to approval without a write
+ok 272 - interruption at approval returns to approval without a write
+  ---
+  duration_ms: 92.488094
+  type: 'test'
+  ...
+# Subtest: type alias Single Select
+ok 273 - type alias Single Select
+  ---
+  duration_ms: 6.711816
+  type: 'test'
+  ...
+# Subtest: type alias Single-Select
+ok 274 - type alias Single-Select
+  ---
+  duration_ms: 0.381186
+  type: 'test'
+  ...
+# Subtest: type alias SINGLE_SELECT
+ok 275 - type alias SINGLE_SELECT
+  ---
+  duration_ms: 0.213166
+  type: 'test'
+  ...
+# Subtest: type alias Dropdown — Single Select
+ok 276 - type alias Dropdown — Single Select
+  ---
+  duration_ms: 0.588954
+  type: 'test'
+  ...
+# Subtest: type alias Drop Down (Single Selection)
+ok 277 - type alias Drop Down (Single Selection)
+  ---
+  duration_ms: 0.203712
+  type: 'test'
+  ...
+# Subtest: type alias Single Selection
+ok 278 - type alias Single Selection
+  ---
+  duration_ms: 0.135972
+  type: 'test'
+  ...
+# Subtest: type alias Multi Select
+ok 279 - type alias Multi Select
+  ---
+  duration_ms: 3.810893
+  type: 'test'
+  ...
+# Subtest: type alias Multiple Select
+ok 280 - type alias Multiple Select
+  ---
+  duration_ms: 0.156302
+  type: 'test'
+  ...
+# Subtest: type alias Dropdown Multi-Select
+ok 281 - type alias Dropdown Multi-Select
+  ---
+  duration_ms: 0.254227
+  type: 'test'
+  ...
+# Subtest: type alias MULTI_SELECT
+ok 282 - type alias MULTI_SELECT
+  ---
+  duration_ms: 0.293375
+  type: 'test'
+  ...
+# Subtest: type alias Dropdown Multiple Select
+ok 283 - type alias Dropdown Multiple Select
+  ---
+  duration_ms: 0.118997
+  type: 'test'
+  ...
+# Subtest: type alias Free Text Small
+ok 284 - type alias Free Text Small
+  ---
+  duration_ms: 0.084866
+  type: 'test'
+  ...
+# Subtest: type alias Small Text
+ok 285 - type alias Small Text
+  ---
+  duration_ms: 0.12745
+  type: 'test'
+  ...
+# Subtest: type alias Free Text (Small)
+ok 286 - type alias Free Text (Small)
+  ---
+  duration_ms: 0.183672
+  type: 'test'
+  ...
+# Subtest: type alias Free Text Large
+ok 287 - type alias Free Text Large
+  ---
+  duration_ms: 0.19534
+  type: 'test'
+  ...
+# Subtest: type alias Large Text
+ok 288 - type alias Large Text
+  ---
+  duration_ms: 0.090113
+  type: 'test'
+  ...
+# Subtest: type alias Text Large
+ok 289 - type alias Text Large
+  ---
+  duration_ms: 0.237452
+  type: 'test'
+  ...
+# Subtest: type alias Information Text
+ok 290 - type alias Information Text
+  ---
+  duration_ms: 0.119267
+  type: 'test'
+  ...
+# Subtest: type alias Info Text
+ok 291 - type alias Info Text
+  ---
+  duration_ms: 0.112106
+  type: 'test'
+  ...
+# Subtest: type alias Informational Text
+ok 292 - type alias Informational Text
+  ---
+  duration_ms: 0.490627
+  type: 'test'
+  ...
+# Subtest: type alias Radio Button (Yes/No)
+ok 293 - type alias Radio Button (Yes/No)
+  ---
+  duration_ms: 0.114179
+  type: 'test'
+  ...
+# Subtest: type alias Yes / No
+ok 294 - type alias Yes / No
+  ---
+  duration_ms: 0.138466
+  type: 'test'
+  ...
+# Subtest: currency INR
+ok 295 - currency INR
+  ---
+  duration_ms: 0.257662
+  type: 'test'
+  ...
+# Subtest: currency inr
+ok 296 - currency inr
+  ---
+  duration_ms: 0.088931
+  type: 'test'
+  ...
+# Subtest: currency Indian Rupee
+ok 297 - currency Indian Rupee
+  ---
+  duration_ms: 0.100719
+  type: 'test'
+  ...
+# Subtest: currency ₹
+ok 298 - currency ₹
+  ---
+  duration_ms: 0.111265
+  type: 'test'
+  ...
+# Subtest: currency question Currency (INR)
+ok 299 - currency question Currency (INR)
+  ---
+  duration_ms: 0.171124
+  type: 'test'
+  ...
+# Subtest: currency question Indian Rupee
+ok 300 - currency question Indian Rupee
+  ---
+  duration_ms: 0.12097
+  type: 'test'
+  ...
+# Subtest: currency question INR
+ok 301 - currency question INR
+  ---
+  duration_ms: 0.639729
+  type: 'test'
+  ...
+# Subtest: currency question ₹
+ok 302 - currency question ₹
+  ---
+  duration_ms: 0.145185
+  type: 'test'
+  ...
+# Subtest: ambiguous currency "$"
+ok 303 - ambiguous currency "$"
+  ---
+  duration_ms: 0.767439
+  type: 'test'
+  ...
+# Subtest: ambiguous currency ""
+ok 304 - ambiguous currency ""
+  ---
+  duration_ms: 0.337521
+  type: 'test'
+  ...
+# Subtest: ambiguous currency "Unknown money"
+ok 305 - ambiguous currency "Unknown money"
+  ---
+  duration_ms: 0.159297
+  type: 'test'
+  ...
+# Subtest: unknown type never defaults to text
+ok 306 - unknown type never defaults to text
+  ---
+  duration_ms: 0.161069
+  type: 'test'
+  ...
+# Subtest: dropdown ambiguity
+ok 307 - dropdown ambiguity
+  ---
+  duration_ms: 1.653233
+  type: 'test'
+  ...
+# Subtest: free text ambiguity
+ok 308 - free text ambiguity
+  ---
+  duration_ms: 0.196521
+  type: 'test'
+  ...
+# Subtest: conflicting explicit type
+ok 309 - conflicting explicit type
+  ---
+  duration_ms: 0.237462
+  type: 'test'
+  ...
+# Subtest: ordered answers "India; Germany; Singapore"
+ok 310 - ordered answers "India; Germany; Singapore"
+  ---
+  duration_ms: 1.391144
+  type: 'test'
+  ...
+# Subtest: ordered answers "India | Germany | Singapore"
+ok 311 - ordered answers "India | Germany | Singapore"
+  ---
+  duration_ms: 0.228089
+  type: 'test'
+  ...
+# Subtest: ordered answers "1. India\\n2. Germany\\n3. Singapore"
+ok 312 - ordered answers "1. India\\n2. Germany\\n3. Singapore"
+  ---
+  duration_ms: 0.497348
+  type: 'test'
+  ...
+# Subtest: ordered answers "[\\"India\\",\\"Germany\\",\\"Singapore\\"]"
+ok 313 - ordered answers "[\\"India\\",\\"Germany\\",\\"Singapore\\"]"
+  ---
+  duration_ms: 0.190583
+  type: 'test'
+  ...
+# Subtest: ordered answers "\\"India\\",\\"Germany\\",\\"Singapore\\""
+ok 314 - ordered answers "\\"India\\",\\"Germany\\",\\"Singapore\\""
+  ---
+  duration_ms: 0.356128
+  type: 'test'
+  ...
+# Subtest: meaningful comma preserved
+ok 315 - meaningful comma preserved
+  ---
+  duration_ms: 0.238433
+  type: 'test'
+  ...
+# Subtest: unquoted commas require policy
+ok 316 - unquoted commas require policy
+  ---
+  duration_ms: 0.279855
+  type: 'test'
+  ...
+# Subtest: quoted comma answers
+ok 317 - quoted comma answers
+  ---
+  duration_ms: 0.249279
+  type: 'test'
+  ...
+# Subtest: duplicate answer rejection
+ok 318 - duplicate answer rejection
+  ---
+  duration_ms: 4.323002
+  type: 'test'
+  ...
+# Subtest: content punctuation Unicode and whitespace preserved
+ok 319 - content punctuation Unicode and whitespace preserved
+  ---
+  duration_ms: 6.241449
+  type: 'test'
+  ...
+# Subtest: hidden sheets and filtered-row policy
+ok 320 - hidden sheets and filtered-row policy
+  ---
+  duration_ms: 3.367885
+  type: 'test'
+  ...
+# Subtest: formula cells are actionable review
+ok 321 - formula cells are actionable review
+  ---
+  duration_ms: 0.861117
+  type: 'test'
+  ...
+# Subtest: external answers scoped and ordered
+ok 322 - external answers scoped and ordered
+  ---
+  duration_ms: 1.495709
+  type: 'test'
+  ...
+# Subtest: hybrid answer conflict never silently merges
+ok 323 - hybrid answer conflict never silently merges
+  ---
+  duration_ms: 14.315004
+  type: 'test'
+  ...
+# Subtest: cross-scope answer collision requires scope
+ok 324 - cross-scope answer collision requires scope
+  ---
+  duration_ms: 35.364834
+  type: 'test'
+  ...
+# Subtest: merged Question Set grouping stays within ranges
+ok 325 - merged Question Set grouping stays within ranges
+  ---
+  duration_ms: 1.11874
+  type: 'test'
+  ...
+# Subtest: repeated headers and multiple tables
+ok 326 - repeated headers and multiple tables
+  ---
+  duration_ms: 5.418046
+  type: 'test'
+  ...
+# Subtest: duplicate recognized headers block table
+ok 327 - duplicate recognized headers block table
+  ---
+  duration_ms: 0.394195
+  type: 'test'
+  ...
+# Subtest: Decision column does not gate writes
+ok 328 - Decision column does not gate writes
+  ---
+  duration_ms: 0.415126
+  type: 'test'
+  ...
+# Subtest: all eight library variants and all three modules dispatch actual persisted writes
+ok 329 - all eight library variants and all three modules dispatch actual persisted writes
+  ---
+  duration_ms: 668.661181
+  type: 'test'
+  ...
+# Subtest: duplicate rerun verifies existing and performs no write
+ok 330 - duplicate rerun verifies existing and performs no write
+  ---
+  duration_ms: 78.708096
+  type: 'test'
+  ...
+# Subtest: approved library update changes persisted text
+ok 331 - approved library update changes persisted text
+  ---
+  duration_ms: 137.444228
+  type: 'test'
+  ...
+# Subtest: Job-Specific guarded native update while identical skips
+ok 332 - Job-Specific guarded native update while identical skips
+  ---
+  duration_ms: 232.099329
+  type: 'test'
+  ...
+# Subtest: lost write response is reconciled after process restart without duplicate
+ok 333 - lost write response is reconciled after process restart without duplicate
+  ---
+  duration_ms: 58.913455
+  type: 'test'
+  ...
+# Subtest: HTTP 422 Question Set persistence is reconciled without POST retry
+ok 334 - HTTP 422 Question Set persistence is reconciled without POST retry
+  ---
+  duration_ms: 243.553611
+  type: 'test'
+  ...
+# Subtest: set updates preserve assignments, workbook order and active status
+ok 335 - set updates preserve assignments, workbook order and active status
+  ---
+  duration_ms: 249.28667
+  type: 'test'
+  ...
+# Subtest: independent verification mismatch halts with intent retained
+ok 336 - independent verification mismatch halts with intent retained
+  ---
+  duration_ms: 23.387051
+  type: 'test'
+  ...
+# Subtest: stale approved baseline prevents update
+ok 337 - stale approved baseline prevents update
+  ---
+  duration_ms: 53.773031
+  type: 'test'
+  ...
+# Subtest: internal cursor contract is never guessed
+ok 338 - internal cursor contract is never guessed
+  ---
+  duration_ms: 3.511859
+  type: 'test'
+  ...
+# Subtest: approval fingerprint detects changed plan
+ok 339 - approval fingerprint detects changed plan
+  ---
+  duration_ms: 8.958909
+  type: 'test'
+  ...
+# Subtest: missing dependency blocks only dependent set
+ok 340 - missing dependency blocks only dependent set
+  ---
+  duration_ms: 83.869184
+  type: 'test'
+  ...
+# Subtest: verified pre-save cleanup continues independent rows
+ok 341 - verified pre-save cleanup continues independent rows
+  ---
+  duration_ms: 66.607835
+  type: 'test'
+  ...
+# Subtest: authentication failure before Save stops without a write
+ok 342 - authentication failure before Save stops without a write
+  ---
+  duration_ms: 10.735694
+  type: 'test'
+  ...
+# Subtest: write throttling is never blindly retried
+ok 343 - write throttling is never blindly retried
+  ---
+  duration_ms: 12.922299
+  type: 'test'
+  ...
+# Subtest: branch rules resolve exact existing canonical identities
+ok 344 - branch rules resolve exact existing canonical identities
+  ---
+  duration_ms: 237.455614
+  type: 'test'
+  ...
+# Subtest: knockout requires explicit answer and uses only captured delay enum
+ok 345 - knockout requires explicit answer and uses only captured delay enum
+  ---
+  duration_ms: 60.460997
+  type: 'test'
+  ...
+# Subtest: same-batch branching waits for verified question identities
+ok 346 - same-batch branching waits for verified question identities
+  ---
+  duration_ms: 97.904289
+  type: 'test'
+  ...
+# Subtest: same-batch knockout resolves actual saved answer identities
+ok 347 - same-batch knockout resolves actual saved answer identities
+  ---
+  duration_ms: 41.554822
+  type: 'test'
+  ...
+# Subtest: future assignment validation rejects invalid Required during preflight
+ok 348 - future assignment validation rejects invalid Required during preflight
+  ---
+  duration_ms: 8.767586
+  type: 'test'
+  ...
+# Subtest: sprint: Access Group original plain criterion headings resolve dynamically
+ok 349 - sprint: Access Group original plain criterion headings resolve dynamically
+  ---
+  duration_ms: 6.285553
+  type: 'test'
+  ...
+# Subtest: sprint: blank criterion is isolated
+ok 350 - sprint: blank criterion is isolated
+  ---
+  duration_ms: 2.919731
+  type: 'test'
+  ...
+# Subtest: sprint: all unrestricted is isolated
+ok 351 - sprint: all unrestricted is isolated
+  ---
+  duration_ms: 1.033864
+  type: 'test'
+  ...
+# Subtest: sprint: unresolved value is isolated
+ok 352 - sprint: unresolved value is isolated
+  ---
+  duration_ms: 0.847117
+  type: 'test'
+  ...
+# Subtest: sprint: empty name is isolated
+ok 353 - sprint: empty name is isolated
+  ---
+  duration_ms: 0.645437
+  type: 'test'
+  ...
+# Subtest: sprint: missing description is isolated
+ok 354 - sprint: missing description is isolated
+  ---
+  duration_ms: 0.900536
+  type: 'test'
+  ...
+# Subtest: sprint: duplicate Access Group workbook names are isolated
+ok 355 - sprint: duplicate Access Group workbook names are isolated
+  ---
+  duration_ms: 0.932073
+  type: 'test'
+  ...
+# Subtest: sprint: existing Access Group identity preserved; no invented update
+ok 356 - sprint: existing Access Group identity preserved; no invented update
+  ---
+  duration_ms: 1.114473
+  type: 'test'
+  ...
+# Subtest: sprint: duplicate existing Access Group identities conflict
+ok 357 - sprint: duplicate existing Access Group identities conflict
+  ---
+  duration_ms: 1.03133
+  type: 'test'
+  ...
+# Subtest: sprint: Access Group creation prepares independent detail verification
+ok 358 - sprint: Access Group creation prepares independent detail verification
+  ---
+  duration_ms: 0.926754
+  type: 'test'
+  ...
+# Subtest: sprint: forged READY additional-module operation cannot dispatch writes
+ok 359 - sprint: forged READY additional-module operation cannot dispatch writes
+  ---
+  duration_ms: 1.171628
+  type: 'test'
+  ...
+# Subtest: sprint: tenant introduces new criterion, never silently broadens
+ok 360 - sprint: tenant introduces new criterion, never silently broadens
+  ---
+  duration_ms: 0.773717
+  type: 'test'
+  ...
+# Subtest: sprint: two fields sharing a criteria identity are rejected
+ok 361 - sprint: two fields sharing a criteria identity are rejected
+  ---
+  duration_ms: 0.403369
+  type: 'test'
+  ...
+# Subtest: sprint: unavailable organization value cannot grant access
+ok 362 - sprint: unavailable organization value cannot grant access
+  ---
+  duration_ms: 0.689152
+  type: 'test'
+  ...
+# Subtest: sprint: organization cursor still gates unestablished continuation
+ok 363 - sprint: organization cursor still gates unestablished continuation
+  ---
+  duration_ms: 0.374705
+  type: 'test'
+  ...
+# Subtest: sprint: Job-Specific Sets stay separate from screening sets
+ok 364 - sprint: Job-Specific Sets stay separate from screening sets
+  ---
+  duration_ms: 0.989818
+  type: 'test'
+  ...
+# Subtest: sprint: Job-Specific Set conflicting assignment attributes never deduplicate silently
+ok 365 - sprint: Job-Specific Set conflicting assignment attributes never deduplicate silently
+  ---
+  duration_ms: 0.634652
+  type: 'test'
+  ...
+# Subtest: sprint: offline-only planning emits no network request
+ok 366 - sprint: offline-only planning emits no network request
+  ---
+  duration_ms: 0.803201
+  type: 'test'
+  ...
+# Subtest: sprint: Offer Template retains document identity and merge fields in review report
+ok 367 - sprint: Offer Template retains document identity and merge fields in review report
+  ---
+  duration_ms: 1.03834
+  type: 'test'
+  ...
+# Subtest: sprint: missing Offer document yields actionable per-row review
+ok 368 - sprint: missing Offer document yields actionable per-row review
+  ---
+  duration_ms: 0.68752
+  type: 'test'
+  ...
+# Subtest: sprint: unsupported Offer setting is not silently discarded
+ok 369 - sprint: unsupported Offer setting is not silently discarded
+  ---
+  duration_ms: 0.518339
+  type: 'test'
+  ...
+# Subtest: sprint: merged Access Group headers and repeated rows preserve source rows
+ok 370 - sprint: merged Access Group headers and repeated rows preserve source rows
+  ---
+  duration_ms: 1.441599
+  type: 'test'
+  ...
+# Subtest: sprint: mixed batch performs persisted supported writes while gated configurations continue
+ok 371 - sprint: mixed batch performs persisted supported writes while gated configurations continue
+  ---
+  duration_ms: 72.633803
+  type: 'test'
+  ...
+# Subtest: sprint: read-only diagnostic extracts delay option labels/values, excludes entered text
+ok 372 - sprint: read-only diagnostic extracts delay option labels/values, excludes entered text
+  ---
+  duration_ms: 505.473239
+  type: 'test'
+  ...
+# Subtest: sprint: diagnostic refuses authentication page without reading credentials
+ok 373 - sprint: diagnostic refuses authentication page without reading credentials
+  ---
+  duration_ms: 183.00879
+  type: 'test'
+  ...
+# Subtest: sprint: diagnostic source performs no network, storage or write operations
+ok 374 - sprint: diagnostic source performs no network, storage or write operations
+  ---
+  duration_ms: 0.4515
+  type: 'test'
+  ...
+# Subtest: sprint: same-origin Access Group discovery sends reviewed tenant header and accepts JSON
+ok 375 - sprint: same-origin Access Group discovery sends reviewed tenant header and accepts JSON
+  ---
+  duration_ms: 54.823533
+  type: 'test'
+  ...
+# Subtest: sprint: paginated GET inventory cannot be silently treated as complete
+ok 376 - sprint: paginated GET inventory cannot be silently treated as complete
+  ---
+  duration_ms: 60.261199
+  type: 'test'
+  ...
+# Subtest: sprint: Offer declared token missing from selected document requires review
+ok 377 - sprint: Offer declared token missing from selected document requires review
+  ---
+  duration_ms: 1.020363
+  type: 'test'
+  ...
+# Subtest: sprint: Offer name limit follows documented Academy bound
+ok 378 - sprint: Offer name limit follows documented Academy bound
+  ---
+  duration_ms: 3.164109
+  type: 'test'
+  ...
+# Subtest: empty Job-Specific library creates all incoming questions in AUTO
+ok 379 - empty Job-Specific library creates all incoming questions in AUTO
+  ---
+  duration_ms: 254.411141
+  type: 'test'
+  ...
+# Subtest: empty Job-Specific library creates all incoming questions in FULL
+ok 380 - empty Job-Specific library creates all incoming questions in FULL
+  ---
+  duration_ms: 61.315163
+  type: 'test'
+  ...
+# Subtest: empty Job-Specific library creates all incoming questions in TARGETED
+ok 381 - empty Job-Specific library creates all incoming questions in TARGETED
+  ---
+  duration_ms: 76.954903
+  type: 'test'
+  ...
+# Subtest: selected Job-Specific module does not discover or write unrelated screening sets
+ok 382 - selected Job-Specific module does not discover or write unrelated screening sets
+  ---
+  duration_ms: 23.609041
+  type: 'test'
+  ...
+# Subtest: unselected Access Group criteria cannot trigger extra organization extraction
+ok 383 - unselected Access Group criteria cannot trigger extra organization extraction
+  ---
+  duration_ms: 43.830757
+  type: 'test'
+  ...
+# Subtest: stable explicit empty Job-Specific UI does not require a search control
+ok 384 - stable explicit empty Job-Specific UI does not require a search control
+  ---
+  duration_ms: 268.795454
+  type: 'test'
+  ...
+# Subtest: missing search and missing explicit empty state never infer an empty library
+ok 385 - missing search and missing explicit empty state never infer an empty library
+  ---
+  duration_ms: 59.757633
+  type: 'test'
+  ...
+# Subtest: loading empty state cannot authorize creation
+ok 386 - loading empty state cannot authorize creation
+  ---
+  duration_ms: 26.975324
+  type: 'test'
+  ...
+# Subtest: contradictory visible rows and empty message reject empty classification
+ok 387 - contradictory visible rows and empty message reject empty classification
+  ---
+  duration_ms: 31.891537
+  type: 'test'
+  ...
+# Subtest: empty result from a different previous search must first search for requested name
+ok 388 - empty result from a different previous search must first search for requested name
+  ---
+  duration_ms: 39.969819
+  type: 'test'
+  ...
+# Subtest: exact visible DEV label identifies a test instance without inventing a tenant ID
+ok 389 - exact visible DEV label identifies a test instance without inventing a tenant ID
+  ---
+  duration_ms: 17.010553
+  type: 'test'
+  ...
+# Subtest: no-ID guard rejects Fictional Company confirmed=true
+ok 390 - no-ID guard rejects Fictional Company confirmed=true
+  ---
+  duration_ms: 12.175641
+  type: 'test'
+  ...
+# Subtest: no-ID guard rejects Fictional Company DEV confirmed=false
+ok 391 - no-ID guard rejects Fictional Company DEV confirmed=false
+  ---
+  duration_ms: 11.727065
+  type: 'test'
+  ...
+# Subtest: no-ID guard rejects Different DEV confirmed=true
+ok 392 - no-ID guard rejects Different DEV confirmed=true
+  ---
+  duration_ms: 36.112769
+  type: 'test'
+  ...
+# Subtest: no-ID guard rejects Fictional Company DEV extra confirmed=true
+ok 393 - no-ID guard rejects Fictional Company DEV extra confirmed=true
+  ---
+  duration_ms: 28.21254
+  type: 'test'
+  ...
+# Subtest: no-ID Access Group read never sends an empty or fabricated company ID header
+ok 394 - no-ID Access Group read never sends an empty or fabricated company ID header
+  ---
+  duration_ms: 17.441492
+  type: 'test'
+  ...
+# Subtest: core target binding survives cooperative request replay
+ok 395 - core target binding survives cooperative request replay
+  ---
+  duration_ms: 0.557737
+  type: 'test'
+  ...
+# Subtest: missing authorization emits no live discovery request
+ok 396 - missing authorization emits no live discovery request
+  ---
+  duration_ms: 0.661891
+  type: 'test'
+  ...
+# Subtest: batch approval is bound to execution setting tenantId
+ok 397 - batch approval is bound to execution setting tenantId
+  ---
+  duration_ms: 8.238731
+  type: 'test'
+  ...
+# Subtest: batch approval is bound to execution setting modules
+ok 398 - batch approval is bound to execution setting modules
+  ---
+  duration_ms: 4.708224
+  type: 'test'
+  ...
+# Subtest: batch approval is bound to execution setting mode
+ok 399 - batch approval is bound to execution setting mode
+  ---
+  duration_ms: 5.226142
+  type: 'test'
+  ...
+# Subtest: batch approval is bound to execution setting internalApproved
+ok 400 - batch approval is bound to execution setting internalApproved
+  ---
+  duration_ms: 9.908048
+  type: 'test'
+  ...
+# Subtest: batch approval is bound to execution setting target
+ok 401 - batch approval is bound to execution setting target
+  ---
+  duration_ms: 3.467353
+  type: 'test'
+  ...
+# Subtest: DEF-006 accepts complete questionAssignments readback
+ok 402 - DEF-006 accepts complete questionAssignments readback
+  ---
+  duration_ms: 20.980521
+  type: 'test'
+  ...
+# Subtest: DEF-006 accepts complete questions readback
+ok 403 - DEF-006 accepts complete questions readback
+  ---
+  duration_ms: 0.488866
+  type: 'test'
+  ...
+# Subtest: DEF-006 accepts matching simultaneous assignment representations
+ok 404 - DEF-006 accepts matching simultaneous assignment representations
+  ---
+  duration_ms: 1.673052
+  type: 'test'
+  ...
+# Subtest: DEF-006 rejects contradictory simultaneous assignments: identity
+ok 405 - DEF-006 rejects contradictory simultaneous assignments: identity
+  ---
+  duration_ms: 6.536986
+  type: 'test'
+  ...
+# Subtest: DEF-006 rejects contradictory simultaneous assignments: required
+ok 406 - DEF-006 rejects contradictory simultaneous assignments: required
+  ---
+  duration_ms: 3.339414
+  type: 'test'
+  ...
+# Subtest: DEF-006 rejects contradictory simultaneous assignments: visibility
+ok 407 - DEF-006 rejects contradictory simultaneous assignments: visibility
+  ---
+  duration_ms: 0.875338
+  type: 'test'
+  ...
+# Subtest: DEF-006 rejects contradictory simultaneous assignments: order
+ok 408 - DEF-006 rejects contradictory simultaneous assignments: order
+  ---
+  duration_ms: 0.213748
+  type: 'test'
+  ...
+# Subtest: DEF-006 rejects contradictory simultaneous assignments: empty
+ok 409 - DEF-006 rejects contradictory simultaneous assignments: empty
+  ---
+  duration_ms: 0.295478
+  type: 'test'
+  ...
+# Subtest: DEF-007 accepts knockOutConfiguration readback
+ok 410 - DEF-007 accepts knockOutConfiguration readback
+  ---
+  duration_ms: 2.299912
+  type: 'test'
+  ...
+# Subtest: DEF-007 accepts knockoutConfiguration readback
+ok 411 - DEF-007 accepts knockoutConfiguration readback
+  ---
+  duration_ms: 3.702372
+  type: 'test'
+  ...
+# Subtest: DEF-007 accepts matching simultaneous knockout representations
+ok 412 - DEF-007 accepts matching simultaneous knockout representations
+  ---
+  duration_ms: 3.966143
+  type: 'test'
+  ...
+# Subtest: DEF-007 rejects contradictory simultaneous knockout: reason
+ok 413 - DEF-007 rejects contradictory simultaneous knockout: reason
+  ---
+  duration_ms: 1.917855
+  type: 'test'
+  ...
+# Subtest: DEF-007 rejects contradictory simultaneous knockout: trigger
+ok 414 - DEF-007 rejects contradictory simultaneous knockout: trigger
+  ---
+  duration_ms: 0.163593
+  type: 'test'
+  ...
+# Subtest: DEF-007 rejects contradictory simultaneous knockout: email
+ok 415 - DEF-007 rejects contradictory simultaneous knockout: email
+  ---
+  duration_ms: 0.129953
+  type: 'test'
+  ...
+# Subtest: DEF-007 rejects contradictory simultaneous knockout: lower-null
+ok 416 - DEF-007 rejects contradictory simultaneous knockout: lower-null
+  ---
+  duration_ms: 0.162892
+  type: 'test'
+  ...
+# Subtest: DEF-007 rejects contradictory simultaneous knockout: upper-null
+ok 417 - DEF-007 rejects contradictory simultaneous knockout: upper-null
+  ---
+  duration_ms: 0.173237
+  type: 'test'
+  ...
+# Subtest: DEF-006 rejects an explicit null questionAssignments representation
+ok 418 - DEF-006 rejects an explicit null questionAssignments representation
+  ---
+  duration_ms: 2.335074
+  type: 'test'
+  ...
+# Subtest: DEF-006 rejects an explicit null questions representation
+ok 419 - DEF-006 rejects an explicit null questions representation
+  ---
+  duration_ms: 0.152516
+  type: 'test'
+  ...
+# Subtest: DEF-007 accepts matching explicit null knockout representations
+ok 420 - DEF-007 accepts matching explicit null knockout representations
+  ---
+  duration_ms: 0.16853
+  type: 'test'
+  ...
+# Subtest: DEF-006 persisted contradictions fail explicitly at verify-set-inactive
+ok 421 - DEF-006 persisted contradictions fail explicitly at verify-set-inactive
+  ---
+  duration_ms: 451.617967
+  type: 'test'
+  ...
+# Subtest: DEF-006 persisted contradictions fail explicitly at set-422-reconcile
+ok 422 - DEF-006 persisted contradictions fail explicitly at set-422-reconcile
+  ---
+  duration_ms: 223.250614
+  type: 'test'
+  ...
+# Subtest: DEF-006 persisted contradictions fail explicitly at reconcile-confirm
+ok 423 - DEF-006 persisted contradictions fail explicitly at reconcile-confirm
+  ---
+  duration_ms: 46.203537
+  type: 'test'
+  ...
+# Subtest: DEF-007 persisted contradictions fail explicitly at verify-set-inactive
+ok 424 - DEF-007 persisted contradictions fail explicitly at verify-set-inactive
+  ---
+  duration_ms: 38.928345
+  type: 'test'
+  ...
+# Subtest: DEF-007 persisted contradictions fail explicitly at set-422-reconcile
+ok 425 - DEF-007 persisted contradictions fail explicitly at set-422-reconcile
+  ---
+  duration_ms: 57.105829
+  type: 'test'
+  ...
+# Subtest: DEF-007 persisted contradictions fail explicitly at reconcile-confirm
+ok 426 - DEF-007 persisted contradictions fail explicitly at reconcile-confirm
+  ---
+  duration_ms: 156.849135
+  type: 'test'
+  ...
+# Subtest: fresh dependency canonical identity change skips affected set and continues
+ok 427 - fresh dependency canonical identity change skips affected set and continues
+  ---
+  duration_ms: 152.576838
+  type: 'test'
+  ...
+# Subtest: fresh dependency record identity change skips affected set and continues
+ok 428 - fresh dependency record identity change skips affected set and continues
+  ---
+  duration_ms: 58.413409
+  type: 'test'
+  ...
+# Subtest: fresh dependency scope change skips affected set and continues
+ok 429 - fresh dependency scope change skips affected set and continues
+  ---
+  duration_ms: 53.170752
+  type: 'test'
+  ...
+# Subtest: fresh dependency question text change skips affected set and continues
+ok 430 - fresh dependency question text change skips affected set and continues
+  ---
+  duration_ms: 147.370755
+  type: 'test'
+  ...
+# Subtest: fresh dependency question type change skips affected set and continues
+ok 431 - fresh dependency question type change skips affected set and continues
+  ---
+  duration_ms: 75.829383
+  type: 'test'
+  ...
+# Subtest: fresh dependency Diversity change skips affected set and continues
+ok 432 - fresh dependency Diversity change skips affected set and continues
+  ---
+  duration_ms: 61.660555
+  type: 'test'
+  ...
+# Subtest: fresh dependency selection metadata change skips affected set and continues
+ok 433 - fresh dependency selection metadata change skips affected set and continues
+  ---
+  duration_ms: 98.55941
+  type: 'test'
+  ...
+# Subtest: fresh dependency answer identity change skips affected set and continues
+ok 434 - fresh dependency answer identity change skips affected set and continues
+  ---
+  duration_ms: 68.803351
+  type: 'test'
+  ...
+# Subtest: fresh dependency answer label change skips affected set and continues
+ok 435 - fresh dependency answer label change skips affected set and continues
+  ---
+  duration_ms: 113.502812
+  type: 'test'
+  ...
+# Subtest: fresh dependency answer order change skips affected set and continues
+ok 436 - fresh dependency answer order change skips affected set and continues
+  ---
+  duration_ms: 75.978905
+  type: 'test'
+  ...
+# Subtest: fresh dependency removed metadata change skips affected set and continues
+ok 437 - fresh dependency removed metadata change skips affected set and continues
+  ---
+  duration_ms: 59.754027
+  type: 'test'
+  ...
+# Subtest: fresh dependency deleted question change skips affected set and continues
+ok 438 - fresh dependency deleted question change skips affected set and continues
+  ---
+  duration_ms: 97.881329
+  type: 'test'
+  ...
+# Subtest: fresh dependency check includes retained assignments omitted from workbook
+ok 439 - fresh dependency check includes retained assignments omitted from workbook
+  ---
+  duration_ms: 125.092137
+  type: 'test'
+  ...
+# Subtest: fresh dependency check runs again before activation and preserves inactive ID
+ok 440 - fresh dependency check runs again before activation and preserves inactive ID
+  ---
+  duration_ms: 86.628733
+  type: 'test'
+  ...
+# Subtest: unchanged referenced dependencies use a fresh bulk read at each write boundary
+ok 441 - unchanged referenced dependencies use a fresh bulk read at each write boundary
+  ---
+  duration_ms: 52.53584
+  type: 'test'
+  ...
+# Subtest: DEF-007 rejects invalid knockout metadata false
+ok 442 - DEF-007 rejects invalid knockout metadata false
+  ---
+  duration_ms: 0.80869
+  type: 'test'
+  ...
+# Subtest: DEF-007 rejects invalid knockout metadata []
+ok 443 - DEF-007 rejects invalid knockout metadata []
+  ---
+  duration_ms: 0.166747
+  type: 'test'
+  ...
+# Subtest: DEF-007 rejects invalid knockout metadata 0
+ok 444 - DEF-007 rejects invalid knockout metadata 0
+  ---
+  duration_ms: 0.083564
+  type: 'test'
+  ...
+# Subtest: strict verification preserves existing-set updates with same-batch new dependencies
+ok 445 - strict verification preserves existing-set updates with same-batch new dependencies
+  ---
+  duration_ms: 85.679705
+  type: 'test'
+  ...
+1..445
+# tests 445
+# suites 0
+# pass 445
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6185.487358

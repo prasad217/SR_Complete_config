@@ -1,3 +1,5 @@
+> **Current v1.3.0:** Read [V1_3_0_CURRENT.md](V1_3_0_CURRENT.md) for the new modules, crossSystemDataCode, exact non-test tenant targeting, selector and current evidence. Earlier text below describes the previous release.
+
 # v1.2.1 correction delivery
 
 The five complete PAD pages and embedded engines were corrected for module selection, empty Job-Specific libraries, workbook progress/cancellation, exact target-label fallback and approval binding. Native clipboard serialization defects were corrected and a whole-page copy helper included. See USABILITY_V121.md for each fix and its evidence boundary.

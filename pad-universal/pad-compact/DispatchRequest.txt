@@ -1,0 +1,63 @@
+﻿SET RequestB64 TO Control['requestB64']
+SET FrameB64 TO Control['frameB64']
+Scripting.RunPowershellScript Script: $'''$ErrorActionPreference=\'Stop\'
+$runtime=Join-Path $env:LOCALAPPDATA \'SR_Universal\\Runtime\\v1.3.3\'
+function Get-SRVerifiedFile([string]$Name,[string]$Expected){
+  $p=Join-Path $runtime $Name
+  if(!(Test-Path -LiteralPath $p -PathType Leaf)){throw (\'Missing runtime file: \'+$p+\'. Extract and install the supplied runtime directory.\')}
+  if((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant() -ne $Expected){throw (\'Runtime SHA-256 differs: \'+$Name)}
+  return $p
+}
+. (Get-SRVerifiedFile \'windows.ps1\' \'2d240269f42e94dd30b39b82f2002300fa08fc1757b617b91125dbc465ff93af\')
+$f=ConvertFrom-SRB64 \'%FrameB64%\';if($f.phase -eq \'EXECUTE\'){Enter-SRTenantLock $f}
+$script=[IO.File]::ReadAllText((Get-SRVerifiedFile \'DispatchRequest.js\' \'6c1683d482a57007975bc41015de623540726a04a1ff03b5506f4474d3fdcd29\'),[Text.Encoding]::UTF8)
+$FrameB64=\'%FrameB64%\'
+[void][Convert]::FromBase64String($FrameB64)
+if($FrameB64 -notmatch \'^[A-Za-z0-9+/]+={0,2}$\'){throw \'Invalid Base64 transport packet.\'}
+$script=$script.Replace(\'__SR_FRAME_PACKET__\',$FrameB64)
+$RequestB64=\'%RequestB64%\'
+[void][Convert]::FromBase64String($RequestB64)
+if($RequestB64 -notmatch \'^[A-Za-z0-9+/]+={0,2}$\'){throw \'Invalid Base64 transport packet.\'}
+$script=$script.Replace(\'__SR_REQUEST_PACKET__\',$RequestB64)
+Write-Output $script
+''' ScriptOutput=> DispatchScript ScriptError=> ScriptError
+IF ScriptError <> $'''''' THEN
+    EXIT Code: 1 ErrorMessage: ScriptError
+END
+SET ResponseB64 TO $'''eyJzdGF0dXMiOiAwLCAiYm9keSI6IHsibWVzc2FnZSI6ICJCb3VuZGVkIHRyYW5zcG9ydCBwb2xsaW5nIGV4cGlyZWQuIFJlY29uY2lsZSBhbnkgd3JpdGUuIn19'''
+LOOP PollIndex FROM 1 TO 160 STEP 1
+    WebAutomation.ExecuteJavascript BrowserInstance: Browser Javascript: DispatchScript Result=> PollJson
+    Variables.ConvertJsonToCustomObject Json: PollJson CustomObject=> Poll
+    IF Poll['pending'] = False THEN
+        SET ResponseB64 TO Poll['responseB64']
+        EXIT LOOP
+    END
+    WAIT 0.2
+END
+Scripting.RunPowershellScript Script: $'''$ErrorActionPreference=\'Stop\'
+$runtime=Join-Path $env:LOCALAPPDATA \'SR_Universal\\Runtime\\v1.3.3\'
+function Get-SRVerifiedFile([string]$Name,[string]$Expected){
+  $p=Join-Path $runtime $Name
+  if(!(Test-Path -LiteralPath $p -PathType Leaf)){throw (\'Missing runtime file: \'+$p+\'. Extract and install the supplied runtime directory.\')}
+  if((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant() -ne $Expected){throw (\'Runtime SHA-256 differs: \'+$Name)}
+  return $p
+}
+. (Get-SRVerifiedFile \'windows.ps1\' \'2d240269f42e94dd30b39b82f2002300fa08fc1757b617b91125dbc465ff93af\')
+Invoke-SRCompleteRequest \'%FrameB64%\' \'%ResponseB64%\' | ConvertTo-Json -Depth 10 -Compress
+''' ScriptOutput=> ControlJson ScriptError=> ScriptError
+IF ScriptError <> $'''''' THEN
+    EXIT Code: 1 ErrorMessage: ScriptError
+END
+Variables.ConvertJsonToCustomObject Json: ControlJson CustomObject=> Control
+SET FrameB64 TO Control['frameB64']
+
+# [ControlRepository][PowerAutomateDesktop]
+
+{
+  "ControlRepositorySymbols": [],
+  "ImageRepositorySymbol": {
+    "Name": "imgrepo",
+    "ImportMetadata": {},
+    "Repository": "{\r\n \"Folders\": [],\r\n \"Images\": [],\r\n \"Version\": 1\r\n}"
+  }
+}

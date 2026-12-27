@@ -1,0 +1,27 @@
+﻿Scripting.RunPowershellScript Script: $'''$ErrorActionPreference=\'Stop\'
+$runtime=Join-Path $env:LOCALAPPDATA \'SR_Universal\\Runtime\\v1.3.3\'
+function Get-SRVerifiedFile([string]$Name,[string]$Expected){
+  $p=Join-Path $runtime $Name
+  if(!(Test-Path -LiteralPath $p -PathType Leaf)){throw (\'Missing runtime file: \'+$p+\'. Extract and install the supplied runtime directory.\')}
+  if((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant() -ne $Expected){throw (\'Runtime SHA-256 differs: \'+$Name)}
+  return $p
+}
+. (Get-SRVerifiedFile \'windows.ps1\' \'2d240269f42e94dd30b39b82f2002300fa08fc1757b617b91125dbc465ff93af\')
+$template=[IO.File]::ReadAllText((Get-SRVerifiedFile \'dashboard.html\' \'bed121d1d2397d2f9c77e38fc782d8af454148a1528795d988c64ad2c8d9f757\'),[Text.Encoding]::UTF8)
+try { Invoke-SRProcessTick \'%TickB64%\' $template | ConvertTo-Json -Depth 10 -Compress } catch { @{status=\'HALTED\';message=$_.Exception.Message}|ConvertTo-Json -Compress }
+''' ScriptOutput=> ControlJson ScriptError=> ScriptError
+IF ScriptError <> $'''''' THEN
+    EXIT Code: 1 ErrorMessage: ScriptError
+END
+Variables.ConvertJsonToCustomObject Json: ControlJson CustomObject=> Control
+
+# [ControlRepository][PowerAutomateDesktop]
+
+{
+  "ControlRepositorySymbols": [],
+  "ImageRepositorySymbol": {
+    "Name": "imgrepo",
+    "ImportMetadata": {},
+    "Repository": "{\r\n \"Folders\": [],\r\n \"Images\": [],\r\n \"Version\": 1\r\n}"
+  }
+}

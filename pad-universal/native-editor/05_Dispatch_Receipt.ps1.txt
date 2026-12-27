@@ -1,0 +1,10 @@
+$ErrorActionPreference='Stop'
+$runtime=Join-Path $env:LOCALAPPDATA 'SR_Universal\Runtime\v1.3.3'
+function Get-SRVerifiedFile([string]$Name,[string]$Expected){
+  $p=Join-Path $runtime $Name
+  if(!(Test-Path -LiteralPath $p -PathType Leaf)){throw ('Missing runtime file: '+$p+'. Extract and install the supplied runtime directory.')}
+  if((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant() -ne $Expected){throw ('Runtime SHA-256 differs: '+$Name)}
+  return $p
+}
+. (Get-SRVerifiedFile 'windows.ps1' '2d240269f42e94dd30b39b82f2002300fa08fc1757b617b91125dbc465ff93af')
+Invoke-SRCompleteRequest '%FrameB64%' '%ResponseB64%' | ConvertTo-Json -Depth 10 -Compress

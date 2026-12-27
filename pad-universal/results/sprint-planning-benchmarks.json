@@ -1,29 +1,29 @@
 {
-  "version": "1.2.1",
+  "version": "1.3.3",
   "syntheticOnly": true,
-  "sourceSha256": "5b7be5b232b7d29b3f053d6ffd2c1f194f693132fd8b7c14ee3c909ce2da7db5",
+  "sourceSha256": "ce62999a94d2e2f3cfd7465297ff8cc20b080a3a17f00e5b680d0e26a2fdba0e",
   "measurements": [
     {
       "configurationRows": 300,
-      "milliseconds": 51.33966600894928,
+      "milliseconds": 67.72312999999998,
       "planned": 300,
-      "gated": 300,
+      "gated": 0,
       "actualWrites": 0,
       "measurement": "Workbook canonicalization and Access Group preflight only; not write throughput"
     },
     {
       "configurationRows": 1000,
-      "milliseconds": 127.85399997234344,
+      "milliseconds": 235.05037299999998,
       "planned": 1000,
-      "gated": 1000,
+      "gated": 0,
       "actualWrites": 0,
       "measurement": "Workbook canonicalization and Access Group preflight only; not write throughput"
     },
     {
       "configurationRows": 3000,
-      "milliseconds": 394.106791973114,
+      "milliseconds": 567.5526729999999,
       "planned": 3000,
-      "gated": 3000,
+      "gated": 0,
       "actualWrites": 0,
       "measurement": "Workbook canonicalization and Access Group preflight only; not write throughput"
     }

@@ -1,3 +1,7 @@
+> **Current v1.3.0:** Read [V1_3_0_CURRENT.md](V1_3_0_CURRENT.md) for the new modules, crossSystemDataCode, exact non-test tenant targeting, selector and current evidence. Earlier text below describes the previous release.
+
+> **v1.2.2:** Use NATIVE_EDITOR_INSTALL.md first. Compact pages are recommended; the following is historical v1.2.1 self-contained installation context. Use matching-version checkpoints.
+
 # Install v1.2.1 in ONE classic PAD flow
 
 1. Extract the ZIP on the Windows/PAD machine. Create a new desktop flow with **Power Fx disabled**. These pages use classic PAD expressions; they are not Power Fx pages.

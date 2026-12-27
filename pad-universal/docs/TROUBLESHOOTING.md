@@ -1,3 +1,5 @@
+> **v1.2.2:** If clipboard fails, use the isolated smoke action, compact pages, then native action editor guide. Capture exact PAD version and native action export before claiming compatibility. See ORG_CODE_RESOLUTION.md for code conflicts.
+
 # Troubleshooting
 
 - REVIEW_REQUIRED: correct the named source row or supply the exact evidence named by the capability gate. No configuration write occurred for that record.

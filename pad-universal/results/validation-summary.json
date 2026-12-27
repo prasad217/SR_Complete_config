@@ -1,132 +1,137 @@
 {
-  "version": "1.2.1",
-  "modules": [
-    "screening_questions",
-    "job_specific_questions",
-    "question_sets",
-    "job_specific_sets",
-    "access_groups",
-    "offer_templates"
-  ],
-  "writeEnabledModules": [
-    "screening_questions",
-    "job_specific_questions",
-    "question_sets"
-  ],
-  "gatedModules": [
-    "job_specific_sets",
-    "access_groups",
-    "offer_templates"
-  ],
+  "version": "1.3.3",
+  "baseCommit": "9104409dc84c212258647e9562d683688ceabda5",
+  "previousCandidate": "1.3.2",
+  "status": "EXTENSION_CANDIDATE",
   "javascriptAndDom": {
-    "tests": 308,
-    "pass": 308,
+    "tests": 445,
+    "pass": 445,
     "fail": 0,
     "skipped": 0
   },
-  "powershell": {
-    "passed": 31,
-    "failed": 0,
-    "runtime": "7.4.6"
-  },
-  "usabilityPowerShell": {
-    "passed": 14,
-    "failed": 0
-  },
-  "usabilityBeforeAfter": {
-    "baselineVersion": "1.2.0",
-    "version": "1.2.1",
-    "baselineMatchesPreservedRelease": true,
-    "before": {
-      "tests": 23,
-      "pass": 0,
-      "fail": 8,
-      "skipped": 15
-    },
-    "after": {
-      "tests": 23,
-      "pass": 8,
-      "fail": 0,
-      "skipped": 15
-    },
-    "cases": "empty scoped UI, unrelated selected-module extraction, approval binding to target/mode/modules/authorization",
-    "fullSuite": {
-      "pass": 308,
-      "fail": 0,
-      "skipped": 0
-    },
-    "currentCoreSha256": "5b7be5b232b7d29b3f053d6ffd2c1f194f693132fd8b7c14ee3c909ce2da7db5",
-    "liveTenant": "NOT_RUN",
-    "nativePAD": "NOT_RUN"
-  },
-  "clipboardLiteralChecks": {
-    "passed": 7,
-    "failed": 0,
-    "nativeAcceptance": "NOT_RUN"
-  },
-  "documentAndNewModulePowerShell": {
-    "passed": 17,
-    "failed": 0
-  },
-  "functionalReportPowerShell": {
-    "passed": 8,
-    "failed": 0
-  },
-  "defectRegressions": {
-    "DEF-001": [
-      "DEF-001 preserves omitted assignments and flags via questionAssignments",
-      "DEF-001 preserves omitted assignments and flags via questions"
+  "orgCodeRegressionTests": 24,
+  "mixedLifecycle": {
+    "syntheticOnly": true,
+    "modules": [
+      "screening_questions",
+      "job_specific_questions",
+      "question_sets",
+      "job_specific_sets",
+      "access_groups",
+      "offer_templates",
+      "communication_templates",
+      "application_fields"
     ],
-    "DEF-002": [
-      "DEF-002 preserves existing knockout reason email delay and rules via knockOutConfiguration",
-      "DEF-002 preserves existing knockout reason email delay and rules via knockoutConfiguration"
+    "firstRun": [
+      {
+        "module": "screening_questions",
+        "status": "CREATED_VERIFIED",
+        "recordId": "00000000-0000-4000-8000-000000000001"
+      },
+      {
+        "module": "job_specific_questions",
+        "status": "CREATED_VERIFIED",
+        "recordId": "00000000-0000-4000-8000-000000000003"
+      },
+      {
+        "module": "question_sets",
+        "status": "CREATED_VERIFIED",
+        "recordId": "00000000-0000-4000-8000-000000000005"
+      },
+      {
+        "module": "job_specific_sets",
+        "status": "REVIEW_REQUIRED",
+        "code": "JOB_SPECIFIC_SET_CONTRACT"
+      },
+      {
+        "module": "access_groups",
+        "status": "CREATED_VERIFIED",
+        "recordId": "fixture-group"
+      },
+      {
+        "module": "offer_templates",
+        "status": "REVIEW_REQUIRED",
+        "code": "OFFER_TEMPLATE_CONTRACT"
+      },
+      {
+        "module": "application_fields",
+        "status": "REVIEW_REQUIRED",
+        "code": "APPLICATION_FIELD_SAVE_CONTRACT"
+      },
+      {
+        "module": "communication_templates",
+        "status": "CREATED_VERIFIED",
+        "recordId": "fixture-email"
+      }
     ],
-    "DEF-003": [
-      "DEF-003 nonempty unmapped workbook value remains explicit review",
-      "DEF-003 a business row without question identity is reviewed rather than discarded"
-    ],
-    "DEF-004": [
-      "DEF-004 missing Diversity selection and assignment metadata cannot verify false defaults"
-    ],
-    "DEF-005": [
-      "DEF-005 incorrect ID cannot be accepted as partially verified text"
-    ],
-    "DEF-006": [
-      "DEF-006 accepts complete questionAssignments readback",
-      "DEF-006 accepts complete questions readback",
-      "DEF-006 accepts matching simultaneous assignment representations",
-      "DEF-006 rejects contradictory simultaneous assignments: identity",
-      "DEF-006 rejects contradictory simultaneous assignments: required",
-      "DEF-006 rejects contradictory simultaneous assignments: visibility",
-      "DEF-006 rejects contradictory simultaneous assignments: order",
-      "DEF-006 rejects contradictory simultaneous assignments: empty",
-      "DEF-006 rejects an explicit null questionAssignments representation",
-      "DEF-006 rejects an explicit null questions representation",
-      "DEF-006 persisted contradictions fail explicitly at verify-set-inactive",
-      "DEF-006 persisted contradictions fail explicitly at set-422-reconcile",
-      "DEF-006 persisted contradictions fail explicitly at reconcile-confirm"
-    ],
-    "DEF-007": [
-      "DEF-007 accepts knockOutConfiguration readback",
-      "DEF-007 accepts knockoutConfiguration readback",
-      "DEF-007 accepts matching simultaneous knockout representations",
-      "DEF-007 rejects contradictory simultaneous knockout: reason",
-      "DEF-007 rejects contradictory simultaneous knockout: trigger",
-      "DEF-007 rejects contradictory simultaneous knockout: email",
-      "DEF-007 rejects contradictory simultaneous knockout: lower-null",
-      "DEF-007 rejects contradictory simultaneous knockout: upper-null",
-      "DEF-007 accepts matching explicit null knockout representations",
-      "DEF-007 persisted contradictions fail explicitly at verify-set-inactive",
-      "DEF-007 persisted contradictions fail explicitly at set-422-reconcile",
-      "DEF-007 persisted contradictions fail explicitly at reconcile-confirm",
-      "DEF-007 rejects invalid knockout metadata false",
-      "DEF-007 rejects invalid knockout metadata []",
-      "DEF-007 rejects invalid knockout metadata 0"
+    "actualSyntheticWrites": 5,
+    "rerunExisting": 5,
+    "rerunWrites": 0,
+    "fullVerifiedModules": 5,
+    "gatedModules": 3,
+    "reportVerification": "PENDING_POWERSHELL"
+  },
+  "groupPlanningScale": {
+    "version": "1.3.3",
+    "syntheticOnly": true,
+    "sourceSha256": "ce62999a94d2e2f3cfd7465297ff8cc20b080a3a17f00e5b680d0e26a2fdba0e",
+    "measurements": [
+      {
+        "configurationRows": 300,
+        "milliseconds": 67.72312999999998,
+        "planned": 300,
+        "gated": 0,
+        "actualWrites": 0,
+        "measurement": "Workbook canonicalization and Access Group preflight only; not write throughput"
+      },
+      {
+        "configurationRows": 1000,
+        "milliseconds": 235.05037299999998,
+        "planned": 1000,
+        "gated": 0,
+        "actualWrites": 0,
+        "measurement": "Workbook canonicalization and Access Group preflight only; not write throughput"
+      },
+      {
+        "configurationRows": 3000,
+        "milliseconds": 567.5526729999999,
+        "planned": 3000,
+        "gated": 0,
+        "actualWrites": 0,
+        "measurement": "Workbook canonicalization and Access Group preflight only; not write throughput"
+      }
     ]
   },
-  "embeddedScriptSyntaxChecks": 6,
-  "embeddedSourceEquivalence": "PASS",
-  "padStatic": {
+  "accessGroupCreateTests": 35,
+  "accessGroupUpdateTests": 13,
+  "communicationCreateTests": 27,
+  "targetedOrganizationSearchTests": 12,
+  "clipboardStaticTests": {
+    "passed": 14,
+    "nativeAcceptance": "NOT_RUN"
+  },
+  "excludedCurrentTests": {
+    "worker-lock.test.cjs": "PowerShell executable unavailable on Linux; not counted as passing"
+  },
+  "powershell": "NOT_RUN (pwsh unavailable)",
+  "nativeWindowsPowerShell51": "NOT_RUN",
+  "nativePADPasteAndExecution": "NOT_RUN",
+  "liveSmartRecruiters": "NOT_RUN",
+  "compactPageBytes": {
+    "ReportEngine.txt": 1479,
+    "MAIN.txt": 1709,
+    "LibraryLookupEngine.txt": 1475,
+    "WorkbookReader.txt": 1599,
+    "DispatchRequest.txt": 3394
+  },
+  "embeddedPageBytes": {
+    "ReportEngine.txt": 70889,
+    "MAIN.txt": 1709,
+    "LibraryLookupEngine.txt": 165766,
+    "WorkbookReader.txt": 59947,
+    "DispatchRequest.txt": 144999
+  },
+  "embeddedStatic": {
     "clipboardLiteralEscapes": "PASS",
     "dialect": "Classic PAD (Power Fx disabled)",
     "subflows": [
@@ -147,31 +152,53 @@
     "base64_interpolation_allowlist": "PASS",
     "native_PAD_paste": "NOT_RUN"
   },
-  "workbookTemplates": 13,
-  "newSavedWorkbookChecks": 9,
-  "previousSavedWorkbookChecks": 30,
-  "workbookLifecycleFixtures": 6,
-  "workbenchLocalCheckout": {
-    "scope": "Existing local Workbench checkout including pre-existing user changes; these root files were tested but not rewritten or published by the PAD delivery",
-    "python": {
-      "tests": 144,
-      "failed": 0,
-      "seconds": 227.989
+  "sampleWorkbook": {
+    "sourceValidation": "PASS",
+    "configurationObjects": 10,
+    "modules": {
+      "application_fields": 5,
+      "communication_templates": 2,
+      "access_groups": 3
     },
-    "ui": {
-      "status": "passed",
-      "checks": 917,
-      "feature_boxes": 59,
-      "operation_renderings": 325,
-      "conversational_creation": true
-    },
-    "confidentialInputs": "NONE; fictional local fixtures only",
-    "liveTenant": "NOT_RUN",
-    "nativePAD": "NOT_RUN"
+    "leadingZeroPreservation": "PASS",
+    "actualExcelPadReader": "NOT_RUN"
   },
-  "nativeWindowsPowerShell51": "NOT_RUN",
-  "nativePADPasteAndExecution": "NOT_RUN",
-  "liveSmartRecruiters": "NOT_RUN",
-  "limitations": "docs/CAPABILITIES.md",
-  "benchmarks": "Persistent synthetic HTTP write execution only. No vendor/native PAD throughput claim."
+  "modules": [
+    "screening_questions",
+    "job_specific_questions",
+    "question_sets",
+    "job_specific_sets",
+    "access_groups",
+    "offer_templates",
+    "application_fields",
+    "communication_templates"
+  ],
+  "writeEnabledModules": [
+    "screening_questions",
+    "job_specific_questions",
+    "question_sets",
+    "access_groups",
+    "communication_templates"
+  ],
+  "independentReadbackModules": [
+    "screening_questions",
+    "job_specific_questions",
+    "question_sets",
+    "access_groups",
+    "communication_templates"
+  ],
+  "gatedModules": [
+    "job_specific_sets",
+    "offer_templates",
+    "application_fields"
+  ],
+  "gatedOperations": [
+    "unrestricted Access Group writes",
+    "Communication Template update",
+    "non-generic and multilingual Communication Template creates"
+  ],
+  "targetIdentity": "Confirmed exact full visible banner plus ID for non-test; legacy test fallback preserved",
+  "operationSelector": "Local HTML with validated settings JSON import in compact runtime",
+  "captureEvidence": "New Access Group POST, independent detail GET and restricted update PUT captured. Communication Template generic email POST 201 and independent list full content, locale and criteria observed.",
+  "limitations": "docs/V1_3_3_GROUP_AND_EMAIL.md"
 }

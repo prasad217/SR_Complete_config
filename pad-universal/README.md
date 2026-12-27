@@ -1,3 +1,37 @@
+# SmartRecruiters PAD Universal Configuration v1.3.3 — group updates and email template creation
+
+**Current release:** [New save/readback contracts](docs/V1_3_3_GROUP_AND_EMAIL.md), [native installation](docs/NATIVE_EDITOR_INSTALL.md), [operation selector](src/operation-selector.html), [sample workbook](templates/SR_Universal_Sample_Workbook.xlsx), [validation](results/validation-summary.json).
+
+Five modules have create paths: Screening Questions, Job-Specific Questions, Screening Question Sets, restricted Access Groups, and generic single-language Communication Templates. Access Groups now support Update using full detail readback on both writes. Email template creation checks the full persisted subject, body, locale and organization criteria, and never sends an email. Application Fields remain exactly as before: validation/report only. Job-Specific Sets and Offer Templates remain gated. Exact authorized tenant ID required for Access Group and Communication Template writes. No unrestricted Access Group writes, communication updates, other communication types, or multilingual saves. Native Windows/PAD paste, PowerShell 5.1, and live execution of this release are NOT_RUN.
+
+The unchanged workbook has historical Instructions text. Its multi-language communication example remains review-only; the single-language example can plan for Create after replacing fictional criteria codes with the authorized tenant's real codes. The following release descriptions are historical.
+
+# SmartRecruiters PAD Universal Configuration v1.3.2 — actual Access Group create candidate
+
+**Current release:** [Access Group creation contract and evidence](docs/V1_3_2_ACCESS_GROUP_CREATE.md), [native installation](docs/NATIVE_EDITOR_INSTALL.md), [operation selector](src/operation-selector.html), [sample workbook](templates/SR_Universal_Sample_Workbook.xlsx), [validation](results/validation-summary.json).
+
+Four modules now have implemented create paths: Screening Questions, Job-Specific Questions, Screening Question Sets, and restricted Access Groups. Access Group success means returned criteria + independently retrieved ID/name/description, not independently reread criteria. Exact authorized tenant ID required for this module in Create mode. No Access Group updates/unrestricted creation. Application Fields, Communication Templates, Job-Specific Sets and Offer Templates are still gated. Native Windows/PAD paste, PowerShell 5.1, and live execution of this release are NOT_RUN. The sample workbook Instructions sheet describes the earlier candidate; its data format is unchanged.
+
+The following release descriptions are historical and do not describe the new capability.
+ 
+# SmartRecruiters PAD Universal Configuration v1.3.1 — targeted organization search candidate
+
+New: captured server-side label search for paginated organization fields, with exact paired code/ID resolution and fresh pre-save verification for the existing Screening Question Set engine. The full v1.3.0 sample workbook and operation selector remain included. Read [V1_3_1_ORG_SEARCH.md](docs/V1_3_1_ORG_SEARCH.md) for current behavior, actual evidence, and remaining write gates. Install the matching v1.3.1 runtime and five PAD pages; do not mix versions.
+
+The v1.3.0 release text below describes the previous release.
+
+# SmartRecruiters PAD Universal Configuration v1.3.0 — extension candidate
+
+Continuation of v1.2.2 (base Git commit 9104409dc84c212258647e9562d683688ceabda5). Eight selectable modules; application field and communication template planning, actual captured crossSystemDataCode support, explicit non-test target identity, integrated local webpage selector and canonical sample workbook.
+
+**Start here:** [Current release and exact limits](docs/V1_3_0_CURRENT.md), [native installation](docs/NATIVE_EDITOR_INSTALL.md), [sample workbook](templates/SR_Universal_Sample_Workbook.xlsx), [local selector](src/operation-selector.html), [validation summary](results/validation-summary.json).
+
+Five file-backed compact PAD pages and native-action fallbacks, with five hash-verified runtime files. No paid AI/backend dependency. Existing three write modules are preserved. Access Groups, Job-Specific Sets, Offer Templates, Application Fields and Communication Templates are review-only. Native PAD/Windows PowerShell 5.1/live SmartRecruiters execution remains NOT_RUN. Do not use production as a first test.
+
+The older release description below is historical, not current capability or evidence.
+
+---
+
 # SmartRecruiters PAD Universal Configuration v1.2.1
 
 

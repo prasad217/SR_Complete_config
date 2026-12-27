@@ -1,0 +1,30 @@
+﻿Scripting.RunPowershellScript Script: $'''$ErrorActionPreference=\'Stop\'
+$runtime=Join-Path $env:LOCALAPPDATA \'SR_Universal\\Runtime\\v1.3.3\'
+function Get-SRVerifiedFile([string]$Name,[string]$Expected){
+  $p=Join-Path $runtime $Name
+  if(!(Test-Path -LiteralPath $p -PathType Leaf)){throw (\'Missing runtime file: \'+$p+\'. Extract and install the supplied runtime directory.\')}
+  if((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant() -ne $Expected){throw (\'Runtime SHA-256 differs: \'+$Name)}
+  return $p
+}
+. (Get-SRVerifiedFile \'windows.ps1\' \'2d240269f42e94dd30b39b82f2002300fa08fc1757b617b91125dbc465ff93af\')
+$script:SRSelectorPath=(Get-SRVerifiedFile \'operation-selector.html\' \'214b4fcf22a0a8e8e94ffcb125ad15bf6ddb510d6a044962cef4d2bfa4631a14\')
+try { Invoke-SRBootstrap | ConvertTo-Json -Depth 10 -Compress } catch [OperationCanceledException] { @{status=\'CANCELLED\'}|ConvertTo-Json -Compress } catch { @{status=\'ERROR\';message=$_.Exception.Message}|ConvertTo-Json -Compress }
+''' ScriptOutput=> BootJson ScriptError=> ScriptError
+IF ScriptError <> $'''''' THEN
+    EXIT Code: 1 ErrorMessage: ScriptError
+END
+Variables.ConvertJsonToCustomObject Json: BootJson CustomObject=> Boot
+IF Boot['status'] = $'''ERROR''' THEN
+    EXIT Code: 1 ErrorMessage: Boot['message']
+END
+
+# [ControlRepository][PowerAutomateDesktop]
+
+{
+  "ControlRepositorySymbols": [],
+  "ImageRepositorySymbol": {
+    "Name": "imgrepo",
+    "ImportMetadata": {},
+    "Repository": "{\r\n \"Folders\": [],\r\n \"Images\": [],\r\n \"Version\": 1\r\n}"
+  }
+}

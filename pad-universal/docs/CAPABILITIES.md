@@ -1,3 +1,7 @@
+> **Current v1.3.0:** Read [V1_3_0_CURRENT.md](V1_3_0_CURRENT.md) for the new modules, crossSystemDataCode, exact non-test tenant targeting, selector and current evidence. Earlier text below describes the previous release.
+
+> **v1.2.2:** Access Group/Screening Set organization criteria code/ID resolution corrected; write capability gates unchanged. Communication Templates and Application Fields are in discovery, not delivered write modules.
+
 > v1.2.1: target identification may use an exact confirmed visible DEV/test/demo/sandbox label when the tenant ID is absent. This does not establish API authentication or enable gated Access Group writes. No live authorization was provided; native/live acceptance is NOT_RUN.
 
 # Capability matrix

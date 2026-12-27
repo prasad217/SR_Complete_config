@@ -1,3 +1,7 @@
+> **Current v1.3.0:** Read [V1_3_0_CURRENT.md](V1_3_0_CURRENT.md) for the new modules, crossSystemDataCode, exact non-test tenant targeting, selector and current evidence. Earlier text below describes the previous release.
+
+> **v1.2.2 update:** See ORG_CODE_RESOLUTION.md for duplicate-label/code, explicit ID, and paired-column handling. See NEXT_MODULE_EVIDENCE.md for the supplied Application Fields workbook.
+
 # Workbook field mappings
 
 All 13 XLSX files are fictional implementation fixtures. The ten prior templates are retained byte-for-byte; three small additions cover the restored/new module queues. Native Excel compatibility and original client workbook acceptance remain NOT_RUN. Saved OOXML was independently parsed by PowerShell, and new exports reopened by the typed spreadsheet library.

@@ -6,7 +6,9 @@
     "question_sets",
     "job_specific_sets",
     "access_groups",
-    "offer_templates"
+    "offer_templates",
+    "communication_templates",
+    "application_fields"
   ],
   "firstRun": [
     {
@@ -31,19 +33,29 @@
     },
     {
       "module": "access_groups",
-      "status": "REVIEW_REQUIRED",
-      "code": "ACCESS_GROUP_CRITERIA_READBACK"
+      "status": "CREATED_VERIFIED",
+      "recordId": "fixture-group"
     },
     {
       "module": "offer_templates",
       "status": "REVIEW_REQUIRED",
       "code": "OFFER_TEMPLATE_CONTRACT"
+    },
+    {
+      "module": "application_fields",
+      "status": "REVIEW_REQUIRED",
+      "code": "APPLICATION_FIELD_SAVE_CONTRACT"
+    },
+    {
+      "module": "communication_templates",
+      "status": "CREATED_VERIFIED",
+      "recordId": "fixture-email"
     }
   ],
-  "actualSyntheticWrites": 3,
-  "rerunExisting": 3,
+  "actualSyntheticWrites": 5,
+  "rerunExisting": 5,
   "rerunWrites": 0,
-  "fullVerifiedModules": 3,
+  "fullVerifiedModules": 5,
   "gatedModules": 3,
-  "reportVerification": "PASS"
+  "reportVerification": "PENDING_POWERSHELL"
 }
