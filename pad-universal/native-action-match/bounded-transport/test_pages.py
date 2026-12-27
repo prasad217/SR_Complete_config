@@ -12,6 +12,13 @@ D=(PAGES/'DispatchRequest.txt').read_text()
 def scripts(s):
     return [re.sub(r"\\([\\'\"])",r"\1",m).replace('%%','%') for m in re.findall(r"Scripting\.RunPowershellScript\.RunScript Script: \$'''(.*?)''' ScriptOutput=>",s,re.S)]
 class Pages(unittest.TestCase):
+    def test_all_page_literals(self):
+        sys.path.insert(0,str(RUNTIME.parent/'tests'))
+        from pad_text import mask, literals
+        for page in [T,R,D]:
+            mask(page)
+        timeout = D.split('SET PollJson TO ',1)[1]
+        self.assertEqual(json.loads(next(literals(timeout))[2])['lastIndex'],-1)
     def test_exact_native_actions(self):
         for s in [T,R,D]:
             self.assertNotIn('ScriptError=>',s)

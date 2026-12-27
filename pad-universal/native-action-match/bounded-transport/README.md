@@ -1,6 +1,6 @@
 # Large workbook correction
 
-Replace LibraryLookupEngine and ReportEngine together if already using the bounded DispatchRequest page. Main and WorkbookReader are unchanged. Discovery verifies and streams the existing context file through gzip before chunking. Large ticks use gzip on the return path. The browser must support CompressionStream and DecompressionStream. The compressed tick limit is 512 MiB. Dispatch response limits remain unchanged. Memory and workbook reader limits still apply. Seven JS and seven structural tests passed, including a synthetic 52 MiB padded context. Native PAD and Windows PowerShell remain untested.
+Replace LibraryLookupEngine, ReportEngine and DispatchRequest together. DispatchRequest now escapes the timeout JSON using the same PAD literal encoder as the scripts. Main and WorkbookReader are unchanged. Discovery verifies and streams the existing context file through gzip before chunking. Large ticks use gzip on the return path. The browser must support CompressionStream and DecompressionStream. The compressed tick limit is 512 MiB. Dispatch response limits remain unchanged. Memory and workbook reader limits still apply. Seven JS and seven structural tests passed, including a synthetic 52 MiB padded context. Native PAD and Windows PowerShell remain untested.
 
 ## Earlier transport notes (superseded where different)
 
@@ -17,6 +17,6 @@ The user's screenshot reached LibraryLookupEngine (PowerShell action 2, EngineCy
 - Stop an old running flow before replacing pages. If a Create/Update run may have dispatched a save, resume its checkpoint rather than start the same writes over. An Analyze run does not save vendor configurations.
 
 ## Validation
-Seven offline structure/guard checks and six JS transport tests passed, including a multi-megabyte synthetic payload, original-engine full-context approval equivalence, truncated upload rejection and response reconstruction. These tests do not execute native PAD or Windows PowerShell. Actual stall root cause, native compatibility and wall-clock performance on the user's laptop remain unconfirmed. No live tenant access or writes.
+Eight offline structure/guard checks and seven JS transport tests passed, including a multi-megabyte synthetic payload, original-engine full-context approval equivalence, truncated upload rejection and response reconstruction. These tests do not execute native PAD or Windows PowerShell. Actual stall root cause, native compatibility and wall-clock performance on the user's laptop remain unconfirmed. No live tenant access or writes.
 
 Maintainers: run `python build_pages.py` from this directory, then `python test_pages.py` and `node --test test_transport.cjs`. The builder creates candidate full pages in its pages directory without replacing the checked-in paste pages.

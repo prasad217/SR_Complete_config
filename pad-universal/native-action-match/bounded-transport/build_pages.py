@@ -277,7 +277,7 @@ LOOP PollIndex FROM 1 TO 160 STEP 1
     WAIT 0.2
 END
 IF ResponseReady = False THEN
-    SET PollJson TO $'''{"id":"00000000000000000000000000000000","length":1,"lastIndex":-1,"inlineB64":""}'''
+    SET PollJson TO """+literal('{"id":"00000000000000000000000000000000","length":1,"lastIndex":-1,"inlineB64":""}')+"""
     Variables.ConvertJsonToCustomObject Json: PollJson CustomObject=> Poll
 END
 """+receive('Poll','response')+"""SET ProgressText TO $'''Recording request receipt'''
