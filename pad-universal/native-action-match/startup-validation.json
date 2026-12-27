@@ -1,0 +1,27 @@
+{
+  "checks": {
+    "firstActionIsWorkbookPicker": true,
+    "conditionalInstall": true,
+    "allScriptsCatchErrors": true,
+    "nativeSignatureCount": true,
+    "noScriptError": true,
+    "footer": true,
+    "noBOM": true,
+    "crlf": true,
+    "retainsResumeLease": true,
+    "retainsSelector": true,
+    "retainsWorkbookPath": true,
+    "retainsCheckpoint": true
+  },
+  "bootstrap": {
+    "sourceBootstrapReverseEquivalent": true,
+    "pickerFirst": true,
+    "preflightHashes": 5,
+    "installerReadAllAndVerifyBeforeCopy": true,
+    "nativeActions": 3,
+    "nativeRun": "NOT_RUN",
+    "length": 11803
+  },
+  "nativePAD": "NOT_RUN",
+  "tenant": "NOT_RUN"
+}

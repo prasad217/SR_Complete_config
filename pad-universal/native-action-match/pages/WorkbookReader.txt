@@ -1,18 +1,135 @@
-SET BootJson TO $''''''
-Scripting.RunPowershellScript.RunScript Script: $'''$ErrorActionPreference=\'Stop\'
+Display.SelectFileDialog.SelectFile Title: $'''Select implementation workbook (.xlsx or .xlsm), or checkpoint.json to resume''' FileFilter: $'''*.xlsx;*.xlsm;checkpoint.json''' IsTopMost: True CheckIfFileExists: True SelectedFile=> SelectedInput ButtonPressed=> InputButton
+IF InputButton <> $'''Open''' THEN
+    EXIT Code: 0
+END
+SET RuntimeCheck TO $''''''
+Scripting.RunPowershellScript.RunScript Script: $'''try {
+$ErrorActionPreference=\'Stop\'
 $runtime=Join-Path $env:LOCALAPPDATA \'SR_Universal\\Runtime\\v1.3.3\'
-function Get-SRVerifiedFile([string]$Name,[string]$Expected){
-  $p=Join-Path $runtime $Name
-  if(!(Test-Path -LiteralPath $p -PathType Leaf)){throw (\'Missing runtime file: \'+$p+\'. Extract and install the supplied runtime directory.\')}
-  if((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant() -ne $Expected){throw (\'Runtime SHA-256 differs: \'+$Name)}
-  return $p
+$expected=@{
+ \'LibraryLookupEngine.js\'=\'49e4b4c5d729b63f3b5f46b16df61392111f202bbf11b44504bd234ae3c49c9d\'
+ \'DispatchRequest.js\'=\'6c1683d482a57007975bc41015de623540726a04a1ff03b5506f4474d3fdcd29\'
+ \'windows.ps1\'=\'2d240269f42e94dd30b39b82f2002300fa08fc1757b617b91125dbc465ff93af\'
+ \'operation-selector.html\'=\'214b4fcf22a0a8e8e94ffcb125ad15bf6ddb510d6a044962cef4d2bfa4631a14\'
+ \'dashboard.html\'=\'bed121d1d2397d2f9c77e38fc782d8af454148a1528795d988c64ad2c8d9f757\'
 }
-. (Get-SRVerifiedFile \'windows.ps1\' \'2d240269f42e94dd30b39b82f2002300fa08fc1757b617b91125dbc465ff93af\')
-$script:SRSelectorPath=(Get-SRVerifiedFile \'operation-selector.html\' \'214b4fcf22a0a8e8e94ffcb125ad15bf6ddb510d6a044962cef4d2bfa4631a14\')
-try { Invoke-SRBootstrap | ConvertTo-Json -Depth 10 -Compress } catch [OperationCanceledException] { @{status=\'CANCELLED\'}|ConvertTo-Json -Compress } catch { @{status=\'ERROR\';message=$_.Exception.Message}|ConvertTo-Json -Compress }
-''' ScriptOutput=> BootJson
+$missing=@()
+foreach($name in $expected.Keys){
+ $p=Join-Path $runtime $name
+ if(!(Test-Path -LiteralPath $p -PathType Leaf)){$missing+=@($name);continue}
+ if((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expected[$name]){throw (\'Installed runtime differs: \'+$p+\'. Do not replace files during an active run. Install the verified package separately after checking with your administrator.\')}
+}
+if($missing.Count -gt 0){@{status=\'NEED_RUNTIME\';message=(\'Missing: \'+($missing -join \', \'))}|ConvertTo-Json -Compress}
+else{@{status=\'READY\';message=\'Runtime hashes verified.\'}|ConvertTo-Json -Compress}
+}catch{@{status=\'ERROR\';message=$_.Exception.Message}|ConvertTo-Json -Compress}''' ScriptOutput=> RuntimeCheck
+IF RuntimeCheck = $'''''' THEN
+    EXIT Code: 1 ErrorMessage: $'''PowerShell did not return output. In a separate flow run the native Write-Output 12345 smoke test and check PowerShell action details. No configuration has been written by this startup.'''
+END
+Variables.ConvertJsonToCustomObject Json: RuntimeCheck CustomObject=> RuntimeStatus
+IF RuntimeStatus['status'] = $'''NEED_RUNTIME''' THEN
+    Display.SelectFileDialog.SelectFile Title: $'''First use only: choose windows.ps1 inside the extracted SR_Universal Runtime v1.3.3 folder''' FileFilter: $'''windows.ps1''' IsTopMost: True CheckIfFileExists: True SelectedFile=> RuntimeSourceFile ButtonPressed=> RuntimeButton
+    IF RuntimeButton <> $'''Open''' THEN
+        EXIT Code: 0
+    END
+    SET RuntimeCheck TO $''''''
+    Scripting.RunPowershellScript.RunScript Script: $'''try{
+$ErrorActionPreference=\'Stop\'
+$runtime=Join-Path $env:LOCALAPPDATA \'SR_Universal\\Runtime\\v1.3.3\'
+$expected=@{
+ \'LibraryLookupEngine.js\'=\'49e4b4c5d729b63f3b5f46b16df61392111f202bbf11b44504bd234ae3c49c9d\'
+ \'DispatchRequest.js\'=\'6c1683d482a57007975bc41015de623540726a04a1ff03b5506f4474d3fdcd29\'
+ \'windows.ps1\'=\'2d240269f42e94dd30b39b82f2002300fa08fc1757b617b91125dbc465ff93af\'
+ \'operation-selector.html\'=\'214b4fcf22a0a8e8e94ffcb125ad15bf6ddb510d6a044962cef4d2bfa4631a14\'
+ \'dashboard.html\'=\'bed121d1d2397d2f9c77e38fc782d8af454148a1528795d988c64ad2c8d9f757\'
+}
+$sourceFile=@\'
+%RuntimeSourceFile.FullName%
+\'@
+if([IO.Path]::GetFileName($sourceFile) -ine \'windows.ps1\'){throw \'Select windows.ps1 from the extracted runtime directory.\'}
+$sourceDir=[IO.Path]::GetDirectoryName($sourceFile)
+$verified=@{}
+foreach($name in $expected.Keys){
+ $p=Join-Path $sourceDir $name
+ if(!(Test-Path -LiteralPath $p -PathType Leaf)){throw (\'The selected runtime folder is incomplete: \'+$name)}
+ $bytes=[IO.File]::ReadAllBytes($p)
+ if($bytes.Length -gt 1048576){throw (\'Unexpected runtime file size: \'+$name)}
+ $hasher=[Security.Cryptography.SHA256]::Create()
+ try{$actual=[BitConverter]::ToString($hasher.ComputeHash($bytes)).Replace(\'-\',\'\').ToLowerInvariant()}finally{$hasher.Dispose()}
+ if($actual -ne $expected[$name]){throw (\'Source runtime hash differs: \'+$name)}
+ $verified[$name]=$bytes
+}
+[void][IO.Directory]::CreateDirectory($runtime)
+foreach($name in $expected.Keys){
+ $dest=Join-Path $runtime $name
+ if(Test-Path -LiteralPath $dest -PathType Leaf){
+  if((Get-FileHash -LiteralPath $dest -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expected[$name]){throw (\'Refusing to overwrite differing runtime: \'+$dest)}
+  continue
+ }
+ $stream=[IO.File]::Open($dest,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None)
+ try{$stream.Write($verified[$name],0,$verified[$name].Length);$stream.Flush($true)}finally{$stream.Dispose()}
+}
+@{status=\'READY\';message=\'All runtime files installed or verified.\'}|ConvertTo-Json -Compress
+}catch{@{status=\'ERROR\';message=$_.Exception.Message}|ConvertTo-Json -Compress}''' ScriptOutput=> RuntimeCheck
+    IF RuntimeCheck = $'''''' THEN
+        EXIT Code: 1 ErrorMessage: $'''PowerShell did not return output. In a separate flow run the native Write-Output 12345 smoke test and check PowerShell action details. No configuration has been written by this startup.'''
+    END
+    Variables.ConvertJsonToCustomObject Json: RuntimeCheck CustomObject=> RuntimeStatus
+END
+IF RuntimeStatus['status'] <> $'''READY''' THEN
+    EXIT Code: 1 ErrorMessage: RuntimeStatus['message']
+END
+SET BootJson TO $''''''
+Scripting.RunPowershellScript.RunScript Script: $'''try {
+$ErrorActionPreference=\'Stop\'
+$runtime=Join-Path $env:LOCALAPPDATA \'SR_Universal\\Runtime\\v1.3.3\'
+$expected=@{
+ \'LibraryLookupEngine.js\'=\'49e4b4c5d729b63f3b5f46b16df61392111f202bbf11b44504bd234ae3c49c9d\'
+ \'DispatchRequest.js\'=\'6c1683d482a57007975bc41015de623540726a04a1ff03b5506f4474d3fdcd29\'
+ \'windows.ps1\'=\'2d240269f42e94dd30b39b82f2002300fa08fc1757b617b91125dbc465ff93af\'
+ \'operation-selector.html\'=\'214b4fcf22a0a8e8e94ffcb125ad15bf6ddb510d6a044962cef4d2bfa4631a14\'
+ \'dashboard.html\'=\'bed121d1d2397d2f9c77e38fc782d8af454148a1528795d988c64ad2c8d9f757\'
+}
+$InputPath=@\'
+%SelectedInput.FullName%
+\'@
+if(!(Test-Path -LiteralPath $InputPath -PathType Leaf)){throw \'Selected workbook or checkpoint was not found.\'}
+function Get-SRVerifiedFile([string]$Name,[string]$Expected){
+ $p=Join-Path $runtime $Name
+ if(!(Test-Path -LiteralPath $p -PathType Leaf)){throw (\'Missing runtime file: \'+$p)}
+ if((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant() -ne $Expected){throw (\'Runtime SHA-256 differs: \'+$Name)}
+ return $p
+}
+. (Get-SRVerifiedFile \'windows.ps1\' $expected[\'windows.ps1\'])
+$script:SRSelectorPath=Get-SRVerifiedFile \'operation-selector.html\' $expected[\'operation-selector.html\']
+function Invoke-SRSelectedBootstrap([string]$InputPath) {
+    Add-Type -AssemblyName System.Windows.Forms
+    if([IO.Path]::GetFileName($InputPath) -ieq \'checkpoint.json\'){
+        $frame=Get-Content -LiteralPath $InputPath -Raw -Encoding UTF8|ConvertFrom-Json
+        if(@($frame.settings.modules|Where-Object{$_ -notin @(\'screening_questions\',\'job_specific_questions\',\'question_sets\',\'job_specific_sets\',\'access_groups\',\'offer_templates\',\'application_fields\',\'communication_templates\')}).Count){throw \'This checkpoint contains a module outside the current product scope. Use the preserved historical runtime.\'}
+        if($frame.version -ne \'1.3.3\'){throw \'Checkpoint runtime version differs.\'}
+        if($frame.phase -eq \'COMPLETE\'){throw \'This run is already complete. Its reports remain available.\'}
+        $frame.runDir=[IO.Path]::GetDirectoryName($InputPath)
+        Set-SRProperty $frame \'workerId\' ([Guid]::NewGuid().ToString(\'N\'))
+        if($frame.phase -eq \'EXECUTE\'){if([Windows.Forms.MessageBox]::Show(\'Confirm the previous PAD execution has stopped. Active worker leases cannot be taken over; wait 120 seconds after prior activity.\',\'Resume ownership\',\'YesNo\') -ne \'Yes\'){return @{status=\'CANCELLED\'}};Set-SRProperty $frame \'resumeConfirmedStop\' $true;Enter-SRTenantLock $frame}
+        Reset-SRResumeTrace $frame
+        Add-SRJournal $frame.runDir @{at=[DateTime]::UtcNow.ToString(\'o\');event=\'RESUME\';cursor=$frame.cursor;reconcile=$frame.reconcile}
+        return @{status=\'READY\';runDir=$frame.runDir;targetUrl=if(@($frame.settings.modules|Where-Object{$_ -in @(\'screening_questions\',\'job_specific_questions\',\'question_sets\')}).Count){\'https://www.smartrecruiters.com/settings/screening-questions/library\'}elseif($frame.settings.modules -contains \'access_groups\'){\'https://www.smartrecruiters.com/settings/permissions/access-groups\'}elseif($frame.settings.modules -contains \'application_fields\'){\'https://www.smartrecruiters.com/settings/configuration/application-fields\'}elseif($frame.settings.modules -contains \'communication_templates\'){\'https://www.smartrecruiters.com/settings/templates/communication-templates\'}else{\'https://www.smartrecruiters.com/settings/\'};frameB64=(ConvertTo-SRB64 (Get-SRCompact $frame))}
+    }
+    if([IO.Path]::GetExtension($InputPath) -notin @(\'.xlsx\',\'.xlsm\')){throw \'Select an .xlsx or .xlsm workbook, or an existing checkpoint.json.\'}
+    $book=Read-SRWorkbookInteractive $InputPath
+    $settings=Show-SRSettings $book;if(!$settings){return @{status=\'CANCELLED\'}};if($settings.modules -contains \'offer_templates\'){$book.documents=Get-SRWorkbookDocuments $book}
+    $runId=[DateTime]::Now.ToString(\'yyyyMMdd_HHmmss\')+\'_\'+[Guid]::NewGuid().ToString(\'N\').Substring(0,8)
+    $runDir=Join-Path $env:LOCALAPPDATA (\'SR_Universal\\Runs\\\'+$runId);[void][IO.Directory]::CreateDirectory($runDir)
+    $frame=@{version=\'1.3.3\';runId=$runId;runDir=$runDir;phase=\'DISCOVER\';settings=$settings;workbook=$book;trace=@();cursor=0;reconcile=$false;approvedFingerprint=\'\';startedAt=[DateTime]::UtcNow.ToString(\'o\')}
+    Save-SRCheckpoint $frame
+    Add-SRJournal $runDir @{at=[DateTime]::UtcNow.ToString(\'o\');event=\'RUN_STARTED\';workbookHash=$book.fingerprint;settings=$settings}
+    return @{status=\'READY\';runDir=$frame.runDir;targetUrl=if(@($frame.settings.modules|Where-Object{$_ -in @(\'screening_questions\',\'job_specific_questions\',\'question_sets\')}).Count){\'https://www.smartrecruiters.com/settings/screening-questions/library\'}elseif($frame.settings.modules -contains \'access_groups\'){\'https://www.smartrecruiters.com/settings/permissions/access-groups\'}elseif($frame.settings.modules -contains \'application_fields\'){\'https://www.smartrecruiters.com/settings/configuration/application-fields\'}elseif($frame.settings.modules -contains \'communication_templates\'){\'https://www.smartrecruiters.com/settings/templates/communication-templates\'}else{\'https://www.smartrecruiters.com/settings/\'};frameB64=(ConvertTo-SRB64 (Get-SRCompact $frame))}
+}
+Invoke-SRSelectedBootstrap $InputPath | ConvertTo-Json -Depth 10 -Compress
+}catch [OperationCanceledException]{@{status=\'CANCELLED\';message=\'Workbook import cancelled.\'}|ConvertTo-Json -Compress}
+catch{@{status=\'ERROR\';message=$_.Exception.Message}|ConvertTo-Json -Compress}''' ScriptOutput=> BootJson
 IF BootJson = $'''''' THEN
-    EXIT Code: 1 ErrorMessage: $'''PowerShell returned no output. Stop and inspect the action error. Resume the checkpoint if a save may have started.'''
+    EXIT Code: 1 ErrorMessage: $'''PowerShell did not return output. In a separate flow run the native Write-Output 12345 smoke test and check PowerShell action details. No configuration has been written by this startup.'''
 END
 Variables.ConvertJsonToCustomObject Json: BootJson CustomObject=> Boot
 IF Boot['status'] = $'''ERROR''' THEN

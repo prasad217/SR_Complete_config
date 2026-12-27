@@ -1,5 +1,7 @@
 # SmartRecruiters PAD Universal Configuration v1.3.3 — group updates and email template creation
 
+**Workbook picker startup correction (five-page native action flow):** [Replace WorkbookReader only](native-action-match/pages/WorkbookReader.txt). [Instructions](native-action-match/README.md). Native picker precedes runtime check; missing runtime installation is guided. Native acceptance pending.
+
 **Matched to the user's working PAD export:** [Native .RunScript action pages](native-action-match/README.md) | [Smoke test](native-action-match/00_NATIVE_SMOKE.txt). Includes five-page and single-Main variants; runtime unchanged.
 
 **PowerShell Unknown action?** [System action compatibility candidate](system-action-compat/README.md) | [Download ZIP](system-action-compat/SR_Universal_v1.3.3_System_Action_Candidate.zip). Test the one-action smoke page before installing; five-page and single-Main variants included. Native acceptance NOT_RUN.

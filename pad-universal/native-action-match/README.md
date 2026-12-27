@@ -1,19 +1,12 @@
-# PAD pages matched to the user's working native action export
+# Five-page PAD startup correction
 
-The user supplied screenshots of their working flow's PowerShell action. They show the exact action and output syntax:
+The user's screenshot confirmed that the native PowerShell action now imports; the runtime returned no output before the workbook picker. The previous loader verified the installed runtime and dot-sourced it *before* its try/catch. The missing runtime is a plausible cause, not confirmed on the user's machine.
 
-```text
-Scripting.RunPowershellScript.RunScript Script: $'''Write-Output 12345''' ScriptOutput=> PowershellOutput
-```
+**Replace ONLY WorkbookReader with [pages/WorkbookReader.txt](pages/WorkbookReader.txt) if all five native-action-match pages are already pasted.** Keep Main, LibraryLookupEngine, DispatchRequest and ReportEngine. The single-Main variant is older and does not include the startup correction.
 
-Earlier GitHub variants used Scripting.RunPowershellScript or System.RunPowershellScript, with an extra ScriptError output. These differ from the user's actual export. This candidate uses the observed .RunScript variant and only ScriptOutput, and resets the output before each invocation, stopping on an empty result. Native script errors must stop the flow; do not configure continue-on-error or automatic retry. JSON parsing and the existing verification/approval/receipt checks remain unchanged. The screenshot shows no footer for the single native action, so the smoke file exactly follows that form. Full pages retain the ControlRepository footer that was already accepted by the user's designer.
+1. Run Main in the classic (Power Fx off) desktop flow. The first action inside WorkbookReader is a native PAD file dialog. Select the workbook (.xlsx or .xlsm), or an existing checkpoint.json to resume.
+2. The next action checks the five runtime file hashes. If missing, PAD prompts you to select windows.ps1 within an extracted runtime folder. Download and extract [the runtime-containing ZIP](../system-action-compat/SR_Universal_v1.3.3_System_Action_Candidate.zip). Inside it, choose SR_Universal/Runtime/v1.3.3/windows.ps1 (do not choose the NativeOneFlow version). All five original files are verified before any missing file is installed to LocalAppData. Differing installed files are not overwritten.
+3. Workbook processing runs using the exact selected input path, not a hidden PowerShell file picker. The existing operation-selector choice and approval workflow are preserved. Select Yes when asked to use the browser operation selector. Choose your modules, mode, target, download JSON, then select that JSON. On resume, previous checkpoint ownership/lease and reconciliation are preserved.
+4. If PowerShell still returns no output, paste 00_NATIVE_SMOKE.txt into a new scratch flow and run it. It must produce 12345. The new startup catches missing-file, hash, and loader failures as structured messages. Native licensing/security restrictions must be resolved with your administrator; no bypass.
 
-## Installation
-
-1. Paste 00_NATIVE_SMOKE.txt into an empty classic PAD flow (Power Fx off). Expect Run PowerShell script and, when run, output 12345. If that fails, do not run the automation; export an exact native dummy action and confirm the installed version.
-2. If not already installed, use the runtime directories from [the previous standalone ZIP](../system-action-compat/SR_Universal_v1.3.3_System_Action_Candidate.zip). Extract, copy the SR_Universal folder into %LOCALAPPDATA%, merging without deleting existing Runs or Locks. The runtime is unchanged. Do NOT use the old action files inside that ZIP.
-3. For the five-page variant, create four empty subflows named WorkbookReader, LibraryLookupEngine, DispatchRequest, ReportEngine. Copy each corresponding file from pages/ into its own canvas; paste pages/MAIN.txt last. This uses the Runtime/v1.3.3 directory.
-4. Alternatively, paste MAIN_FULL_PAGE.txt into Main of a fresh classic flow (no subflows). This uses NativeOneFlow/v1.3.3.
-5. Check all actions recognized, then Analyze first in the authorized tenant. Actual supported saves use Create/Update with approval as before. No unsupported module writes were enabled.
-
-Six pages checked offline: exact original PowerShell bodies, reverse-equivalent surrounding action changes, valid footer, no ScriptError references. Native paste/run of these new pages is NOT_RUN. The screenshot establishes the previously working action signature, not successful execution of these new flows. No tenant connected or changed.
+The native-action format is the exact observed Scripting.RunPowershellScript.RunScript, ScriptOutput only. No ScriptError output. The existing automation engine, supported writes, independent readback, and approval gates remain unchanged. Run Analyze first in an authorized tenant. Windows native acceptance of this corrected startup: NOT_RUN. No tenant access or writes.
