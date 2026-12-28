@@ -15,10 +15,13 @@ def decode(s):return re.sub(r"\\([\\'\"])",r"\1",s).replace('%%','%')
 page=base.decode('ascii').replace('\r\n','\n')
 anchor="function Invoke-SRSelectedBootstrap([string]$InputPath) {"
 assert page.count(anchor)==1
-page=page.replace(anchor,encode(helper)+'\n'+anchor)
+page=page.replace(anchor,encode(helper).replace('%%DetectedBanner%%','%DetectedBanner%')+'\n'+anchor)
 old='$settings=Show-SRSettings $book;'
 assert page.count(old)==1
 page=page.replace(old,'$settings=Show-SRDirectSettings $book;')
+probe="WebAutomation.LaunchChrome.AttachToChromeByUrl TabUrl: $"+("'"*3)+"smartrecruiters.com"+("'"*3)+" AttachTimeout: 30 BrowserInstance=> Browser\nWebAutomation.ExecuteJavascript BrowserInstance: Browser Javascript: $"+("'"*3)+encode((HERE/'detect.js').read_text().strip())+("'"*3)+" Result=> DetectedBanner\n"
+page=page.replace('SET BootJson TO',probe+'SET BootJson TO',1)
+page=page.replace('        Reset-SRResumeTrace',encode("        if($frame.settings.modules -contains 'access_groups' -and !$frame.settings.tenantId){throw 'Restart with tenant ID.'}\n")+'        Reset-SRResumeTrace')
 out=page.replace('\n','\r\n').encode('ascii')
 (HERE/'WorkbookReader.txt').write_bytes(out)
 boot=re.search(r"^Scripting\.RunPowershellScript\.RunScript Script: \$'''([\s\S]*?)''' ScriptOutput=> BootJson$",page,re.M)

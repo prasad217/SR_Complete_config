@@ -43,12 +43,13 @@ function Convert-SRDirectSelection([string]$Body) {
     else{throw 'Enter the tenant ID or exact visible tenant banner.'}
     # The visible OK action confirms authorization; the separate plan-approval gate is unchanged.
     # The existing validator and runtime still enforce real tenant guard and write constraints.
+    if($j.modules -contains 'access_groups' -and !$tenant){throw 'Access Groups require the tenant ID.'}
     return New-SRRunSettings $j.modules $j.mode $tenant $label $true $true 'AUTO' $false 0
 }
 function Show-SRDirectSettings($Book) {
     $listener=$null;$fallback=$false
     try {
-        $html=Get-SRDirectWebPage $script:SRSelectorPath
+        $html=(Get-SRDirectWebPage $script:SRSelectorPath).Replace('__AUTO__','%DetectedBanner%')
         $listener=[Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,0)
         $listener.Start(8);$port=([Net.IPEndPoint]$listener.LocalEndpoint).Port
         $authority='127.0.0.1:'+$port;$route='/run/'+[Guid]::NewGuid().ToString('N')
@@ -82,6 +83,6 @@ function Show-SRDirectSettings($Book) {
         # If corporate browser/network policy disallows loopback, use the existing
         # native form directly, NOT the legacy browser/download picker.
         $oldPath=$script:SRSelectorPath;$script:SRSelectorPath=$null
-        try{return Show-SRSettings $Book}finally{$script:SRSelectorPath=$oldPath}
+        try{$s=Show-SRSettings $Book;if($s.modules -contains 'access_groups' -and !$s.tenantId){throw 'Access Groups require the tenant ID.'};return $s}finally{$script:SRSelectorPath=$oldPath}
     }
 }

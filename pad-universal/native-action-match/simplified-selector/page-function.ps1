@@ -13,8 +13,8 @@ function Get-SRDirectWebPage([string]$Path) {
 <section><h2>Select modules</h2><div id="modules" aria-label="Configuration modules"></div></section>
 <section><h2>Run settings</h2><label class="field">Operation</label>
 <div class="mode-grid" role="group" aria-label="Operation"><button class="mode" type="button" aria-pressed="true" data-mode="Analyze">Analyze</button><button class="mode" type="button" aria-pressed="false" data-mode="Create">Create</button><button class="mode" type="button" aria-pressed="false" data-mode="Update">Update</button></div>
-<label class="field" for="tenant">Target tenant</label><input id="tenant" type="text" maxlength="350" autocomplete="off" spellcheck="false" placeholder="Paste the tenant ID or exact tenant banner">
-<p class="hint">Test: tenant ID or exact DEV/test banner. Non-test: full visible banner ending in (tenant ID). Access Group and Communication Template writes require an ID.</p>
+<label class="field" for="tenant" id="targetLabel">Target tenant</label><input id="tenant" type="text" maxlength="350" autocomplete="off" spellcheck="false" placeholder="Paste the tenant ID or exact tenant banner">
+<p class="hint">Check the detected banner or paste the full banner ending in (ID). For test tenants you can also use the ID or, where allowed, the exact test label.</p>
 <p id="modehelp">Analyze prepares the plan without saving.</p>
 <p class="hint">By clicking OK, you confirm that this is your authorized tenant and you may use this integration. Create and Update require separate approval before saving.</p></section>
 <footer><div><div id="count">0 modules selected</div><div id="feedback" role="status" aria-live="polite"></div></div><div class="actions"><button id="cancel" type="button">Cancel</button><button id="download" type="button">OK - Continue</button></div></footer></main>
@@ -28,8 +28,11 @@ modules.forEach(([id,name,description,capability])=>{const row=document.createEl
 const modeButtons=[...document.querySelectorAll('[data-mode]')];modeButtons.forEach(b=>b.addEventListener('click',()=>{if(busy||finished)return;mode=b.getAttribute('data-mode');modeButtons.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));update()}));
 function parseTarget(value){const v=norm(value),id=/^[A-Za-z0-9_-]{3,100}$/,m=v.match(/\(([A-Za-z0-9_-]{3,100})\)$/);if(m&&v.length<=350)return {id:m[1]};if(id.test(v))return {id:v};if(v.length<=180&&/\b(dev|test|demo|sandbox)\b/i.test(v))return {id:''};return null}
 function selection(){return {schema:'SR_SIMPLE_SELECTION_V2',modules:modules.filter(m=>chosen.has(m[0])).map(m=>m[0]),mode,tenant:norm($('tenant').value),intent:'AUTHORIZED_TARGET_AND_INTEGRATION'}}
-function validate(s){if(!s.modules.length)return 'Select at least one module.';const t=parseTarget(s.tenant);if(!t)return 'Enter the tenant ID or exact visible tenant banner.';if(s.mode!=='Analyze'&&!t.id&&s.modules.some(id=>['access_groups','communication_templates'].includes(id)))return 'Access Group and Communication Template saves require the tenant ID.';return ''}
-function update(){const s=selection();$('count').textContent=s.modules.length+' module'+(s.modules.length===1?'':'s')+' selected';$('modehelp').textContent=mode==='Analyze'?'Analyze prepares the plan without saving.':mode==='Create'?'Create new supported configurations after plan approval.':'Update supported existing configurations after plan approval.';$('feedback').textContent='';$('feedback').className='';$('download').disabled=busy||finished}
+function group(s){return s.modules.includes('access_groups')}
+function validate(s){if(!s.modules.length)return 'Select at least one module.';const t=parseTarget(s.tenant);if(group(s)&&!t?.id)return 'Access Groups require the tenant ID in every mode.';if(!t)return 'Enter the tenant ID or exact visible tenant banner.';if(s.mode!=='Analyze'&&!t.id&&s.modules.includes('communication_templates'))return 'Template saves need a banner containing the ID.';return ''}
+const detected='__AUTO__';
+if(detected[0]!=='_'&&detected)$('tenant').value=new TextDecoder().decode(Uint8Array.from(atob(detected),c=>c.charCodeAt(0)));
+function update(){const s=selection();$('targetLabel').textContent=group(s)?'Tenant ID required for Access Groups':'Target tenant';$('count').textContent=s.modules.length+' module'+(s.modules.length===1?'':'s')+' selected';$('modehelp').textContent=mode==='Analyze'?'Analyze prepares the plan without saving.':mode==='Create'?'Create new supported configurations after plan approval.':'Update supported existing configurations after plan approval.';$('feedback').textContent='';$('feedback').className='';$('download').disabled=busy||finished}
 async function sendSelection(cancel){
  if(busy||finished)return;
  const s=selection(),err=cancel?'':validate(s);if(err){$('feedback').textContent=err;return}
