@@ -7,7 +7,7 @@ $dir=@\'
 \'@
 $dir=[IO.Path]::GetFullPath($dir)
 if(!(Test-Path -LiteralPath $dir -PathType Container)){throw \'Run directory missing.\'}
-$runtime=Join-Path $env:LOCALAPPDATA \'SR_Universal\\Runtime\\v1.3.3-q3\'
+$runtime=Join-Path $env:LOCALAPPDATA \'SR_Universal\\Runtime\\v1.3.3-q4\'
 function Get-SRVerifiedFile([string]$Name,[string]$Expected){
  $p=Join-Path $runtime $Name
  if(!(Test-Path -LiteralPath $p -PathType Leaf)){throw (\'Missing runtime file: \'+$Name)}
@@ -47,7 +47,7 @@ $dir=@\'
 \'@
 $dir=[IO.Path]::GetFullPath($dir)
 if(!(Test-Path -LiteralPath $dir -PathType Container)){throw \'Run directory missing.\'}
-$runtime=Join-Path $env:LOCALAPPDATA \'SR_Universal\\Runtime\\v1.3.3-q3\'
+$runtime=Join-Path $env:LOCALAPPDATA \'SR_Universal\\Runtime\\v1.3.3-q4\'
 function Get-SRVerifiedFile([string]$Name,[string]$Expected){
  $p=Join-Path $runtime $Name
  if(!(Test-Path -LiteralPath $p -PathType Leaf)){throw (\'Missing runtime file: \'+$Name)}
@@ -94,7 +94,7 @@ try{
 }finally{$gz.Dispose()}
 $packet=[Convert]::ToBase64String($mem.ToArray());$mem.Dispose()
 $id=[Guid]::NewGuid().ToString(\'N\')
-$source=[IO.File]::ReadAllText((Get-SRVerifiedFile \'LibraryLookupEngine.js\' \'2a24813384ce9efe1f58fa7405d7370c1f8bfe00126863ff7b97cc0f9ddbb733\'),[Text.Encoding]::UTF8)
+$source=[IO.File]::ReadAllText((Get-SRVerifiedFile \'LibraryLookupEngine.js\' \'0f3b258ee9e35e06e538541c13a51ecba9120f7c38b8d93d4367e5d6dfebdc9b\'),[Text.Encoding]::UTF8)
 $marker=\"const frame=decode(\'__SR_FRAME_PACKET__\');\"
 if(!$source.Contains($marker)){throw \'Library adapter marker differs.\'}
 $last=-1;$hash=\'\';$inline=\'\'

@@ -71,8 +71,8 @@
   "results/sprint-planning-benchmarks.json": "10ebb1c5066665929e7913d8fc7ed19a7cf5ed13185e6ed1dec822a7b103dd34",
   "results/validation-summary.json": "26e6ee862c7cbfe6d4fff3bc57857e47fa7d23e765a68254573f0be0527c582c",
   "runtime/DispatchRequest.js": "6c1683d482a57007975bc41015de623540726a04a1ff03b5506f4474d3fdcd29",
-  "runtime/LibraryLookupEngine.js": "2a24813384ce9efe1f58fa7405d7370c1f8bfe00126863ff7b97cc0f9ddbb733",
-  "runtime/SHA256SUMS.json": "3ae687f5d3902ae862808d5d7153531a0c11f83ddd9f712c41b05709f0547b2b",
+  "runtime/LibraryLookupEngine.js": "0f3b258ee9e35e06e538541c13a51ecba9120f7c38b8d93d4367e5d6dfebdc9b",
+  "runtime/SHA256SUMS.json": "69643b4139c4797c67d93e49eebc4e5987819a103f0d28ac4d11b364704074a1",
   "runtime/dashboard.html": "bed121d1d2397d2f9c77e38fc782d8af454148a1528795d988c64ad2c8d9f757",
   "runtime/operation-selector.html": "214b4fcf22a0a8e8e94ffcb125ad15bf6ddb510d6a044962cef4d2bfa4631a14",
   "runtime/windows.ps1": "0fb19ab8462af13c0449fea5cb235d4ea01465c7c25c873e07329356379de2d3",
@@ -83,7 +83,7 @@
   "src/question-type-aliases.json": "febe21263a4a09b2aed3385834d4f2175a27b4fd0d844720e95affbd8db05a5e",
   "src/read-only-diagnostics.js": "b0311c680ccbd4c8c93efdaad0c524d08227ee4a753f650e40bac2b36b53663e",
   "src/runtime-bridge.js": "093846fd419495305a3ce55f7bcd7cc10195af0764116ed17bcc0eabd606e788",
-  "src/universal.js": "e73088c5c156fb2a193d68fc49ce4a4fb212a2edf0b9ec67eef54b84b0e5bf1b",
+  "src/universal.js": "14a9c466ce50106ea1480ab59dd607e56ca5e4e924dff27faf2e2191d671e53e",
   "src/windows.ps1": "0fb19ab8462af13c0449fea5cb235d4ea01465c7c25c873e07329356379de2d3",
   "templates/AccessGroups_Synthetic.xlsx": "9de181fb90adc3a26f7739668f4d64cdc499efabfca68f0b86d13b4f5e8ce978",
   "templates/Combined_3000.xlsx": "3376a4cba449921be6cae0d5b10616cc17b4d5c5f5a3fae5bc8d1ae527189910",
@@ -142,5 +142,5 @@
   "tests/windows.tests.ps1": "6374e69db4fe500d08513e41324182a5279af7eb642efdf43a4dc2451b0523b6",
   "tests/worker-lock.test.cjs": "85db282488f9b1c034a2a865e0026b117d76a0edf020e532188aec62f5cbd929",
   "tests/set-reference.test.cjs": "d46d93c6ba56e0bb0c9dcba39fda97c79802f546bc58f782169f891e2b1fb082",
-  "tests/interactive-resolution.test.cjs": "93d861c1e0267cfc39732d60bd5248c4bf4dd60760b2dedad1721ca744177901"
+  "tests/interactive-resolution.test.cjs": "f6eb2ce047c0f8a7cab1e574d92c41f849df481428e053729fc97a8194db086e"
 }

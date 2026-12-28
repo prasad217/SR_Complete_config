@@ -89,3 +89,22 @@ test('picker can search outside suggestions and preserves selection',()=>{
  const {d,submit}=page(data);const search=d.querySelector('input'),s=d.querySelector('select');
  assert.equal(s.options.length,4);search.value='Unlisted';search.oninput();s.value='live:2';assert.deepEqual([...submit()],['live:2']);
 });
+test('same technical name and wording picks the displayed ID even after inventory reorder',()=>run(async s=>{
+ await F.drive(U,F.frame(F.workbook([questions()]),{...settings,modules:['screening_questions']}),s);
+ s.state.questions[1].name=s.state.questions[0].name;
+ const {frame}=await F.drive(U,F.frame(F.workbook([set(['Same wording?'])]),structuredClone(settings)),s,{planOnly:true});
+ const {d,submit}=page(frame.resolution);
+ d.querySelector('select').value='live:1';frame.choices=submit();
+ const expected=frame.resolution.catalog[1].id;
+ frame.inventory.questions.reverse();
+ const result=await F.drive(U,JSON.parse(JSON.stringify(frame)),s);
+ assert.equal(result.outcomes[0].status,'CREATED_VERIFIED');
+ assert.equal(result.frame.plan.ops[0].expected.questionAssignments[0].id,expected);
+}));
+test('unique wording among repeated names binds without opening the picker',()=>run(async s=>{
+ await F.drive(U,F.frame(F.workbook([questions()]),{...settings,modules:['screening_questions']}),s);
+ const [a,b]=s.state.questions;b.name=a.name;b.label=b.defaultLabel='Specific wording?';
+ const result=await F.drive(U,F.frame(F.workbook([set([b.label])]),structuredClone(settings)),s);
+ assert.equal(result.outcomes[0].status,'CREATED_VERIFIED');
+ assert.equal(result.frame.plan.ops[0].expected.questionAssignments[0].id,b.id);
+}));

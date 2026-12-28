@@ -410,7 +410,7 @@ function setConflict(expected,sets,excludeId){const proposed=canonicalCriteria(e
 function setCheck(ok,code,message,details={}){check(ok,code,message,details);}
 // Resolve before building rules. Keep the original workbook and approved input immutable.
 // Bind decisions to worksheet coordinates, original input and a fresh catalog.
-function resolutionPlan(model,inv,settings,answers){
+function resolutionPlan(model,inv,settings,answers,shown){
  const tasks=[],catalog=[],creates=[],selected=new Set(settings.modules),extra=new Set();
  const live=inv.questions.filter(q=>q.scope==='ORG_SPECIFIC'&&!q.deleted&&!q.archived&&q.active!==false&&q.id&&q.name);
  const normalize=s=>key(s).replace(/[\p{P}\s]+/gu,' ').trim();
@@ -421,6 +421,8 @@ function resolutionPlan(model,inv,settings,answers){
   index(named,q.name,i);
   for(const s of [q.name,q.label,q.defaultLabel])if(s){index(exact,s,i);index(loose,normalize(s),i);}
  }
+ const byId=new Map();
+ for(const q of catalog)byId.set(q.id,byId.has(q.id)?null:q);
  const directory=new Map(),masterNames=new Set(),metadataResults=new Map(),bySet=new Map();
  for(const entry of model.questionDirectory||[]){
   const k=key(entry.text);
@@ -446,7 +448,12 @@ function resolutionPlan(model,inv,settings,answers){
   const [tag,num]=v.split(':'),i=Number(num);
   check(Number.isSafeInteger(i)&&i>=0&&v===tag+':'+i,'RESOLUTION_INVALID','Invalid selection.');
   if(tag==='org'&&options?.[i])return options[i];
-  if(kind==='Question'&&tag==='live'&&catalog[i]&&named.get(catalog[i].name).size===1)return catalog[i];
+  if(kind==='Question'&&tag==='live'){
+   const displayed=(shown||{catalog}).catalog[i];
+   const q=displayed&&byId.get(displayed.id);
+   check(q&&q.name===displayed.name&&q.label===displayed.label,'RESOLUTION_INVALID','Row '+task.row+' — '+title+' — selected library ID is missing, duplicated or changed. Analyze again.');
+   return q;
+  }
   if(kind==='Question'&&tag==='new'&&allowCreate.includes(i))return creates[i];
   throw new Review('RESOLUTION_INVALID','The selected record is unavailable. Analyze again.');
  }
@@ -473,13 +480,18 @@ function resolutionPlan(model,inv,settings,answers){
    const direct=named.get(title);
    const candidate=direct?.size===1&&(masterNames.has(title)||hits.length===1)?title:
     !direct&&master?.size===1?[...master.keys()][0]:null;
-   if(candidate&&named.get(candidate)?.size===1){
-    const q=catalog[[...named.get(candidate)][0]];
-    if(candidate===title||key(q.label)===key(title)||key(live[[...named.get(candidate)][0]].defaultLabel)===key(title)){
-     if(candidate!==title||hits.length>1){
-      (o.decisions??=[]).push({source:a.source,original:title,master:master?.get(candidate),choice:q});
-      d.title=candidate;d.recordId=q.id;
-      if(!refs.has(title))refs.set(title,new Set());refs.get(title).add(candidate);
+   // Distinguish same-name questions by the wording in the set, never by list order.
+   const eligible=candidate?[...(named.get(candidate)||[])].filter(i=>candidate===title||
+    [live[i].label,live[i].defaultLabel].some(v=>v&&key(v)===key(title))):[];
+   const unique=eligible.length===1?eligible[0]:
+    !master?.size&&hits.length===1?hits[0]:undefined;
+   if(unique!==undefined){
+    const q=catalog[unique];
+    if(byId.get(q.id)){
+     if(q.name!==title||hits.length>1||named.get(q.name).size>1){
+      (o.decisions??=[]).push({source:a.source,original:title,master:master?.get(q.name),choice:q});
+      d.title=q.name;d.recordId=q.id;
+      if(!refs.has(title))refs.set(title,new Set());refs.get(title).add(q.name);
      }
      continue;
     }
@@ -541,11 +553,12 @@ function resolveSetReferences(o,inv,future=[],audit=[]){
    matches=matches.filter(q=>{try{validateAssignment({...a},q);return true;}catch{return false;}});
   }
   const q=matches[0];
-  if(matches.length!==1||!q?.id||names.get(q.name)?.length!==1){
+  if(matches.length!==1||!q?.id||!q.name||(!id&&names.get(q.name)?.length!==1)){
    const choices=pool.map(x=>x.name+' ['+x.id+']').join(', ');
    errors.push({source:a.source,title,message:'Row '+(a.source?.row??'?')+' — '+title+' — '+(pool.length?(id&&!matches.length?'Question ID mismatch. ':'No unique verified match. ')+'Candidates: '+choices:'No exact Screening name or text found.')});
    continue;
   }
+  if(id)d.recordId=q.id;
   if(title!==q.name){
    add(refs,title,q);
    d.title=q.name;
@@ -561,8 +574,18 @@ function resolveSetReferences(o,inv,future=[],audit=[]){
  }
  return {...o,assignments};
 }
-function prepareSet(o,current,inv,allowMissing,future,audit){
- const records=[...inv.questions,...(current?.questions||[])],byName=new Map();for(const q of records.filter(q=>q.scope==='ORG_SPECIFIC')){if(!byName.has(raw(q.name)))byName.set(raw(q.name),[]);if(!byName.get(raw(q.name)).some(x=>x.id===q.id))byName.get(raw(q.name)).push(q);}
+// Restrict only name-based lookups within this set. Preserve the full inventory for readback.
+function setBindings(o){
+ const ids=new Map();
+ for(const {data,source} of o.assignments)if(data.recordId){
+  const name=raw(data.title);
+  setCheck(!ids.has(name)||ids.get(name)===data.recordId,'QUESTION_IDENTITY_REVIEW','Two different IDs for the same name within a set would make rule references ambiguous.',{source});
+  ids.set(name,data.recordId);
+ }
+ return q=>!ids.has(q.name)||ids.get(q.name)===q.id;
+}
+function prepareSet(o,current,inv,allowMissing,future,audit,bound){
+ const records=[...inv.questions,...(current?.questions||[])],byName=new Map();for(const q of records.filter(q=>q.scope==='ORG_SPECIFIC'&&bound(q))){if(!byName.has(raw(q.name)))byName.set(raw(q.name),[]);if(!byName.get(raw(q.name)).some(x=>x.id===q.id))byName.get(raw(q.name)).push(q);}
  const resolve=name=>{const actual=byName.get(raw(name))||[];if(actual.length===1)return actual[0];const f=future.filter(q=>q.scope==='library'&&q.name===raw(name)&&!q.invalid);return allowMissing&&!actual.length&&f.length===1?{...f[0],id:null,canonicalId:'future:'+f[0].name}:null;};
  const childUse=new Map(),clean=[],seen=new Map();
  for(const a of o.assignments){const d=a.data;if(raw(d.branch).trim()&&boolean(d.branch,'branching')){const p=resolve(d.parent),c=resolve(d.child);setCheck(p&&c,'BRANCH_PARENT_NOT_VERIFIED','Both branching identities must resolve to assigned Screening questions.',{source:a.source});setCheck(p.type==='select'&&(p.selection||qView(p).selection)==='single'&&p.diversity!==true,'BRANCH_PARENT_TYPE','SAP Academy requires a single-select dropdown parent for branching.',{source:a.source,questionTitle:raw(d.parent),questionId:p.id});const edge={parent:identity(p),child:identity(c),trigger:raw(d.trigger)};const prior=childUse.get(edge.child);setCheck(!prior||stable(prior.edge)===stable(edge),'BRANCH_CHILD_DUPLICATE','A library child may occupy only one branch position in a set.',{source:a.source,questionTitle:raw(d.child),questionId:c.id,conflictingAssignment:prior});childUse.set(edge.child,{edge,source:a.source});}}
@@ -587,10 +610,11 @@ function baselineAssignments(v){const a=v.questionAssignments,b=v.questions,hasA
 function baselineKnockout(v){const a=v.knockOutConfiguration,b=v.knockoutConfiguration,hasA=a!==undefined,hasB=b!==undefined;if(hasA&&hasB)check(stable(a)===stable(b),'KNOCKOUT_SCHEMA_CONFLICT','Persisted knockout representations disagree.');const out=hasA?a:hasB?b:null;check(out===null||typeof out==='object'&&!Array.isArray(out),'KNOCKOUT_SCHEMA','Persisted knockout metadata must be an object or null.');return out;}
 function buildSet(o,current,inv,allowMissing=false,futureQuestions=[],audit=[]){
  o=resolveSetReferences(o,inv,allowMissing?futureQuestions:[],audit);
- o=prepareSet(o,current,inv,allowMissing,futureQuestions,audit);
+ const bound=setBindings(o);
+ o=prepareSet(o,current,inv,allowMissing,futureQuestions,audit,bound);
  const d=o.data,existing=current||{},old=current?baselineAssignments(existing):[];
  const assignments=clone(old),index=new Map(assignments.map((a,i)=>[a.id,i])),byTitle=new Map();
- for(const q of inv.questions.filter(q=>q.scope==='ORG_SPECIFIC')){const k=raw(q.name);if(!byTitle.has(k))byTitle.set(k,[]);byTitle.get(k).push(q);}
+ for(const q of inv.questions.filter(q=>q.scope==='ORG_SPECIFIC'&&bound(q))){const k=raw(q.name);if(!byTitle.has(k))byTitle.set(k,[]);byTitle.get(k).push(q);}
  const wanted=[],titles=new Set();for(const a of o.assignments){const name=raw(a.data.title);check(!titles.has(name),'DUPLICATE_ASSIGNMENT','Question assigned twice within the set.');titles.add(name);const requestedRequired=raw(a.data.required).trim()?boolean(a.data.required,'required'):null,requestedVisibility=visibility(a.data.visibility);const qs=byTitle.get(name)||[],future=futureQuestions.filter(q=>q.scope==='library'&&q.name===name&&!q.invalid);validateAssignment(a,qs.length===1?qs[0]:future.length===1?future[0]:null);if(allowMissing&&qs.length===0){wanted.push({unresolved:name,required:requestedRequired??false,visibleToAll:requestedVisibility??false});continue;}check(qs.length===1,'QUESTION_IDENTITY_REVIEW','Set assignment needs one exact scoped technical question name: '+a.data.title);const q=qs[0];let required=requestedRequired??(index.has(q.id)?assignments[index.get(q.id)].required:false);let visible=requestedVisibility;if(visible===null)visible=index.has(q.id)?assignments[index.get(q.id)].visibleToAll:false;const entry={id:q.id,required,visibleToAll:visible};check(!wanted.some(x=>x.id===q.id),'DUPLICATE_ASSIGNMENT','Question assigned twice within the set.');wanted.push(entry);}
  // Workbook order leads; existing assignments omitted from the workbook retain relative order afterwards.
  const merged=wanted.concat(assignments.filter(a=>!wanted.some(w=>w.id===a.id)));
@@ -854,7 +878,7 @@ function tick(frame){
   }
   if(frame.phase==='RESOLVE'){
    if(!frame.choices)return {kind:'APPROVAL',frame};
-   resolutionPlan(frame.model,frame.inventory,frame.settings,frame.choices);
+   resolutionPlan(frame.model,frame.inventory,frame.settings,frame.choices,frame.resolution);
    delete frame.choices;delete frame.resolution;
    frame.plan=plan(frame.model,frame.inventory,frame.settings);delete frame.model;
    frame.phase='APPROVAL';return {kind:'APPROVAL',frame};
