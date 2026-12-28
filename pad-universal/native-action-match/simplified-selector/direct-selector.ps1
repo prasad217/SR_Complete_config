@@ -1,91 +1,90 @@
-
+# Embedded original selection webpage (gzip-compressed HTML asset, no executable PowerShell payload).
 function Get-SRDirectWebPage([string]$Path) {
-    $bytes=[Convert]::FromBase64String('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')
+    $bytes=[Convert]::FromBase64String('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')
     $mem=[IO.MemoryStream]::new($bytes,$false)
     $zip=[IO.Compression.GZipStream]::new($mem,[IO.Compression.CompressionMode]::Decompress)
     $reader=[IO.StreamReader]::new($zip,[Text.Encoding]::UTF8)
     try{$html=$reader.ReadToEnd();if($html.Length -gt 32768){throw 'Embedded selection page exceeds limit.'};return $html}finally{$reader.Dispose();$mem.Dispose()}
 }
 function Read-SRDirectRequest($Stream,[string]$Authority,[string]$Route) {
-$watch=[Diagnostics.Stopwatch]::StartNew()
-$head=New-Object 'Collections.Generic.List[byte]'
-while($head.Count -lt 12288){
-if($watch.Elapsed.TotalSeconds -gt 5){throw 'Request deadline exceeded.'}
-$n=$Stream.ReadByte();if($n -lt 0){throw 'Incomplete request.'};$head.Add([byte]$n)
-$i=$head.Count
-if($i -ge 4 -and $head[$i-4] -eq 13 -and $head[$i-3] -eq 10 -and $head[$i-2] -eq 13 -and $head[$i-1] -eq 10){break}
-}
-if($head.Count -ge 12288){throw 'Request headers too large.'}
-$lines=[Text.Encoding]::ASCII.GetString($head.ToArray()) -split "\r\n"
-if($lines[0] -cnotmatch '^(GET|POST) ([^ ]+) HTTP/1\.[01]$'){throw 'Invalid request line.'}
-$method=$Matches[1];$path=$Matches[2];$headers=@{}
-foreach($line in $lines|Select-Object -Skip 1){
-if(!$line){continue};$at=$line.IndexOf(':');if($at -lt 1){throw 'Invalid request header.'}
-$key=$line.Substring(0,$at).Trim().ToLowerInvariant();if($headers.ContainsKey($key)){throw 'Duplicate request header.'};$headers[$key]=$line.Substring($at+1).Trim()
-}
-if($headers['host'] -cne $Authority -or $path -cne $Route){return @{status=404}}
-if($method -eq 'GET'){return @{status=200;method='GET'}}
-if($headers['origin'] -cne ('http://'+$Authority) -or $headers.ContainsKey('transfer-encoding') -or $headers['content-type'] -cne 'application/json'){return @{status=403}}
-$length=0
-if(![int]::TryParse([string]$headers['content-length'],[ref]$length) -or $length -lt 1 -or $length -gt 16384){return @{status=400}}
-$body=New-Object byte[] $length;$offset=0
-while($offset -lt $length){if($watch.Elapsed.TotalSeconds -gt 5){throw 'Request deadline exceeded.'};$n=$Stream.Read($body,$offset,$length-$offset);if($n -le 0){throw 'Incomplete request body.'};$offset+=$n}
-return @{status=200;method='POST';body=([Text.UTF8Encoding]::new($false,$true).GetString($body))}
+    $watch=[Diagnostics.Stopwatch]::StartNew()
+    $head=New-Object 'Collections.Generic.List[byte]'
+    while($head.Count -lt 12288){
+        if($watch.Elapsed.TotalSeconds -gt 5){throw 'Request deadline exceeded.'}
+        $n=$Stream.ReadByte();if($n -lt 0){throw 'Incomplete request.'};$head.Add([byte]$n)
+        $i=$head.Count
+        if($i -ge 4 -and $head[$i-4] -eq 13 -and $head[$i-3] -eq 10 -and $head[$i-2] -eq 13 -and $head[$i-1] -eq 10){break}
+    }
+    if($head.Count -ge 12288){throw 'Request headers too large.'}
+    $lines=[Text.Encoding]::ASCII.GetString($head.ToArray()) -split "\r\n"
+    if($lines[0] -cnotmatch '^(GET|POST) ([^ ]+) HTTP/1\.[01]$'){throw 'Invalid request line.'}
+    $method=$Matches[1];$path=$Matches[2];$headers=@{}
+    foreach($line in $lines|Select-Object -Skip 1){
+        if(!$line){continue};$at=$line.IndexOf(':');if($at -lt 1){throw 'Invalid request header.'}
+        $key=$line.Substring(0,$at).Trim().ToLowerInvariant();if($headers.ContainsKey($key)){throw 'Duplicate request header.'};$headers[$key]=$line.Substring($at+1).Trim()
+    }
+    if($headers['host'] -cne $Authority -or $path -cne $Route){return @{status=404}}
+    if($method -eq 'GET'){return @{status=200;method='GET'}}
+    if($headers['origin'] -cne ('http://'+$Authority) -or $headers.ContainsKey('transfer-encoding') -or $headers['content-type'] -cne 'application/json'){return @{status=403}}
+    $length=0
+    if(![int]::TryParse([string]$headers['content-length'],[ref]$length) -or $length -lt 1 -or $length -gt 16384){return @{status=400}}
+    $body=New-Object byte[] $length;$offset=0
+    while($offset -lt $length){if($watch.Elapsed.TotalSeconds -gt 5){throw 'Request deadline exceeded.'};$n=$Stream.Read($body,$offset,$length-$offset);if($n -le 0){throw 'Incomplete request body.'};$offset+=$n}
+    return @{status=200;method='POST';body=([Text.UTF8Encoding]::new($false,$true).GetString($body))}
 }
 function Send-SRDirectResponse($Stream,[int]$Status,[string]$Type,[string]$Body) {
-$bytes=[Text.Encoding]::UTF8.GetBytes($Body)
-$reason=switch($Status){200{'OK'} 400{'Bad Request'} 403{'Forbidden'} 404{'Not Found'} default{'Error'}}
-$headers="HTTP/1.1 $Status $reason`r`nContent-Type: $Type; charset=utf-8`r`nContent-Length: $($bytes.Length)`r`nConnection: close`r`nCache-Control: no-store`r`nReferrer-Policy: no-referrer`r`nX-Content-Type-Options: nosniff`r`nContent-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'`r`n`r`n"
-$h=[Text.Encoding]::ASCII.GetBytes($headers);$Stream.Write($h,0,$h.Length);$Stream.Write($bytes,0,$bytes.Length);$Stream.Flush()
+    $bytes=[Text.Encoding]::UTF8.GetBytes($Body)
+    $reason=switch($Status){200{'OK'} 400{'Bad Request'} 403{'Forbidden'} 404{'Not Found'} default{'Error'}}
+    $headers="HTTP/1.1 $Status $reason`r`nContent-Type: $Type; charset=utf-8`r`nContent-Length: $($bytes.Length)`r`nConnection: close`r`nCache-Control: no-store`r`nReferrer-Policy: no-referrer`r`nX-Content-Type-Options: nosniff`r`nContent-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'`r`n`r`n"
+    $h=[Text.Encoding]::ASCII.GetBytes($headers);$Stream.Write($h,0,$h.Length);$Stream.Write($bytes,0,$bytes.Length);$Stream.Flush()
 }
 function Convert-SRDirectSelection([string]$Body) {
-$j=ConvertFrom-Json -InputObject $Body -ErrorAction Stop
-if($j.schema -cne 'SR_SIMPLE_SELECTION_V2' -or $j.modules -isnot [Array] -or $j.mode -isnot [string] -or $j.tenant -isnot [string] -or $j.intent -cne 'AUTHORIZED_TARGET_AND_INTEGRATION'){throw 'Invalid operation selection.'}
-if(@($j.modules|Where-Object{$_ -isnot [string]}).Count){throw 'Invalid module identifiers.'}
-$value=$j.tenant.Normalize([Text.NormalizationForm]::FormKC).Trim() -replace '\s+',' '
-$tenant='';$label=''
-if($value.Length -le 350 -and $value -cmatch '\(([A-Za-z0-9_-]{3,100})\)$'){$tenant=$Matches[1];$label=$value}
-elseif($value -cmatch '^[A-Za-z0-9_-]{3,100}$'){$tenant=$value}
-elseif($value.Length -le 180 -and $value -match '(?i)\b(dev|test|demo|sandbox)\b'){$label=$value}
-else{throw 'Enter the tenant ID or exact visible tenant banner.'}
-if($j.modules -contains 'access_groups' -and !$tenant){throw 'Access Groups require the tenant ID.'}
-return New-SRRunSettings $j.modules $j.mode $tenant $label $true $true 'AUTO' $false 0
+    $j=ConvertFrom-Json -InputObject $Body -ErrorAction Stop
+    if($j.schema -cne 'SR_SIMPLE_SELECTION_V2' -or $j.modules -isnot [Array] -or $j.mode -isnot [string] -or $j.tenant -isnot [string] -or $j.intent -cne 'AUTHORIZED_TARGET_AND_INTEGRATION'){throw 'Invalid operation selection.'}
+    if(@($j.modules|Where-Object{$_ -isnot [string]}).Count){throw 'Invalid module identifiers.'}
+    $value=$j.tenant.Normalize([Text.NormalizationForm]::FormKC).Trim() -replace '\s+',' '
+    $tenant='';$label=''
+    if($value.Length -le 350 -and $value -cmatch '\(([A-Za-z0-9_-]{3,100})\)$'){$tenant=$Matches[1];$label=$value}
+    elseif($value -cmatch '^[A-Za-z0-9_-]{3,100}$'){$tenant=$value}
+    elseif($value.Length -le 180 -and $value -match '(?i)\b(dev|test|demo|sandbox)\b'){$label=$value}
+    else{throw 'Enter the tenant ID or exact visible tenant banner.'}
+    return New-SRRunSettings $j.modules $j.mode $tenant $label $true $true 'AUTO' $false 0
 }
 function Show-SRDirectSettings($Book) {
-$listener=$null;$fallback=$false
-try {
-$html=(Get-SRDirectWebPage $script:SRSelectorPath).Replace('__AUTO__','%DetectedBanner%')
-$listener=[Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,0)
-$listener.Start(8);$port=([Net.IPEndPoint]$listener.LocalEndpoint).Port
-$authority='127.0.0.1:'+$port;$route='/run/'+[Guid]::NewGuid().ToString('N')
-Start-Process ('http://'+$authority+$route)
-$deadline=[DateTime]::UtcNow.AddMinutes(15)
-while([DateTime]::UtcNow -lt $deadline){
-if(!$listener.Pending()){Start-Sleep -Milliseconds 100;continue}
-$client=$listener.AcceptTcpClient();$stream=$null
-try {
-$client.ReceiveTimeout=1500;$client.SendTimeout=1500;$stream=$client.GetStream()
-$request=Read-SRDirectRequest $stream $authority $route
-if($request.status -ne 200){Send-SRDirectResponse $stream $request.status 'application/json' '{"ok":false,"message":"Invalid local request."}';continue}
-if($request.method -eq 'GET'){Send-SRDirectResponse $stream 200 'text/html' $html;continue}
-try{
-$obj=ConvertFrom-Json -InputObject $request.body -ErrorAction Stop
-if($obj.cancel -is [bool] -and $obj.cancel){Send-SRDirectResponse $stream 200 'application/json' '{"ok":true}';return $null}
-$settings=Convert-SRDirectSelection $request.body
-}catch{
-$message=ConvertTo-Json -InputObject @{ok=$false;message=$_.Exception.Message} -Compress
-Send-SRDirectResponse $stream 400 'application/json' $message;continue
-}
-Send-SRDirectResponse $stream 200 'application/json' '{"ok":true}'
-return $settings
-}catch{
-if($stream){try{Send-SRDirectResponse $stream 400 'application/json' '{"ok":false,"message":"Incomplete or invalid request."}'}catch{}}
-}finally{if($stream){$stream.Dispose()};$client.Close()}
-}
-return $null
-}catch{$fallback=$true}finally{if($listener){$listener.Stop()}}
-if($fallback){
-$oldPath=$script:SRSelectorPath;$script:SRSelectorPath=$null
-try{$s=Show-SRSettings $Book;if($s.modules -contains 'access_groups' -and !$s.tenantId){throw 'Access Groups require the tenant ID.'};return $s}finally{$script:SRSelectorPath=$oldPath}
-}
+    $listener=$null;$fallback=$false
+    try {
+        $html=Get-SRDirectWebPage $script:SRSelectorPath
+        $listener=[Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,0)
+        $listener.Start(8);$port=([Net.IPEndPoint]$listener.LocalEndpoint).Port
+        $authority='127.0.0.1:'+$port;$route='/run/'+[Guid]::NewGuid().ToString('N')
+        Start-Process ('http://'+$authority+$route)
+        $deadline=[DateTime]::UtcNow.AddMinutes(15)
+        while([DateTime]::UtcNow -lt $deadline){
+            if(!$listener.Pending()){Start-Sleep -Milliseconds 100;continue}
+            $client=$listener.AcceptTcpClient();$stream=$null
+            try {
+                $client.ReceiveTimeout=1500;$client.SendTimeout=1500;$stream=$client.GetStream()
+                $request=Read-SRDirectRequest $stream $authority $route
+                if($request.status -ne 200){Send-SRDirectResponse $stream $request.status 'application/json' '{"ok":false,"message":"Invalid local request."}';continue}
+                if($request.method -eq 'GET'){Send-SRDirectResponse $stream 200 'text/html' $html;continue}
+                try{
+                    $obj=ConvertFrom-Json -InputObject $request.body -ErrorAction Stop
+                    if($obj.cancel -is [bool] -and $obj.cancel){Send-SRDirectResponse $stream 200 'application/json' '{"ok":true}';return $null}
+                    $settings=Convert-SRDirectSelection $request.body
+                }catch{
+                    $message=ConvertTo-Json -InputObject @{ok=$false;message=$_.Exception.Message} -Compress
+                    Send-SRDirectResponse $stream 400 'application/json' $message;continue
+                }
+                Send-SRDirectResponse $stream 200 'application/json' '{"ok":true}'
+                return $settings
+            }catch{
+                if($stream){try{Send-SRDirectResponse $stream 400 'application/json' '{"ok":false,"message":"Incomplete or invalid request."}'}catch{}}
+            }finally{if($stream){$stream.Dispose()};$client.Close()}
+        }
+        return $null
+    }catch{$fallback=$true}finally{if($listener){$listener.Stop()}}
+    if($fallback){
+        $oldPath=$script:SRSelectorPath;$script:SRSelectorPath=$null
+        try{return Show-SRSettings $Book}finally{$script:SRSelectorPath=$oldPath}
+    }
 }

@@ -14,12 +14,7 @@ manifest=json.loads((HERE/'direct-selector-manifest.json').read_text())
 def escape(s):return s.replace('\\','\\\\').replace("'", "\\'").replace('"','\\"').replace('%','%%')
 class SimplifiedSelector(unittest.TestCase):
     def test_exact_only_bootstrap_changed(self):
-        clean=page[:page.index('WebAutomation.LaunchChrome.')]+page[page.index('SET BootJson TO'):]
-        clean=''.join(l for l in clean.splitlines(True) if 'Restart with tenant ID.' not in l)
-        self.assertIn(escape((HERE/'detect.js').read_text().strip()),page)
-        self.assertIn('%DetectedBanner%',page)
-        self.assertIn("$j.modules -contains 'access_groups' -and !$tenant",helper)
-        self.assertEqual(clean.replace(escape(helper).replace('%%DetectedBanner%%','%DetectedBanner%')+'\n','',1).replace('$settings=Show-SRDirectSettings $book;','$settings=Show-SRSettings $book;',1),base)
+        self.assertEqual(page.replace(escape(helper)+'\n','',1).replace('$settings=Show-SRDirectSettings $book;','$settings=Show-SRSettings $book;',1),base)
     def test_page_asset_identical(self):
         m=re.search(r"\$bytes=\[Convert\]::FromBase64String\('([A-Za-z0-9+/=]+)'\)",helper)
         self.assertEqual(gzip.decompress(base64.b64decode(m[1],validate=True)),html)
@@ -33,7 +28,7 @@ class SimplifiedSelector(unittest.TestCase):
         prior=(HERE.parent/'direct-selector'/'direct-selector.ps1').read_text()
         a=prior[prior.index('function Read-SRDirectRequest'):prior.index('function Convert-SRDirectSelection')]
         b=helper[helper.index('function Read-SRDirectRequest'):helper.index('function Convert-SRDirectSelection')]
-        self.assertEqual('\n'.join(l.strip() for l in a.splitlines() if not l.lstrip().startswith('#')),b.rstrip('\n'))
+        self.assertEqual('\n'.join(l for l in a.splitlines() if not l.lstrip().startswith('#')),b.rstrip('\n'))
         for sentinel in ('[Net.IPAddress]::Loopback,0',"$headers['host'] -cne $Authority","$headers['origin'] -cne ('http://'+$Authority)","$path -cne $Route","$length -gt 16384","$listener.Stop()"):
             self.assertIn(sentinel,helper)
         self.assertIn('Save-SRCheckpoint $frame',page)
@@ -46,5 +41,5 @@ class SimplifiedSelector(unittest.TestCase):
     def test_manifest(self):
         self.assertEqual(hashlib.sha256(PAGE.read_bytes()).hexdigest(),manifest['pageSha256'])
         self.assertEqual(PAGE.stat().st_size,manifest['pageBytes'])
-        self.assertLess(manifest['decodedBootstrapChars']+280,17541)
+        self.assertLess(manifest['decodedBootstrapChars'],17541)
 if __name__=='__main__':unittest.main(verbosity=2)

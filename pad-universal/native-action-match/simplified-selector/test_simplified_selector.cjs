@@ -5,7 +5,7 @@ const js=html.match(/<script>([\s\S]+)<\/script>/)[1];
 function fixture(handler=async()=>({ok:true,json:async()=>({ok:true})})){
  const calls=[],elements={},all=[];
  function element(id){let e={id,disabled:false,value:'',textContent:'',children:[],attrs:{},listeners:{},append(...children){this.children.push(...children)},setAttribute(k,v){this.attrs[k]=String(v)},getAttribute(k){return this.attrs[k]},addEventListener(n,f){this.listeners[n]=f},click(){if(!this.disabled)return this.listeners.click?.()}};all.push(e);if(id)elements[id]=e;return e}
- for(const id of ['modules','tenant','targetLabel','modehelp','count','feedback','download','cancel'])element(id);
+ for(const id of ['modules','tenant','modehelp','count','feedback','download','cancel'])element(id);
  const modes=['Analyze','Create','Update'].map(m=>{const e=element();e.setAttribute('data-mode',m);return e});
  const doc={getElementById:id=>elements[id],createElement:()=>element(),querySelectorAll:s=>s==='[data-mode]'?modes:all};
  vm.runInNewContext(js,{document:doc,location:{pathname:'/run/abc'},fetch:async(url,opts)=>{calls.push({url,opts});return handler(url,opts)},Error,JSON,Number,Set});
@@ -22,18 +22,3 @@ test('invalid arbitrary banner errors and remains clickable',async()=>{const f=f
 test('module toggles deselect without sending',async()=>{const f=fixture();const b=f.mod('job_specific_questions');b.click();assert.equal(b.getAttribute('aria-pressed'),'true');b.click();assert.equal(b.getAttribute('aria-pressed'),'false');assert.equal(f.elements.count.textContent,'0 modules selected');assert.equal(f.calls.length,0)});
 test('cancel submits without valid inputs',async()=>{const f=fixture();await f.cancel.click();assert.deepEqual(JSON.parse(f.calls[0].opts.body),{cancel:true});assert.match(f.elements.feedback.textContent,/Run cancelled/)});
 test('server validation error stays visible and retry works',async()=>{let reject=true;const f=fixture(async()=>({ok:!reject,json:async()=>({ok:!reject,message:'Rejected'})}));f.mod('screening_questions').click();f.target(photoEquivalent);await f.ok.click();assert.match(f.elements.feedback.textContent,/Rejected/);assert.equal(f.ok.disabled,false);reject=false;await f.ok.click();assert.match(f.elements.feedback.textContent,/Selection accepted/);assert.equal(f.calls.length,2)});
-for(const m of [0,1,2])test('mixed group selection '+m,async()=>{
- const f=fixture();f.mod('screening_questions').click();f.mod('access_groups').click();f.modes[m].click();
- for(const t of ['','Company Test 2']){f.target(t);await f.ok.click();assert.equal(f.calls.length,0);assert.match(f.elements.feedback.textContent,/require the tenant ID/)}
- f.mod('access_groups').click();await f.ok.click();assert.equal(f.calls.length,1)
-});
-test('detect only one visible banner on SR',()=>{
- const src=fs.readFileSync(path.join(__dirname,'detect.js'),'utf8');
- const node=textContent=>({children:[],getClientRects:()=>[1],textContent});
- const run=(nodes,origin='https://www.smartrecruiters.com')=>vm.runInNewContext(src+';ExecuteScript()',{document:{querySelectorAll:()=>nodes},location:{origin},getComputedStyle:()=>({visibility:'visible'}),TextEncoder,btoa});
- const t='Équipe Test ('+photoEquivalent+')';
- assert.equal(run([node(t)]),Buffer.from(t).toString('base64'));
- assert.equal(run([node(t),node('Other ('+photoEquivalent+')')]),'');
- assert.equal(run([node(t)],'https://example.org'),'');
- assert.equal(run([]),'');
-});

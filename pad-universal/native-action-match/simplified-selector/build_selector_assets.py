@@ -17,7 +17,7 @@ data=html.encode('utf-8')
 (HERE/'operation-selector.html').write_bytes(data)
 packed=base64.b64encode(gzip.compress(data,compresslevel=9,mtime=0)).decode('ascii')
 # Only HTML is compressed, NOT the PowerShell receiver. It is inert until served to the browser.
-helper=f"""
+helper=f"""# Embedded original selection webpage (gzip-compressed HTML asset, no executable PowerShell payload).
 function Get-SRDirectWebPage([string]$Path) {{
     $bytes=[Convert]::FromBase64String('{packed}')
     $mem=[IO.MemoryStream]::new($bytes,$false)
@@ -27,6 +27,6 @@ function Get-SRDirectWebPage([string]$Path) {{
 }}
 """
 receiver=(HERE/'receiver.ps1').read_text(encoding='ascii')
-receiver='\n'.join(line.strip() for line in receiver.splitlines() if not line.lstrip().startswith('#'))+'\n'
+receiver='\n'.join(line for line in receiver.splitlines() if not line.lstrip().startswith('#'))+'\n'
 (HERE/'direct-selector.ps1').write_text(helper+receiver,encoding='ascii')
 print(f'HTML: {len(data)} bytes; gzip base64: {len(packed)} chars; SHA-256: {hashlib.sha256(data).hexdigest()}')
