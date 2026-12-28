@@ -5,11 +5,11 @@ END
 SET RuntimeCheck TO $''''''
 Scripting.RunPowershellScript.RunScript Script: $'''try {
 $ErrorActionPreference=\'Stop\'
-$runtime=Join-Path $env:LOCALAPPDATA \'SR_Universal\\Runtime\\v1.3.3-q2\'
+$runtime=Join-Path $env:LOCALAPPDATA \'SR_Universal\\Runtime\\v1.3.3-q3\'
 $expected=@{
- \'LibraryLookupEngine.js\'=\'c2c671fa33f1418502531ab4cd9dfc11c68c614b18114efd8b2fe9bd4f3e8d59\'
+ \'LibraryLookupEngine.js\'=\'2a24813384ce9efe1f58fa7405d7370c1f8bfe00126863ff7b97cc0f9ddbb733\'
  \'DispatchRequest.js\'=\'6c1683d482a57007975bc41015de623540726a04a1ff03b5506f4474d3fdcd29\'
- \'windows.ps1\'=\'9f56dc2b361e41e3859de99b92632d9ff1cb8553c6997a7574df046a8fccac19\'
+ \'windows.ps1\'=\'0fb19ab8462af13c0449fea5cb235d4ea01465c7c25c873e07329356379de2d3\'
  \'operation-selector.html\'=\'214b4fcf22a0a8e8e94ffcb125ad15bf6ddb510d6a044962cef4d2bfa4631a14\'
  \'dashboard.html\'=\'bed121d1d2397d2f9c77e38fc782d8af454148a1528795d988c64ad2c8d9f757\'
 }
@@ -27,18 +27,18 @@ IF RuntimeCheck = $'''''' THEN
 END
 Variables.ConvertJsonToCustomObject Json: RuntimeCheck CustomObject=> RuntimeStatus
 IF RuntimeStatus['status'] = $'''NEED_RUNTIME''' THEN
-    Display.SelectFileDialog.SelectFile Title: $'''First use only: choose windows.ps1 inside the extracted SR_Universal Runtime v1.3.3-q2 folder''' FileFilter: $'''windows.ps1''' IsTopMost: True CheckIfFileExists: True SelectedFile=> RuntimeSourceFile ButtonPressed=> RuntimeButton
+    Display.SelectFileDialog.SelectFile Title: $'''First use only: choose windows.ps1 inside the extracted SR_Universal Runtime v1.3.3-q3 folder''' FileFilter: $'''windows.ps1''' IsTopMost: True CheckIfFileExists: True SelectedFile=> RuntimeSourceFile ButtonPressed=> RuntimeButton
     IF RuntimeButton <> $'''Open''' THEN
         EXIT Code: 0
     END
     SET RuntimeCheck TO $''''''
     Scripting.RunPowershellScript.RunScript Script: $'''try{
 $ErrorActionPreference=\'Stop\'
-$runtime=Join-Path $env:LOCALAPPDATA \'SR_Universal\\Runtime\\v1.3.3-q2\'
+$runtime=Join-Path $env:LOCALAPPDATA \'SR_Universal\\Runtime\\v1.3.3-q3\'
 $expected=@{
- \'LibraryLookupEngine.js\'=\'c2c671fa33f1418502531ab4cd9dfc11c68c614b18114efd8b2fe9bd4f3e8d59\'
+ \'LibraryLookupEngine.js\'=\'2a24813384ce9efe1f58fa7405d7370c1f8bfe00126863ff7b97cc0f9ddbb733\'
  \'DispatchRequest.js\'=\'6c1683d482a57007975bc41015de623540726a04a1ff03b5506f4474d3fdcd29\'
- \'windows.ps1\'=\'9f56dc2b361e41e3859de99b92632d9ff1cb8553c6997a7574df046a8fccac19\'
+ \'windows.ps1\'=\'0fb19ab8462af13c0449fea5cb235d4ea01465c7c25c873e07329356379de2d3\'
  \'operation-selector.html\'=\'214b4fcf22a0a8e8e94ffcb125ad15bf6ddb510d6a044962cef4d2bfa4631a14\'
  \'dashboard.html\'=\'bed121d1d2397d2f9c77e38fc782d8af454148a1528795d988c64ad2c8d9f757\'
 }
@@ -81,11 +81,11 @@ END
 SET BootJson TO $''''''
 Scripting.RunPowershellScript.RunScript Script: $'''try {
 $ErrorActionPreference=\'Stop\'
-$runtime=Join-Path $env:LOCALAPPDATA \'SR_Universal\\Runtime\\v1.3.3-q2\'
+$runtime=Join-Path $env:LOCALAPPDATA \'SR_Universal\\Runtime\\v1.3.3-q3\'
 $expected=@{
- \'LibraryLookupEngine.js\'=\'c2c671fa33f1418502531ab4cd9dfc11c68c614b18114efd8b2fe9bd4f3e8d59\'
+ \'LibraryLookupEngine.js\'=\'2a24813384ce9efe1f58fa7405d7370c1f8bfe00126863ff7b97cc0f9ddbb733\'
  \'DispatchRequest.js\'=\'6c1683d482a57007975bc41015de623540726a04a1ff03b5506f4474d3fdcd29\'
- \'windows.ps1\'=\'9f56dc2b361e41e3859de99b92632d9ff1cb8553c6997a7574df046a8fccac19\'
+ \'windows.ps1\'=\'0fb19ab8462af13c0449fea5cb235d4ea01465c7c25c873e07329356379de2d3\'
  \'operation-selector.html\'=\'214b4fcf22a0a8e8e94ffcb125ad15bf6ddb510d6a044962cef4d2bfa4631a14\'
  \'dashboard.html\'=\'bed121d1d2397d2f9c77e38fc782d8af454148a1528795d988c64ad2c8d9f757\'
 }

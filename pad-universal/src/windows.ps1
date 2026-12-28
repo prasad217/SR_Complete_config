@@ -408,30 +408,39 @@ function Show-SRResolution($Data){
 <div id="rows"></div></main><footer><div><span id="status" role="status"></span><button id="cancel">Cancel run</button><button id="apply">Review plan</button></div></footer>
 <script>
 const data=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob('__DATA__'),c=>c.charCodeAt(0))));
-const by=id=>document.getElementById(id), fields=[];
+const by=id=>document.getElementById(id), fields=[];let loading=true;
 by('target').textContent=data.mode+' / '+data.target;
 function el(tag,parent,text){const n=document.createElement(tag);n.textContent=text;parent.append(n);return n}
-function progress(){by('status').textContent=fields.filter(x=>!x.s.value).length+' unanswered / '+new Set(fields.filter(x=>x.s.value==='skip').map(x=>x.t.set)).size+' skipped items'}
+function progress(){if(loading)return;by('status').textContent=fields.filter(x=>!x.s.value).length+' unanswered / '+new Set(fields.filter(x=>x.s.value==='skip').map(x=>x.t.set)).size+' skipped items'}
 for(const [n,t] of data.tasks.entries()){
  const a=el('article',by('rows'),'');el('small',a,t.sheet+' / Row '+t.row+' / '+t.set);el('h2',a,t.kind+' - '+t.title);
+ if(t.workbookNames?.length)el('small',a,'Screening Questions worksheet / '+t.workbookNames.join(' / '));
  const search=el('input',a,'');search.placeholder='Search by name, wording, code or ID';search.setAttribute('aria-label',search.placeholder);
  const s=el('select',a,'');s.required=true;s.setAttribute('aria-label',t.title);
  const info=el('small',a,'');
- const opts=[];
+ const opts=[];let expanded=false;
  function add(id,x,prefix){opts.push([id,prefix+x.name+' / '+(x.label||'')+' / '+(x.type||'')+' '+(x.id||'')])}
  if(t.options)t.options.forEach((x,i)=>add('org:'+i,x,''));
  else{
   t.allowCreate.forEach(i=>add('new:'+i,data.creates[i],'Create from row '+data.creates[i].row+' / '));
-  for(const i of new Set([...t.existing,...t.suggestions,...data.catalog.keys()]))add('live:'+i,data.catalog[i],t.existing.includes(i)?'In existing set / ':t.suggestions.includes(i)?'Suggested / ':'');
+  for(const i of new Set([...t.existing,...t.suggestions]))add('live:'+i,data.catalog[i],t.existing.includes(i)?'In existing set / ':t.suggestions.includes(i)?'Suggested / ':'');
  }
- function draw(v){s.replaceChildren(new Option('Choose a record',''),new Option('Skip this entire item','skip'));
+ function expand(){
+  if(expanded||t.options)return;
+  expanded=true;
+  const shown=new Set([...t.existing,...t.suggestions]);
+  data.catalog.forEach((x,i)=>{if(!shown.has(i))add('live:'+i,x,'')});
+  draw(s.value);
+ }
+ s.onfocus=expand;s.onpointerdown=expand;
+ function draw(v){if(v?.startsWith('live:')&&!expanded&&!opts.some(x=>x[0]===v))expand();s.replaceChildren(new Option('Choose a record',''),new Option('Skip this entire item','skip'));
   const filter=search.value.toLowerCase();
   for(const [id,text] of opts)if(id===v||text.toLowerCase().includes(filter))s.add(new Option(text,id));
   s.value=v||'';info.textContent=s.value?s.selectedOptions[0].textContent:'';progress()}
- search.oninput=()=>draw(s.value);s.onchange=()=>draw(s.value);
+ search.oninput=()=>{expand();draw(s.value)};s.onchange=()=>draw(s.value);
  fields.push({s,t,draw});draw(data.saved?.[n]);
 }
-by('repeat').onclick=()=>{for(const x of fields)if(!x.s.value&&!x.t.options){const v=new Set(fields.filter(y=>!y.t.options&&x.t.title===y.t.title&&y.s.value.startsWith('live:')).map(y=>y.s.value));if(v.size===1)x.draw([...v][0])}};
+loading=false;by('repeat').onclick=()=>{for(const x of fields)if(!x.s.value&&!x.t.options){const v=new Set(fields.filter(y=>!y.t.options&&x.t.title===y.t.title&&y.s.value.startsWith('live:')).map(y=>y.s.value));if(v.size===1)x.draw([...v][0])}};
 by('skip').onclick=()=>fields.forEach(x=>{if(!x.s.value)x.draw('skip')});
 async function send(cancel){
  const empty=fields.find(x=>!x.s.value);if(!cancel&&empty){empty.s.reportValidity();return}

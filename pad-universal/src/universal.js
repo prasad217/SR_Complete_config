@@ -101,6 +101,9 @@ function parseWorkbook(book,policy={}){
    if(kind==='application'){const o={...record,module:'application_fields',name:raw(data.fieldName)};try{normalizeApplication(o);}catch(e){o.invalid=true;o.validation={code:e.code||'VALIDATION',message:e.message};issue(o.validation.code,o.validation.message,source);}model.objects.push(o);}
    if(kind==='communication'){const name=raw(data.communicationName||data.templateName);const id=sheet.name+'|'+table+'|'+key(name);let o=communicationGroups.get(id);if(!o){o={...record,module:'communication_templates',name,variants:[],invalid:false};communicationGroups.set(id,o);model.objects.push(o);}o.invalid=o.invalid||record.invalid;o.variants.push(record);}
    if(kind==='groups'||kind==='templates'){const o={...record,module:kind==='groups'?'access_groups':'offer_templates',name:raw(data[kind==='groups'?'groupName':'templateName'])};try{disposition(o,kind==='groups'?['groupName','description','otherOrgFields']:['templateName','documentPath','language','availability','mergeFields','dateFormat']);check(o.name.trim(),'MISSING_NAME','Configuration name is required.');if(kind==='groups'){check(raw(data.description).trim(),'GROUP_DESCRIPTION','An explicit Access Group description is required.');check(Object.keys(data).some(k=>k.startsWith('org:')),'GROUP_CRITERIA','Supply organization criterion columns; blanks never mean All.');}else{check(raw(data.documentPath).trim(),'DOCUMENT_REQUIRED','Supply the offer template document path.');o.document=(book.documents||[]).find(x=>x.requestedPath===raw(data.documentPath));check(o.document?.status==='VALID','DOCUMENT_REVIEW',o.document?.reason||'Document has not passed local file validation.');check(o.name.length<=400,'OFFER_TEMPLATE_NAME_LIMIT','SAP Academy limits offer template names to 400 characters.');o.mergeFields=raw(data.mergeFields).trim()?answers(data.mergeFields):[];if(Array.isArray(o.document.mergeTokens))check(o.mergeFields.every(t=>o.document.mergeTokens.includes(t)),'MERGE_TOKEN_MISSING','Requested merge fields are missing from the selected document. Tenant token existence still requires independent validation.');}}catch(e){o.invalid=true;o.validation={code:e.code||'VALIDATION',message:e.message};issue(o.validation.code,o.validation.message,source);}model.objects.push(o);}
+   if(kind==='questions'&&record.sheetScope==='library'&&!invalid&&(!raw(data.scope).trim()||scope(data.scope)==='library')&&!valueAt(row,map.title).strike&&!valueAt(row,map.question).strike&&raw(data.title).trim()&&raw(data.question).trim()){
+    (model.questionDirectory??=[]).push({name:raw(data.title).trim(),text:raw(data.question),source});
+   }
    if(kind==='questions'){record.data.category=record.data.category||sectionCategory;questionRows.push(record);}
    if(kind==='answers')answerRows.push(record);
    if(kind==='sets'){
@@ -416,9 +419,19 @@ function resolutionPlan(model,inv,settings,answers){
   index(named,q.name,i);
   for(const s of [q.name,q.label,q.defaultLabel])if(s){index(exact,s,i);index(loose,normalize(s),i);}
  }
+ const directory=new Map(),masterNames=new Set(),metadataResults=new Map(),bySet=new Map();
+ for(const entry of model.questionDirectory||[]){
+  const k=key(entry.text);
+  if(!directory.has(k))directory.set(k,new Map());
+  directory.get(k).set(entry.name,entry.source);
+  masterNames.add(entry.name);
+ }
+ for(const set of inv.sets||[]){const k=key(set.name);if(!bySet.has(k))bySet.set(k,[]);bySet.get(k).push(set);}
  const incoming=model.objects.filter(q=>q.module==='screening_questions'&&q.scope==='library'&&!q.invalid&&!q.standard&&q.name&&q.text);
+ const usedNames=new Set(live.map(q=>key(q.name))),counts=new Map();
+ for(const q of incoming)counts.set(key(q.name),(counts.get(key(q.name))||0)+1);
  if(settings.mode==='Create')for(const q of incoming){
-  if(!live.some(x=>key(x.name)===key(q.name))&&incoming.filter(x=>key(x.name)===key(q.name)).length===1)
+  if(!usedNames.has(key(q.name))&&counts.get(key(q.name))===1)
    creates.push({name:q.name,label:q.text,row:q.source.row,type:q.type});
  }
  function ask(o,a,title,kind,options,suggestions=[],existing=[],allowCreate=[]){
@@ -447,21 +460,45 @@ function resolutionPlan(model,inv,settings,answers){
    if(choice){if(mode==='label'){o.data['org:'+field.label+' [ID]']=choice.id;}else o.data[col]='id:'+choice.id;(o.decisions??=[]).push({col,original:v,choice});}
   }
   if(o.module!=='question_sets')continue;
-  const current=inv.sets.filter(s=>key(s.name)===key(o.name));
+  const current=bySet.get(key(o.name))||[];
   const refs=new Map();
   for(const a of o.assignments){
    const d=a.data,title=raw(d.title);
    if(raw(d.recordId).trim())continue; // never override an explicit identity
    const hits=[...(exact.get(title)||[])];
-   if(hits.length===1&&named.get(catalog[hits[0]].name).size===1)continue;
-   if(hits.length){
-    try{resolveSetReferences({assignments:[a]},inv);continue;}catch(e){if(e.code!=='QUESTION_IDENTITY_REVIEW')throw e;}
+   // A set cell may contain the technical name or the display text from the master sheet.
+   const master=directory.get(key(title));
+   const direct=named.get(title);
+   const candidate=direct?.size===1&&(masterNames.has(title)||hits.length===1)?title:
+    !direct&&master?.size===1?[...master.keys()][0]:null;
+   if(candidate&&named.get(candidate)?.size===1){
+    const q=catalog[[...named.get(candidate)][0]];
+    if(candidate===title||key(q.label)===key(title)||key(live[[...named.get(candidate)][0]].defaultLabel)===key(title)){
+     if(candidate!==title||hits.length>1){
+      (o.decisions??=[]).push({source:a.source,original:title,master:master?.get(candidate),choice:q});
+      d.title=candidate;d.recordId=q.id;
+      if(!refs.has(title))refs.set(title,new Set());refs.get(title).add(candidate);
+     }
+     continue;
+    }
+   }
+   const conflict=master?.size&&(!candidate||!named.has(candidate)||!direct);
+
+   if(!conflict&&hits.length===1&&named.get(catalog[hits[0]].name).size===1)continue;
+   if(!conflict&&hits.length){
+    const signature=JSON.stringify([title,d.type,d.size,d.selection,d.question,d.values,d.delimiter,d.currency,d.diversity]);
+    if(!metadataResults.has(signature)){
+     try{resolveSetReferences({assignments:[a]},inv);metadataResults.set(signature,true);}
+     catch(e){if(e.code!=='QUESTION_IDENTITY_REVIEW')throw e;metadataResults.set(signature,false);}
+    }
+    if(metadataResults.get(signature))continue;
    }
    if(!hits.length&&selected.has('screening_questions')&&incoming.some(q=>q.name===title))continue;
-   const suggestions=hits.length?hits:[...(loose.get(normalize(title))||[])];
+   const suggestions=[...new Set([...Array.from(master?.keys()||[]).flatMap(n=>[...(named.get(n)||[])]),...(hits.length?hits:loose.get(normalize(title))||[])])];
    const existing=current.length===1?suggestions.filter(i=>current[0].questions?.some(q=>q.id===catalog[i].id)):[];
    const allowed=hits.length?[]:creates.flatMap((q,i)=>[q.name,q.label].some(x=>normalize(x)===normalize(title))?[i]:[]);
    const choice=ask(o,a,title,'Question',null,suggestions,existing,allowed);
+   if(master)tasks.at(-1).workbookNames=[...master.keys()];
    if(!choice)continue;
    if(!choice.id)extra.add(choice.name);
    (o.decisions??=[]).push({source:a.source,original:title,choice});

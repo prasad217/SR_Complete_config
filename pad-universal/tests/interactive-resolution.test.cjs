@@ -68,3 +68,24 @@ test('remembered selection, repeated questions and cancellation',()=>{
  p.d.querySelector('#repeat').click();assert.deepEqual([...p.submit()],['live:0','live:0']);
  const c=page({tasks:[task],catalog:[{id:'id1',name:'Choice'}]});c.d.querySelector('#cancel').click();assert.ok(c.d.querySelector('#cancel').disabled);
 });
+function masterCase(names){
+ const header=['Screening Question Name','Screening Question','SAP SF App Field Equivalent','Order','Field Type','Values (if applicable)','Diversity Question?','Decisions & Notes'];
+ const master=F.table('Screening Questions',header,names.map(n=>[n,'Eligible?','','','Drop Down','','No','Read only']));
+ const model=U.parseWorkbook(F.workbook([master,set(['Eligible?'])]));
+ const inv={questions:['One','Two'].map(name=>({id:name+'-id',scope:'ORG_SPECIFIC',name,label:'Eligible?'})),sets:[]};
+ const page=U.resolutionPlan(model,inv,settings);
+ return {page,assignment:model.objects.find(o=>o.module==='question_sets').assignments[0].data};
+}
+test('sheet name disambiguates identical library labels without prompting',()=>{
+ const {page,assignment}=masterCase(['Two']);
+ assert.equal(page.tasks.length,0);assert.equal(assignment.title,'Two');assert.equal(assignment.recordId,'Two-id');
+});
+test('blank, missing or ambiguous master names keep the manual picker',()=>{
+ for(const rows of [[''],['Missing'],['One','Two']])assert.equal(masterCase(rows).page.tasks.length,1);
+});
+test('picker can search outside suggestions and preserves selection',()=>{
+ const data=masterCase(['One','Two']).page;
+ data.catalog.push({id:'id3',name:'Unlisted'});
+ const {d,submit}=page(data);const search=d.querySelector('input'),s=d.querySelector('select');
+ assert.equal(s.options.length,4);search.value='Unlisted';search.oninput();s.value='live:2';assert.deepEqual([...submit()],['live:2']);
+});

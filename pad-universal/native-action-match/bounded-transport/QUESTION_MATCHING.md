@@ -1,6 +1,6 @@
 # Resolve workbook references
 
-Replace WorkbookReader, LibraryLookupEngine, DispatchRequest and ReportEngine together from ../pages in a classic PAD flow. Keep MAIN unchanged. Finish previous work before upgrading and select the workbook for a fresh run. The new pinned runtime uses v1.3.3-q2 alongside prior files.
+Replace WorkbookReader, LibraryLookupEngine, DispatchRequest and ReportEngine together from ../pages in a classic PAD flow. Keep MAIN unchanged. Finish previous work before upgrading and select the workbook for a fresh run. The new pinned runtime uses v1.3.3-q3 alongside prior files.
 
 1. Select Screening Question Sets and Analyze. Chrome must already be signed into the intended tenant. The selector and tenant checks are unchanged.
 2. When references are unresolved, a local browser page opens. Check the target, set, source row, wording and ID. Search by name or text. Suggestions include punctuation/case variants and matching references from the existing set. Suggestions require confirmation. Conflicting explicit IDs remain blocked.
@@ -11,3 +11,7 @@ Replace WorkbookReader, LibraryLookupEngine, DispatchRequest and ReportEngine to
 Organization criteria support exact code and ID selectors, semicolons, newlines and comma lists with complete catalog checks. Quote comma-containing labels when ambiguous. Duplicate single labels offer a choice of IDs where no companion code is supplied. Incomplete catalogs, ambiguous mixed lists and unsupported modules retain review gates.
 
 A fully struck question-name cell excludes its assignment. This supports direct font styles and fully struck rich text. Conditional formatting and mixed formatting are not interpreted as complete exclusions. Excluding a row does not delete an existing assignment.
+
+## Faster question lookup
+
+Keep Screening Questions and Screening Question Sets in the same workbook. The master sheet is read for lookup even when only Screening Question Sets is selected. Its Screening Question Name and Screening Question columns supply the technical name and display text. Column positions can vary. Keep the Field Type heading. A unique master name with matching live wording can distinguish identical labels. Invalid definitions remain ineligible for creation. Explicit question IDs are never overwritten. When the evidence is insufficient, use the search box or open the dropdown to load other library entries. No set choices are authorized by this lookup alone.
