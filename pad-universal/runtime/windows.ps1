@@ -360,7 +360,7 @@ function Invoke-SRProcessTick([string]$TickB64,[string]$DashboardTemplate) {
             Write-SRReport $frame $null $DashboardTemplate
             $planFile=Join-Path $dir 'plan.json';Write-SRAtomic $planFile (ConvertTo-Json -InputObject $frame.plan -Depth 100)
             Start-Process -FilePath (Join-Path $dir 'dashboard.html')|Out-Null
-            if($frame.settings.mode -eq 'Analyze'){$frame.phase='COMPLETE';Write-SRReport $frame $null $DashboardTemplate -Final;Save-SRCheckpoint $frame;return @{status='COMPLETE';runDir=$dir}}
+            if($frame.settings.mode -eq 'Analyze' -or @($frame.plan.ops|Where-Object{$_.status -eq 'READY'}).Count -eq 0){$frame.phase='COMPLETE';Write-SRReport $frame $null $DashboardTemplate -Final;Save-SRCheckpoint $frame;return @{status='COMPLETE';runDir=$dir}}
             Add-Type -AssemblyName System.Windows.Forms
             $counts=($frame.plan.ops|Group-Object status|ForEach-Object{$_.Name+': '+$_.Count}) -join [Environment]::NewLine
             $message='Review dashboard and plan.json before approval.'+[Environment]::NewLine+'Target: '+$(if($frame.settings.target.label){$frame.settings.target.label}else{$frame.settings.tenantId})+[Environment]::NewLine+'Mode: '+$frame.settings.mode+[Environment]::NewLine+$counts+[Environment]::NewLine+'Approve this complete batch, including activation of sets explicitly marked Active = Yes after inactive readback?' 

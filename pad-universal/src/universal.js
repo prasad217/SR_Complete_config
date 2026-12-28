@@ -58,7 +58,7 @@ function answers(v,delimiter){const d=delimiterValue(delimiter);if(Array.isArray
 }
 function csv(text,d){const a=[];let value='',quoted=false,wasQuoted=false,closed=false;const push=()=>{a.push(wasQuoted?value:value.trim());value='';wasQuoted=false;closed=false;};for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'){if(text[i+1]==='"'){value+='"';i++;}else{quoted=false;closed=true;}}else value+=c;}else if(c===d)push();else if(c==='"'){check(!value.trim()&&!closed,'ANSWER_QUOTES','A quote occurs inside an unquoted answer.');value='';quoted=true;wasQuoted=true;}else if(closed)check(/\s/.test(c),'ANSWER_QUOTES','Unexpected content after a closing quote.');else value+=c;}check(!quoted,'ANSWER_QUOTES','Unclosed quoted answer.');push();return a;}
 function validateAnswers(a,preserve=false){check(a.every(x=>typeof x==='string'),'ANSWER_TYPE','Answer values must be strings.');const out=preserve?a.slice():a.map(x=>x.trim());check(out.every(x=>x.trim()),'EMPTY_ANSWER','Remove empty answer options.');check(new Set(out.map(key)).size===out.length,'DUPLICATE_ANSWERS','Answer options are duplicated.');return out;}
-const HEADER_GROUPS={title:['question name','question title','screening question name','technical name'],question:['question','question text','screening question','screening question text'],type:['question type','field type'],scope:['scope','question scope'],diversity:['diversity','diversity question?'],combined:['diversity scope'],category:['question category','category'],values:['values','values if applicable','answer options','options'],answer:['answer value','dropdown value'],answerOrder:['answer order'],size:['input size','text size'],selection:['selection type'],currency:['currency','currency code'],delimiter:['answer delimiter'],setName:['set name','question set name','screening question set name'],jobAdType:['job ad type'],pictures:['allow pictures'],active:['active','status'],required:['required','mandatory'],visibility:['visibility','which user can see it?'],branch:['branching question'],logic:['parentchild logic','parent child logic'],parent:['parent question name'],trigger:['trigger answer'],child:['child question name'],knockout:['knock out','knockout'],reason:['rejection reason'],email:['rejection email template name'],delay:['rejection delay'],};
+const HEADER_GROUPS={title:['question name','question title','screening question name','technical name'],question:['question','question text','screening question','screening question text'],type:['question type','field type'],scope:['scope','question scope'],diversity:['diversity','diversity question?'],combined:['diversity scope'],category:['question category','category'],values:['values','values if applicable','answer options','options'],answer:['answer value','dropdown value'],answerOrder:['answer order'],size:['input size','text size'],selection:['selection type'],currency:['currency','currency code'],delimiter:['answer delimiter'],setName:['set name','question set name','screening question set name'],jobAdType:['job ad type'],pictures:['allow pictures'],active:['active','status'],required:['required','mandatory'],visibility:['visibility','which user can see it?'],branch:['branching question','create question branch'],logic:['parentchild logic','parent child logic'],parent:['parent question name'],trigger:['trigger answer'],child:['child question name'],knockout:['knock out','knockout'],reason:['rejection reason'],email:['rejection email template name'],delay:['rejection delay'],};
 const HEADERS=Object.fromEntries(Object.entries(HEADER_GROUPS).flatMap(([k,vs])=>vs.map(v=>[token(v),k])));
 Object.assign(HEADERS,{accessgroupname:'groupName',groupname:'groupName',description:'description',offertemplatename:'templateName',templatename:'templateName',documentpath:'documentPath',filepath:'documentPath',dateformat:'dateFormat',language:'language',availability:'availability',mergefields:'mergeFields',offertokens:'mergeFields',jobspecificquestionsetname:'setName'});
 Object.assign(HEADERS,{rejectionreasonid:'reasonId',rejectionemailsubject:'emailSubject',rejectionemailcontent:'emailContent'});
@@ -88,7 +88,7 @@ function parseWorkbook(book,policy={}){
    }
    let next=candidate.fieldName&&candidate.type?'application':(candidate.communicationName||candidate.templateName)&&candidate.templateType&&candidate.subject&&candidate.body?'communication':candidate.groupName?'groups':candidate.templateName&&candidate.documentPath?'templates':candidate.setName&&candidate.title?'sets':candidate.title&&candidate.question&&candidate.type?'questions':candidate.title&&candidate.answer?'answers':null;
    if(next==='groups'){for(const [k,col] of Object.entries(candidate)){if(!['groupName','description','otherOrgFields','decision','notes','comments'].includes(k)&&!k.startsWith('org:')){delete candidate[k];candidate['org:'+headings[col]]=col;}}}
-   if(next){map=candidate;kind=next;table++;if(dupes.length){issue('DUPLICATE_HEADER','Duplicate recognized headings: '+dupes.join(', '),{sheet:sheet.name,row:row.r});map=null;}else for(const [col,h] of Object.entries(headings))if(h&&!Object.values(map).includes(col))map[(next==='groups'?'org:':'unmapped:')+h]=col;previousHeader=null;continue;}
+   if(next){map=candidate;kind=next;table++;if(dupes.length){issue('DUPLICATE_HEADER','Duplicate recognized headings: '+dupes.join(', '),{sheet:sheet.name,row:row.r});model.issues.at(-1).kind=next;map=null;}else for(const [col,h] of Object.entries(headings))if(h&&!Object.values(map).includes(col))map[(next==='groups'?'org:':'unmapped:')+h]=col;previousHeader=null;continue;}
    if(!map){previousHeader=row;continue;}
    const filled=Object.values(row.cells).map(c=>raw(c.value)).filter(v=>v.trim());if(filled.length<=3){const s=token(filled.join(' '));if(s.includes('preconfiguredquestions')){sectionCategory='Standard';continue;}if(s.includes('customapplicationscreeningquestions')){sectionCategory='Custom';continue;}}
    const data={},cells={},source={sheet:sheet.name,row:row.r,table};let invalid=false;
@@ -201,7 +201,7 @@ const SCOPE={library:'ORG_SPECIFIC',job_specific:'JOB_SPECIFIC'};
 function list(x,label){if(Array.isArray(x))return x;if(x&&Array.isArray(x.questionSets)&&!Object.hasOwn(x,'content'))return x.questionSets;check(x&&Array.isArray(x.content),'RESPONSE_SCHEMA',label+' has an unsupported response shape.');return x.content;}
 function discover(model,settings,r){
  check(settings.modules?.length&&settings.modules.every(m=>MODULES.includes(m)),'MODULE_SCOPE','Select a recognized configuration module.');const modules=new Set(settings.modules),inv={questions:[],sets:[],org:[],currencies:[],groups:[],communicationTemplates:[],communicationTypes:[],communicationRequiredMerge:{},communicationLanguages:[]};
- const requested=String(settings.discoveryMode||'AUTO').toUpperCase();check(['AUTO','FULL','TARGETED'].includes(requested),'DISCOVERY_MODE','Choose AUTO, FULL or TARGETED.');const references=model.objects.filter(o=>modules.has(o.module)&&!o.invalid&&o.scope).map(o=>({name:o.name,scope:o.scope})).concat(model.objects.filter(o=>modules.has(o.module)&&o.module==='question_sets').flatMap(o=>o.assignments.map(a=>({name:raw(a.data.title),scope:'library'}))));const targets=[...new Map(references.map(x=>[x.scope+'|'+x.name,x])).values()];const safeTargets=targets.every(t=>t.name===t.name.normalize('NFKC').replace(/[\s\u00a0]+/gu,' ').trim());check(requested!=='TARGETED'||safeTargets,'TARGETED_NAME_REVIEW','Use FULL discovery for names containing compatibility characters or irregular whitespace.');const targeted=safeTargets&&(requested==='TARGETED'||requested==='AUTO'&&targets.length<=25);inv.discoveryMode=targeted?'TARGETED':'FULL';
+ const requested=String(settings.discoveryMode||'AUTO').toUpperCase();check(['AUTO','FULL','TARGETED'].includes(requested),'DISCOVERY_MODE','Choose AUTO, FULL or TARGETED.');const references=model.objects.filter(o=>modules.has(o.module)&&!o.invalid&&o.scope).map(o=>({name:o.name,scope:o.scope})).concat(model.objects.filter(o=>modules.has(o.module)&&o.module==='question_sets').flatMap(o=>o.assignments.map(a=>({name:raw(a.data.title),scope:'library'}))));const targets=[...new Map(references.map(x=>[x.scope+'|'+x.name,x])).values()];const safeTargets=targets.every(t=>t.name===t.name.normalize('NFKC').replace(/[\s\u00a0]+/gu,' ').trim());check(modules.has('question_sets')||requested!=='TARGETED'||safeTargets,'TARGETED_NAME_REVIEW','Use FULL discovery for names containing compatibility characters or irregular whitespace.');const targeted=!modules.has('question_sets')&&safeTargets&&(requested==='TARGETED'||requested==='AUTO'&&targets.length<=25);inv.discoveryMode=targeted?'TARGETED':'FULL';
  if(modules.has('screening_questions')||modules.has('job_specific_questions')||modules.has('question_sets')){
   check(settings.internalApproved,'INTERNAL_METHOD_NOT_APPROVED','Permission to use the captured internal integration must be established.');
   if(targeted){for(const t of targets){const found=list(r('LOOKUP','/settings/api/screening-questions',t,'targeted:'+t.scope+':'+t.name),'Scoped lookup');for(const q of found){const detail=r('GET','/settings/api/screening-questions/'+encodeURIComponent(q.id),null,'targeted-detail:'+q.id);check(detail.id===q.id&&detail.scope===SCOPE[t.scope],'TARGET_SCOPE_MISMATCH','Target lookup detail identity/scope differs.');inv.questions.push(detail);}}}else if(modules.has('screening_questions')||modules.has('question_sets'))inv.questions=list(r('GET','/settings/api/screening-questions',null,'question-inventory'),'Question inventory').filter(q=>q.deleted!==true&&q.scope==='ORG_SPECIFIC');
@@ -387,6 +387,46 @@ function configurationRef(s){return {id:s.id||null,name:s.name||null,jobAdType:s
 function setConflict(expected,sets,excludeId){const proposed=canonicalCriteria(expected),conflicts=[];for(const s of sets){if(s.id===excludeId||s.defaultSet||raw(s.jobAdType).toUpperCase()!==raw(expected.jobAdType).toUpperCase())continue;const actual=canonicalCriteria(s);if(proposed&&actual===proposed)conflicts.push({kind:'DUPLICATE_ORG_ASSIGNMENT',...configurationRef(s)});else if(overlap({...expected,active:true},{...s,active:true}))conflicts.push({kind:'POTENTIAL_ORG_OVERLAP',...configurationRef(s)});}if(!conflicts.length)return null;const exact=conflicts.find(c=>c.kind==='DUPLICATE_ORG_ASSIGNMENT'),selected=exact||conflicts[0];return {code:selected.kind,message:exact?'Another custom Question Set has the same resolved organizational criteria and advertisement type.':'Organizational criteria may overlap another custom set. No matching precedence is assumed.',conflictingConfiguration:{...selected,allConflicts:conflicts}};}
 
 function setCheck(ok,code,message,details={}){check(ok,code,message,details);}
+// Resolve before building rules. Keep the original workbook and approved input immutable.
+function resolveSetReferences(o,inv,future=[],audit=[]){
+ const names=new Map(),labels=new Map(),errors=[],refs=new Map();
+ function add(map,key,q){if(!key)return;if(!map.has(key))map.set(key,[]);map.get(key).push(q);}
+ for(const q of inv.questions){
+  if(q.deleted||q.scope!=='ORG_SPECIFIC')continue;
+  add(names,q.name,q);
+  for(const label of new Set([q.label,q.defaultLabel]))add(labels,label,q);
+ }
+ const planned=new Set(future.filter(q=>q.scope==='library'&&!q.invalid).map(q=>q.name));
+ const assignments=o.assignments.map(a=>({...a,data:{...a.data}}));
+ for(const a of assignments){
+  const d=a.data,title=raw(d.title),id=raw(d.recordId).trim();
+  if(!names.has(title)&&planned.has(title)&&!id)continue;
+  const pool=[...new Set([...(names.get(title)||[]),...(labels.get(title)||[])])];
+  let matches=id?pool.filter(q=>q.id===id||q.canonicalId===id):pool;
+  if(matches.length>1&&!names.has(title)){
+   matches=matches.filter(q=>{try{validateAssignment({...a},q);return true;}catch{return false;}});
+  }
+  const q=matches[0];
+  if(matches.length!==1||!q?.id||names.get(q.name)?.length!==1){
+   const choices=pool.map(x=>x.name+' ['+x.id+']').join(', ');
+   errors.push({source:a.source,title,message:'Row '+(a.source?.row??'?')+' — '+title+' — '+(pool.length?(id&&!matches.length?'Question ID mismatch. ':'No unique verified match. ')+'Candidates: '+choices:'No exact Screening name or text found.')});
+   continue;
+  }
+  if(title!==q.name){
+   add(refs,title,q);
+   d.title=q.name;
+   const binding={source:a.source,title,name:q.name,id:q.id,questionTitle:q.name,questionId:q.id};
+
+   audit.push({...binding,category:'QUESTION_REFERENCE',action:'MATCHED_EXACT_TEXT',message:'Matched exact question text to '+q.name});
+  }
+ }
+ if(errors.length)setCheck(false,errors.length===1&&errors[0].message.includes('Question ID mismatch.')?'ASSIGNMENT_ID_MISMATCH':'QUESTION_IDENTITY_REVIEW',errors.map(e=>e.message).join('\n'),{source:errors[0].source,questionTitle:errors[0].title});
+ for(const {data:d} of assignments)for(const k of ['parent','child']){
+  const hits=refs.get(d[k]);
+  if(hits&&new Set(hits.map(q=>q.id)).size===1)d[k]=hits[0].name;
+ }
+ return {...o,assignments};
+}
 function prepareSet(o,current,inv,allowMissing,future,audit){
  const records=[...inv.questions,...(current?.questions||[])],byName=new Map();for(const q of records.filter(q=>q.scope==='ORG_SPECIFIC')){if(!byName.has(raw(q.name)))byName.set(raw(q.name),[]);if(!byName.get(raw(q.name)).some(x=>x.id===q.id))byName.get(raw(q.name)).push(q);}
  const resolve=name=>{const actual=byName.get(raw(name))||[];if(actual.length===1)return actual[0];const f=future.filter(q=>q.scope==='library'&&q.name===raw(name)&&!q.invalid);return allowMissing&&!actual.length&&f.length===1?{...f[0],id:null,canonicalId:'future:'+f[0].name}:null;};
@@ -412,6 +452,7 @@ function reportDetails(op,inv,outcome,workbook){const o=op.object,e=op.expected|
 function baselineAssignments(v){const a=v.questionAssignments,b=v.questions,hasA=a!==undefined,hasB=b!==undefined;check(hasA||hasB,'ASSIGNMENT_METADATA_MISSING','Persisted assignment inventory is missing; refusing to infer an empty set.');check(!hasA||Array.isArray(a),'ASSIGNMENT_SCHEMA','Persisted questionAssignments metadata is not an array.');check(!hasB||Array.isArray(b),'ASSIGNMENT_SCHEMA','Persisted questions metadata is not an array.');const view=xs=>xs.map(q=>{check(q&&q.id&&typeof q.required==='boolean'&&typeof q.visibleToAll==='boolean','ASSIGNMENT_METADATA_MISSING','Persisted assignment identity/Required/visibility metadata is incomplete.');return {id:q.id,required:q.required,visibleToAll:q.visibleToAll};});const out=view(hasA?a:b);if(hasA&&hasB)check(stable(out)===stable(view(b)),'ASSIGNMENT_SCHEMA_CONFLICT','Persisted assignment representations disagree.');return out;}
 function baselineKnockout(v){const a=v.knockOutConfiguration,b=v.knockoutConfiguration,hasA=a!==undefined,hasB=b!==undefined;if(hasA&&hasB)check(stable(a)===stable(b),'KNOCKOUT_SCHEMA_CONFLICT','Persisted knockout representations disagree.');const out=hasA?a:hasB?b:null;check(out===null||typeof out==='object'&&!Array.isArray(out),'KNOCKOUT_SCHEMA','Persisted knockout metadata must be an object or null.');return out;}
 function buildSet(o,current,inv,allowMissing=false,futureQuestions=[],audit=[]){
+ o=resolveSetReferences(o,inv,allowMissing?futureQuestions:[],audit);
  o=prepareSet(o,current,inv,allowMissing,futureQuestions,audit);
  const d=o.data,existing=current||{},old=current?baselineAssignments(existing):[];
  const assignments=clone(old),index=new Map(assignments.map((a,i)=>[a.id,i])),byTitle=new Map();
@@ -505,7 +546,7 @@ function plan(model,inv,settings){const ops=[];for(const o of model.objects.filt
  const reserved=[],counts=new Map(['PUBLIC','INTERNAL'].map(t=>[t,inv.sets.filter(s=>s.jobAdType===t).length]));
  for(const op of ops.filter(op=>op.module==='question_sets'&&op.status==='READY')){const conflict=setConflict(op.expected,reserved.map(p=>({...p.expected,id:p.key,name:p.name,defaultSet:false})));if(conflict){op.status=conflict.code==='DUPLICATE_ORG_ASSIGNMENT'?'DUPLICATE_SKIPPED':'CONFLICT';op.code=conflict.code==='POTENTIAL_ORG_OVERLAP'?'INCOMING_ORG_OVERLAP':conflict.code;op.message=conflict.message;op.conflictingConfiguration=conflict.conflictingConfiguration;continue;}const type=op.expected.jobAdType;if(!op.baseline&&(counts.get(type)||0)>=SETS_PER_TYPE){op.status='REVIEW_REQUIRED';op.code='QUESTION_SET_TYPE_LIMIT';op.message='SAP Academy permits at most 500 sets per Public/Internal advertisement type; existing and ready incoming sets are counted.';continue;}reserved.push(op);if(!op.baseline)counts.set(type,(counts.get(type)||0)+1);}
  for(const op of ops){if(GATED.includes(op.module))op.report=additionalReport(op,model.source);if(['access_groups','communication_templates'].includes(op.module))op.report=writeModuleReport(op,model.source);if(op.module==='question_sets')op.report=reportDetails(op,inv,{status:op.status,code:op.code,message:op.message,source:op.source},raw(model.source).split(/[\\/]/).pop());op.fingerprint=hash(op);}
- return {version:VERSION,workbookFingerprint:model.fingerprint,workbookName:raw(model.source).split(/[\\/]/).pop(),ops,executionBinding:executionBinding(settings),fingerprint:hash({operations:ops.map(o=>o.fingerprint),executionBinding:executionBinding(settings)}),issues:model.issues};}
+ return {version:VERSION,workbookFingerprint:model.fingerprint,workbookName:raw(model.source).split(/[\\/]/).pop(),ops,executionBinding:executionBinding(settings),fingerprint:hash({operations:ops.map(o=>o.fingerprint),executionBinding:executionBinding(settings)}),issues:(model.issues||[]).filter(i=>{if(settings.modules.length!==1||settings.modules[0]!=='question_sets')return true;return !['UNRECOGNIZED_WORKSHEET','DUPLICATE_HEADER'].includes(i.code)||model.objects.some(x=>x.module==='question_sets'&&x.source?.sheet===i.source?.sheet)||/question.*set/i.test(i.source?.sheet||'')||i.kind==='sets';})};}
 function setView(v){return {name:v.name,active:v.active,applicantPicturesEnabled:v.applicantPicturesEnabled,jobAdType:v.jobAdType,orgFieldCriteriaConfiguration:canonicalCriteria(v),questionAssignments:baselineAssignments(v),conditionalConfiguration:normalizeRules(v.conditionalConfiguration),knockOutConfiguration:normalizeRules(baselineKnockout(v))};}
 function normalizeRules(v){if(!v)return null;const c=clone(v);for(const r of c.rules||[]){delete r.questionId;delete r.conditionalQuestionIds;}return c;}
 function equivalent(expected,current,module){if(module!=='question_sets')return false;const actual=setView(current);if(expected.questionAssignments?.some(a=>a.unresolved&&!a.id))return false;return stable(setView(expected))===stable(actual);}
@@ -600,7 +641,12 @@ function execute(op,inv,settings,r,reconcileOnly=false){
  check(!GATED.includes(op.module),'CAPABILITY_GATED','This module lacks an independently verified live write/readback contract. No write dispatched.');
  const o=op.object,transport='browser';check(['screening_questions','job_specific_questions','question_sets'].includes(op.module),'MODULE_SCOPE','Unsupported module.');
  const base=op.module==='question_sets'?'/settings/api/criteria-question-sets':'/settings/api/screening-questions';
- let expected=op.module==='question_sets'?buildSet(o,op.baseline,inv):null;
+ const audit=[];
+ let expected=op.module==='question_sets'?buildSet(o,op.baseline,inv,false,[],audit):null;
+ if(expected){
+  const refs=xs=>(xs||[]).filter(x=>x.action==='MATCHED_EXACT_TEXT').map(x=>[x.title,x.name,x.id]);
+  check(stable(refs(audit))===stable(refs(op.notices)),'STALE_QUESTION_DEPENDENCY','Question text resolution changed after approval.');
+ }
  function findFresh(tag){const all=o.scope?list(r('LOOKUP',base,{scope:o.scope,name:o.name},tag),'Fresh scoped lookup'):list(r('GET',base,null,tag),tag);return all.filter(q=>key(q.name)===key(o.name)&&(o.scope? q.scope===SCOPE[o.scope]:true));}
  function read(id,tag){return r('GET',base+'/'+encodeURIComponent(id),null,tag,transport);}
  function verify(q){return o.scope?matchQ(o,q).ok:equivalent(expected,q,op.module);}
@@ -676,6 +722,6 @@ function tick(frame){
   }catch(e){if(e instanceof NeedRequest)return {kind:'REQUEST',frame,request:e.request};const op=frame.plan?.ops?.[frame.cursor],wrote=!e.safeBeforeSave&&(frame.reconcile===true||(frame.trace||[]).some(t=>t.request.write));const outcome={key:op?.key,module:op?.module,name:op?.name,operation:op?.operation,source:e.source||op?.object.source,status:wrote?'WRITE_UNCONFIRMED':e.safeBeforeSave?'FAILED_PRE_SAVE':/DUPLICATE/.test(e.code||'')?'DUPLICATE_SKIPPED':/CONFLICT|OVERLAP/.test(e.code||'')?'CONFLICT':'VALIDATION_FAILED',code:e.code||'RUNTIME_ERROR',message:e.message,conflictingConfiguration:e.conflictingConfiguration,conflictingAssignment:e.conflictingAssignment,questionTitle:e.questionTitle,questionId:e.questionId,proposedAttributes:e.proposedAttributes,halt:wrote||/HTTP_(401|403|429)|TENANT_MISMATCH|REPLAY|APPROVED/.test(e.code||'')};if(op?.module==='question_sets')outcome.details=reportDetails(op,frame.inventory,outcome,frame.plan.workbookName);if(['access_groups','communication_templates'].includes(op?.module)){outcome.creationStatus=wrote?'UNCERTAIN':'NOT_CREATED';outcome.details=writeModuleReport(op,frame.plan.workbookName,outcome);}return {kind:op?'OUTCOME':'ERROR',frame,outcome,error:{code:e.code||'RUNTIME_ERROR',message:e.message}};}
 
 }
-const api={VERSION,groupPayload,resolveCriteria,Review,token,key,stable,hash,boolean,currency,questionType,answers,parseWorkbook,discover,plan,execute,tick,matchQ,buildSet,equivalent,overlap,orgValues,dependencyView,canonicalCriteria,setConflict,rejectionDelay,validateCompleteSet,reportDetails,aliases:TYPES};
+const api={resolveSetReferences,VERSION,groupPayload,resolveCriteria,Review,token,key,stable,hash,boolean,currency,questionType,answers,parseWorkbook,discover,plan,execute,tick,matchQ,buildSet,equivalent,overlap,orgValues,dependencyView,canonicalCriteria,setConflict,rejectionDelay,validateCompleteSet,reportDetails,aliases:TYPES};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.SRUniversal=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

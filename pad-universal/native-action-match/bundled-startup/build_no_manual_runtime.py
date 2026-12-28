@@ -64,7 +64,7 @@ $stage=$null
 try {
 """+stage_code+f"""$expected={exp_ps}
 $lengths={lengths}
-$runtime=Join-Path $env:LOCALAPPDATA 'SR_Universal\\Runtime\\v1.3.3'
+$runtime=Join-Path $env:LOCALAPPDATA 'SR_Universal\\Runtime\\v1.3.3-q1'
 function Get-SRBytesHash([byte[]]$data){{
  $h=[Security.Cryptography.SHA256]::Create()
  try{{return [BitConverter]::ToString($h.ComputeHash($data)).Replace('-','').ToLowerInvariant()}}finally{{$h.Dispose()}}
