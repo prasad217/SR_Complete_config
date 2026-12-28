@@ -87,7 +87,7 @@ test('picker can search outside suggestions and preserves selection',()=>{
  const data=masterCase(['One','Two']).page;
  data.catalog.push({id:'id3',name:'Unlisted'});
  const {d,submit}=page(data);const search=d.querySelector('input'),s=d.querySelector('select');
- assert.equal(s.options.length,4);search.value='Unlisted';search.oninput();s.value='live:2';assert.deepEqual([...submit()],['live:2']);
+ assert.equal(s.options.length,5);assert.equal(s.options[1].value,'omit');search.value='Unlisted';search.oninput();s.value='live:2';assert.deepEqual([...submit()],['live:2']);
 });
 test('same technical name and wording picks the displayed ID even after inventory reorder',()=>run(async s=>{
  await F.drive(U,F.frame(F.workbook([questions()]),{...settings,modules:['screening_questions']}),s);
@@ -108,3 +108,36 @@ test('unique wording among repeated names binds without opening the picker',()=>
  assert.equal(result.outcomes[0].status,'CREATED_VERIFIED');
  assert.equal(result.frame.plan.ops[0].expected.questionAssignments[0].id,b.id);
 }));
+test('skip unanswered questions retains the other assignments, including required ones',()=>run(async s=>{
+ await F.drive(U,F.frame(F.workbook([questions()]),{...settings,modules:['screening_questions']}),s);
+ const {frame}=await F.drive(U,F.frame(F.workbook([set(['One','Unknown','Two'])]),structuredClone(settings)),s,{planOnly:true});
+ const ui=page(frame.resolution);ui.d.querySelector('#skip').click();frame.choices=ui.submit();
+ assert.deepEqual([...frame.choices],['omit']);
+ const result=await F.drive(U,JSON.parse(JSON.stringify(frame)),s);
+ assert.equal(result.outcomes[0].status,'CREATED_VERIFIED');
+ const op=result.frame.plan.ops[0];
+ assert.deepEqual(op.expected.questionAssignments.map(q=>q.id),s.state.questions.map(q=>q.id));
+ assert.equal(op.notices[0].questionTitle,'Unknown');
+}));
+test('distinct identities sharing a name coexist in one set, including after readback',()=>run(async s=>{
+ await F.drive(U,F.frame(F.workbook([questions()]),{...settings,modules:['screening_questions']}),s);
+ s.state.questions[1].name=s.state.questions[0].name;
+ const {frame}=await F.drive(U,F.frame(F.workbook([set(['Same wording?','Same wording?'])]),structuredClone(settings)),s,{planOnly:true});
+ frame.choices=['live:0','live:1'];
+ const result=await F.drive(U,JSON.parse(JSON.stringify(frame)),s);
+ assert.equal(result.outcomes[0].status,'CREATED_VERIFIED');
+ assert.deepEqual(result.frame.plan.ops[0].expected.questionAssignments.map(q=>q.id),s.state.questions.map(q=>q.id));
+}));
+test('explicit whole-set skip remains separate',()=>run(async s=>{
+ const {frame}=await F.drive(U,F.frame(F.workbook([set(['Unknown'])]),structuredClone(settings)),s,{planOnly:true});
+ const ui=page(frame.resolution);ui.d.querySelector('select').value='skip';frame.choices=ui.submit();
+ assert.equal(U.tick(frame).frame.plan.ops[0].code,'USER_SKIPPED');
+}));
+test('remaining branch cannot reference a skipped question',()=>{
+ const model=U.parseWorkbook(F.workbook([set(['Unknown','Known'])]));
+ const o=model.objects.find(x=>x.module==='question_sets');
+ Object.assign(o.assignments[1].data,{branch:'Yes',parent:'Unknown',child:'Known',trigger:'Yes'});
+ const inv={questions:[{id:'id1',name:'Known',scope:'ORG_SPECIFIC'}],sets:[],org:[]};
+ U.resolutionPlan(model,inv,settings,['omit']);
+ assert.equal(U.plan(model,inv,settings).ops[0].code,'SKIPPED_BRANCH_REFERENCE');
+});
