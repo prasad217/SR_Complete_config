@@ -32,6 +32,19 @@ function Read-SRXml($Zip,[string]$Part) {
     try{$settings=New-Object Xml.XmlReaderSettings;$settings.DtdProcessing=[Xml.DtdProcessing]::Prohibit;$settings.XmlResolver=$null;$settings.MaxCharactersInDocument=67108864;$reader=[Xml.XmlReader]::Create($stream,$settings);$doc=New-Object Xml.XmlDocument;$doc.XmlResolver=$null;$doc.Load($reader);return ,$doc}
     finally{if($reader){$reader.Dispose()};$stream.Dispose()}
 }
+function Get-SRRichStrike($Node){
+    $runs=$Node.SelectNodes("./*[local-name()='r'] | ./*[local-name()='is']/*[local-name()='r']")
+    if(!$runs.Count){return 'style'}
+    $seen=$false
+    foreach($run in $runs){
+        if(!(Get-SRText $run).Trim()){continue}
+        $flag=$run.SelectSingleNode("./*[local-name()='rPr']/*[local-name()='strike']")
+        if(!$flag -or $flag.GetAttribute('val') -in @('0','false','off')){return 'keep'}
+        $seen=$true
+    }
+    if($seen){return 'strike'}
+    return 'keep'
+}
 function Get-SRText($Node) { (@($Node.SelectNodes(".//*[local-name()='t' and not(ancestor::*[local-name()='rPh'])]"))|ForEach-Object{$_.InnerText}) -join '' }
 function Resolve-SRFill($Fill,$Theme,[bool]$Conditional) {
     $result=@{rgb=$null;source='none';effectiveKnown=(!$Conditional)}
@@ -63,13 +76,18 @@ function Read-SRWorkbook([string]$WorkbookPath,[switch]$SkipDocuments,[scriptblo
         $wb=Read-SRXml $zip 'xl/workbook.xml';$date1904=$false;$wbPr=$wb.SelectSingleNode("//*[local-name()='workbookPr']");if($wbPr){$date1904=$wbPr.GetAttribute('date1904') -in @('1','true')};$rels=Read-SRXml $zip 'xl/_rels/workbook.xml.rels';$targets=@{}
         foreach($r in $rels.SelectNodes("//*[local-name()='Relationship']")){if($r.GetAttribute('TargetMode') -ne 'External'){$targets[$r.GetAttribute('Id')]=$r.GetAttribute('Target')}}
         $shared=New-Object 'System.Collections.Generic.List[string]'
-        if($zip.GetEntry('xl/sharedStrings.xml')){foreach($s in (Read-SRXml $zip 'xl/sharedStrings.xml').SelectNodes("//*[local-name()='si']")){$shared.Add((Get-SRText $s))}}
-        $fills=@();$xfs=@();$formats=@{};$theme=@()
+        $richStrings=@{}
+        if($zip.GetEntry('xl/sharedStrings.xml')){foreach($s in (Read-SRXml $zip 'xl/sharedStrings.xml').SelectNodes("//*[local-name()='si']")){if($s.FirstChild.LocalName -eq 'r'){$richStrings[$shared.Count]=Get-SRRichStrike $s};$shared.Add((Get-SRText $s))}}
+        $strikes=@();$fills=@();$xfs=@();$formats=@{};$theme=@()
         if($zip.GetEntry('xl/theme/theme1.xml')){foreach($c in (Read-SRXml $zip 'xl/theme/theme1.xml').SelectNodes("//*[local-name()='clrScheme']/*")){$n=$c.FirstChild;$theme+=if($n.HasAttribute('lastClr')){$n.GetAttribute('lastClr')}else{$n.GetAttribute('val')}}}
         if($zip.GetEntry('xl/styles.xml')){
             $styles=Read-SRXml $zip 'xl/styles.xml'
+            foreach($font in $styles.SelectNodes("//*[local-name()='fonts']/*")){
+                $strike=$font.SelectSingleNode("./*[local-name()='strike']")
+                $strikes+=($null -ne $strike -and $strike.GetAttribute('val') -notin @('0','false','off'))
+            }
             foreach($f in $styles.SelectNodes("//*[local-name()='fills']/*")){$fills+= $f.OuterXml}
-            foreach($f in $styles.SelectNodes("//*[local-name()='cellXfs']/*")){$xfs+= @{fillId=[int]$f.GetAttribute('fillId');numFmtId=[int]$f.GetAttribute('numFmtId') }}
+            foreach($f in $styles.SelectNodes("//*[local-name()='cellXfs']/*")){$xfs+= @{strike=($f.GetAttribute('applyFont') -ne '0' -and $strikes[[int]$f.GetAttribute('fontId')] -eq $true);fillId=[int]$f.GetAttribute('fillId');numFmtId=[int]$f.GetAttribute('numFmtId') }}
             foreach($f in $styles.SelectNodes("//*[local-name()='numFmts']/*")){$formats[[int]$f.GetAttribute('numFmtId')]=$f.GetAttribute('formatCode')}
         }
         $sheets=New-Object 'System.Collections.Generic.List[object]'
@@ -87,9 +105,9 @@ function Read-SRWorkbook([string]$WorkbookPath,[switch]$SkipDocuments,[scriptblo
                 $cells=[ordered]@{}
                 foreach($c in $row.SelectNodes("./*[local-name()='c']")){
                     $ref=$c.GetAttribute('r');if($ref -notmatch '^([A-Z]+)[0-9]+$'){throw 'Invalid cell reference.'};$col=$Matches[1]
-                    $t=$c.GetAttribute('t');$node=$c.SelectSingleNode("./*[local-name()='v']");$value=if($node){$node.InnerText}else{''};$original=$value
-                    if($t -eq 's' -and $value -ne ''){if([int]$value -ge $shared.Count){throw 'Shared string index is invalid.'};$value=$shared[[int]$value];$original=$value}
-                    elseif($t -eq 'inlineStr'){$value=Get-SRText $c;$original=$value}
+                    $rich='style';$t=$c.GetAttribute('t');$node=$c.SelectSingleNode("./*[local-name()='v']");$value=if($node){$node.InnerText}else{''};$original=$value
+                    if($t -eq 's' -and $value -ne ''){if([int]$value -ge $shared.Count){throw 'Shared string index is invalid.'};if($richStrings.ContainsKey([int]$value)){$rich=$richStrings[[int]$value]};$value=$shared[[int]$value];$original=$value}
+                    elseif($t -eq 'inlineStr'){$rich=Get-SRRichStrike $c;$value=Get-SRText $c;$original=$value}
                     elseif($t -eq 'b'){$value=($value -eq '1');$original=$value}
                     $style=0;if($c.HasAttribute('s')){$style=[int]$c.GetAttribute('s')}elseif($row.HasAttribute('s')){$style=[int]$row.GetAttribute('s')}else{foreach($column in $columns){ $letters=$col.ToCharArray();$ci=0;foreach($ch in $letters){$ci=$ci*26+[int]$ch-64};if($ci -ge [int]$column.GetAttribute('min') -and $ci -le [int]$column.GetAttribute('max') -and $column.HasAttribute('style')){$style=[int]$column.GetAttribute('style')}}}
                     $fill='';$numberFormat=''
@@ -99,7 +117,7 @@ function Read-SRWorkbook([string]$WorkbookPath,[switch]$SkipDocuments,[scriptblo
                     $conditional=$hasConditional
                     $dateValue=$null;if((!$t -or $t -eq 'n') -and $original -and (($style -lt $xfs.Count -and $xfs[$style].numFmtId -in @(14,15,16,17,18,19,20,21,22,45,46,47)) -or $numberFormat -match '(?i)[yd]')){try{$serial=[double]::Parse($original,[Globalization.CultureInfo]::InvariantCulture);if($date1904){$serial+=1462};$dateValue=[DateTime]::FromOADate($serial).ToString('o')}catch{}}
                     $fillKey=[string]$style+'|'+[string]$conditional;if(!$fillCache.ContainsKey($fillKey)){$fillCache[$fillKey]=Resolve-SRFill $fill $theme $conditional}
-                    $cells[$col]=@{value=$value;raw=$original;type=$t;style=$style;fill=$fill;fillInfo=$fillCache[$fillKey];numberFormat=$numberFormat;dateValue=$dateValue;formula=if($formula){$formula.InnerText}else{$null};cachedResultAvailable=($null -ne $node);precisionRisk=((!$t -or $t -eq 'n') -and $original -match '(?i)e[+-]?\d|^\d{16,}$')}
+                    $cells[$col]=@{strike=($rich -eq 'strike' -or ($rich -eq 'style' -and $style -lt $xfs.Count -and $xfs[$style].strike));value=$value;raw=$original;type=$t;style=$style;fill=$fill;fillInfo=$fillCache[$fillKey];numberFormat=$numberFormat;dateValue=$dateValue;formula=if($formula){$formula.InnerText}else{$null};cachedResultAvailable=($null -ne $node);precisionRisk=((!$t -or $t -eq 'n') -and $original -match '(?i)e[+-]?\d|^\d{16,}$')}
                 }
                 $rows.Add(@{r=[int]$row.GetAttribute('r');hidden=($row.GetAttribute('hidden') -eq '1');cells=$cells})
             }
@@ -195,7 +213,7 @@ function New-SRRunSettings($Modules,[string]$Mode,[string]$TenantId,[string]$Vis
     else {$label=$VisibleLabel.Normalize([Text.NormalizationForm]::FormKC).Trim() -replace '\s+',' ';if(!$Confirmed -or $label.Length -gt 180 -or $label -notmatch '(?i)\b(dev|test|demo|sandbox)\b'){throw 'Without a tenant ID, supply the exact unique visible DEV/test/demo/sandbox label and confirm the test environment. A company name alone is insufficient.'};$target=@{kind='VISIBLE_TEST_LABEL';label=$label;testConfirmed=$true}}
     if($Mode -ne 'Analyze' -and !$tenant -and @($Modules|Where-Object{$_ -in @('access_groups','communication_templates')}).Count){throw 'Access Group and Communication Template writes require an exact tenant ID.'}
     if($Mode -ne 'Analyze' -and !$Authorized){throw 'Execution requires explicit authorization for the captured integration in the selected tenant.'}
-    $settings=@{modules=@($Modules|Select-Object -Unique);mode=$Mode;tenantId=$tenant;internalApproved=$Authorized;discoveryMode=$Discovery;policy=@{includeHiddenRows=$Hidden;diversityBlankNo=($DiversityPolicy -eq 1);diversityColorPolicy=if($DiversityPolicy -eq 2){'BLACK_BLANK_NO'}else{'STRICT'}}}
+    $settings=@{interactiveResolution=$true;modules=@($Modules|Select-Object -Unique);mode=$Mode;tenantId=$tenant;internalApproved=$Authorized;discoveryMode=$Discovery;policy=@{includeHiddenRows=$Hidden;diversityBlankNo=($DiversityPolicy -eq 1);diversityColorPolicy=if($DiversityPolicy -eq 2){'BLACK_BLANK_NO'}else{'STRICT'}}}
     if($target){$settings.target=$target};return $settings
 }
 function Import-SRWebSettings([string]$Path) {
@@ -298,7 +316,7 @@ function Get-SRReport([string]$Directory,$Frame) {
     $file=Join-Path $Directory 'report.json'
     if(Test-Path -LiteralPath $file){$report=Get-Content -LiteralPath $file -Raw -Encoding UTF8|ConvertFrom-Json;$journal=Join-Path $Directory 'journal.jsonl';if(Test-Path -LiteralPath $journal){$byKey=@{};foreach($record in $report.records){$byKey[$record.key]=$record};$stream=[IO.File]::Open($journal,[IO.FileMode]::Open,[IO.FileAccess]::Read,[IO.FileShare]::ReadWrite);try{$offset=if($report.journalBytes){[long]$report.journalBytes}else{0};[void]$stream.Seek($offset,[IO.SeekOrigin]::Begin);$reader=New-Object IO.StreamReader($stream,[Text.Encoding]::UTF8);while(!$reader.EndOfStream){$line=$reader.ReadLine();if(!$line.Trim()){continue};$event=$line|ConvertFrom-Json;if($event.event -eq 'OUTCOME' -and $byKey.ContainsKey($event.outcome.key)){Merge-SROutcome $byKey[$event.outcome.key] $event.outcome}};Set-SRProperty $report 'journalBytes' $stream.Length}finally{$stream.Dispose()}};return $report}
     if(!$Frame.plan){$Frame=Expand-SRContext $Frame}
-    $records=@();foreach($op in $Frame.plan.ops){$records+= [pscustomobject]@{key=$op.key;module=$op.module;name=$op.name;operation=$op.operation;source=$op.object.source;status=if($op.status -eq 'READY'){'PENDING'}else{$op.status};code=$op.code;message=$op.message;recordId='';elapsedMs=0;details=$op.report;original=$op.object.data;normalized=@{type=$op.object.type;inputSize=$op.object.inputSize;selection=$op.object.selection;currency=$op.object.currency;answers=$op.object.answers;diversity=$op.object.diversity;expected=$op.expected}}}
+    $records=@();foreach($op in $Frame.plan.ops){$records+= [pscustomobject]@{key=$op.key;module=$op.module;name=$op.name;operation=$op.operation;source=$op.object.source;status=if($op.status -eq 'READY'){'PENDING'}else{$op.status};code=$op.code;message=$op.message;recordId='';elapsedMs=0;details=$op.report;original=$op.object.data;normalized=@{mappingDecisions=$op.object.decisions;type=$op.object.type;inputSize=$op.object.inputSize;selection=$op.object.selection;currency=$op.object.currency;answers=$op.object.answers;diversity=$op.object.diversity;expected=$op.expected}}}
     return [pscustomobject]@{workbook=$Frame.plan.workbookName;runId=$Frame.runId;mode=$Frame.settings.mode;startedAt=$Frame.startedAt;updatedAt=[DateTime]::UtcNow.ToString('o');finishedAt=$null;total=$records.Count;records=$records;issues=$Frame.plan.issues;journalBytes=0}
 }
 function Write-SRReport($Frame,$Outcome,[string]$DashboardTemplate,[switch]$Final) {
@@ -343,6 +361,124 @@ function Exit-SRTenantLock($Frame) {
     $dir=Join-Path $env:LOCALAPPDATA 'SR_Universal\Locks';if(!(Test-Path -LiteralPath $dir)){return}
     foreach($file in Get-ChildItem -LiteralPath $dir -Filter '*.json'){$owner=Get-Content -LiteralPath $file.FullName -Raw|ConvertFrom-Json;if($owner.runId -eq $Frame.runId -and $owner.workerId -eq $Frame.workerId){Remove-Item -LiteralPath $file.FullName}}
 }
+function Read-SRDirectRequest($Stream,[string]$Authority,[string]$Route) {
+    # Bounded HTTP/1.x parser; never follows arbitrary paths or accepts other origins.
+    $watch=[Diagnostics.Stopwatch]::StartNew()
+    $head=New-Object 'Collections.Generic.List[byte]'
+    while($head.Count -lt 12288){
+        if($watch.Elapsed.TotalSeconds -gt 5){throw 'Request deadline exceeded.'}
+        $n=$Stream.ReadByte();if($n -lt 0){throw 'Incomplete request.'};$head.Add([byte]$n)
+        $i=$head.Count
+        if($i -ge 4 -and $head[$i-4] -eq 13 -and $head[$i-3] -eq 10 -and $head[$i-2] -eq 13 -and $head[$i-1] -eq 10){break}
+    }
+    if($head.Count -ge 12288){throw 'Request headers too large.'}
+    $lines=[Text.Encoding]::ASCII.GetString($head.ToArray()) -split "\r\n"
+    if($lines[0] -cnotmatch '^(GET|POST) ([^ ]+) HTTP/1\.[01]$'){throw 'Invalid request line.'}
+    $method=$Matches[1];$path=$Matches[2];$headers=@{}
+    foreach($line in $lines|Select-Object -Skip 1){
+        if(!$line){continue};$at=$line.IndexOf(':');if($at -lt 1){throw 'Invalid request header.'}
+        $key=$line.Substring(0,$at).Trim().ToLowerInvariant();if($headers.ContainsKey($key)){throw 'Duplicate request header.'};$headers[$key]=$line.Substring($at+1).Trim()
+    }
+    if($headers['host'] -cne $Authority -or $path -cne $Route){return @{status=404}}
+    if($method -eq 'GET'){return @{status=200;method='GET'}}
+    if($headers['origin'] -cne ('http://'+$Authority) -or $headers.ContainsKey('transfer-encoding') -or $headers['content-type'] -cne 'application/json'){return @{status=403}}
+    $length=0
+    if(![int]::TryParse([string]$headers['content-length'],[ref]$length) -or $length -lt 1 -or $length -gt 1048576){return @{status=400}}
+    $body=New-Object byte[] $length;$offset=0
+    while($offset -lt $length){if($watch.Elapsed.TotalSeconds -gt 5){throw 'Request deadline exceeded.'};$n=$Stream.Read($body,$offset,$length-$offset);if($n -le 0){throw 'Incomplete request body.'};$offset+=$n}
+    return @{status=200;method='POST';body=([Text.UTF8Encoding]::new($false,$true).GetString($body))}
+}
+function Send-SRDirectResponse($Stream,[int]$Status,[string]$Type,[string]$Body) {
+    $bytes=[Text.Encoding]::UTF8.GetBytes($Body)
+    $reason=switch($Status){200{'OK'} 400{'Bad Request'} 403{'Forbidden'} 404{'Not Found'} default{'Error'}}
+    $headers="HTTP/1.1 $Status $reason`r`nContent-Type: $Type; charset=utf-8`r`nContent-Length: $($bytes.Length)`r`nConnection: close`r`nCache-Control: no-store`r`nReferrer-Policy: no-referrer`r`nX-Content-Type-Options: nosniff`r`nContent-Security-Policy: default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'`r`n`r`n"
+    $h=[Text.Encoding]::ASCII.GetBytes($headers);$Stream.Write($h,0,$h.Length);$Stream.Write($bytes,0,$bytes.Length);$Stream.Flush()
+}
+
+function Show-SRResolution($Data){
+    $listener=$null
+    $page=@'
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Resolve workbook references</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f8;color:#172f43;font:15px/1.45 system-ui}main,footer>div{max-width:940px;margin:auto;padding:16px}header{background:#173753;color:white;padding:20px}h1,h2,p{margin:4px 0 10px}h1{font-size:24px}h2{font-size:17px}article{background:white;border-radius:10px;border:1px solid #cddbe4;padding:16px;margin:12px 0}input,select,button{padding:10px;font:inherit;border:1px solid #a6bbc9;border-radius:6px;background:white;color:inherit;max-width:100%}input,select{width:100%;margin:4px 0}small{color:#39617c;overflow-wrap:anywhere}button{cursor:pointer}#apply{background:#006d71;color:white}footer{position:sticky;bottom:0;background:white;box-shadow:0 -2px 8px #18395218}footer>div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#status{flex:1}article:has(select:invalid){border-left:4px solid #b87500}
+</style>
+<header><h1>Resolve workbook references</h1><div id="target"></div></header>
+<main><p>Choose a record for each row, or skip the entire affected item. A new question adds its workbook definition to the Create plan. Review any remembered choices. Nothing is saved to SmartRecruiters on this page.</p>
+<button id="repeat">Copy choices to unanswered identical questions</button> <button id="skip">Skip remaining affected items</button>
+<div id="rows"></div></main><footer><div><span id="status" role="status"></span><button id="cancel">Cancel run</button><button id="apply">Review plan</button></div></footer>
+<script>
+const data=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob('__DATA__'),c=>c.charCodeAt(0))));
+const by=id=>document.getElementById(id), fields=[];
+by('target').textContent=data.mode+' / '+data.target;
+function el(tag,parent,text){const n=document.createElement(tag);n.textContent=text;parent.append(n);return n}
+function progress(){by('status').textContent=fields.filter(x=>!x.s.value).length+' unanswered / '+new Set(fields.filter(x=>x.s.value==='skip').map(x=>x.t.set)).size+' skipped items'}
+for(const [n,t] of data.tasks.entries()){
+ const a=el('article',by('rows'),'');el('small',a,t.sheet+' / Row '+t.row+' / '+t.set);el('h2',a,t.kind+' - '+t.title);
+ const search=el('input',a,'');search.placeholder='Search by name, wording, code or ID';search.setAttribute('aria-label',search.placeholder);
+ const s=el('select',a,'');s.required=true;s.setAttribute('aria-label',t.title);
+ const info=el('small',a,'');
+ const opts=[];
+ function add(id,x,prefix){opts.push([id,prefix+x.name+' / '+(x.label||'')+' / '+(x.type||'')+' '+(x.id||'')])}
+ if(t.options)t.options.forEach((x,i)=>add('org:'+i,x,''));
+ else{
+  t.allowCreate.forEach(i=>add('new:'+i,data.creates[i],'Create from row '+data.creates[i].row+' / '));
+  for(const i of new Set([...t.existing,...t.suggestions,...data.catalog.keys()]))add('live:'+i,data.catalog[i],t.existing.includes(i)?'In existing set / ':t.suggestions.includes(i)?'Suggested / ':'');
+ }
+ function draw(v){s.replaceChildren(new Option('Choose a record',''),new Option('Skip this entire item','skip'));
+  const filter=search.value.toLowerCase();
+  for(const [id,text] of opts)if(id===v||text.toLowerCase().includes(filter))s.add(new Option(text,id));
+  s.value=v||'';info.textContent=s.value?s.selectedOptions[0].textContent:'';progress()}
+ search.oninput=()=>draw(s.value);s.onchange=()=>draw(s.value);
+ fields.push({s,t,draw});draw(data.saved?.[n]);
+}
+by('repeat').onclick=()=>{for(const x of fields)if(!x.s.value&&!x.t.options){const v=new Set(fields.filter(y=>!y.t.options&&x.t.title===y.t.title&&y.s.value.startsWith('live:')).map(y=>y.s.value));if(v.size===1)x.draw([...v][0])}};
+by('skip').onclick=()=>fields.forEach(x=>{if(!x.s.value)x.draw('skip')});
+async function send(cancel){
+ const empty=fields.find(x=>!x.s.value);if(!cancel&&empty){empty.s.reportValidity();return}
+ by('apply').disabled=by('cancel').disabled=true;
+ try{const r=await fetch(location.pathname,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cancel,choices:fields.map(x=>x.s.value)})});
+ if(!r.ok)throw Error('Selection rejected. Check the choices.');
+ document.querySelector('main').hidden=true;by('status').textContent=cancel?'Run cancelled.':'Returned to PAD. Check the plan before approving.'}
+ catch(e){by('status').textContent=e.message;by('apply').disabled=by('cancel').disabled=false}
+}
+by('apply').onclick=()=>send(false);by('cancel').onclick=()=>send(true);progress();
+</script></html>
+'@
+    $json=ConvertTo-Json -InputObject $Data -Compress -Depth 20
+    $html=$page.Replace('__DATA__',[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($json)))
+    try{
+        $listener=[Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,0)
+        $listener.Start(8);$port=([Net.IPEndPoint]$listener.LocalEndpoint).Port
+        $authority='127.0.0.1:'+$port;$route='/run/'+[Guid]::NewGuid().ToString('N')
+        Start-Process ('http://'+$authority+$route)
+        $deadline=[DateTime]::UtcNow.AddMinutes(15)
+        while([DateTime]::UtcNow -lt $deadline){
+            if(!$listener.Pending()){Start-Sleep -Milliseconds 100;continue}
+            $client=$listener.AcceptTcpClient();$stream=$null
+            try {
+                $client.ReceiveTimeout=1500;$client.SendTimeout=1500;$stream=$client.GetStream()
+                $request=Read-SRDirectRequest $stream $authority $route
+                if($request.status -ne 200){Send-SRDirectResponse $stream $request.status 'application/json' '{"ok":false,"message":"Invalid local request."}';continue}
+                if($request.method -eq 'GET'){Send-SRDirectResponse $stream 200 'text/html' $html;continue}
+                try{
+                    $obj=ConvertFrom-Json -InputObject $request.body -ErrorAction Stop
+                    if($obj.cancel -is [bool] -and $obj.cancel){Send-SRDirectResponse $stream 200 'application/json' '{"ok":true}';return $null}
+                    if($obj.choices -isnot [Array] -or $obj.choices.Count -ne $Data.tasks.Count){throw 'Missing choices.'}
+                    foreach($v in $obj.choices){if($v -isnot [string] -or $v -cnotmatch '^(skip|(new|live|org):[0-9]+)$'){throw 'Invalid selection.'}}
+                }catch{
+                    $message=ConvertTo-Json -InputObject @{ok=$false;message=$_.Exception.Message} -Compress
+                    Send-SRDirectResponse $stream 400 'application/json' $message;continue
+                }
+                Send-SRDirectResponse $stream 200 'application/json' '{"ok":true}'
+                return $obj
+            }catch{
+                if($stream){try{Send-SRDirectResponse $stream 400 'application/json' '{"ok":false,"message":"Incomplete or invalid request."}'}catch{}}
+            }finally{if($stream){$stream.Dispose()};$client.Close()}
+        }
+        return $null
+    }finally{if($listener){$listener.Stop()}}
+}
+
 function Invoke-SRProcessTick([string]$TickB64,[string]$DashboardTemplate) {
     $tick=ConvertFrom-SRB64 $TickB64;$frame=$tick.frame;$dir=$frame.runDir
     $now=[DateTime]::UtcNow.ToString('o')
@@ -357,6 +493,24 @@ function Invoke-SRProcessTick([string]$TickB64,[string]$DashboardTemplate) {
             return @{status='REQUEST';transport=$tick.request.transport;requestB64=(ConvertTo-SRB64 $tick.request);frameB64=(ConvertTo-SRB64 (Get-SRCompact $frame));runId=$frame.runId;objectKey=if($frame.objectKey){$frame.objectKey}elseif($frame.plan){$frame.plan.ops[$frame.cursor].key}else{'discovery'}}
         }
         'APPROVAL' {
+            if($frame.phase -eq 'RESOLVE'){
+                $data=$frame.resolution
+                $identity=ConvertTo-Json -InputObject @($frame.settings.tenantId,$frame.settings.target.label,$data.book,$data.tasks,$data.catalog,$data.creates) -Depth 20 -Compress
+                $key=([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($identity)))).Replace('-','')
+                $cache=Join-Path (Split-Path $dir -Parent) ('choices-'+$key+'.json')
+                if(Test-Path -LiteralPath $cache){
+                    try{$old=Get-Content -LiteralPath $cache -Raw -Encoding UTF8|ConvertFrom-Json;Set-SRProperty $data 'saved' @($old.choices)}catch{}
+                }
+                $decision=Show-SRResolution $data
+                if(!$decision){return @{status='CANCELLED';message='Resolution cancelled or timed out. No writes.';runDir=$dir}}
+                Set-SRProperty $frame 'choices' @($decision.choices)
+                $remember=@($decision.choices|ForEach-Object{if($_ -cmatch '^(live|org):'){$_}else{''}})
+                Write-SRAtomic $cache (ConvertTo-Json -InputObject @{choices=$remember} -Compress)
+                Save-SRContext $frame
+                Save-SRCheckpoint $frame
+                Write-SRAtomic (Join-Path $dir 'transport-context-required.flag') $frame.runId
+                return @{status='CONTINUE';frameB64='';runDir=$dir}
+            }
             Write-SRReport $frame $null $DashboardTemplate
             $planFile=Join-Path $dir 'plan.json';Write-SRAtomic $planFile (ConvertTo-Json -InputObject $frame.plan -Depth 100)
             Start-Process -FilePath (Join-Path $dir 'dashboard.html')|Out-Null

@@ -97,6 +97,7 @@ function parseWorkbook(book,policy={}){
    for(const [k,col] of Object.entries(map)){const c=valueAt(row,col);data[k]=c.value;cells[k]={cell:col+row.r,raw:c.raw===undefined?c.value:c.raw,inheritedFrom:c.inheritedFrom||null,style:c.style,fill:c.fill,fillInfo:c.fillInfo,dateValue:c.dateValue,numberFormat:c.numberFormat};if(c.formula||c.type==='e'){invalid=true;issue('FORMULA_OR_ERROR_FIELD','Review formula/error at '+col+row.r+'; use reviewed literal values.',source);}if(c.precisionRisk||c.dateValue&&!INFORMATIONAL.has(k)){invalid=true;issue('IDENTIFIER_PRECISION','Numeric precision, date formatting or leading zeros are uncertain at '+col+row.r,source);}}
    for(const [col,c] of Object.entries(row.cells))if(!Object.values(map).includes(col)&&raw(c.value).trim())data['unmapped:column '+col]=c.value;
    if(!Object.values(data).some(v=>raw(v).trim()))continue;
+   if(kind==='sets'&&map.title&&valueAt(row,map.title).strike===true){issue('STRUCK_ASSIGNMENT_SKIPPED','Excluded fully struck question assignment.',source);continue;}
    if(row.hidden&&!policy.includeHiddenRows){issue('HIDDEN_ROW_POLICY','Hidden/filtered data row requires an explicit import policy.',source);invalid=true;}
    const record={data,cells,source,invalid,sheetScope:sheetScope(sheet.name)};
    if(kind==='application'){const o={...record,module:'application_fields',name:raw(data.fieldName)};try{normalizeApplication(o);}catch(e){o.invalid=true;o.validation={code:e.code||'VALIDATION',message:e.message};issue(o.validation.code,o.validation.message,source);}model.objects.push(o);}
@@ -326,6 +327,21 @@ function matchOrgValue(field,input,mode){
  check(matches.length===1,'ORG_VALUE_REVIEW','Missing, unavailable or ambiguous value for '+field.label+': '+text+'. Supply an exact code/ID with an unambiguous selector.');
  return {value:matches[0].v,selector:type,input:text,matchedBy:matches[0].matched};
 }
+function orgList(value,field){
+ const text=typeof value==='string'?value.trim():'';
+ if(!text.includes(',')||/^["\[]/.test(text)||/[;|\n]/.test(text))return criterionList(value,true);
+ check(Array.isArray(field.values)&&!field.valuesError,'ORG_VALUE_REVIEW','Use quoted CSV or semicolons with a partial organization catalog.');
+ const parts=csv(text,',');
+ check(parts.every(p=>p.trim()&&!allCriterion(p)),'ORG_VALUE_REVIEW','Supply each restricted organization name.');
+ const known=new Set(field.values.flatMap(x=>[x.label,x.id,...CODE_FIELDS.map(k=>x[k])]).filter(Boolean).map(x=>key(x).replace(/\s*,\s*/g,',')));
+ const full=key(text).replace(/\s*,\s*/g,',');
+ if(known.has(full)){
+  check(!parts.every(p=>known.has(key(p))),'ORG_VALUE_REVIEW','Ambiguous comma list. Quote the full name or separate entries with semicolons.');
+  return [text];
+ }
+ for(const name of known)if(name.includes(',')&&(','+full+',').includes(','+name+','))throw new Review('ORG_VALUE_REVIEW','Use quoted CSV for names containing commas.');
+ return parts;
+}
 function resolveCriteria(data,fields,existing,audit){
  const out=clone(existing||{}),groups=new Map();
  for(const [k,v] of Object.entries(data).filter(([k])=>k.startsWith('org:'))){
@@ -342,12 +358,12 @@ function resolveCriteria(data,fields,existing,audit){
   if(filled.some(c=>allCriterion(c.value))){check(filled.every(c=>allCriterion(c.value)),'ORG_CRITERION_CONFLICT','All and restricted selectors conflict for '+f.label);out[id]={everyValueSupported:true,ids:[]};if(audit)audit.push({field:f.label,criteriaKey:id,all:true,columns:filled.map(c=>c.heading),matches:[]});continue;}
   const technical=filled.filter(c=>!['auto','label'].includes(c.mode)),labels=filled.filter(c=>['auto','label'].includes(c.mode));
   check(technical.length<=1&&labels.length<=1,'DUPLICATE_ORG_COLUMN','Use one exact technical selector and at most one companion display-label column for '+f.label);
-  const primary=technical[0]||labels[0],selectors=criterionList(primary.value,true);check(!selectors.some(allCriterion),'ORG_CRITERION_CONFLICT','All must be standalone for '+f.label+'; use label:All only for a literal value named All.');
+  const primary=technical[0]||labels[0],selectors=orgList(primary.value,f);check(!selectors.some(allCriterion),'ORG_CRITERION_CONFLICT','All must be standalone for '+f.label+'; use label:All only for a literal value named All.');
   const full=Array.isArray(f.values)&&!f.valuesError,searchLabels=full?null:searchLabelsFor(columns);
   check(full||f.valuesError?.code==='ORG_CURSOR_CONTRACT'&&searchLabels,f.valuesError?.code||'ORG_VALUES_MISSING',f.valuesError?.message||'Complete values have not been loaded for '+f.label+'. A paginated code-only lookup requires an aligned display label or verified full inventory.');
   const selected=selectors.map((v,i)=>matchOrgValue(full?f:scopedValueField(f,searchLabels[i]),v,primary.mode));
   if(technical.length&&labels.length){
-   const names=criterionList(labels[0].value,true);check(names.length===selected.length,'ORG_NAME_CODE_CONFLICT','Name/code counts differ for '+f.label+'; pair in the same order.');
+   const names=orgList(labels[0].value,f);check(names.length===selected.length,'ORG_NAME_CODE_CONFLICT','Name/code counts differ for '+f.label+'; pair in the same order.');
    for(let i=0;i<names.length;i++)check(key(names[i])===key(selected[i].value.label),'ORG_NAME_CODE_CONFLICT','Name/code mismatch for '+f.label+' at selection '+(i+1)+'.');
   }
   const ids=selected.map(x=>x.value.id);
@@ -390,11 +406,90 @@ function setConflict(expected,sets,excludeId){const proposed=canonicalCriteria(e
 
 function setCheck(ok,code,message,details={}){check(ok,code,message,details);}
 // Resolve before building rules. Keep the original workbook and approved input immutable.
+// Bind decisions to worksheet coordinates, original input and a fresh catalog.
+function resolutionPlan(model,inv,settings,answers){
+ const tasks=[],catalog=[],creates=[],selected=new Set(settings.modules),extra=new Set();
+ const live=inv.questions.filter(q=>q.scope==='ORG_SPECIFIC'&&!q.deleted&&!q.archived&&q.active!==false&&q.id&&q.name);
+ const normalize=s=>key(s).replace(/[\p{P}\s]+/gu,' ').trim();
+ const named=new Map(),exact=new Map(),loose=new Map();
+ function index(map,k,i){if(k){if(!map.has(k))map.set(k,new Set());map.get(k).add(i);}}
+ for(const q of live){
+  const i=catalog.push({name:q.name,label:q.label||q.defaultLabel,id:q.id,type:q.type})-1;
+  index(named,q.name,i);
+  for(const s of [q.name,q.label,q.defaultLabel])if(s){index(exact,s,i);index(loose,normalize(s),i);}
+ }
+ const incoming=model.objects.filter(q=>q.module==='screening_questions'&&q.scope==='library'&&!q.invalid&&!q.standard&&q.name&&q.text);
+ if(settings.mode==='Create')for(const q of incoming){
+  if(!live.some(x=>key(x.name)===key(q.name))&&incoming.filter(x=>key(x.name)===key(q.name)).length===1)
+   creates.push({name:q.name,label:q.text,row:q.source.row,type:q.type});
+ }
+ function ask(o,a,title,kind,options,suggestions=[],existing=[],allowCreate=[]){
+  const task={set:o.name,sheet:a.source.sheet,row:a.source.row,title,kind,options,suggestions,existing,allowCreate};
+  const n=tasks.push(task)-1;
+  if(!answers)return;
+  const v=answers[n];
+  check(typeof v==='string'&&v,'RESOLUTION_REQUIRED','Choose a mapping or skip the affected configuration.');
+  if(v==='skip'){o.resolutionSkip=true;return;}
+  const [tag,num]=v.split(':'),i=Number(num);
+  check(Number.isSafeInteger(i)&&i>=0&&v===tag+':'+i,'RESOLUTION_INVALID','Invalid selection.');
+  if(tag==='org'&&options?.[i])return options[i];
+  if(kind==='Question'&&tag==='live'&&catalog[i]&&named.get(catalog[i].name).size===1)return catalog[i];
+  if(kind==='Question'&&tag==='new'&&allowCreate.includes(i))return creates[i];
+  throw new Review('RESOLUTION_INVALID','The selected record is unavailable. Analyze again.');
+ }
+ for(const o of model.objects){
+  if(!selected.has(o.module)||o.invalid)continue;
+  for(const [col,v] of Object.entries(o.data||{})){
+   if(!col.startsWith('org:')||!raw(v).trim()||allCriterion(v)||typeof v!=='string')continue;
+   let field,mode;try{({field,mode}=orgColumn(col.slice(4),inv.org));}catch{continue;}
+   if(!['auto','label'].includes(mode)||!Array.isArray(field.values)||Object.keys(o.data).some(k=>k!==col&&k.startsWith('org:')&&key(k.slice(4)).startsWith(key(field.label)+' ')))continue;
+   const options=field.values.filter(x=>x.id&&key(x.label)===key(v)&&x.active!==false&&!x.deleted&&!x.archived&&x.available!==false).map(x=>({id:x.id,name:x.label,label:x.crossSystemDataCode||x.externalCode||x.code||x.id}));
+   if(options.length<2)continue;
+   const choice=ask(o,o,v,field.label+' (organization)',options);
+   if(choice){if(mode==='label'){o.data['org:'+field.label+' [ID]']=choice.id;}else o.data[col]='id:'+choice.id;(o.decisions??=[]).push({col,original:v,choice});}
+  }
+  if(o.module!=='question_sets')continue;
+  const current=inv.sets.filter(s=>key(s.name)===key(o.name));
+  const refs=new Map();
+  for(const a of o.assignments){
+   const d=a.data,title=raw(d.title);
+   if(raw(d.recordId).trim())continue; // never override an explicit identity
+   const hits=[...(exact.get(title)||[])];
+   if(hits.length===1&&named.get(catalog[hits[0]].name).size===1)continue;
+   if(hits.length){
+    try{resolveSetReferences({assignments:[a]},inv);continue;}catch(e){if(e.code!=='QUESTION_IDENTITY_REVIEW')throw e;}
+   }
+   if(!hits.length&&selected.has('screening_questions')&&incoming.some(q=>q.name===title))continue;
+   const suggestions=hits.length?hits:[...(loose.get(normalize(title))||[])];
+   const existing=current.length===1?suggestions.filter(i=>current[0].questions?.some(q=>q.id===catalog[i].id)):[];
+   const allowed=hits.length?[]:creates.flatMap((q,i)=>[q.name,q.label].some(x=>normalize(x)===normalize(title))?[i]:[]);
+   const choice=ask(o,a,title,'Question',null,suggestions,existing,allowed);
+   if(!choice)continue;
+   if(!choice.id)extra.add(choice.name);
+   (o.decisions??=[]).push({source:a.source,original:title,choice});
+   d.title=choice.name;if(choice.id)d.recordId=choice.id;
+   if(!refs.has(title))refs.set(title,new Set());refs.get(title).add(choice.name);
+  }
+  for(const a of o.assignments)for(const k of ['parent','child']){
+   const names=refs.get(a.data[k]);if(names?.size===1)a.data[k]=[...names][0];
+  }
+ }
+ if(answers){
+  check(answers.length===tasks.length,'RESOLUTION_INVALID','Decision count changed.');
+  if(extra.size&&!selected.has('screening_questions')){
+   const used=new Set(model.objects.filter(o=>!o.resolutionSkip).flatMap(o=>(o.decisions||[]).filter(d=>!d.choice.id).map(d=>d.choice.name)));
+   model.objects=model.objects.filter(o=>o.module!=='screening_questions'||used.has(o.name));
+   if(used.size)settings.modules.push('screening_questions');
+  }
+ }
+ return {tasks,catalog,creates,target:settings.target?.label||settings.tenantId,mode:settings.mode,book:model.fingerprint};
+}
+
 function resolveSetReferences(o,inv,future=[],audit=[]){
  const names=new Map(),labels=new Map(),errors=[],refs=new Map();
  function add(map,key,q){if(!key)return;if(!map.has(key))map.set(key,[]);map.get(key).push(q);}
  for(const q of inv.questions){
-  if(q.deleted||q.scope!=='ORG_SPECIFIC')continue;
+  if(q.deleted||q.archived||q.active===false||q.scope!=='ORG_SPECIFIC')continue;
   add(names,q.name,q);
   for(const label of new Set([q.label,q.defaultLabel]))add(labels,label,q);
  }
@@ -528,7 +623,7 @@ function additionalReport(op,workbook){return {workbook:raw(workbook).split(/[\\
 
 function executionBinding(settings){return {mode:settings.mode,modules:[...settings.modules].sort(),tenantId:settings.tenantId||'',target:settings.target||null,internalApproved:settings.internalApproved===true};}
 function plan(model,inv,settings){const ops=[];for(const o of model.objects.filter(o=>settings.modules.includes(o.module))){let op={object:o,key:o.key,module:o.module,name:o.name,status:'READY',operation:'CREATE',baseline:null};try{
- check(!o.invalid,o.validation?.code||'SOURCE_INVALID',o.validation?.message||'Source rows contain unresolved validation issues.');if(o.standard){op.status='STANDARD_NOT_CREATED';ops.push(op);continue;}
+ check(!o.resolutionSkip,'USER_SKIPPED','Skipped during workbook resolution.');check(!o.invalid,o.validation?.code||'SOURCE_INVALID',o.validation?.message||'Source rows contain unresolved validation issues.');if(o.standard){op.status='STANDARD_NOT_CREATED';ops.push(op);continue;}
  if(o.module==='access_groups'){planAdditional(op,inv);check(settings.mode==='Analyze'||settings.mode==='Create'||settings.mode==='Update','ACCESS_GROUP_CREATE_MODE','Choose an explicit access-group operation.');if(settings.mode!=='Analyze')check(settings.tenantId&&settings.internalApproved===true,'ACCESS_GROUP_TENANT_ID','An authorized exact tenant ID is required for Access Group writes.');op.verificationContract='INDEPENDENT_DETAIL';
   if(op.baseline){check(op.baseline.criteria,'ACCESS_GROUP_UPDATE_CONTRACT','Existing group detail must be retrieved independently before update.');check(op.baseline.name===op.name,'GROUP_NAME_CHANGE','Existing group name differs exactly; implicit rename is not supported.');groupScope(op.baseline,settings.tenantId);if(groupMatch(op.baseline,op.expected,settings.tenantId))op.status='EXISTING_VERIFIED';else check(settings.mode!=='Create','DUPLICATE_CONFLICT','Existing group differs; use Update mode with a fresh approved plan.');}else check(settings.mode!=='Update','ACCESS_GROUP_CREATE_MODE','Update mode will not create a missing group.');
   ops.push(op);continue;}
@@ -711,7 +806,21 @@ function tick(frame){
    check(res.status>=200&&res.status<300,'HTTP_'+res.status,'Request '+tag+' returned HTTP '+res.status+'. '+(res.status===429?'Respect Retry-After; resume after reconciliation.':''));return res.body;
   };
   if(frame.phase==='DISCOVER'){
-   frame.model=frame.model||parseWorkbook(frame.workbook,frame.settings.policy);delete frame.workbook;const inv=discover(frame.model,frame.settings,r);frame.inventory=inv;frame.plan=plan(frame.model,inv,frame.settings);delete frame.model;frame.trace=[];frame.phase='APPROVAL';return {kind:'APPROVAL',frame};
+   frame.model=frame.model||parseWorkbook(frame.workbook,frame.settings.policy);delete frame.workbook;const inv=discover(frame.model,frame.settings,r);frame.inventory=inv;
+   if(frame.settings.interactiveResolution){
+    const choices=resolutionPlan(frame.model,inv,frame.settings);
+    if(choices.tasks.length){
+     frame.resolution=choices;frame.trace=[];frame.phase='RESOLVE';return {kind:'APPROVAL',frame};
+    }
+   }
+   frame.plan=plan(frame.model,inv,frame.settings);delete frame.model;frame.trace=[];frame.phase='APPROVAL';return {kind:'APPROVAL',frame};
+  }
+  if(frame.phase==='RESOLVE'){
+   if(!frame.choices)return {kind:'APPROVAL',frame};
+   resolutionPlan(frame.model,frame.inventory,frame.settings,frame.choices);
+   delete frame.choices;delete frame.resolution;
+   frame.plan=plan(frame.model,frame.inventory,frame.settings);delete frame.model;
+   frame.phase='APPROVAL';return {kind:'APPROVAL',frame};
   }
   if(frame.phase==='APPROVAL')return {kind:'APPROVAL',frame};
   check(frame.phase==='EXECUTE','STATE','Unexpected runtime phase.');check(frame.approvedFingerprint===frame.plan.fingerprint&&frame.plan.fingerprint===hash({operations:frame.plan.ops.map(o=>o.fingerprint),executionBinding:executionBinding(frame.settings)})&&stable(frame.plan.executionBinding)===stable(executionBinding(frame.settings)),'APPROVED_PLAN_CHANGED','Approved plan changed. Replan and approve the changed batch.');
@@ -724,7 +833,7 @@ function tick(frame){
   }catch(e){if(e instanceof NeedRequest)return {kind:'REQUEST',frame,request:e.request};const op=frame.plan?.ops?.[frame.cursor],wrote=!e.safeBeforeSave&&(frame.reconcile===true||(frame.trace||[]).some(t=>t.request.write));const outcome={key:op?.key,module:op?.module,name:op?.name,operation:op?.operation,source:e.source||op?.object.source,status:wrote?'WRITE_UNCONFIRMED':e.safeBeforeSave?'FAILED_PRE_SAVE':/DUPLICATE/.test(e.code||'')?'DUPLICATE_SKIPPED':/CONFLICT|OVERLAP/.test(e.code||'')?'CONFLICT':'VALIDATION_FAILED',code:e.code||'RUNTIME_ERROR',message:e.message,conflictingConfiguration:e.conflictingConfiguration,conflictingAssignment:e.conflictingAssignment,questionTitle:e.questionTitle,questionId:e.questionId,proposedAttributes:e.proposedAttributes,halt:wrote||/HTTP_(401|403|429)|TENANT_MISMATCH|REPLAY|APPROVED/.test(e.code||'')};if(op?.module==='question_sets')outcome.details=reportDetails(op,frame.inventory,outcome,frame.plan.workbookName);if(['access_groups','communication_templates'].includes(op?.module)){outcome.creationStatus=wrote?'UNCERTAIN':'NOT_CREATED';outcome.details=writeModuleReport(op,frame.plan.workbookName,outcome);}return {kind:op?'OUTCOME':'ERROR',frame,outcome,error:{code:e.code||'RUNTIME_ERROR',message:e.message}};}
 
 }
-const api={resolveSetReferences,VERSION,groupPayload,resolveCriteria,Review,token,key,stable,hash,boolean,currency,questionType,answers,parseWorkbook,discover,plan,execute,tick,matchQ,buildSet,equivalent,overlap,orgValues,dependencyView,canonicalCriteria,setConflict,rejectionDelay,validateCompleteSet,reportDetails,aliases:TYPES};
+const api={resolutionPlan,resolveSetReferences,VERSION,groupPayload,resolveCriteria,Review,token,key,stable,hash,boolean,currency,questionType,answers,parseWorkbook,discover,plan,execute,tick,matchQ,buildSet,equivalent,overlap,orgValues,dependencyView,canonicalCriteria,setConflict,rejectionDelay,validateCompleteSet,reportDetails,aliases:TYPES};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.SRUniversal=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
 
