@@ -141,3 +141,37 @@ test('remaining branch cannot reference a skipped question',()=>{
  U.resolutionPlan(model,inv,settings,['omit']);
  assert.equal(U.plan(model,inv,settings).ops[0].code,'SKIPPED_BRANCH_REFERENCE');
 });
+test('repair one brand in a list and explicitly approve missing criteria on the same page',()=>{
+ const field=(label,id)=>({id,criteriaKey:id,label,active:true});
+ const brands={...field('Brands','B'),values:[{id:'a',label:'Market'},{id:'b',label:'Townshop'},{id:'c',label:'Town Shop',available:false}]};
+ const org=[brands,field('Employee Sub Group','E'),field('Segment','S'),field('Screening Question Set','Q')];
+ const inv={org,sets:[],questions:[{id:'1',name:'One',scope:'ORG_SPECIFIC'}]};
+ const model=U.parseWorkbook(F.workbook([set(['One'])]));
+ const o=model.objects.find(o=>o.module==='question_sets');
+ o.data={'org:Brands':'Market, Town Shop','org:Segment':''};
+ const data=U.resolutionPlan(model,inv,settings);
+ assert.equal(data.tasks.length,2);assert.equal(data.tasks[0].options.length,2);
+ const ui=page(data),[brand,missing]=ui.d.querySelectorAll('select');
+ assert.equal(missing.value,'');ui.d.querySelector('#skip').click();assert.equal(missing.value,'');
+ brand.value='org:1';missing.value='org:0';
+ U.resolutionPlan(model,inv,settings,[...ui.submit()],data);
+ const c=U.resolveCriteria(o.data,org);
+ assert.deepEqual(c.B.ids,['a','b']);for(const k of ['E','S','Q'])assert.equal(c[k].everyValueSupported,true);
+});
+test('do not broaden existing criteria or replace an explicit bad ID',()=>{
+ const org=[{id:'e',criteriaKey:'E',label:'Segment',values:[{id:'one',label:'East'}]}];
+ const o={name:'Example',data:{},module:'question_sets',assignments:[],source:{row:1}};
+ const inv={questions:[],org,sets:[{name:o.name,orgFieldCriteriaConfiguration:{matchingCriteria:{E:{ids:['one'],everyValueSupported:false}}}}]};
+ assert.equal(U.resolutionPlan({objects:[o]},inv,settings).tasks.length,0);
+ o.data['org:Segment']='id:missing';assert.equal(U.resolutionPlan({objects:[o]},inv,settings).tasks.length,0);
+ assert.throws(()=>U.resolveCriteria(o.data,org),{code:'ORG_VALUE_REVIEW'});
+});
+test('repair typo via live selector, retain valid second value, save and verify',()=>run(async s=>{
+ await F.drive(U,F.frame(F.workbook([questions()]),{...settings,modules:['screening_questions']}),s);
+ const sheet=F.table('Screening Question Sets',['Screening Question Set Name','Screening Question Name','Job Ad Type','Org Field: Country'],[['Bundle','One','Public','Fixtreland, Example Isles']]);
+ const {frame}=await F.drive(U,F.frame(F.workbook([sheet]),structuredClone(settings)),s,{planOnly:true});
+ assert.equal(frame.resolution.tasks[0].title,'Fixtreland');frame.choices=['org:0'];
+ const result=await F.drive(U,JSON.parse(JSON.stringify(frame)),s);
+ assert.equal(result.outcomes[0].status,'CREATED_VERIFIED');
+ assert.deepEqual(result.frame.plan.ops[0].expected.orgFieldCriteriaConfiguration.matchingCriteria.COUNTRY.ids,['v1','v2']);
+}));

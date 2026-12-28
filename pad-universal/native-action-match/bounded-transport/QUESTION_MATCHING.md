@@ -1,6 +1,6 @@
 # Resolve workbook references
 
-Replace WorkbookReader, LibraryLookupEngine, DispatchRequest and ReportEngine together from ../pages in a classic PAD flow. Keep MAIN unchanged. Finish previous work before upgrading and select the workbook for a fresh run. The new pinned runtime uses v1.3.3-q5 alongside prior files.
+Replace WorkbookReader, LibraryLookupEngine, DispatchRequest and ReportEngine together from ../pages in a classic PAD flow. Keep MAIN unchanged. Finish previous work before upgrading and select the workbook for a fresh run. The new pinned runtime uses v1.3.3-q6 alongside prior files.
 
 1. Select Screening Question Sets and Analyze. Chrome must already be signed into the intended tenant. The selector and tenant checks are unchanged.
 2. When references are unresolved, a local browser page opens. Check the target, set, source row, wording and ID. Search by name or text. Suggestions include punctuation/case variants and matching references from the existing set. Suggestions require confirmation. Conflicting explicit IDs remain blocked.
@@ -17,3 +17,7 @@ A fully struck question-name cell excludes its assignment. This supports direct 
 Keep Screening Questions and Screening Question Sets in the same workbook. The master sheet is read for lookup even when only Screening Question Sets is selected. Its Screening Question Name and Screening Question columns supply the technical name and display text. Column positions can vary. Keep the Field Type heading. A unique master name with matching live wording can distinguish identical labels. Invalid definitions remain ineligible for creation. Explicit question IDs are never overwritten. When the evidence is insufficient, use the search box or open the dropdown to load other library entries. No set choices are authorized by this lookup alone.
 
 When the same technical name occurs several times, one exact matching question text can identify a single live ID automatically. When multiple IDs still match, select the intended library entry once and use the repeat button for identical references where appropriate. The chosen ID follows the assignment through planning and fresh verification. Distinct canonical identities with one technical name can coexist. Branch links still require unambiguous names. Identical assignments are deduplicated and conflicting assignments are blocked.
+
+## Question set organization checks
+
+The picker groups missing active criteria and blank fields per set. Choose All only when each listed field should be unrestricted. Otherwise skip the set and supply specific values in Org Field columns in the workbook. Existing criteria are retained when omitted. Unmatched plain names in complete catalogs can be replaced individually with live values in that field. Other entries in a list are retained. Explicit technical selectors, incomplete catalogs and ambiguous list syntax still require correction. Organization choices require fresh confirmation. A run with no eligible operations reports NO WRITES.

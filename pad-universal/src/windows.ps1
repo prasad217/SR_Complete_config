@@ -403,7 +403,7 @@ function Show-SRResolution($Data){
 *{box-sizing:border-box}body{margin:0;background:#f1f5f8;color:#172f43;font:15px/1.45 system-ui}main,footer>div{max-width:940px;margin:auto;padding:16px}header{background:#173753;color:white;padding:20px}h1,h2,p{margin:4px 0 10px}h1{font-size:24px}h2{font-size:17px}article{background:white;border-radius:10px;border:1px solid #cddbe4;padding:16px;margin:12px 0}input,select,button{padding:10px;font:inherit;border:1px solid #a6bbc9;border-radius:6px;background:white;color:inherit;max-width:100%}input,select{width:100%;margin:4px 0}small{color:#39617c;overflow-wrap:anywhere}button{cursor:pointer}#apply{background:#006d71;color:white}footer{position:sticky;bottom:0;background:white;box-shadow:0 -2px 8px #18395218}footer>div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#status{flex:1}article:has(select:invalid){border-left:4px solid #b87500}
 </style>
 <header><h1>Resolve workbook references</h1><div id="target"></div></header>
-<main><p>Skip this question only omits that workbook row and its settings, including any knockout rule. Existing assignments stay in place. Empty sets and unresolved branches cannot be saved. A new question adds its workbook definition to the Create plan. Review any remembered choices. Nothing is saved to SmartRecruiters on this page.</p>
+<main><p>Missing organization fields require an explicit All selection. For narrower scope, skip the set and specify those fields in Excel. Correct unmatched values using the list for that field. Skip this question only omits that workbook row and its settings, including any knockout rule. Existing assignments stay in place. Empty sets and unresolved branches cannot be saved. A new question adds its workbook definition to the Create plan. Review any remembered choices. Nothing is saved to SmartRecruiters on this page.</p>
 <button id="repeat">Copy choices to unanswered identical questions</button> <button id="skip">Skip unanswered questions only</button>
 <div id="rows"></div></main><footer><div><span id="status" role="status"></span><button id="cancel">Cancel run</button><button id="apply">Review plan</button></div></footer>
 <script>
@@ -513,7 +513,7 @@ function Invoke-SRProcessTick([string]$TickB64,[string]$DashboardTemplate) {
                 $decision=Show-SRResolution $data
                 if(!$decision){return @{status='CANCELLED';message='Resolution cancelled or timed out. No writes.';runDir=$dir}}
                 Set-SRProperty $frame 'choices' @($decision.choices)
-                $remember=@($decision.choices|ForEach-Object{if($_ -cmatch '^(live|org):'){$_}else{''}})
+                $remember=@($decision.choices|ForEach-Object{if($_ -cmatch '^live:'){$_}else{''}})
                 Write-SRAtomic $cache (ConvertTo-Json -InputObject @{choices=$remember} -Compress)
                 Save-SRContext $frame
                 Save-SRCheckpoint $frame
@@ -523,7 +523,11 @@ function Invoke-SRProcessTick([string]$TickB64,[string]$DashboardTemplate) {
             Write-SRReport $frame $null $DashboardTemplate
             $planFile=Join-Path $dir 'plan.json';Write-SRAtomic $planFile (ConvertTo-Json -InputObject $frame.plan -Depth 100)
             Start-Process -FilePath (Join-Path $dir 'dashboard.html')|Out-Null
-            if($frame.settings.mode -eq 'Analyze' -or @($frame.plan.ops|Where-Object{$_.status -eq 'READY'}).Count -eq 0){$frame.phase='COMPLETE';Write-SRReport $frame $null $DashboardTemplate -Final;Save-SRCheckpoint $frame;return @{status='COMPLETE';runDir=$dir}}
+            if($frame.settings.mode -eq 'Analyze' -or @($frame.plan.ops|Where-Object{$_.status -eq 'READY'}).Count -eq 0){$frame.phase='COMPLETE';Write-SRReport $frame $null $DashboardTemplate -Final;Save-SRCheckpoint $frame
+                $summaryStatus=if($frame.settings.mode -eq 'Analyze'){'ANALYSIS ONLY - no writes'}else{'NO WRITES - no eligible operations'}
+                $counts=($frame.plan.ops|Group-Object status|ForEach-Object{$_.Name+' '+$_.Count}) -join ', '
+                return @{status=($summaryStatus+' / '+$counts);runDir=$dir}
+            }
             Add-Type -AssemblyName System.Windows.Forms
             $counts=($frame.plan.ops|Group-Object status|ForEach-Object{$_.Name+': '+$_.Count}) -join [Environment]::NewLine
             $message='Review dashboard and plan.json before approval.'+[Environment]::NewLine+'Target: '+$(if($frame.settings.target.label){$frame.settings.target.label}else{$frame.settings.tenantId})+[Environment]::NewLine+'Mode: '+$frame.settings.mode+[Environment]::NewLine+$counts+[Environment]::NewLine+'Approve this complete batch, including activation of sets explicitly marked Active = Yes after inactive readback?' 

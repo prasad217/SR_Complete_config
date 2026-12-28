@@ -453,7 +453,13 @@ function resolutionPlan(model,inv,settings,answers,shown){
   if(v==='skip'){o.resolutionSkip=true;return;}
   const [tag,num]=v.split(':'),i=Number(num);
   check(Number.isSafeInteger(i)&&i>=0&&v===tag+':'+i,'RESOLUTION_INVALID','Invalid selection.');
-  if(tag==='org'&&options?.[i])return options[i];
+  if(tag==='org'&&options?.[i]){
+   if(shown){
+    const prior=shown.tasks[n],entry=prior?.options?.[i];
+    check(prior?.set===task.set&&prior.row===task.row&&prior.kind===kind&&prior.title===title&&entry?.id===options[i].id&&entry?.name===options[i].name,'RESOLUTION_INVALID','Organization choice changed. Analyze again.');
+   }
+   return options[i];
+  }
   if(kind==='Question'&&tag==='live'){
    const displayed=(shown||{catalog}).catalog[i];
    const q=displayed&&byId.get(displayed.id);
@@ -465,9 +471,60 @@ function resolutionPlan(model,inv,settings,answers,shown){
  }
  for(const o of model.objects){
   if(!selected.has(o.module)||o.invalid)continue;
+  if(o.module==='question_sets'){
+   const fields=inv.org||[],groups=new Map(),existing=bySet.get(key(o.name))||[];
+   const baseline=existing.length===1?existing[0].orgFieldCriteriaConfiguration?.matchingCriteria||{}:{};
+   let unknown=false;
+   for(const [col,value] of Object.entries(o.data||{})){
+    if(!col.startsWith('org:'))continue;
+    try{
+     const {field,mode}=orgColumn(col.slice(4),fields);
+     if(!groups.has(field))groups.set(field,[]);
+     groups.get(field).push({col,value,mode});
+    }catch{unknown=true;}
+   }
+   const missing=[];
+   for(const field of fields){
+    const cols=groups.get(field)||[],filled=cols.filter(x=>raw(x.value).trim());
+    if(!filled.length){
+     if(!unknown&&existing.length<2&&!Object.hasOwn(baseline,field.criteriaKey)&&
+        (cols.length||!allCriterion(o.data.otherOrgFields))&&cols.length<=1)
+      missing.push({field,col:cols[0]?.col||'org:'+field.label});
+     continue;
+    }
+    if(filled.length!==1||field.valuesError||!Array.isArray(field.values))continue;
+    const {col,value,mode}=filled[0];
+    if(mode!=='auto'||allCriterion(value))continue;
+    let parts;try{parts=orgList(value,field);}catch{continue;}
+    const mapped=parts.slice();
+    for(const [j,part] of parts.entries()){
+     if(allCriterion(part)||/^\s*(?:code|id|externalCode|crossSystemDataCode|externalId|key)\s*:/i.test(part))continue;
+     try{matchOrgValue(field,part,mode);continue;}catch(e){if(e.code!=='ORG_VALUE_REVIEW')throw e;}
+     const available=field.values.filter(v=>v.id&&v.label&&v.active!==false&&!v.deleted&&!v.archived&&(!Object.hasOwn(v,'available')||v.available===true));
+     const exact=available.filter(v=>key(v.label)===key(part));
+     const options=(exact.length?exact:available).map(v=>({id:v.id,name:v.label,label:v.crossSystemDataCode||v.externalCode||v.code||''}));
+     if(!options.length)continue;
+     const choice=ask(o,o,part,field.label+' (organization)',options);
+     if(choice){
+      mapped[j]='id:'+choice.id;
+      (o.decisions??=[]).push({col,original:part,choice});
+     }
+    }
+    if(mapped.some((x,i)=>x!==parts[i]))o.data[col]=JSON.stringify(mapped);
+   }
+   if(missing.length){
+    const title=missing.map(x=>x.field.label).join(', ');
+    const choice=ask(o,o,title,'Missing organization fields',[{name:'Use All for these fields only',label:title,all:true}]);
+    if(choice)for(const {field,col} of missing){
+     o.data[col]='All';
+     (o.decisions??=[]).push({col,original:'',choice:{name:'All',id:field.id}});
+    }
+   }
+  }
   for(const [col,v] of Object.entries(o.data||{})){
    if(!col.startsWith('org:')||!raw(v).trim()||allCriterion(v)||typeof v!=='string')continue;
    let field,mode;try{({field,mode}=orgColumn(col.slice(4),inv.org));}catch{continue;}
+   if(o.module==='question_sets'&&mode!=='label')continue;
    if(!['auto','label'].includes(mode)||!Array.isArray(field.values)||Object.keys(o.data).some(k=>k!==col&&k.startsWith('org:')&&key(k.slice(4)).startsWith(key(field.label)+' ')))continue;
    const options=field.values.filter(x=>x.id&&key(x.label)===key(v)&&x.active!==false&&!x.deleted&&!x.archived&&x.available!==false).map(x=>({id:x.id,name:x.label,label:x.crossSystemDataCode||x.externalCode||x.code||x.id}));
    if(options.length<2)continue;
