@@ -1,0 +1,338 @@
+api_family,reference_url,review_status
+"Apply API","https://developers.smartrecruiters.com/reference/createcandidate-1.md",CATEGORIZED_REFERENCE_ONLY
+"Apply API","https://developers.smartrecruiters.com/reference/getapplyconfigurationforposting-1.md",CATEGORIZED_REFERENCE_ONLY
+"Apply API","https://developers.smartrecruiters.com/reference/getapplicationstatus-1.md",CATEGORIZED_REFERENCE_ONLY
+"Approvals API","https://developers.smartrecruiters.com/reference/approvalsgetbyid-1.md",CATEGORIZED_REFERENCE_ONLY
+"Approvals API","https://developers.smartrecruiters.com/reference/approvalscommentsget-1.md",CATEGORIZED_REFERENCE_ONLY
+"Approvals API","https://developers.smartrecruiters.com/reference/approvalscommentscreate-1.md",CATEGORIZED_REFERENCE_ONLY
+"Approvals API","https://developers.smartrecruiters.com/reference/approvalsget-1.md",CATEGORIZED_REFERENCE_ONLY
+"Approvals API","https://developers.smartrecruiters.com/reference/approvalscreate-1.md",CATEGORIZED_REFERENCE_ONLY
+"Approvals API","https://developers.smartrecruiters.com/reference/approvalsapprove-1.md",CATEGORIZED_REFERENCE_ONLY
+"Approvals API","https://developers.smartrecruiters.com/reference/approvalsreject-1.md",CATEGORIZED_REFERENCE_ONLY
+"Apps Integrations API","https://developers.smartrecruiters.com/reference/enableintegration-1.md",CATEGORIZED_REFERENCE_ONLY
+"Apps Integrations API","https://developers.smartrecruiters.com/reference/apps-integrations-api.md",CATEGORIZED_REFERENCE_ONLY
+"Assessment Partner Application","https://developers.smartrecruiters.com/reference/askforconsent.md",CATEGORIZED_REFERENCE_ONLY
+"Assessment Partner Application","https://developers.smartrecruiters.com/reference/deleteintegration.md",CATEGORIZED_REFERENCE_ONLY
+"Assessment Partner Application","https://developers.smartrecruiters.com/reference/listpackages.md",CATEGORIZED_REFERENCE_ONLY
+"Assessment Partner Application","https://developers.smartrecruiters.com/reference/getpackagebyid.md",CATEGORIZED_REFERENCE_ONLY
+"Assessment Partner Application","https://developers.smartrecruiters.com/reference/ordersassessmentpackage.md",CATEGORIZED_REFERENCE_ONLY
+"Assessment Partner Application","https://developers.smartrecruiters.com/reference/ordersinlineassessmentpackage.md",CATEGORIZED_REFERENCE_ONLY
+"Assessment Partner Application","https://developers.smartrecruiters.com/reference/gettoken.md",CATEGORIZED_REFERENCE_ONLY
+"Assessment Partner API","https://developers.smartrecruiters.com/reference/getpartnerconfig.md",CATEGORIZED_REFERENCE_ONLY
+"Assessment Partner API","https://developers.smartrecruiters.com/reference/savepartnerconfig.md",CATEGORIZED_REFERENCE_ONLY
+"Assessment Partner API","https://developers.smartrecruiters.com/reference/setupintegration.md",CATEGORIZED_REFERENCE_ONLY
+"Assessment Partner API","https://developers.smartrecruiters.com/reference/packageresultupdate.md",CATEGORIZED_REFERENCE_ONLY
+"Assessment Partner API","https://developers.smartrecruiters.com/reference/addattachmenttoorder.md",CATEGORIZED_REFERENCE_ONLY
+"Assessments API","https://developers.smartrecruiters.com/reference/ordersgetlist-1.md",CATEGORIZED_REFERENCE_ONLY
+"Audit API","https://developers.smartrecruiters.com/reference/auditget-1.md",CATEGORIZED_REFERENCE_ONLY
+"Candidates API","https://developers.smartrecruiters.com/reference/candidatestagsadd-1.md",CATEGORIZED_REFERENCE_ONLY
+"Candidates API","https://developers.smartrecruiters.com/reference/candidatestagsget-1.md",CATEGORIZED_REFERENCE_ONLY
+"Candidates API","https://developers.smartrecruiters.com/reference/candidatestagsreplace-1.md",CATEGORIZED_REFERENCE_ONLY
+"Candidates API","https://developers.smartrecruiters.com/reference/candidatestagsdelete-1.md",CATEGORIZED_REFERENCE_ONLY
+"Candidates API","https://developers.smartrecruiters.com/reference/candidatesonboardingget-1.md",CATEGORIZED_REFERENCE_ONLY
+"Candidates API","https://developers.smartrecruiters.com/reference/candidatesonboardingupdate-1.md",CATEGORIZED_REFERENCE_ONLY
+"Candidates API","https://developers.smartrecruiters.com/reference/candidatesonboardinggetforjob-1.md",CATEGORIZED_REFERENCE_ONLY
+"Candidates API","https://developers.smartrecruiters.com/reference/candidatesonboardingupdateforjob-1.md",CATEGORIZED_REFERENCE_ONLY
+"Candidates API","https://developers.smartrecruiters.com/reference/candidatesall-1.md",CATEGORIZED_REFERENCE_ONLY
+"Candidates API","https://developers.smartrecruiters.com/reference/candidatesadd-1.md",CATEGORIZED_REFERENCE_ONLY
+"Candidates API","https://developers.smartrecruiters.com/reference/candidatesresumeadd-1.md",CATEGORIZED_REFERENCE_ONLY
+"Candidates API","https://developers.smartrecruiters.com/reference/candidatesconsentrequestbatch-1.md",CATEGORIZED_REFERENCE_ONLY
+"Candidates API","https://developers.smartrecruiters.com/reference/candidatesconsentstatus-1.md",CATEGORIZED_REFERENCE_ONLY
+"Candidates API","https://developers.smartrecruiters.com/reference/candidatesconsentdecisions-1.md",CATEGORIZED_REFERENCE_ONLY
+"Candidates API","https://developers.smartrecruiters.com/reference/candidatesget-1.md",CATEGORIZED_REFERENCE_ONLY
+"Candidates API","https://developers.smartrecruiters.com/reference/candidatesdelete-1.md",CATEGORIZED_REFERENCE_ONLY
+"Candidates API","https://developers.smartrecruiters.com/reference/candidatesupdate-1.md",CATEGORIZED_REFERENCE_ONLY
+"Candidates API","https://developers.smartrecruiters.com/reference/candidatesattachmentslist-1.md",CATEGORIZED_REFERENCE_ONLY
+"Candidates API","https://developers.smartrecruiters.com/reference/candidatesattachmentsadd-1.md",CATEGORIZED_REFERENCE_ONLY
+"Candidates API","https://developers.smartrecruiters.com/reference/candidatesattachmentsget-1.md",CATEGORIZED_REFERENCE_ONLY
+"Candidates API","https://developers.smartrecruiters.com/reference/candidatesattachmentslistforjob-1.md",CATEGORIZED_REFERENCE_ONLY
+"Candidates API","https://developers.smartrecruiters.com/reference/candidatesattachmentsaddforjob-1.md",CATEGORIZED_REFERENCE_ONLY
+"Candidates API","https://developers.smartrecruiters.com/reference/candidatesattachmentsgetforjob-1.md",CATEGORIZED_REFERENCE_ONLY
+"Candidates API","https://developers.smartrecruiters.com/reference/candidatesattachmentsdeleteforjob-1.md",CATEGORIZED_REFERENCE_ONLY
+"Candidates API","https://developers.smartrecruiters.com/reference/candidatesstatusupdate-1.md",CATEGORIZED_REFERENCE_ONLY
+"Candidates API","https://developers.smartrecruiters.com/reference/candidatesstatusupdateprimary-1.md",CATEGORIZED_REFERENCE_ONLY
+"Candidates API","https://developers.smartrecruiters.com/reference/candidatesstatushistoryget-1.md",CATEGORIZED_REFERENCE_ONLY
+"Candidates API","https://developers.smartrecruiters.com/reference/candidatesstatushistorygetforjob-1.md",CATEGORIZED_REFERENCE_ONLY
+"Candidates API","https://developers.smartrecruiters.com/reference/candidatessourceupdate-1.md",CATEGORIZED_REFERENCE_ONLY
+"Candidates API","https://developers.smartrecruiters.com/reference/candidatespropertiesget-1.md",CATEGORIZED_REFERENCE_ONLY
+"Candidates API","https://developers.smartrecruiters.com/reference/candidatespropertiesgetforjob-1.md",CATEGORIZED_REFERENCE_ONLY
+"Candidates API","https://developers.smartrecruiters.com/reference/candidatespropertiesvaluesbatchupdateforjob-1.md",CATEGORIZED_REFERENCE_ONLY
+"Candidates API","https://developers.smartrecruiters.com/reference/candidatespropertiesvaluesupdate-1.md",CATEGORIZED_REFERENCE_ONLY
+"Candidates API","https://developers.smartrecruiters.com/reference/candidatespropertiesvaluesupdateforjob-1.md",CATEGORIZED_REFERENCE_ONLY
+"Candidates API","https://developers.smartrecruiters.com/reference/candidatesscreening-answersget-1.md",CATEGORIZED_REFERENCE_ONLY
+"Candidates API","https://developers.smartrecruiters.com/reference/candidatesaddtojob-1.md",CATEGORIZED_REFERENCE_ONLY
+"Candidates API","https://developers.smartrecruiters.com/reference/candidatesresumeaddtojob-1.md",CATEGORIZED_REFERENCE_ONLY
+"Candidates API","https://developers.smartrecruiters.com/reference/candidatesgetapplication-1.md",CATEGORIZED_REFERENCE_ONLY
+"Candidates API","https://developers.smartrecruiters.com/reference/candidatesdeleteapplication.md",CATEGORIZED_REFERENCE_ONLY
+"Candidates API","https://developers.smartrecruiters.com/reference/candidatesresumeparse.md",CATEGORIZED_REFERENCE_ONLY
+"Candidate status API","https://developers.smartrecruiters.com/reference/overview-1.md",CATEGORIZED_REFERENCE_ONLY
+"Candidate status API","https://developers.smartrecruiters.com/reference/getstatus.md",CATEGORIZED_REFERENCE_ONLY
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationaccess-groupcreate.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationaccess-grouplist.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationaccess-groupget.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationaccess-groupupdate.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationaccess-groupdelete.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationcompanymy-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationjob-propertiesall-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationjob-propertiescreate-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationjob-propertiesget-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationjob-propertiesupdate-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationjob-propertiestranslationspatch-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationjob-propertiesvaluesget-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationjob-propertiesvaluescreate-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationjob-propertiesvaluesdeprecatedarchive-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationjob-propertiesvaluesdeprecatedunarchive-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationjob-propertiesvaluesupdate-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationjob-propertiesvaluestranslationspatch-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationjob-propertiesvaluesarchive-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationjob-propertiesvaluesunarchive-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationjob-propertiesactivate-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationjob-propertiesdeactivate-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationjob-propertiesdependentsall-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationjob-propertiesdependentscreate-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationjob-propertiesdependentsremove-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationjob-propertiesdependentsvaluesall-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationjob-propertiesdependentsvaluesget-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationjob-propertiesdependentsvaluesadd-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationjob-propertiesdependentsvaluesremove-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationdepartmentcreate-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationdepartmentall-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationdepartmentget-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationhiring-processall-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationhiring-processget-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationoffer-propertiesall-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationcandidate-propertiesall-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationcandidate-propertiesget-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationcandidate-propertiesvaluesall-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationcandidate-propertiesvaluescreate-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationcandidate-propertiesvaluesget-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationcandidate-propertiesvaluesupdate-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationcandidate-propertiesvaluesdelete-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationsourcetypes-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationsourcevaluesall-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationsourcevaluessingle-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationsourcevaluessinglebyidentifier-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationreasonsrejectionall-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationreasonswithdrawalall-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationcareersiteslist.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationcareersitesget.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationcountriescustom-scopeslist.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationcountriescustom-scopescreate.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationcountriescustom-scopesreplace.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationcountriescustom-scopesdelete.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationcandidate-propertiesvalueslist.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationpredefined-locationsgetmany.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationpredefined-locationscreateone.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationpredefined-locationsdeletemany.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationpredefined-locationsgetone.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationpredefined-locationsupdateone.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationpredefined-locationsdeleteone.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationjob-ad-fieldsget.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Configuration API","https://developers.smartrecruiters.com/reference/configurationjob-ad-fieldsupdate.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Event management API","https://developers.smartrecruiters.com/reference/geteventdetails.md",CATEGORIZED_REFERENCE_ONLY
+"Event management API","https://developers.smartrecruiters.com/reference/updateevent.md",CATEGORIZED_REFERENCE_ONLY
+"Event management API","https://developers.smartrecruiters.com/reference/deleteevent.md",CATEGORIZED_REFERENCE_ONLY
+"Event management API","https://developers.smartrecruiters.com/reference/addinterviewerstosession.md",CATEGORIZED_REFERENCE_ONLY
+"Event management API","https://developers.smartrecruiters.com/reference/removeinterviewersfromsession.md",CATEGORIZED_REFERENCE_ONLY
+"Event management API","https://developers.smartrecruiters.com/reference/moveapplicantstosession.md",CATEGORIZED_REFERENCE_ONLY
+"Event management API","https://developers.smartrecruiters.com/reference/addapplicantstosession.md",CATEGORIZED_REFERENCE_ONLY
+"Event management API","https://developers.smartrecruiters.com/reference/getevents.md",CATEGORIZED_REFERENCE_ONLY
+"Event management API","https://developers.smartrecruiters.com/reference/createevent.md",CATEGORIZED_REFERENCE_ONLY
+"Event management API","https://developers.smartrecruiters.com/reference/getallapplicants.md",CATEGORIZED_REFERENCE_ONLY
+"Event management API","https://developers.smartrecruiters.com/reference/addapplicantstoevent.md",CATEGORIZED_REFERENCE_ONLY
+"Event management API","https://developers.smartrecruiters.com/reference/getsessiondetails.md",CATEGORIZED_REFERENCE_ONLY
+"Event management API","https://developers.smartrecruiters.com/reference/deletesession.md",CATEGORIZED_REFERENCE_ONLY
+"Event management API","https://developers.smartrecruiters.com/reference/getapplicantsbyeventid.md",CATEGORIZED_REFERENCE_ONLY
+"Event management API","https://developers.smartrecruiters.com/reference/geteventsforcandidate.md",CATEGORIZED_REFERENCE_ONLY
+"Event management API","https://developers.smartrecruiters.com/reference/geteventsforapplication.md",CATEGORIZED_REFERENCE_ONLY
+"Event management API","https://developers.smartrecruiters.com/reference/event-management-api.md",CATEGORIZED_REFERENCE_ONLY
+"Feed","https://developers.smartrecruiters.com/reference/findpostingusingjson-1.md",CATEGORIZED_REFERENCE_ONLY
+"Feed","https://developers.smartrecruiters.com/reference/updatepostingusingjson-1.md",CATEGORIZED_REFERENCE_ONLY
+"Feed","https://developers.smartrecruiters.com/reference/postingsjsonstream-1.md",CATEGORIZED_REFERENCE_ONLY
+"Interviews","https://developers.smartrecruiters.com/reference/typesget-1.md",CATEGORIZED_REFERENCE_ONLY
+"Interviews","https://developers.smartrecruiters.com/reference/typesupdate-1.md",CATEGORIZED_REFERENCE_ONLY
+"Interviews","https://developers.smartrecruiters.com/reference/typesdelete-1.md",CATEGORIZED_REFERENCE_ONLY
+"Interviews","https://developers.smartrecruiters.com/reference/interviewsget-list-1.md",CATEGORIZED_REFERENCE_ONLY
+"Interviews","https://developers.smartrecruiters.com/reference/interviewscreate-1.md",CATEGORIZED_REFERENCE_ONLY
+"Interviews","https://developers.smartrecruiters.com/reference/interviewsget-1.md",CATEGORIZED_REFERENCE_ONLY
+"Interviews","https://developers.smartrecruiters.com/reference/interviewsupdate-1.md",CATEGORIZED_REFERENCE_ONLY
+"Interviews","https://developers.smartrecruiters.com/reference/interviewsdelete-1.md",CATEGORIZED_REFERENCE_ONLY
+"Interviews","https://developers.smartrecruiters.com/reference/statusescandidateput-1.md",CATEGORIZED_REFERENCE_ONLY
+"Interviews","https://developers.smartrecruiters.com/reference/statusesinterviewerput-1.md",CATEGORIZED_REFERENCE_ONLY
+"Interviews","https://developers.smartrecruiters.com/reference/statusestimeslot-candidateput.md",CATEGORIZED_REFERENCE_ONLY
+"Interviews","https://developers.smartrecruiters.com/reference/timeslotscreate-1.md",CATEGORIZED_REFERENCE_ONLY
+"Interviews","https://developers.smartrecruiters.com/reference/timeslotsget-1.md",CATEGORIZED_REFERENCE_ONLY
+"Interviews","https://developers.smartrecruiters.com/reference/timeslotsupdate-1.md",CATEGORIZED_REFERENCE_ONLY
+"Interviews","https://developers.smartrecruiters.com/reference/timeslotsdelete-1.md",CATEGORIZED_REFERENCE_ONLY
+"Interviews","https://developers.smartrecruiters.com/reference/timeslotspatch-noshow.md",CATEGORIZED_REFERENCE_ONLY
+"Job Applications API","https://developers.smartrecruiters.com/reference/job-applicationsgetbyid-1.md",CATEGORIZED_REFERENCE_ONLY
+"Job Applications API","https://developers.smartrecruiters.com/reference/job-applicationsdeletebyid.md",CATEGORIZED_REFERENCE_ONLY
+"Job Applications API","https://developers.smartrecruiters.com/reference/job-applicationspostconsentrequest.md",CATEGORIZED_REFERENCE_ONLY
+"Job Applications API","https://developers.smartrecruiters.com/reference/job-applicationsgetconsentdecision.md",CATEGORIZED_REFERENCE_ONLY
+"Interview Templates API","https://developers.smartrecruiters.com/reference/gettemplatebyid-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Interview Templates API","https://developers.smartrecruiters.com/reference/updatetemplate-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Interview Templates API","https://developers.smartrecruiters.com/reference/deletetemplate-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Interview Templates API","https://developers.smartrecruiters.com/reference/getjobmanagedsteps-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Interview Templates API","https://developers.smartrecruiters.com/reference/updatejobmanagedsteps-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Interview Templates API","https://developers.smartrecruiters.com/reference/getinterviewtemplatebyid-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Interview Templates API","https://developers.smartrecruiters.com/reference/updateinterviewtemplate-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Interview Templates API","https://developers.smartrecruiters.com/reference/deleteinterviewtemplate-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Interview Templates API","https://developers.smartrecruiters.com/reference/updatejobinterviewtemplate-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Interview Templates API","https://developers.smartrecruiters.com/reference/updatejobinterviewtemplateinterviewers-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Interview Templates API","https://developers.smartrecruiters.com/reference/gettemplates-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Interview Templates API","https://developers.smartrecruiters.com/reference/createtemplate-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Interview Templates API","https://developers.smartrecruiters.com/reference/searchinterviewtemplates-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Interview Templates API","https://developers.smartrecruiters.com/reference/createinterviewtemplate-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Interview Templates API","https://developers.smartrecruiters.com/reference/getjobinterviewtemplates-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Interview Templates API","https://developers.smartrecruiters.com/reference/getjobapplicationinterviewtemplates-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Interview Templates API","https://developers.smartrecruiters.com/reference/updatejobtemplate-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Interview Templates API","https://developers.smartrecruiters.com/reference/patchjobtemplateinterviewers-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Interview Templates API","https://developers.smartrecruiters.com/reference/findjobtemplatebyhiringstate-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Interview Templates API","https://developers.smartrecruiters.com/reference/upsertjobtemplate-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Interview Templates API","https://developers.smartrecruiters.com/reference/searchjobtemplatebyjobapplicationids-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Interview Templates API","https://developers.smartrecruiters.com/reference/findjobtemplatesbyjobid-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Interview Templates API","https://developers.smartrecruiters.com/reference/findjobtemplatebyapplicationid-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Interview Templates API","https://developers.smartrecruiters.com/reference/getschedulepreferences-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Interview Templates API","https://developers.smartrecruiters.com/reference/overview.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Jobs API","https://developers.smartrecruiters.com/reference/jobspositionsall-1.md",CATEGORIZED_REFERENCE_ONLY
+"Jobs API","https://developers.smartrecruiters.com/reference/jobspositionscreate-1.md",CATEGORIZED_REFERENCE_ONLY
+"Jobs API","https://developers.smartrecruiters.com/reference/jobspositionsget-1.md",CATEGORIZED_REFERENCE_ONLY
+"Jobs API","https://developers.smartrecruiters.com/reference/jobspositionsupdate-1.md",CATEGORIZED_REFERENCE_ONLY
+"Jobs API","https://developers.smartrecruiters.com/reference/jobspositionsremove-1.md",CATEGORIZED_REFERENCE_ONLY
+"Jobs API","https://developers.smartrecruiters.com/reference/jobsjobadsall-1.md",CATEGORIZED_REFERENCE_ONLY
+"Jobs API","https://developers.smartrecruiters.com/reference/jobsjobadscreate-1.md",CATEGORIZED_REFERENCE_ONLY
+"Jobs API","https://developers.smartrecruiters.com/reference/jobsjobadsget-1.md",CATEGORIZED_REFERENCE_ONLY
+"Jobs API","https://developers.smartrecruiters.com/reference/jobsjobadsupdate-1.md",CATEGORIZED_REFERENCE_ONLY
+"Jobs API","https://developers.smartrecruiters.com/reference/jobsjobadspostingscreate-1.md",CATEGORIZED_REFERENCE_ONLY
+"Jobs API","https://developers.smartrecruiters.com/reference/jobsjobadspostingsall-1.md",CATEGORIZED_REFERENCE_ONLY
+"Jobs API","https://developers.smartrecruiters.com/reference/jobsjobadspostingsunpublish-1.md",CATEGORIZED_REFERENCE_ONLY
+"Jobs API","https://developers.smartrecruiters.com/reference/jobspublicationcreate-1.md",CATEGORIZED_REFERENCE_ONLY
+"Jobs API","https://developers.smartrecruiters.com/reference/jobspublicationunpublish-1.md",CATEGORIZED_REFERENCE_ONLY
+"Jobs API","https://developers.smartrecruiters.com/reference/jobspublicationall-1.md",CATEGORIZED_REFERENCE_ONLY
+"Jobs API","https://developers.smartrecruiters.com/reference/jobshiring-teamget-1.md",CATEGORIZED_REFERENCE_ONLY
+"Jobs API","https://developers.smartrecruiters.com/reference/jobshiring-teamadd-1.md",CATEGORIZED_REFERENCE_ONLY
+"Jobs API","https://developers.smartrecruiters.com/reference/jobshiring-teamremove-1.md",CATEGORIZED_REFERENCE_ONLY
+"Jobs API","https://developers.smartrecruiters.com/reference/jobsnotesget-1.md",CATEGORIZED_REFERENCE_ONLY
+"Jobs API","https://developers.smartrecruiters.com/reference/jobsnotesupdate-1.md",CATEGORIZED_REFERENCE_ONLY
+"Jobs API","https://developers.smartrecruiters.com/reference/jobsheadcountupdate-1.md",CATEGORIZED_REFERENCE_ONLY
+"Jobs API","https://developers.smartrecruiters.com/reference/jobsall-1.md",CATEGORIZED_REFERENCE_ONLY
+"Jobs API","https://developers.smartrecruiters.com/reference/jobscreate-1.md",CATEGORIZED_REFERENCE_ONLY
+"Jobs API","https://developers.smartrecruiters.com/reference/jobsget-1.md",CATEGORIZED_REFERENCE_ONLY
+"Jobs API","https://developers.smartrecruiters.com/reference/jobspatch-1.md",CATEGORIZED_REFERENCE_ONLY
+"Jobs API","https://developers.smartrecruiters.com/reference/jobsupdate-1.md",CATEGORIZED_REFERENCE_ONLY
+"Jobs API","https://developers.smartrecruiters.com/reference/jobsstatusupdate-1.md",CATEGORIZED_REFERENCE_ONLY
+"Jobs API","https://developers.smartrecruiters.com/reference/jobsstatushistoryget-1.md",CATEGORIZED_REFERENCE_ONLY
+"Jobs API","https://developers.smartrecruiters.com/reference/jobsapprovalslatest-1.md",CATEGORIZED_REFERENCE_ONLY
+"Jobs API","https://developers.smartrecruiters.com/reference/jobsunpublishonget.md",CATEGORIZED_REFERENCE_ONLY
+"Jobs API","https://developers.smartrecruiters.com/reference/jobsunpublishonset.md",CATEGORIZED_REFERENCE_ONLY
+"Jobs API","https://developers.smartrecruiters.com/reference/jobsunpublishondelete.md",CATEGORIZED_REFERENCE_ONLY
+"Messages API","https://developers.smartrecruiters.com/reference/messagessharescreate-1.md",CATEGORIZED_REFERENCE_ONLY
+"Messages API","https://developers.smartrecruiters.com/reference/messagessharesdelete-1.md",CATEGORIZED_REFERENCE_ONLY
+"Messages API","https://developers.smartrecruiters.com/reference/messagesfetch-1.md",CATEGORIZED_REFERENCE_ONLY
+"Message templates API","https://developers.smartrecruiters.com/reference/getmessagetemplate-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Message templates API","https://developers.smartrecruiters.com/reference/updatemessagetemplate-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Message templates API","https://developers.smartrecruiters.com/reference/removemessagetemplate-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Message templates API","https://developers.smartrecruiters.com/reference/getmessagetemplates-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Message templates API","https://developers.smartrecruiters.com/reference/createmessagetemplate-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Message templates API","https://developers.smartrecruiters.com/reference/getmessagetemplate.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Message templates API","https://developers.smartrecruiters.com/reference/updatemessagetemplate.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Message templates API","https://developers.smartrecruiters.com/reference/removemessagetemplate.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Message templates API","https://developers.smartrecruiters.com/reference/getmessagetemplates.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Message templates API","https://developers.smartrecruiters.com/reference/createmessagetemplate.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Message templates API","https://developers.smartrecruiters.com/reference/getmessagetemplatev2.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Message templates API","https://developers.smartrecruiters.com/reference/updatemessagetemplatev2.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Message templates API","https://developers.smartrecruiters.com/reference/removemessagetemplatev2.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Message templates API","https://developers.smartrecruiters.com/reference/getmessagetemplatesv2.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Message templates API","https://developers.smartrecruiters.com/reference/createmessagetemplatev2.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Message templates API","https://developers.smartrecruiters.com/reference/message-templates-api.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Offers API","https://developers.smartrecruiters.com/reference/candidatesoffersall.md",CATEGORIZED_REFERENCE_ONLY
+"Offers API","https://developers.smartrecruiters.com/reference/candidatesoffersget.md",CATEGORIZED_REFERENCE_ONLY
+"Offers API","https://developers.smartrecruiters.com/reference/candidatesoffersapprovalslatest.md",CATEGORIZED_REFERENCE_ONLY
+"Offers API","https://developers.smartrecruiters.com/reference/candidatesoffersfind.md",CATEGORIZED_REFERENCE_ONLY
+"Offers API","https://developers.smartrecruiters.com/reference/offersdocumentsgetdocumentslist-1.md",CATEGORIZED_REFERENCE_ONLY
+"Offers API","https://developers.smartrecruiters.com/reference/offersdocumentsgetdocument-1.md",CATEGORIZED_REFERENCE_ONLY
+"Partners public API (deprecated)","https://developers.smartrecruiters.com/reference/searchoffers-1.md",CATEGORIZED_REFERENCE_ONLY
+"Partners public API (deprecated)","https://developers.smartrecruiters.com/reference/getconfigs-1.md",CATEGORIZED_REFERENCE_ONLY
+"Partners public API (deprecated)","https://developers.smartrecruiters.com/reference/addconfig-1.md",CATEGORIZED_REFERENCE_ONLY
+"Partners public API (deprecated)","https://developers.smartrecruiters.com/reference/getconfig-1.md",CATEGORIZED_REFERENCE_ONLY
+"Partners public API (deprecated)","https://developers.smartrecruiters.com/reference/updateconfig-1.md",CATEGORIZED_REFERENCE_ONLY
+"Posting API","https://developers.smartrecruiters.com/reference/v1listpostings.md",CATEGORIZED_REFERENCE_ONLY
+"Posting API","https://developers.smartrecruiters.com/reference/v1getposting.md",CATEGORIZED_REFERENCE_ONLY
+"Posting API","https://developers.smartrecruiters.com/reference/v1listdepartments.md",CATEGORIZED_REFERENCE_ONLY
+"Reviews","https://developers.smartrecruiters.com/reference/reviewsgetlist-1.md",CATEGORIZED_REFERENCE_ONLY
+"Reviews","https://developers.smartrecruiters.com/reference/reviewscreate-1.md",CATEGORIZED_REFERENCE_ONLY
+"Reviews","https://developers.smartrecruiters.com/reference/reviewsget-1.md",CATEGORIZED_REFERENCE_ONLY
+"Reviews","https://developers.smartrecruiters.com/reference/reviewsupdate-1.md",CATEGORIZED_REFERENCE_ONLY
+"Reviews","https://developers.smartrecruiters.com/reference/reviewsdelete-1.md",CATEGORIZED_REFERENCE_ONLY
+"Reviews","https://developers.smartrecruiters.com/reference/scorecardscriteriagetbyjobid.md",CATEGORIZED_REFERENCE_ONLY
+"Reporting API","https://developers.smartrecruiters.com/reference/reporting-api.md",CATEGORIZED_REFERENCE_ONLY
+"Reporting API","https://developers.smartrecruiters.com/reference/getreportfile-1.md",CATEGORIZED_REFERENCE_ONLY
+"Reporting API","https://developers.smartrecruiters.com/reference/downloadreportfile-1.md",CATEGORIZED_REFERENCE_ONLY
+"Reporting API","https://developers.smartrecruiters.com/reference/getreportfiles-1.md",CATEGORIZED_REFERENCE_ONLY
+"Reporting API","https://developers.smartrecruiters.com/reference/generateadhocreport-1.md",CATEGORIZED_REFERENCE_ONLY
+"Reporting API","https://developers.smartrecruiters.com/reference/getreports-1.md",CATEGORIZED_REFERENCE_ONLY
+"Reporting API","https://developers.smartrecruiters.com/reference/getreport-1.md",CATEGORIZED_REFERENCE_ONLY
+"Reporting API","https://developers.smartrecruiters.com/reference/getmostrecentreportfile-1.md",CATEGORIZED_REFERENCE_ONLY
+"Reporting API","https://developers.smartrecruiters.com/reference/downloadmostrecentreportfile-1.md",CATEGORIZED_REFERENCE_ONLY
+"Self Scheduling API","https://developers.smartrecruiters.com/reference/getselfscheduledinterview-1.md",CATEGORIZED_REFERENCE_ONLY
+"Self Scheduling API","https://developers.smartrecruiters.com/reference/updateselfscheduleinterview-1.md",CATEGORIZED_REFERENCE_ONLY
+"Self Scheduling API","https://developers.smartrecruiters.com/reference/createselfscheduleinterview-1.md",CATEGORIZED_REFERENCE_ONLY
+"Self Scheduling API","https://developers.smartrecruiters.com/reference/automatedselfscheduling-1.md",CATEGORIZED_REFERENCE_ONLY
+"Self Scheduling API","https://developers.smartrecruiters.com/reference/updateselfscheduleinvite-1.md",CATEGORIZED_REFERENCE_ONLY
+"Self Scheduling API","https://developers.smartrecruiters.com/reference/requestselfreschedule-1.md",CATEGORIZED_REFERENCE_ONLY
+"Self Scheduling API","https://developers.smartrecruiters.com/reference/searchselfschedules-1.md",CATEGORIZED_REFERENCE_ONLY
+"Self Scheduling API","https://developers.smartrecruiters.com/reference/getselfschedule-1.md",CATEGORIZED_REFERENCE_ONLY
+"Self Scheduling API","https://developers.smartrecruiters.com/reference/cancelselfschedule-1.md",CATEGORIZED_REFERENCE_ONLY
+"Self Scheduling API","https://developers.smartrecruiters.com/reference/getapplicationselfschedule-1.md",CATEGORIZED_REFERENCE_ONLY
+"Self Scheduling API","https://developers.smartrecruiters.com/reference/availableslotsforapplication-1.md",CATEGORIZED_REFERENCE_ONLY
+"Self Scheduling API","https://developers.smartrecruiters.com/reference/getautomatedschedulesavailableslotscountbyinterviewerwithroles.md",CATEGORIZED_REFERENCE_ONLY
+"SmartOnboard","https://developers.smartrecruiters.com/reference/new-hiresget-1.md",CATEGORIZED_REFERENCE_ONLY
+"SmartOnboard","https://developers.smartrecruiters.com/reference/onboarding-processesget-1.md",CATEGORIZED_REFERENCE_ONLY
+"SmartOnboard","https://developers.smartrecruiters.com/reference/onboarding-processesassignmentsget-1.md",CATEGORIZED_REFERENCE_ONLY
+"SmartOnboard","https://developers.smartrecruiters.com/reference/onboarding-processesassignmentget.md",CATEGORIZED_REFERENCE_ONLY
+"SmartOnboard","https://developers.smartrecruiters.com/reference/web-form-assignmentsform-answersget-1.md",CATEGORIZED_REFERENCE_ONLY
+"SmartOnboard","https://developers.smartrecruiters.com/reference/web-form-assignmentsfields-metadataget-1.md",CATEGORIZED_REFERENCE_ONLY
+"SmartOnboard","https://developers.smartrecruiters.com/reference/fillable-pdf-form-assignmentsform-answersget.md",CATEGORIZED_REFERENCE_ONLY
+"SmartOnboard","https://developers.smartrecruiters.com/reference/activity-assignmentsattachmentsget-1.md",CATEGORIZED_REFERENCE_ONLY
+"SmartOnboard","https://developers.smartrecruiters.com/reference/activity-assignmentsattachmentsgetbyid-1.md",CATEGORIZED_REFERENCE_ONLY
+"Users API","https://developers.smartrecruiters.com/reference/usersall-2.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Users API","https://developers.smartrecruiters.com/reference/userscreate-2.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Users API","https://developers.smartrecruiters.com/reference/usersme-2.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Users API","https://developers.smartrecruiters.com/reference/usersget-2.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Users API","https://developers.smartrecruiters.com/reference/usersupdate-2.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Users API","https://developers.smartrecruiters.com/reference/userspasswordreset-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Users API","https://developers.smartrecruiters.com/reference/usersactivationemailsend-2.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Users API","https://developers.smartrecruiters.com/reference/usersactivationactivate-2.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Users API","https://developers.smartrecruiters.com/reference/usersactivationdeactivate-2.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Users API","https://developers.smartrecruiters.com/reference/usersavatarupdate-2.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Users API","https://developers.smartrecruiters.com/reference/system-rolesall-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Users API","https://developers.smartrecruiters.com/reference/access-groupsall-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Users API","https://developers.smartrecruiters.com/reference/access-groupsusersremove-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Users API","https://developers.smartrecruiters.com/reference/access-groupsusersassign-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Url shortener API","https://developers.smartrecruiters.com/reference/publicshorten-1.md",CATEGORIZED_REFERENCE_ONLY
+"Users API (Deprecated)","https://developers.smartrecruiters.com/reference/usersall-3.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Users API (Deprecated)","https://developers.smartrecruiters.com/reference/userscreate-3.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Users API (Deprecated)","https://developers.smartrecruiters.com/reference/usersme-3.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Users API (Deprecated)","https://developers.smartrecruiters.com/reference/usersget-3.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Users API (Deprecated)","https://developers.smartrecruiters.com/reference/usersactivationdelete-1.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Users API (Deprecated)","https://developers.smartrecruiters.com/reference/usersupdate-3.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Users API (Deprecated)","https://developers.smartrecruiters.com/reference/usersactivationemailsend-3.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Users API (Deprecated)","https://developers.smartrecruiters.com/reference/usersactivationactivate-3.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Users API (Deprecated)","https://developers.smartrecruiters.com/reference/usersactivationdeactivate-3.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Users API (Deprecated)","https://developers.smartrecruiters.com/reference/usersavatarupdate-3.md",ADMIN_CANDIDATE_REVIEW_REQUIRED
+"Webhooks","https://developers.smartrecruiters.com/reference/subscriptionscreate-1.md",CATEGORIZED_REFERENCE_ONLY
+"Webhooks","https://developers.smartrecruiters.com/reference/subscriptionsgetall-1.md",CATEGORIZED_REFERENCE_ONLY
+"Webhooks","https://developers.smartrecruiters.com/reference/subscriptionsget-1.md",CATEGORIZED_REFERENCE_ONLY
+"Webhooks","https://developers.smartrecruiters.com/reference/subscriptionsdelete-1.md",CATEGORIZED_REFERENCE_ONLY
+"Webhooks","https://developers.smartrecruiters.com/reference/subscriptionsactivate-1.md",CATEGORIZED_REFERENCE_ONLY
+"Webhooks","https://developers.smartrecruiters.com/reference/subscriptionsgeneratesecretkey-1.md",CATEGORIZED_REFERENCE_ONLY
+"Webhooks","https://developers.smartrecruiters.com/reference/subscriptionsgetsecretkey-1.md",CATEGORIZED_REFERENCE_ONLY
+"Webhooks","https://developers.smartrecruiters.com/reference/subscriptionssearchcallbacklog-1.md",CATEGORIZED_REFERENCE_ONLY
+"Notifications API","https://developers.smartrecruiters.com/reference/getemployeepreferences-1.md",CATEGORIZED_REFERENCE_ONLY
+"Notifications API","https://developers.smartrecruiters.com/reference/saveemployeepreferences-1.md",CATEGORIZED_REFERENCE_ONLY
+"Notifications API","https://developers.smartrecruiters.com/reference/upsertemployeepreferences-1.md",CATEGORIZED_REFERENCE_ONLY
+"Notifications API","https://developers.smartrecruiters.com/reference/findglobalpreferences-1.md",CATEGORIZED_REFERENCE_ONLY
+"Notifications API","https://developers.smartrecruiters.com/reference/upsertglobalpreferences-1.md",CATEGORIZED_REFERENCE_ONLY
+"Notifications API","https://developers.smartrecruiters.com/reference/updateemployeepreferences-1.md",CATEGORIZED_REFERENCE_ONLY
+"Notifications API","https://developers.smartrecruiters.com/reference/getallemployeepreferences-1.md",CATEGORIZED_REFERENCE_ONLY
+"Notifications API","https://developers.smartrecruiters.com/reference/findallnotificationtypes-1.md",CATEGORIZED_REFERENCE_ONLY

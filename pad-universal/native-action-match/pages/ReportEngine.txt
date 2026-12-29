@@ -49,14 +49,14 @@ $dir=@\'
 \'@
 $dir=[IO.Path]::GetFullPath($dir)
 if(!(Test-Path -LiteralPath $dir -PathType Container)){throw \'Run directory missing.\'}
-$runtime=Join-Path $env:LOCALAPPDATA \'SR_Universal\\Runtime\\v1.3.3-q9\'
+$runtime=Join-Path $env:LOCALAPPDATA \'SR_Universal\\Runtime\\v1.4.0-api1\'
 function Get-SRVerifiedFile([string]$Name,[string]$Expected){
  $p=Join-Path $runtime $Name
  if(!(Test-Path -LiteralPath $p -PathType Leaf)){throw (\'Missing runtime file: \'+$Name)}
  if((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant() -ne $Expected){throw (\'Runtime SHA-256 differs: \'+$Name)}
  return $p
 }
-. (Get-SRVerifiedFile \'windows.ps1\' \'92e9b03d57b51660f38536173e943c460ebac2c93802ace26057fabf214329a0\')
+. (Get-SRVerifiedFile \'windows.ps1\' \'f33826f524d36eeafbce45c3fbd2aee8c0e433120f367867160c58f739a3bb79\')
 function Read-Checkpoint {
  $p=Join-Path $dir \'checkpoint.json\'
  $f=Get-Content -LiteralPath $p -Raw -Encoding UTF8|ConvertFrom-Json
@@ -92,7 +92,7 @@ if(\'%TickCodec%\' -eq \'gzip\'){
 }
 $tick=ConvertFrom-SRB64 $b64;$disk=Read-Checkpoint
 if($tick.frame.runId -cne $disk.runId -or [IO.Path]::GetFullPath([string]$tick.frame.runDir) -ine $dir -or $tick.frame.cursor -ne $disk.cursor){throw \'Tick identity differs from saved checkpoint.\'}
-$template=[IO.File]::ReadAllText((Get-SRVerifiedFile \'dashboard.html\' \'bed121d1d2397d2f9c77e38fc782d8af454148a1528795d988c64ad2c8d9f757\'),[Text.Encoding]::UTF8)
+$template=[IO.File]::ReadAllText((Get-SRVerifiedFile \'dashboard.html\' \'655864a290cde4f85fe51e2fefda7340515ee7aa55c38ffe5e1648ffa87cbbf8\'),[Text.Encoding]::UTF8)
 if($tick.kind -eq \'NEED_CONTEXT\'){
  Write-SRAtomic (Join-Path $dir \'transport-context-required.flag\') $disk.runId
  $result=@{status=\'CONTINUE\';frameB64=\'\'}

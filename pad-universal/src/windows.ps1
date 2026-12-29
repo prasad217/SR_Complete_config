@@ -62,7 +62,22 @@ function Resolve-SRFill($Fill,$Theme,[bool]$Conditional) {
     }else{$result.effectiveKnown=$false}
     return $result
 }
-function Read-SRWorkbook([string]$WorkbookPath,[switch]$SkipDocuments,[scriptblock]$OnProgress,[int]$MaxSeconds=180) {
+function Test-SRSelectedWorksheet([string]$Name,[string[]]$Modules){
+    $n=$Name.ToLowerInvariant() -replace '[^a-z0-9]',''
+    $known=@{
+        screeningquestions='screening_questions';screeningquestionlibrary='screening_questions'
+        jobspecificquestions='job_specific_questions';screeningquestionsets='question_sets';questionsets='question_sets'
+        jobspecificquestionsets='job_specific_sets';jobspecificsets='job_specific_sets'
+        accessgroups='access_groups';offertemplates='offer_templates';applicationfields='application_fields';communicationtemplates='communication_templates'
+    }
+    if($n -eq 'instructions'){return $false}
+    if(!$known.ContainsKey($n)){return $true} # unknown and dependency sheets may contain mixed tables
+    if($Modules -contains $known[$n]){return $true}
+    if($known[$n] -eq 'screening_questions' -and $Modules -contains 'question_sets'){return $true}
+    if($known[$n] -eq 'job_specific_questions' -and $Modules -contains 'job_specific_sets'){return $true}
+    return $false
+}
+function Read-SRWorkbook([string]$WorkbookPath,[switch]$SkipDocuments,[scriptblock]$OnProgress,[int]$MaxSeconds=180,[string[]]$SelectedModules=@()) {
     $progressState=@{rows=0};$progress={param($Stage,$Sheet,$Row,$Done,$Total) if($watch.Elapsed.TotalSeconds -gt $MaxSeconds){throw 'Workbook processing exceeded its 180-second boundary. Split very large sheets or inspect the workbook; no write occurred.'};if($OnProgress){& $OnProgress $Stage $Sheet $Row $Done $Total}}
     $watch=[Diagnostics.Stopwatch]::StartNew()
     if(!(Test-Path -LiteralPath $WorkbookPath -PathType Leaf)){throw 'Select a saved local workbook.'}
@@ -92,7 +107,9 @@ function Read-SRWorkbook([string]$WorkbookPath,[switch]$SkipDocuments,[scriptblo
         }
         $sheets=New-Object 'System.Collections.Generic.List[object]'
         foreach($sh in $wb.SelectNodes("//*[local-name()='sheets']/*[local-name()='sheet']")){
-            $name=$sh.GetAttribute('name');& $progress 'Reading worksheet' $name 0 0 0;$state=$sh.GetAttribute('state');if(!$state){$state='visible'}
+            $name=$sh.GetAttribute('name')
+            if($SelectedModules.Count -gt 0 -and !(Test-SRSelectedWorksheet $name $SelectedModules)){continue}
+            & $progress 'Reading worksheet' $name 0 0 0;$state=$sh.GetAttribute('state');if(!$state){$state='visible'}
             $id=($sh.Attributes|Where-Object{$_.LocalName -eq 'id'}|Select-Object -First 1).Value
             $target=$targets[$id];if(!$target){throw 'Workbook worksheet relationship is missing.'}
             $part=([Uri]::new([Uri]'https://local.invalid/xl/workbook.xml',$target)).AbsolutePath.TrimStart('/')
@@ -423,7 +440,7 @@ function Exit-SRTenantLock($Frame) {
         foreach($file in Get-ChildItem -LiteralPath $dir -Filter '*.json'){$owner=Get-Content -LiteralPath $file.FullName -Raw|ConvertFrom-Json;if($owner.runId -eq $Frame.runId -and $owner.workerId -eq $Frame.workerId){Remove-Item -LiteralPath $file.FullName}}
     }finally{$guard.Dispose()}
 }
-function Read-SRDirectRequest($Stream,[string]$Authority,[string]$Route) {
+function Read-SRDirectRequest($Stream,[string]$Authority,[string]$Route,[int]$MaxBytes=1048576) {
     # Bounded HTTP/1.x parser; never follows arbitrary paths or accepts other origins.
     $watch=[Diagnostics.Stopwatch]::StartNew()
     $head=New-Object 'Collections.Generic.List[byte]'
@@ -445,9 +462,9 @@ function Read-SRDirectRequest($Stream,[string]$Authority,[string]$Route) {
     if($method -eq 'GET'){return @{status=200;method='GET'}}
     if($headers['origin'] -cne ('http://'+$Authority) -or $headers.ContainsKey('transfer-encoding') -or $headers['content-type'] -cne 'application/json'){return @{status=403}}
     $length=0
-    if(![int]::TryParse([string]$headers['content-length'],[ref]$length) -or $length -lt 1 -or $length -gt 1048576){return @{status=400}}
+    if(![int]::TryParse([string]$headers['content-length'],[ref]$length) -or $length -lt 1 -or $length -gt $MaxBytes){return @{status=400}}
     $body=New-Object byte[] $length;$offset=0
-    while($offset -lt $length){if($watch.Elapsed.TotalSeconds -gt 5){throw 'Request deadline exceeded.'};$n=$Stream.Read($body,$offset,$length-$offset);if($n -le 0){throw 'Incomplete request body.'};$offset+=$n}
+    while($offset -lt $length){if($watch.Elapsed.TotalSeconds -gt 45){throw 'Request deadline exceeded.'};$n=$Stream.Read($body,$offset,$length-$offset);if($n -le 0){throw 'Incomplete request body.'};$offset+=$n}
     return @{status=200;method='POST';body=([Text.UTF8Encoding]::new($false,$true).GetString($body))}
 }
 function Send-SRDirectResponse($Stream,[int]$Status,[string]$Type,[string]$Body) {
@@ -554,6 +571,11 @@ function Invoke-SRProcessTick([string]$TickB64,[string]$DashboardTemplate) {
     $tick=ConvertFrom-SRB64 $TickB64;$frame=$tick.frame;$dir=$frame.runDir
     $now=[DateTime]::UtcNow.ToString('o')
     if($tick.kind -eq 'NEED_CONTEXT'){return @{status='CONTINUE';frameB64=(ConvertTo-SRB64 (Expand-SRContext $frame))}}
+    if($frame.settings.publicApi){
+        $disk=Get-Content -LiteralPath (Join-Path $dir 'checkpoint.json') -Raw -Encoding UTF8|ConvertFrom-Json
+        if($disk.runId -cne $frame.runId -or $disk.cursor -ne $frame.cursor -or (ConvertTo-Json -InputObject $disk.settings -Depth 30 -Compress) -cne (ConvertTo-Json -InputObject $frame.settings -Depth 30 -Compress)){throw 'Public API run settings differ from the saved checkpoint.'}
+        if($disk.phase -eq 'EXECUTE' -and ($frame.phase -ne 'EXECUTE' -or $disk.approvedFingerprint -cne $frame.approvedFingerprint)){throw 'Public API approval differs from the saved checkpoint.'}
+    }
     if($tick.kind -eq 'APPROVAL'){Save-SRContext $frame;Save-SRCheckpoint $frame}
     if($frame.phase -eq 'EXECUTE'){Enter-SRTenantLock $frame}
     switch($tick.kind){
@@ -561,6 +583,10 @@ function Invoke-SRProcessTick([string]$TickB64,[string]$DashboardTemplate) {
             if($tick.request.write){Enter-SRTenantLock $frame;Add-SRJournal $dir @{at=$now;event='WRITE_INTENT';cursor=$frame.cursor;request=$tick.request}}
             $entry=[pscustomobject]@{request=$tick.request;response=$null;nonce=[Guid]::NewGuid().ToString('N')};$frame.trace=@($frame.trace)+@($entry)
             Save-SRCheckpoint $frame
+            if($tick.request.transport -ceq 'public'){
+                $response=Invoke-SRPublicPending $frame $tick.request
+                return Invoke-SRCompleteRequest (ConvertTo-SRB64 (Get-SRCompact $frame)) (ConvertTo-SRB64 $response)
+            }
             return @{status='REQUEST';transport=$tick.request.transport;requestB64=(ConvertTo-SRB64 $tick.request);frameB64=(ConvertTo-SRB64 (Get-SRCompact $frame));runId=$frame.runId;objectKey=if($frame.objectKey){$frame.objectKey}elseif($frame.plan){$frame.plan.ops[$frame.cursor].key}else{'discovery'}}
         }
         'APPROVAL' {
@@ -573,7 +599,7 @@ function Invoke-SRProcessTick([string]$TickB64,[string]$DashboardTemplate) {
                     try{$old=Get-Content -LiteralPath $cache -Raw -Encoding UTF8|ConvertFrom-Json;Set-SRProperty $data 'saved' @($old.choices)}catch{}
                 }
                 $decision=Show-SRResolution $data
-                if(!$decision){return @{status='CANCELLED';message='Resolution cancelled or timed out. No writes.';runDir=$dir}}
+                if(!$decision){if($frame.settings.publicApi){Remove-SRPublicCredential $frame};return @{status='CANCELLED';message='Resolution cancelled or timed out. No writes.';runDir=$dir}}
                 Set-SRProperty $frame 'choices' @($decision.choices)
                 $remember=@($decision.choices|ForEach-Object{if($_ -cmatch '^live:'){$_}else{''}})
                 Write-SRAtomic $cache (ConvertTo-Json -InputObject @{choices=$remember} -Compress)
@@ -585,7 +611,7 @@ function Invoke-SRProcessTick([string]$TickB64,[string]$DashboardTemplate) {
             Write-SRReport $frame $null $DashboardTemplate
             $planFile=Join-Path $dir 'plan.json';Write-SRAtomic $planFile (ConvertTo-Json -InputObject $frame.plan -Depth 100)
             Start-Process -FilePath (Join-Path $dir 'dashboard.html')|Out-Null
-            if($frame.settings.mode -eq 'Analyze' -or @($frame.plan.ops|Where-Object{$_.status -eq 'READY'}).Count -eq 0){$frame.phase='COMPLETE';Write-SRReport $frame $null $DashboardTemplate -Final;Save-SRCheckpoint $frame
+            if($frame.settings.mode -eq 'Analyze' -or @($frame.plan.ops|Where-Object{$_.status -eq 'READY'}).Count -eq 0){$frame.phase='COMPLETE';if($frame.settings.publicApi){Remove-SRPublicCredential $frame};Write-SRReport $frame $null $DashboardTemplate -Final;Save-SRCheckpoint $frame
                 $summaryStatus=if($frame.settings.mode -eq 'Analyze'){'ANALYSIS ONLY - no writes'}else{'NO WRITES - no eligible operations'}
                 $counts=($frame.plan.ops|Group-Object status|ForEach-Object{$_.Name+' '+$_.Count}) -join ', '
                 return @{status=($summaryStatus+' / '+$counts);runDir=$dir}
@@ -599,7 +625,7 @@ function Invoke-SRProcessTick([string]$TickB64,[string]$DashboardTemplate) {
             if($defaults.Count){$message+=[Environment]::NewLine+'New sets use All where blank or absent for these fields: '+($defaults -join ', ')}
             if(@($frame.plan.ops|Where-Object{$_.module -eq 'access_groups' -and $_.status -eq 'READY'}).Count -gt 0){$message+=[Environment]::NewLine+[Environment]::NewLine+'Access Groups: actual restricted-group creation or update, using independently retrieved complete criteria. Existing access criteria may change. No unrestricted groups or automatic retry of uncertain saves. Approve these exact changes?'}
             if(@($frame.plan.ops|Where-Object{$_.module -eq 'communication_templates' -and $_.status -eq 'READY'}).Count -gt 0){$message+=[Environment]::NewLine+[Environment]::NewLine+'Communication Templates: actual generic single-language email template creation, not sending email. Verify exact subject, body and organization criteria. No template update or automatic retry.'}
-            if([Windows.Forms.MessageBox]::Show($message,'Approve actual configuration writes','YesNo') -ne 'Yes'){return @{status='CANCELLED';runDir=$dir}}
+            if([Windows.Forms.MessageBox]::Show($message,'Approve actual configuration writes','YesNo') -ne 'Yes'){if($frame.settings.publicApi){Remove-SRPublicCredential $frame};return @{status='CANCELLED';runDir=$dir}}
             Enter-SRTenantLock $frame;$frame.approvedFingerprint=$frame.plan.fingerprint;$frame.phase='EXECUTE';$frame.cursor=0;$frame.trace=@();$frame.reconcile=$false
             $frame|Add-Member -NotePropertyName objectStartedAt -NotePropertyValue ([DateTime]::UtcNow.ToString('o')) -Force
             Add-SRJournal $dir @{at=$now;event='BATCH_APPROVED';fingerprint=$frame.plan.fingerprint;tenant=$frame.settings.tenantId}
@@ -607,15 +633,15 @@ function Invoke-SRProcessTick([string]$TickB64,[string]$DashboardTemplate) {
         'OUTCOME' {
             $out=$tick.outcome;if($frame.objectStartedAt){$out|Add-Member -NotePropertyName elapsedMs -NotePropertyValue (([DateTime]::UtcNow-(ConvertTo-SRUtc $frame.objectStartedAt)).TotalMilliseconds) -Force};Add-SRJournal $dir @{at=$now;event='OUTCOME';outcome=$out}
             Write-SRReport $frame $out $DashboardTemplate
-            if($out.halt -or $out.status -eq 'WRITE_UNCONFIRMED'){Save-SRCheckpoint $frame;return @{status='HALTED';message=$out.message;runDir=$dir}}
+            if($out.halt -or $out.status -eq 'WRITE_UNCONFIRMED'){Save-SRCheckpoint $frame;if($frame.settings.publicApi){Remove-SRPublicCredential $frame};return @{status='HALTED';message=$out.message;runDir=$dir}}
             if($out.record -and $out.status -in @('CREATED_VERIFIED','UPDATED_VERIFIED','RECONCILED_VERIFIED') -and $out.module -in @('screening_questions','job_specific_questions')){Add-Content -LiteralPath (Join-Path $dir 'verified-questions.jsonl') -Value (ConvertTo-Json -InputObject $out.record -Depth 50 -Compress) -Encoding UTF8;if($frame.inventory){$frame.inventory.questions=@($frame.inventory.questions|Where-Object{$_.id -ne $out.recordId})+@($out.record)}}
             $frame.cursor++;$frame.trace=@();$frame.reconcile=$false;$frame|Add-Member -NotePropertyName objectStartedAt -NotePropertyValue ([DateTime]::UtcNow.ToString('o')) -Force
         }
-        'COMPLETE' {$frame.phase='COMPLETE';Write-SRReport $frame $null $DashboardTemplate -Final;Save-SRCheckpoint $frame;Exit-SRTenantLock $frame;return @{status='COMPLETE';runDir=$dir}}
+        'COMPLETE' {$frame.phase='COMPLETE';if($frame.settings.publicApi){Remove-SRPublicCredential $frame};Write-SRReport $frame $null $DashboardTemplate -Final;Save-SRCheckpoint $frame;Exit-SRTenantLock $frame;return @{status='COMPLETE';runDir=$dir}}
         default {
             Add-SRJournal $dir @{at=$now;event='ERROR';error=$tick.error}
             if($frame.phase -eq 'EXECUTE'){$full=Expand-SRContext $frame;$op=@($full.plan.ops)[$frame.cursor];if($op){$hadWrite=@($frame.trace|Where-Object{$_.request.write}).Count -gt 0;$out=@{key=$op.key;module=$op.module;name=$op.name;status=if($hadWrite){'WRITE_UNCONFIRMED'}else{'VALIDATION_FAILED'};code=$tick.error.code;message=$tick.error.message;halt=$true};Add-SRJournal $dir @{at=$now;event='OUTCOME';outcome=$out};Write-SRReport $frame $out $DashboardTemplate;Save-SRCheckpoint $frame}}
-            return @{status='HALTED';message=$tick.error.message;runDir=$dir}
+            if($frame.settings.publicApi){Remove-SRPublicCredential $frame};return @{status='HALTED';message=$tick.error.message;runDir=$dir}
         }
     }
     Save-SRCheckpoint $frame

@@ -155,5 +155,5 @@ const api={scan,guard,dispatch,uiStep};if(typeof module!=='undefined'&&module.ex
 })(typeof globalThis!=='undefined'?globalThis:this);
 
 function decode(s){return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0))));}function encode(v){return btoa(unescape(encodeURIComponent(JSON.stringify(v))));}
-const f=decode('__SR_FRAME_PACKET__');const response=SRBrowser.dispatch(decode('__SR_REQUEST_PACKET__'),f.runId,(f.objectKey||f.plan?.ops?.[f.cursor]?.key||'discovery')+':'+(f.trace?.[f.trace.length-1]?.nonce||f.workerId||'legacy'));return JSON.stringify({pending:response.status===102,responseB64:encode(response)});
+const f=decode('__SR_FRAME_PACKET__');const request=decode('__SR_REQUEST_PACKET__');if(request.transport==='public')throw Error('Public requests must be dispatched in the Windows runtime.');const response=SRBrowser.dispatch(request,f.runId,(f.objectKey||f.plan?.ops?.[f.cursor]?.key||'discovery')+':'+(f.trace?.[f.trace.length-1]?.nonce||f.workerId||'legacy'));return JSON.stringify({pending:response.status===102,responseB64:encode(response)});
 }

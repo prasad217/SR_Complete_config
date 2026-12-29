@@ -5,8 +5,13 @@ END
 SET FrameB64 TO Boot['frameB64']
 SET RunFolder TO Boot['runDir']
 SET TargetURL TO Boot['targetUrl']
-WebAutomation.LaunchChrome.AttachToChromeByUrl TabUrl: $'''smartrecruiters.com''' AttachTimeout: 30 BrowserInstance=> Browser
-WebAutomation.GoToWebPage.GoToWebPage BrowserInstance: Browser Url: TargetURL WaitForPageToLoadTimeout: 60
+IF Boot['apiOnly'] = True THEN
+    SET PlannerURL TO Boot['plannerUrl']
+    WebAutomation.LaunchChrome.AttachToChromeByUrl TabUrl: PlannerURL AttachTimeout: 30 BrowserInstance=> Browser
+ELSE
+    WebAutomation.LaunchChrome.AttachToChromeByUrl TabUrl: $'''smartrecruiters.com''' AttachTimeout: 30 BrowserInstance=> Browser
+    WebAutomation.GoToWebPage.GoToWebPage BrowserInstance: Browser Url: TargetURL WaitForPageToLoadTimeout: 60
+END
 SET Finished TO False
 LOOP EngineCycle FROM 1 TO 1000000 STEP 1
     CALL LibraryLookupEngine

@@ -1,17 +1,110 @@
 {
-  "version": "1.2.2",
+  "version": "1.4.0-api1",
+  "baseline": "c70fdc3eb4564ee50d6b4d2bbaadfd5df01ac428",
   "nativePAD": "NOT_RUN",
+  "windowsPowerShell51": "NOT_RUN",
   "liveTenant": "NOT_RUN",
-  "writeEnabledModules": [
-    "screening_questions",
-    "job_specific_questions",
-    "question_sets"
+  "modules": {
+    "access_groups": {
+      "route": "DOCUMENTED_PUBLIC_API",
+      "operations": [
+        "Analyze",
+        "Create",
+        "Update"
+      ],
+      "delete": "GATED",
+      "verification": "independent paginated list and complete detail criteria",
+      "requires": [
+        "company_read",
+        "configuration_read",
+        "configuration_manage for writes",
+        "administrator role",
+        "confirmed company identity"
+      ],
+      "auth": [
+        "oauth_client_credentials",
+        "api_key_for_testing"
+      ]
+    },
+    "screening_questions": {
+      "route": "SUPPORTED_BROWSER",
+      "operations": [
+        "Analyze",
+        "Create",
+        "Update"
+      ]
+    },
+    "job_specific_questions": {
+      "route": "SUPPORTED_BROWSER",
+      "operations": [
+        "Analyze",
+        "Create",
+        "Update"
+      ]
+    },
+    "question_sets": {
+      "route": "SUPPORTED_BROWSER",
+      "operations": [
+        "Analyze",
+        "Create",
+        "Update"
+      ]
+    },
+    "communication_templates": {
+      "route": "EXISTING_BROWSER_RESTRICTED_CREATE",
+      "publicCandidate": "message-templates-api v2; contract mapping not implemented"
+    },
+    "job_specific_sets": {
+      "route": "REVIEW_ONLY"
+    },
+    "offer_templates": {
+      "route": "REVIEW_ONLY"
+    },
+    "application_fields": {
+      "route": "REVIEW_ONLY"
+    }
+  },
+  "publicDependencies": [
+    {
+      "method": "GET",
+      "path": "/configuration/access-groups"
+    },
+    {
+      "method": "GET",
+      "path": "/configuration/access-groups/{accessGroupId}"
+    },
+    {
+      "method": "GET",
+      "path": "/configuration/company"
+    },
+    {
+      "method": "GET",
+      "path": "/configuration/job-properties"
+    },
+    {
+      "method": "GET",
+      "path": "/configuration/job-properties/{id}/values"
+    },
+    {
+      "method": "POST",
+      "path": "/configuration/access-groups"
+    },
+    {
+      "method": "PUT",
+      "path": "/configuration/access-groups/{accessGroupId}"
+    }
   ],
-  "gatedModules": [
-    "job_specific_sets",
-    "access_groups",
-    "offer_templates"
-  ],
-  "security": "Existing manually authenticated browser session; no credentials extracted or stored",
-  "details": "CAPABILITIES.md"
+  "authentication": {
+    "OAuth": "POST https://api.smartrecruiters.com/identity/oauth/token; Bearer",
+    "API key": "X-SmartToken",
+    "secretStorage": "memory at selection, Windows DPAPI CurrentUser encrypted run session for PAD process boundaries; expiry and terminal cleanup",
+    "fallback": "never for public request failure"
+  },
+  "catalog": {
+    "recoveredExactOperations": 325,
+    "officialReferencePages": 337,
+    "officialFamilies": 30,
+    "index": "official-reference-index.csv",
+    "coverage": "API_COVERAGE.csv"
+  }
 }

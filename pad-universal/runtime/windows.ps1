@@ -62,7 +62,22 @@ function Resolve-SRFill($Fill,$Theme,[bool]$Conditional) {
     }else{$result.effectiveKnown=$false}
     return $result
 }
-function Read-SRWorkbook([string]$WorkbookPath,[switch]$SkipDocuments,[scriptblock]$OnProgress,[int]$MaxSeconds=180) {
+function Test-SRSelectedWorksheet([string]$Name,[string[]]$Modules){
+    $n=$Name.ToLowerInvariant() -replace '[^a-z0-9]',''
+    $known=@{
+        screeningquestions='screening_questions';screeningquestionlibrary='screening_questions'
+        jobspecificquestions='job_specific_questions';screeningquestionsets='question_sets';questionsets='question_sets'
+        jobspecificquestionsets='job_specific_sets';jobspecificsets='job_specific_sets'
+        accessgroups='access_groups';offertemplates='offer_templates';applicationfields='application_fields';communicationtemplates='communication_templates'
+    }
+    if($n -eq 'instructions'){return $false}
+    if(!$known.ContainsKey($n)){return $true} # unknown and dependency sheets may contain mixed tables
+    if($Modules -contains $known[$n]){return $true}
+    if($known[$n] -eq 'screening_questions' -and $Modules -contains 'question_sets'){return $true}
+    if($known[$n] -eq 'job_specific_questions' -and $Modules -contains 'job_specific_sets'){return $true}
+    return $false
+}
+function Read-SRWorkbook([string]$WorkbookPath,[switch]$SkipDocuments,[scriptblock]$OnProgress,[int]$MaxSeconds=180,[string[]]$SelectedModules=@()) {
     $progressState=@{rows=0};$progress={param($Stage,$Sheet,$Row,$Done,$Total) if($watch.Elapsed.TotalSeconds -gt $MaxSeconds){throw 'Workbook processing exceeded its 180-second boundary. Split very large sheets or inspect the workbook; no write occurred.'};if($OnProgress){& $OnProgress $Stage $Sheet $Row $Done $Total}}
     $watch=[Diagnostics.Stopwatch]::StartNew()
     if(!(Test-Path -LiteralPath $WorkbookPath -PathType Leaf)){throw 'Select a saved local workbook.'}
@@ -92,7 +107,9 @@ function Read-SRWorkbook([string]$WorkbookPath,[switch]$SkipDocuments,[scriptblo
         }
         $sheets=New-Object 'System.Collections.Generic.List[object]'
         foreach($sh in $wb.SelectNodes("//*[local-name()='sheets']/*[local-name()='sheet']")){
-            $name=$sh.GetAttribute('name');& $progress 'Reading worksheet' $name 0 0 0;$state=$sh.GetAttribute('state');if(!$state){$state='visible'}
+            $name=$sh.GetAttribute('name')
+            if($SelectedModules.Count -gt 0 -and !(Test-SRSelectedWorksheet $name $SelectedModules)){continue}
+            & $progress 'Reading worksheet' $name 0 0 0;$state=$sh.GetAttribute('state');if(!$state){$state='visible'}
             $id=($sh.Attributes|Where-Object{$_.LocalName -eq 'id'}|Select-Object -First 1).Value
             $target=$targets[$id];if(!$target){throw 'Workbook worksheet relationship is missing.'}
             $part=([Uri]::new([Uri]'https://local.invalid/xl/workbook.xml',$target)).AbsolutePath.TrimStart('/')
@@ -423,7 +440,7 @@ function Exit-SRTenantLock($Frame) {
         foreach($file in Get-ChildItem -LiteralPath $dir -Filter '*.json'){$owner=Get-Content -LiteralPath $file.FullName -Raw|ConvertFrom-Json;if($owner.runId -eq $Frame.runId -and $owner.workerId -eq $Frame.workerId){Remove-Item -LiteralPath $file.FullName}}
     }finally{$guard.Dispose()}
 }
-function Read-SRDirectRequest($Stream,[string]$Authority,[string]$Route) {
+function Read-SRDirectRequest($Stream,[string]$Authority,[string]$Route,[int]$MaxBytes=1048576) {
     # Bounded HTTP/1.x parser; never follows arbitrary paths or accepts other origins.
     $watch=[Diagnostics.Stopwatch]::StartNew()
     $head=New-Object 'Collections.Generic.List[byte]'
@@ -445,9 +462,9 @@ function Read-SRDirectRequest($Stream,[string]$Authority,[string]$Route) {
     if($method -eq 'GET'){return @{status=200;method='GET'}}
     if($headers['origin'] -cne ('http://'+$Authority) -or $headers.ContainsKey('transfer-encoding') -or $headers['content-type'] -cne 'application/json'){return @{status=403}}
     $length=0
-    if(![int]::TryParse([string]$headers['content-length'],[ref]$length) -or $length -lt 1 -or $length -gt 1048576){return @{status=400}}
+    if(![int]::TryParse([string]$headers['content-length'],[ref]$length) -or $length -lt 1 -or $length -gt $MaxBytes){return @{status=400}}
     $body=New-Object byte[] $length;$offset=0
-    while($offset -lt $length){if($watch.Elapsed.TotalSeconds -gt 5){throw 'Request deadline exceeded.'};$n=$Stream.Read($body,$offset,$length-$offset);if($n -le 0){throw 'Incomplete request body.'};$offset+=$n}
+    while($offset -lt $length){if($watch.Elapsed.TotalSeconds -gt 45){throw 'Request deadline exceeded.'};$n=$Stream.Read($body,$offset,$length-$offset);if($n -le 0){throw 'Incomplete request body.'};$offset+=$n}
     return @{status=200;method='POST';body=([Text.UTF8Encoding]::new($false,$true).GetString($body))}
 }
 function Send-SRDirectResponse($Stream,[int]$Status,[string]$Type,[string]$Body) {
@@ -554,6 +571,11 @@ function Invoke-SRProcessTick([string]$TickB64,[string]$DashboardTemplate) {
     $tick=ConvertFrom-SRB64 $TickB64;$frame=$tick.frame;$dir=$frame.runDir
     $now=[DateTime]::UtcNow.ToString('o')
     if($tick.kind -eq 'NEED_CONTEXT'){return @{status='CONTINUE';frameB64=(ConvertTo-SRB64 (Expand-SRContext $frame))}}
+    if($frame.settings.publicApi){
+        $disk=Get-Content -LiteralPath (Join-Path $dir 'checkpoint.json') -Raw -Encoding UTF8|ConvertFrom-Json
+        if($disk.runId -cne $frame.runId -or $disk.cursor -ne $frame.cursor -or (ConvertTo-Json -InputObject $disk.settings -Depth 30 -Compress) -cne (ConvertTo-Json -InputObject $frame.settings -Depth 30 -Compress)){throw 'Public API run settings differ from the saved checkpoint.'}
+        if($disk.phase -eq 'EXECUTE' -and ($frame.phase -ne 'EXECUTE' -or $disk.approvedFingerprint -cne $frame.approvedFingerprint)){throw 'Public API approval differs from the saved checkpoint.'}
+    }
     if($tick.kind -eq 'APPROVAL'){Save-SRContext $frame;Save-SRCheckpoint $frame}
     if($frame.phase -eq 'EXECUTE'){Enter-SRTenantLock $frame}
     switch($tick.kind){
@@ -561,6 +583,10 @@ function Invoke-SRProcessTick([string]$TickB64,[string]$DashboardTemplate) {
             if($tick.request.write){Enter-SRTenantLock $frame;Add-SRJournal $dir @{at=$now;event='WRITE_INTENT';cursor=$frame.cursor;request=$tick.request}}
             $entry=[pscustomobject]@{request=$tick.request;response=$null;nonce=[Guid]::NewGuid().ToString('N')};$frame.trace=@($frame.trace)+@($entry)
             Save-SRCheckpoint $frame
+            if($tick.request.transport -ceq 'public'){
+                $response=Invoke-SRPublicPending $frame $tick.request
+                return Invoke-SRCompleteRequest (ConvertTo-SRB64 (Get-SRCompact $frame)) (ConvertTo-SRB64 $response)
+            }
             return @{status='REQUEST';transport=$tick.request.transport;requestB64=(ConvertTo-SRB64 $tick.request);frameB64=(ConvertTo-SRB64 (Get-SRCompact $frame));runId=$frame.runId;objectKey=if($frame.objectKey){$frame.objectKey}elseif($frame.plan){$frame.plan.ops[$frame.cursor].key}else{'discovery'}}
         }
         'APPROVAL' {
@@ -573,7 +599,7 @@ function Invoke-SRProcessTick([string]$TickB64,[string]$DashboardTemplate) {
                     try{$old=Get-Content -LiteralPath $cache -Raw -Encoding UTF8|ConvertFrom-Json;Set-SRProperty $data 'saved' @($old.choices)}catch{}
                 }
                 $decision=Show-SRResolution $data
-                if(!$decision){return @{status='CANCELLED';message='Resolution cancelled or timed out. No writes.';runDir=$dir}}
+                if(!$decision){if($frame.settings.publicApi){Remove-SRPublicCredential $frame};return @{status='CANCELLED';message='Resolution cancelled or timed out. No writes.';runDir=$dir}}
                 Set-SRProperty $frame 'choices' @($decision.choices)
                 $remember=@($decision.choices|ForEach-Object{if($_ -cmatch '^live:'){$_}else{''}})
                 Write-SRAtomic $cache (ConvertTo-Json -InputObject @{choices=$remember} -Compress)
@@ -585,7 +611,7 @@ function Invoke-SRProcessTick([string]$TickB64,[string]$DashboardTemplate) {
             Write-SRReport $frame $null $DashboardTemplate
             $planFile=Join-Path $dir 'plan.json';Write-SRAtomic $planFile (ConvertTo-Json -InputObject $frame.plan -Depth 100)
             Start-Process -FilePath (Join-Path $dir 'dashboard.html')|Out-Null
-            if($frame.settings.mode -eq 'Analyze' -or @($frame.plan.ops|Where-Object{$_.status -eq 'READY'}).Count -eq 0){$frame.phase='COMPLETE';Write-SRReport $frame $null $DashboardTemplate -Final;Save-SRCheckpoint $frame
+            if($frame.settings.mode -eq 'Analyze' -or @($frame.plan.ops|Where-Object{$_.status -eq 'READY'}).Count -eq 0){$frame.phase='COMPLETE';if($frame.settings.publicApi){Remove-SRPublicCredential $frame};Write-SRReport $frame $null $DashboardTemplate -Final;Save-SRCheckpoint $frame
                 $summaryStatus=if($frame.settings.mode -eq 'Analyze'){'ANALYSIS ONLY - no writes'}else{'NO WRITES - no eligible operations'}
                 $counts=($frame.plan.ops|Group-Object status|ForEach-Object{$_.Name+' '+$_.Count}) -join ', '
                 return @{status=($summaryStatus+' / '+$counts);runDir=$dir}
@@ -599,7 +625,7 @@ function Invoke-SRProcessTick([string]$TickB64,[string]$DashboardTemplate) {
             if($defaults.Count){$message+=[Environment]::NewLine+'New sets use All where blank or absent for these fields: '+($defaults -join ', ')}
             if(@($frame.plan.ops|Where-Object{$_.module -eq 'access_groups' -and $_.status -eq 'READY'}).Count -gt 0){$message+=[Environment]::NewLine+[Environment]::NewLine+'Access Groups: actual restricted-group creation or update, using independently retrieved complete criteria. Existing access criteria may change. No unrestricted groups or automatic retry of uncertain saves. Approve these exact changes?'}
             if(@($frame.plan.ops|Where-Object{$_.module -eq 'communication_templates' -and $_.status -eq 'READY'}).Count -gt 0){$message+=[Environment]::NewLine+[Environment]::NewLine+'Communication Templates: actual generic single-language email template creation, not sending email. Verify exact subject, body and organization criteria. No template update or automatic retry.'}
-            if([Windows.Forms.MessageBox]::Show($message,'Approve actual configuration writes','YesNo') -ne 'Yes'){return @{status='CANCELLED';runDir=$dir}}
+            if([Windows.Forms.MessageBox]::Show($message,'Approve actual configuration writes','YesNo') -ne 'Yes'){if($frame.settings.publicApi){Remove-SRPublicCredential $frame};return @{status='CANCELLED';runDir=$dir}}
             Enter-SRTenantLock $frame;$frame.approvedFingerprint=$frame.plan.fingerprint;$frame.phase='EXECUTE';$frame.cursor=0;$frame.trace=@();$frame.reconcile=$false
             $frame|Add-Member -NotePropertyName objectStartedAt -NotePropertyValue ([DateTime]::UtcNow.ToString('o')) -Force
             Add-SRJournal $dir @{at=$now;event='BATCH_APPROVED';fingerprint=$frame.plan.fingerprint;tenant=$frame.settings.tenantId}
@@ -607,15 +633,15 @@ function Invoke-SRProcessTick([string]$TickB64,[string]$DashboardTemplate) {
         'OUTCOME' {
             $out=$tick.outcome;if($frame.objectStartedAt){$out|Add-Member -NotePropertyName elapsedMs -NotePropertyValue (([DateTime]::UtcNow-(ConvertTo-SRUtc $frame.objectStartedAt)).TotalMilliseconds) -Force};Add-SRJournal $dir @{at=$now;event='OUTCOME';outcome=$out}
             Write-SRReport $frame $out $DashboardTemplate
-            if($out.halt -or $out.status -eq 'WRITE_UNCONFIRMED'){Save-SRCheckpoint $frame;return @{status='HALTED';message=$out.message;runDir=$dir}}
+            if($out.halt -or $out.status -eq 'WRITE_UNCONFIRMED'){Save-SRCheckpoint $frame;if($frame.settings.publicApi){Remove-SRPublicCredential $frame};return @{status='HALTED';message=$out.message;runDir=$dir}}
             if($out.record -and $out.status -in @('CREATED_VERIFIED','UPDATED_VERIFIED','RECONCILED_VERIFIED') -and $out.module -in @('screening_questions','job_specific_questions')){Add-Content -LiteralPath (Join-Path $dir 'verified-questions.jsonl') -Value (ConvertTo-Json -InputObject $out.record -Depth 50 -Compress) -Encoding UTF8;if($frame.inventory){$frame.inventory.questions=@($frame.inventory.questions|Where-Object{$_.id -ne $out.recordId})+@($out.record)}}
             $frame.cursor++;$frame.trace=@();$frame.reconcile=$false;$frame|Add-Member -NotePropertyName objectStartedAt -NotePropertyValue ([DateTime]::UtcNow.ToString('o')) -Force
         }
-        'COMPLETE' {$frame.phase='COMPLETE';Write-SRReport $frame $null $DashboardTemplate -Final;Save-SRCheckpoint $frame;Exit-SRTenantLock $frame;return @{status='COMPLETE';runDir=$dir}}
+        'COMPLETE' {$frame.phase='COMPLETE';if($frame.settings.publicApi){Remove-SRPublicCredential $frame};Write-SRReport $frame $null $DashboardTemplate -Final;Save-SRCheckpoint $frame;Exit-SRTenantLock $frame;return @{status='COMPLETE';runDir=$dir}}
         default {
             Add-SRJournal $dir @{at=$now;event='ERROR';error=$tick.error}
             if($frame.phase -eq 'EXECUTE'){$full=Expand-SRContext $frame;$op=@($full.plan.ops)[$frame.cursor];if($op){$hadWrite=@($frame.trace|Where-Object{$_.request.write}).Count -gt 0;$out=@{key=$op.key;module=$op.module;name=$op.name;status=if($hadWrite){'WRITE_UNCONFIRMED'}else{'VALIDATION_FAILED'};code=$tick.error.code;message=$tick.error.message;halt=$true};Add-SRJournal $dir @{at=$now;event='OUTCOME';outcome=$out};Write-SRReport $frame $out $DashboardTemplate;Save-SRCheckpoint $frame}}
-            return @{status='HALTED';message=$tick.error.message;runDir=$dir}
+            if($frame.settings.publicApi){Remove-SRPublicCredential $frame};return @{status='HALTED';message=$tick.error.message;runDir=$dir}
         }
     }
     Save-SRCheckpoint $frame
@@ -632,4 +658,216 @@ function Invoke-SRCompleteRequest([string]$FrameB64,[string]$ResponseB64) {
     Save-SRCheckpoint $frame
     return @{status='CONTINUE';frameB64=(ConvertTo-SRB64 (Get-SRCompact $frame))}
     }finally{$guard.Dispose()}
+}
+
+# Public API adapter for the existing PAD checkpoint dispatcher. No credentials in browser or PAD output.
+function New-SRPublicCredential($InputObject) {
+    if($InputObject.authMode -ceq 'oauth'){
+        if($InputObject.clientId -isnot [string] -or $InputObject.clientSecret -isnot [string] -or !$InputObject.clientId.Trim() -or !$InputObject.clientSecret.Trim() -or $InputObject.clientId.Length -gt 1024 -or $InputObject.clientSecret.Length -gt 4096){throw 'Enter OAuth client ID and client secret.'}
+        return @{mode='oauth';clientId=$InputObject.clientId;secret=$InputObject.clientSecret;token='';tokenExpiry='';expires=[DateTime]::UtcNow.AddHours(4).ToString('o')}
+    }
+    if($InputObject.authMode -ceq 'key'){
+        if($InputObject.apiKey -isnot [string] -or $InputObject.apiKey.Length -lt 16 -or $InputObject.apiKey.Length -gt 1024 -or $InputObject.apiKey -match '[\x00-\x20\x7f]'){throw 'Enter a valid API key.'}
+        return @{mode='key';secret=$InputObject.apiKey;expires=[DateTime]::UtcNow.AddHours(4).ToString('o')}
+    }
+    throw 'Choose OAuth or API key.'
+}
+function Invoke-SRPublicHttp([string]$Method,[string]$Path,$Headers,$Body,[string]$ContentType='application/json'){
+    # Only documented paths on the fixed HTTPS origin. Redirects are forbidden.
+    if($Method -notin @('GET','POST','PUT') -or $Path -notmatch '^/(identity/oauth/token|configuration/(company|access-groups(?:/[A-Za-z0-9_.~-]+)?|job-properties(?:/[A-Za-z0-9_.~-]+/values)?))(?:\?pageSize=\d{1,4}(?:&pageId=[A-Za-z0-9_.~%+-]{1,6144})?)?$'){throw 'Public API route is not allowlisted.'}
+    if($Path -eq '/identity/oauth/token' -and $Method -ne 'POST'){throw 'Invalid token request.'}
+    if($Method -ne 'GET' -and $Path -ne '/identity/oauth/token' -and !(($Method -eq 'POST' -and $Path -ceq '/configuration/access-groups') -or ($Method -eq 'PUT' -and $Path -cmatch '^/configuration/access-groups/[A-Za-z0-9_.~-]+$'))){throw 'Public write route is not allowlisted.'}
+    if($Path -match '/\.\.?(/|\?|$)'){throw 'Invalid API path segment.'}
+    $args=@{Uri=('https://api.smartrecruiters.com'+$Path);Method=$Method;Headers=$Headers;UseBasicParsing=$true;TimeoutSec=30;MaximumRedirection=0;ErrorAction='Stop'}
+    if($null -ne $Body){$args.Body=$Body;$args.ContentType=$ContentType}
+    try{
+        [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12
+        $res=Invoke-WebRequest @args
+        if($res.RawContentLength -gt 33554432){return @{status=0;body=@{message='Response exceeded safety limit.'}}}
+        $data=if($res.Content){ConvertFrom-Json -InputObject $res.Content -ErrorAction Stop}else{$null}
+        return @{status=[int]$res.StatusCode;body=$data}
+    }catch{
+        $status=0;$retry=0
+        try{if($_.Exception.Response){$status=[int]$_.Exception.Response.StatusCode;$rawRetry=$_.Exception.Response.Headers['Retry-After'];if(![int]::TryParse([string]$rawRetry,[ref]$retry)){$until=[DateTimeOffset]::MinValue;if([DateTimeOffset]::TryParse([string]$rawRetry,[ref]$until)){$retry=[int][Math]::Ceiling(($until-[DateTimeOffset]::UtcNow).TotalSeconds)}}}}catch{}
+        # No vendor error body, original exception or request headers may leave this function.
+        return @{status=$status;body=@{message=if($status){'SmartRecruiters returned HTTP '+$status}else{'Public API network or response uncertainty.'}};retryAfter=[Math]::Max(0,$retry)}
+    }
+}
+function Get-SRPublicHeaders($Credential,[switch]$Refresh){
+    if((ConvertTo-SRUtc $Credential.expires) -le [DateTime]::UtcNow){throw 'Authentication expired. Resume and authenticate again.'}
+    if($Credential.mode -eq 'key'){return @{'X-SmartToken'=$Credential.secret;Accept='application/json'}}
+    if($Credential.mode -ne 'oauth'){throw 'Invalid authentication mode.'}
+    if($Refresh -or !$Credential.token -or !$Credential.tokenExpiry -or (ConvertTo-SRUtc $Credential.tokenExpiry) -le [DateTime]::UtcNow.AddSeconds(30)){
+        $form='grant_type=client_credentials&client_id='+[Uri]::EscapeDataString($Credential.clientId)+'&client_secret='+[Uri]::EscapeDataString($Credential.secret)
+        $token=Invoke-SRPublicHttp 'POST' '/identity/oauth/token' @{Accept='application/json'} $form 'application/x-www-form-urlencoded'
+        if($token.status -ne 200 -or !$token.body.access_token -or $token.body.token_type -ine 'bearer' -or [int]$token.body.expires_in -lt 1){throw 'OAuth authentication failed or token response invalid.'}
+        Set-SRProperty $Credential 'token' ([string]$token.body.access_token)
+        Set-SRProperty $Credential 'tokenExpiry' ([DateTime]::UtcNow.AddSeconds([Math]::Min(86400,[int]$token.body.expires_in)).ToString('o'))
+    }
+    return @{Authorization=('Bearer '+$Credential.token);Accept='application/json'}
+}
+function Invoke-SRPublicRequest($Credential,[string]$Method,[string]$Path,$Body){
+    $refreshed=$false
+    for($i=0;$i -lt 3;$i++){
+        $headers=Get-SRPublicHeaders $Credential
+        $json=if($null -ne $Body){ConvertTo-Json -InputObject $Body -Depth 100 -Compress}else{$null}
+        $r=Invoke-SRPublicHttp $Method $Path $headers $json
+        if($Method -ne 'GET'){return $r} # Never retry writes, even 401/429.
+        if($r.status -eq 401 -and $Credential.mode -eq 'oauth' -and !$refreshed){$null=Get-SRPublicHeaders $Credential -Refresh;$refreshed=$true;continue}
+        if(($r.status -eq 429 -or $r.status -ge 500) -and $i -lt 2){$wait=if($r.retryAfter){[int]$r.retryAfter}else{[Math]::Pow(2,$i)};if($wait -gt 30){return $r};Start-Sleep -Seconds $wait;continue}
+        return $r
+    }
+    return $r
+}
+function Test-SRPublicConnection($Credential){
+    $c=Invoke-SRPublicRequest $Credential 'GET' '/configuration/company' $null
+    if($c.status -ne 200 -or !$c.body.identifier -or !$c.body.name){throw 'Company identity could not be verified. Check company_read/configuration_read and role.'}
+    $g=Invoke-SRPublicRequest $Credential 'GET' '/configuration/access-groups?pageSize=1' $null
+    if($g.status -ne 200 -or $null -eq $g.body.PSObject.Properties['content']){throw 'Access Group read permission could not be verified. Check configuration_read, Admin role and access restrictions.'}
+    return @{id=[string]$c.body.identifier;name=[string]$c.body.name;readVerified=$true}
+}
+function Get-SRPublicCredentialPath([string]$RunDir){return Join-Path $RunDir 'api-session.dpapi'}
+function Save-SRPublicCredential($Frame,$Credential){
+    Add-Type -AssemblyName System.Security
+    $data=[Text.Encoding]::UTF8.GetBytes((ConvertTo-Json -InputObject $Credential -Depth 6 -Compress))
+    $entropy=[Text.Encoding]::UTF8.GetBytes('SR_PUBLIC_SESSION_V1|'+$Frame.runId+'|'+$Frame.settings.tenantId)
+    try{
+        $encrypted=[Security.Cryptography.ProtectedData]::Protect($data,$entropy,[Security.Cryptography.DataProtectionScope]::CurrentUser)
+        Write-SRAtomic (Get-SRPublicCredentialPath $Frame.runDir) ([Convert]::ToBase64String($encrypted))
+    }finally{[Array]::Clear($data,0,$data.Length)}
+}
+function Read-SRPublicCredential($Frame){
+    Add-Type -AssemblyName System.Security
+    $p=Get-SRPublicCredentialPath $Frame.runDir
+    if(!(Test-Path -LiteralPath $p -PathType Leaf)){throw 'API session unavailable. Resume and authenticate again.'}
+    $entropy=[Text.Encoding]::UTF8.GetBytes('SR_PUBLIC_SESSION_V1|'+$Frame.runId+'|'+$Frame.settings.tenantId)
+    try{
+        $data=[Security.Cryptography.ProtectedData]::Unprotect([Convert]::FromBase64String([IO.File]::ReadAllText($p)),$entropy,[Security.Cryptography.DataProtectionScope]::CurrentUser)
+        $c=ConvertFrom-Json -InputObject ([Text.Encoding]::UTF8.GetString($data))
+        if((ConvertTo-SRUtc $c.expires) -le [DateTime]::UtcNow){throw 'Expired'}
+        return $c
+    }catch{throw 'API session could not be decrypted or has expired. Resume and authenticate again.'}
+    finally{if($data){[Array]::Clear($data,0,$data.Length)}}
+}
+function Remove-SRPublicCredential($Frame){if($Frame.settings.publicApi){$p=Get-SRPublicCredentialPath $Frame.runDir;Remove-Item -LiteralPath $p -Force -ErrorAction SilentlyContinue}}
+function Invoke-SRPublicPending($Frame,$Request){
+    # The checkpoint has already recorded this request and any WRITE_INTENT.
+    if(!$Frame.settings.publicApi -or !$Frame.settings.apiAuthorized -or $Frame.settings.modules -notcontains 'access_groups' -or $Request.transport -cne 'public' -or $Request.tenantId -cne $Frame.settings.tenantId){return @{status=403;body=@{message='Public route not authorized.'}}}
+    try{
+        $credential=Read-SRPublicCredential $Frame
+        if($Request.write){
+            $full=Expand-SRContext $Frame
+            if($full.phase -ne 'EXECUTE' -or $full.settings.mode -notin @('Create','Update') -or !$full.approvedFingerprint -or $full.approvedFingerprint -cne $full.plan.fingerprint){return @{status=403;body=@{message='Approved plan missing.'}}}
+            $op=@($full.plan.ops)[$full.cursor]
+            $method=if($op.operation -eq 'CREATE'){'POST'}else{'PUT'}
+            $path='/configuration/access-groups'+$(if($method -eq 'PUT'){'/'+[Uri]::EscapeDataString($op.baseline.id)}else{''})
+            if($op.module -ne 'access_groups' -or $op.status -ne 'READY' -or $op.verificationContract -ne 'PUBLIC_INDEPENDENT_DETAIL' -or $Request.method -cne $method -or $Request.path -cne $path -or (ConvertTo-Json $Request.body -Depth 100 -Compress) -cne (ConvertTo-Json $op.expected -Depth 100 -Compress)){return @{status=403;body=@{message='Write differs from approved public plan.'}}}
+            $company=Invoke-SRPublicRequest $credential 'GET' '/configuration/company' $null
+            if($company.status -ne 200 -or $company.body.identifier -cne $Frame.settings.tenantId){return @{status=403;body=@{message='Authenticated company mismatch.'}}}
+        }elseif($Request.method -cne 'GET'){return @{status=403;body=@{message='Read-only public route.'}}}
+        $res=Invoke-SRPublicRequest $credential $Request.method $Request.path $Request.body
+        Save-SRPublicCredential $Frame $credential
+        return $res
+    }catch{return @{status=0;body=@{message='Public API authentication or transport unavailable. Resume with fresh credentials; uncertain writes are not repeated.'}}}
+}
+
+# q10 web bootstrap. Browser sends credentials only to the local listener. The new run is created after selection.
+function Get-SRPublicTargetUrl($Settings){
+    if(@($Settings.modules|Where-Object{$_ -in @('screening_questions','job_specific_questions','question_sets')}).Count){return 'https://www.smartrecruiters.com/settings/screening-questions/library'}
+    if($Settings.modules -contains 'communication_templates'){return 'https://www.smartrecruiters.com/settings/templates/communication-templates'}
+    if($Settings.modules -contains 'application_fields'){return 'https://www.smartrecruiters.com/settings/configuration/application-fields'}
+    if($Settings.modules -contains 'access_groups'){return 'https://www.smartrecruiters.com/settings/permissions/access-groups'}
+    return 'https://www.smartrecruiters.com/settings/'
+}
+function Convert-SRHybridSettings($j,$Company){
+    if($j.modules -isnot [Array] -or $j.mode -isnot [string] -or @($j.modules|Where-Object{$_ -isnot [string]}).Count){throw 'Invalid module selection.'}
+    $api=$j.modules -contains 'access_groups'
+    $browser=@($j.modules|Where-Object{$_ -ne 'access_groups'}).Count -gt 0
+    $tenant='';$label=''
+    if($browser){
+        if($j.browserConfirm -isnot [bool] -or !$j.browserConfirm){throw 'Confirm the authorized browser target.'}
+        $value=([string]$j.tenant).Normalize([Text.NormalizationForm]::FormKC).Trim() -replace '\s+',' '
+        if($value.Length -le 350 -and $value -cmatch '\(([A-Za-z0-9_-]{3,100})\)$'){$tenant=$Matches[1];$label=$value}
+        elseif($value -cmatch '^[A-Za-z0-9_-]{3,100}$'){$tenant=$value}
+        elseif($value.Length -le 180 -and $value -match '(?i)\b(dev|test|demo|sandbox)\b'){$label=$value}
+        else{throw 'Enter an exact browser tenant ID or visible DEV/test banner.'}
+    }
+    if($api){
+        if(!$Company -or $j.apiConfirm -isnot [bool] -or !$j.apiConfirm -or $j.apiCompany -cne $Company.id){throw 'Test the API and confirm its authenticated company.'}
+        if($browser -and $tenant -cne $Company.id){throw 'API company and browser tenant IDs must match exactly for a mixed run.'}
+        $tenant=$Company.id
+    }
+    # Preserve legacy target and authorization contract for browser modules. API-only must not require browser approval.
+    $settings=New-SRRunSettings $j.modules $j.mode $tenant $label $true ($browser -or $api) 'AUTO' $false 0
+    $settings.internalApproved=$browser
+    if($api){$settings.publicApi=$true;$settings.apiAuthorized=$true;if(!$browser){$settings.target=@{kind='PUBLIC_API_COMPANY';label=($Company.name+' ('+$Company.id+')');confirmed=$true}}}
+    return $settings
+}
+function Invoke-SRHybridBootstrap([string]$SelectorPath){
+    $listener=$null;$cred=$null;$company=$null
+    try{
+        $csrf=[Guid]::NewGuid().ToString('N')+[Guid]::NewGuid().ToString('N')
+        $html=[IO.File]::ReadAllText($SelectorPath).Replace('__SR_CSRF__',$csrf)
+        $listener=[Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,0);$listener.Start(8)
+        $authority='127.0.0.1:'+([Net.IPEndPoint]$listener.LocalEndpoint).Port;$route='/run/'+[Guid]::NewGuid().ToString('N')
+        Start-Process -FilePath 'chrome.exe' -ArgumentList @('--new-tab',('http://'+$authority+$route))
+        $deadline=[DateTime]::UtcNow.AddMinutes(20)
+        while([DateTime]::UtcNow -lt $deadline){
+            if(!$listener.Pending()){Start-Sleep -Milliseconds 80;continue}
+            $client=$listener.AcceptTcpClient();$stream=$null;$newRun=$null
+            try{
+                $client.ReceiveTimeout=5000;$client.SendTimeout=5000;$stream=$client.GetStream()
+                $req=Read-SRDirectRequest $stream $authority $route 36700160
+                if($req.status -ne 200){Send-SRDirectResponse $stream $req.status 'application/json' '{"ok":false,"message":"Invalid local request."}';continue}
+                if($req.method -eq 'GET'){Send-SRDirectResponse $stream 200 'text/html' $html;continue}
+                $j=ConvertFrom-Json -InputObject $req.body -ErrorAction Stop
+                if($j.csrf -cne $csrf){Send-SRDirectResponse $stream 403 'application/json' '{"ok":false,"message":"Session authorization failed."}';continue}
+                if($j.action -ceq 'cancel'){Send-SRDirectResponse $stream 200 'application/json' '{"ok":true}';return @{status='CANCELLED'}}
+                if($j.action -ceq 'connect'){
+                    $cred=$null;$company=$null
+                    try{$candidate=New-SRPublicCredential $j;$target=Test-SRPublicConnection $candidate;$cred=$candidate;$company=$target
+                        Send-SRDirectResponse $stream 200 'application/json' (ConvertTo-Json -InputObject @{ok=$true;company=$target} -Compress)
+                    }catch{Send-SRDirectResponse $stream 400 'application/json' '{"ok":false,"message":"Connection failed. Verify credentials, company_read/configuration_read, Admin role and access group restrictions."}'}
+                    continue
+                }
+                if($j.action -cne 'start'){throw 'Invalid local action.'}
+                $root=Join-Path $env:LOCALAPPDATA 'SR_Universal\Runs';[void][IO.Directory]::CreateDirectory($root)
+                if($j.resumeId){
+                    if($j.resumeId -cnotmatch '^\d{8}_\d{6}_[a-f0-9]{8}$' -or $j.stopped -isnot [bool] -or !$j.stopped){throw 'Enter a valid run ID and confirm previous PAD execution stopped.'}
+                    $runDir=Join-Path $root $j.resumeId
+                    $p=Join-Path $runDir 'checkpoint.json';$frame=Get-Content -LiteralPath $p -Raw -Encoding UTF8|ConvertFrom-Json
+                    if($frame.runId -cne $j.resumeId -or $frame.version -ne '1.3.3' -or $frame.phase -eq 'COMPLETE' -or (Test-Path -LiteralPath (Join-Path $runDir 'retired.flag'))){throw 'This checkpoint cannot be resumed.'}
+                    if([IO.Path]::GetFullPath([string]$frame.runDir) -ine [IO.Path]::GetFullPath($runDir)){throw 'Run path differs.'}
+                    if($frame.settings.publicApi){if(!$cred -or !$company -or $company.id -cne $frame.settings.tenantId -or !$j.apiConfirm){throw 'Resume requires fresh credentials for the same authenticated company.'}}
+                    Set-SRProperty $frame 'workerId' ([Guid]::NewGuid().ToString('N'))
+                    if($frame.phase -eq 'EXECUTE'){Set-SRProperty $frame 'resumeConfirmedStop' $true;Enter-SRTenantLock $frame}
+                    Reset-SRResumeTrace $frame
+                    if($frame.settings.publicApi){Save-SRPublicCredential $frame $cred}
+                    Add-SRJournal $runDir @{at=[DateTime]::UtcNow.ToString('o');event='RESUME';cursor=$frame.cursor;reconcile=$frame.reconcile}
+                }else{
+                    $settings=Convert-SRHybridSettings $j $company
+                    if($j.fileName -isnot [string] -or $j.fileName -notmatch '^[^\\/:*?"<>|\x00-\x1f]{1,200}\.(xlsx|xlsm)$' -or $j.workbook -isnot [string] -or $j.workbook.Length -gt 34952536){throw 'Select a valid XLSX/XLSM workbook under 25 MiB.'}
+                    $bytes=[Convert]::FromBase64String($j.workbook)
+                    if($bytes.Length -lt 4 -or $bytes.Length -gt 26214400 -or $bytes[0] -ne 80 -or $bytes[1] -ne 75){throw 'Workbook format or file size is invalid.'}
+                    $runId=[DateTime]::Now.ToString('yyyyMMdd_HHmmss')+'_'+[Guid]::NewGuid().ToString('N').Substring(0,8)
+                    $runDir=Join-Path $root $runId;[void][IO.Directory]::CreateDirectory($runDir);$newRun=$runDir
+                    $inputPath=Join-Path $runDir ('input-'+$j.fileName);[IO.File]::WriteAllBytes($inputPath,$bytes)
+                    # Do not run Excel; existing workbook intelligence processes the selected and dependency sheets.
+                    $book=Read-SRWorkbook $inputPath -SkipDocuments -SelectedModules $settings.modules
+                    if($settings.modules -contains 'offer_templates'){$book.documents=Get-SRWorkbookDocuments $book}
+                    $frame=@{version='1.3.3';runId=$runId;runDir=$runDir;phase='DISCOVER';settings=$settings;workbook=$book;trace=@();cursor=0;reconcile=$false;approvedFingerprint='';startedAt=[DateTime]::UtcNow.ToString('o')}
+                    if($settings.publicApi){Save-SRPublicCredential $frame $cred}
+                    Save-SRCheckpoint $frame
+                    Add-SRJournal $runDir @{at=[DateTime]::UtcNow.ToString('o');event='RUN_STARTED';workbookHash=$book.fingerprint;settings=$settings}
+                    $newRun=$null
+                }
+                Send-SRDirectResponse $stream 200 'application/json' '{"ok":true}'
+                return @{status='READY';runDir=$frame.runDir;apiOnly=($frame.settings.publicApi -eq $true -and @($frame.settings.modules).Count -eq 1);plannerUrl=('http://'+$authority+$route);targetUrl=(Get-SRPublicTargetUrl $frame.settings);frameB64=(ConvertTo-SRB64 (Get-SRCompact $frame))}
+            }catch{
+                if($newRun){Remove-Item -LiteralPath $newRun -Recurse -Force -ErrorAction SilentlyContinue}
+                if($stream){try{Send-SRDirectResponse $stream 400 'application/json' '{"ok":false,"message":"Request could not be prepared. Check workbook, target, module selection and previous run status; no new vendor write was initiated."}'}catch{}}
+            }finally{if($stream){$stream.Dispose()};$client.Close()}
+        }
+        return @{status='CANCELLED';message='Local selection expired.'}
+    }finally{if($listener){$listener.Stop()};$cred=$null;$company=$null}
 }

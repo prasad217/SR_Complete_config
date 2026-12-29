@@ -7,14 +7,14 @@ $dir=@\'
 \'@
 $dir=[IO.Path]::GetFullPath($dir)
 if(!(Test-Path -LiteralPath $dir -PathType Container)){throw \'Run directory missing.\'}
-$runtime=Join-Path $env:LOCALAPPDATA \'SR_Universal\\Runtime\\v1.3.3-q9\'
+$runtime=Join-Path $env:LOCALAPPDATA \'SR_Universal\\Runtime\\v1.4.0-api1\'
 function Get-SRVerifiedFile([string]$Name,[string]$Expected){
  $p=Join-Path $runtime $Name
  if(!(Test-Path -LiteralPath $p -PathType Leaf)){throw (\'Missing runtime file: \'+$Name)}
  if((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant() -ne $Expected){throw (\'Runtime SHA-256 differs: \'+$Name)}
  return $p
 }
-. (Get-SRVerifiedFile \'windows.ps1\' \'92e9b03d57b51660f38536173e943c460ebac2c93802ace26057fabf214329a0\')
+. (Get-SRVerifiedFile \'windows.ps1\' \'f33826f524d36eeafbce45c3fbd2aee8c0e433120f367867160c58f739a3bb79\')
 function Read-Checkpoint {
  $p=Join-Path $dir \'checkpoint.json\'
  $f=Get-Content -LiteralPath $p -Raw -Encoding UTF8|ConvertFrom-Json
@@ -31,7 +31,7 @@ if($f.phase -eq \'EXECUTE\'){Enter-SRTenantLock $f}
 Set-Progress \'DISPATCH_REQUEST\' ([string]$pending.request.tag)
 $id=[Guid]::NewGuid().ToString(\'N\')
 $mini=@{runId=$f.runId;objectKey=$f.objectKey;workerId=$f.workerId;trace=@(@{nonce=$pending.nonce})}
-$source=[IO.File]::ReadAllText((Get-SRVerifiedFile \'DispatchRequest.js\' \'6c1683d482a57007975bc41015de623540726a04a1ff03b5506f4474d3fdcd29\'),[Text.Encoding]::UTF8)
+$source=[IO.File]::ReadAllText((Get-SRVerifiedFile \'DispatchRequest.js\' \'fab0ff0e8d9d4e4dd0f563bc8b937438ccdc08ca5d5413b7c99c682d806f976c\'),[Text.Encoding]::UTF8)
 $source=$source.Replace(\'__SR_FRAME_PACKET__\',(ConvertTo-SRB64 $mini)).Replace(\'__SR_REQUEST_PACKET__\',(ConvertTo-SRB64 $pending.request)).Replace(\'function ExecuteScript() {\',\'function __SRPadDispatch() {\')
 $meta=@\'
 function __SRPadMeta(value,id){if(typeof value!==\'string\'||value.length<1||value.length>67108864||!/^[A-Za-z0-9+/]+={0,2}$/.test(value))throw Error(\'Invalid or oversized automation packet.\');if(value.length<=12000){delete window.__SRPadOutput;return {id,length:value.length,lastIndex:-1,inlineB64:value};}window.__SRPadOutput={id,value};return {id,length:value.length,lastIndex:Math.ceil(value.length/12000)-1,inlineB64:\'\'};}
@@ -114,14 +114,14 @@ $dir=@\'
 \'@
 $dir=[IO.Path]::GetFullPath($dir)
 if(!(Test-Path -LiteralPath $dir -PathType Container)){throw \'Run directory missing.\'}
-$runtime=Join-Path $env:LOCALAPPDATA \'SR_Universal\\Runtime\\v1.3.3-q9\'
+$runtime=Join-Path $env:LOCALAPPDATA \'SR_Universal\\Runtime\\v1.4.0-api1\'
 function Get-SRVerifiedFile([string]$Name,[string]$Expected){
  $p=Join-Path $runtime $Name
  if(!(Test-Path -LiteralPath $p -PathType Leaf)){throw (\'Missing runtime file: \'+$Name)}
  if((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant() -ne $Expected){throw (\'Runtime SHA-256 differs: \'+$Name)}
  return $p
 }
-. (Get-SRVerifiedFile \'windows.ps1\' \'92e9b03d57b51660f38536173e943c460ebac2c93802ace26057fabf214329a0\')
+. (Get-SRVerifiedFile \'windows.ps1\' \'f33826f524d36eeafbce45c3fbd2aee8c0e433120f367867160c58f739a3bb79\')
 function Read-Checkpoint {
  $p=Join-Path $dir \'checkpoint.json\'
  $f=Get-Content -LiteralPath $p -Raw -Encoding UTF8|ConvertFrom-Json

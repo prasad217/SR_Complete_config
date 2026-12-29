@@ -1,3 +1,7 @@
+# SmartRecruiters Complete Automation — API-first development candidate
+
+**Current candidate:** [v1.4.0-api1 installation, exact capabilities, security and verification](docs/V1_4_0_API_FIRST.md). Install all five compatible [native PAD pages](native-action-match/pages/) from this branch. No live or native Windows acceptance has been claimed. The q9 notes below remain historical.
+
 # SmartRecruiters PAD Universal Configuration v1.3.3 — group updates and email template creation
 
 **Bounded transport and simplified selector:** [Current five-page paste instructions](native-action-match/README.md). Existing simplified-selector users replace LibraryLookupEngine, ReportEngine and DispatchRequest together; MAIN and WorkbookReader remain unchanged. [Transport details](native-action-match/bounded-transport/README.md). Native Windows execution of the changed transport is untested.

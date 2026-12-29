@@ -1,0 +1,33 @@
+{
+  "release": "1.4.0-api1",
+  "base": "c70fdc3eb4564ee50d6b4d2bbaadfd5df01ac428",
+  "baseline": {
+    "passed": 143,
+    "blocked": 112
+  },
+  "implemented": {
+    "existing_passed": 143,
+    "public_lifecycle_passed": 17,
+    "selector_passed": 5,
+    "existing_blocked": 112,
+    "blocked_case_identity": "MATCH"
+  },
+  "blocked": {
+    "localhost_EPERM": 103,
+    "missing_jsdom": 8,
+    "missing_pwsh": 1
+  },
+  "bounded_transport": {
+    "js_passed": 7,
+    "native_page_static_passed": 8
+  },
+  "runtime_sha256": "PASS",
+  "source_equivalence": "PASS",
+  "Windows_PowerShell51": "NOT_RUN",
+  "native_PAD": "NOT_RUN",
+  "live_tenant": "NOT_RUN",
+  "official_reference_pages": 337,
+  "official_reference_families": 30,
+  "exact_historical_catalog": 325,
+  "public_routes_implemented": 7
+}

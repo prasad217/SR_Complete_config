@@ -1,3 +1,7 @@
+# v1.4.0-api1 — install all five pages together
+
+Follow [API-first candidate instructions](../docs/V1_4_0_API_FIRST.md). The previous sections below describe q9 only; the native picker/old selector have been replaced in this candidate. Use tests/build_hybrid.py to regenerate.
+
 # Five-page PAD flow - bounded transport and simplified operation selection
 
 **Latest transport correction:** If your simplified selector already works, replace all three of [LibraryLookupEngine.txt](pages/LibraryLookupEngine.txt), [ReportEngine.txt](pages/ReportEngine.txt), and [DispatchRequest.txt](pages/DispatchRequest.txt) together. Keep MAIN and WorkbookReader unchanged. [Transport notes and validation](bounded-transport/README.md). The revised pages stream large context/results in bounded chunks and expose `ProgressText` plus `progress.json`. Stop the old flow before replacement; resume a checkpoint if a save may have started.

@@ -203,6 +203,107 @@ function colName(n){let s='';for(;n;n=Math.floor((n-1)/26))s=String.fromCharCode
 function range(s){const m=s.match(/^([A-Z]+)(\d+):([A-Z]+)(\d+)$/);check(m,'MERGE_RANGE','Invalid merged range.');return {c1:colNumber(m[1]),r1:+m[2],c2:colNumber(m[3]),r2:+m[4]};}
 const SCOPE={library:'ORG_SPECIFIC',job_specific:'JOB_SPECIFIC'};
 function list(x,label){if(Array.isArray(x))return x;if(x&&Array.isArray(x.questionSets)&&!Object.hasOwn(x,'content'))return x.questionSets;check(x&&Array.isArray(x.content),'RESPONSE_SCHEMA',label+' has an unsupported response shape.');return x.content;}
+// Public Configuration API: exact documented payload and pagination, never an internal fallback.
+const PUBLIC_GROUP_PATH='/configuration/access-groups';
+const publicGroupSelected=s=>s.publicApi===true&&s.modules.includes('access_groups');
+function publicGet(r,path,tag){return r('GET',path,null,tag,'public',false);}
+function publicPages(r,path,tag,pageSize=1000){
+ const out=[],ids=new Set(),cursors=new Set();let cursor=null,total=null;
+ for(let i=0;i<1000;i++){
+  const d=publicGet(r,path+'?pageSize='+pageSize+(cursor?'&pageId='+encodeURIComponent(cursor):''),tag+':'+i);
+  check(d&&Array.isArray(d.content),'PUBLIC_PAGE_SCHEMA','Documented public API content array is missing.');
+  if(Object.hasOwn(d,'totalFound')){check(Number.isSafeInteger(d.totalFound)&&d.totalFound>=0,'PUBLIC_PAGE_SCHEMA','Invalid public API total.');if(total===null)total=d.totalFound;check(total===d.totalFound,'PUBLIC_PAGE_DRIFT','Public inventory changed during pagination.');}
+  for(const x of d.content){check(x&&typeof x.id==='string'&&x.id&&!ids.has(x.id),'PUBLIC_PAGE_IDENTITY','Invalid or repeated public API identity.');ids.add(x.id);out.push(x);}
+  const next=d.nextPageId;
+  if(next==null||next===''){check(total===null||out.length===total,'PUBLIC_PAGE_INCOMPLETE','Public API total does not match retrieved records.');return out;}
+  check(typeof next==='string'&&next.length<=2048&&!cursors.has(next)&&d.content.length>0,'PUBLIC_PAGE_CURSOR','Invalid or repeated continuation token.');cursors.add(next);cursor=next;
+ }
+ throw new Review('PUBLIC_PAGE_LIMIT','Public API inventory exceeds the bounded pagination limit.');
+}
+function publicCompany(r,s,tag){
+ const c=publicGet(r,'/configuration/company',tag);
+ check(c&&typeof c.identifier==='string'&&c.identifier===s.tenantId&&typeof c.name==='string','PUBLIC_TENANT_MISMATCH','Authenticated company does not match the confirmed target.');
+ return c;
+}
+function publicOrg(r,tag){
+ const d=publicGet(r,'/configuration/job-properties',tag+':fields');
+ check(d&&Array.isArray(d.content)&&Number.isSafeInteger(d.totalFound)&&d.totalFound===d.content.length,'PUBLIC_ORG_FIELDS','Complete job-property inventory is required.');
+ const ids=new Set(),fields=[];
+ for(const f of d.content){
+  check(f&&typeof f.id==='string'&&f.id&&!ids.has(f.id)&&['job','organization'].includes(f.category),'PUBLIC_ORG_SCHEMA','Invalid or repeated job-property identity.');ids.add(f.id);
+  if(f.category!=='organization')continue;
+  check(typeof f.active==='boolean'&&typeof f.label==='string','PUBLIC_ORG_SCHEMA','Unverified organization field status.');
+  if(!f.active)continue;
+  const values=publicPages(r,'/configuration/job-properties/'+encodeURIComponent(f.id)+'/values',tag+':'+f.id,1000);
+  check(values.every(v=>typeof v.label==='string'&&typeof v.archived==='boolean'),'PUBLIC_ORG_VALUES','Active status or label of organization values is missing.');
+  const active=values.filter(v=>v.archived===false);
+  if(active.length)fields.push({...f,criteriaKey:f.id,values:active});
+ }
+ check(fields.length>0,'PUBLIC_ORG_FIELDS','No eligible organization properties with active values.');
+ return fields;
+}
+function publicGroupScope(a){
+ check(a&&typeof a.id==='string'&&a.id&&typeof a.name==='string'&&typeof a.description==='string'&&a.criteria&&Object.keys(a.criteria).length===1&&Object.hasOwn(a.criteria,'include'),'PUBLIC_GROUP_DETAIL','Public group detail does not contain the complete supported criteria shape.');
+ return groupInclude(a.criteria.include);
+}
+function publicGroupMatch(a,p){try{return a.name===p.name&&a.description===p.description&&stable(publicGroupScope(a))===stable(groupInclude(p.criteria.include));}catch(_){return false;}}
+function publicGroupPayload(o,fields,audit){
+ const p=groupPayload(o,fields,audit);
+ check(/^[a-zA-Z0-9\s]{1,100}$/.test(p.name)&&p.name.trim()===p.name&&p.description.length>=1&&p.description.length<=1000,'PUBLIC_GROUP_SCHEMA','Public API requires an alphanumeric/space group name (1–100) and a description (1–1000).');
+ return p;
+}
+function publicGroups(r,tag){
+ const rows=publicPages(r,PUBLIC_GROUP_PATH,tag);
+ check(rows.every(x=>typeof x.name==='string'&&typeof x.description==='string'),'PUBLIC_GROUP_LIST','Public group list has incomplete identity fields.');
+ return rows;
+}
+function publicGroupDetail(r,id,tag){const a=publicGet(r,PUBLIC_GROUP_PATH+'/'+encodeURIComponent(id),tag);check(a?.id===id,'PUBLIC_GROUP_IDENTITY','Public group detail identity differs.');publicGroupScope(a);return a;}
+function discoverPublicGroups(model,settings,r,inv){
+ publicCompany(r,settings,'public-company');
+ inv.publicGroupOrg=publicOrg(r,'public-org');
+ inv.groups=publicGroups(r,'public-groups');
+ const targets=new Set(model.objects.filter(o=>o.module==='access_groups'&&!o.invalid).map(o=>key(o.name)));
+ for(const g of inv.groups.filter(g=>targets.has(key(g.name)))){
+  if(inv.groups.filter(x=>key(x.name)===key(g.name)).length!==1)continue;
+  const d=publicGroupDetail(r,g.id,'public-group-detail:'+g.id);
+  check(d.name===g.name&&d.description===g.description,'PUBLIC_GROUP_IDENTITY','Public list and detail disagree.');
+  Object.assign(g,d);
+ }
+}
+function executePublicAccessGroup(op,inv,settings,r,reconcileOnly){
+ check(settings.publicApi===true&&settings.apiAuthorized===true&&settings.tenantId&&op.verificationContract==='PUBLIC_INDEPENDENT_DETAIL'&&op.status==='READY'&&settings.mode===(op.operation==='UPDATE'?'Update':'Create'),'PUBLIC_GROUP_APPROVAL','Public write requires explicit approved action and authenticated company.');
+ publicCompany(r,settings,'public-company-before');
+ const expected=publicGroupPayload(op.object,inv.publicGroupOrg);
+ check(stable(expected)===stable(op.expected),'APPROVED_PLAN_CHANGED','Public payload changed.');
+ const match=rows=>rows.filter(x=>key(x.name)===key(expected.name));
+ const done=(saved,status)=>({status,recordId:saved.id,record:saved,creationStatus:status==='CREATED_VERIFIED'?'CREATED':'PERSISTED_MATCH',verificationStatus:'VERIFIED',message:'Public API list and independent detail verify the exact saved group.'});
+ if(reconcileOnly){
+  const found=match(publicGroups(r,'public-reconcile-list'));
+  if(found.length===1&&(!op.baseline||found[0].id===op.baseline.id)){
+   const saved=publicGroupDetail(r,found[0].id,'public-reconcile-detail');
+   if(publicGroupMatch(saved,expected))return done(saved,'RECONCILED_VERIFIED');
+  }
+  return {status:'WRITE_UNCONFIRMED',code:'PUBLIC_RECONCILIATION_REQUIRED',message:'No unique fully matching group; uncertain write was not retried.',halt:true};
+ }
+ const fields=publicOrg(r,'public-fresh-org'),freshPayload=publicGroupPayload(op.object,fields);
+ check(stable(freshPayload)===stable(expected),'PUBLIC_ORG_DRIFT','Organization criteria changed since approval.');
+ const before=publicGroups(r,'public-before-list'),found=match(before);
+ let method='POST',path=PUBLIC_GROUP_PATH;
+ if(op.baseline){
+  check(found.length===1&&found[0].id===op.baseline.id,'STALE_IDENTITY','Approved access group identity changed.');
+  const current=publicGroupDetail(r,op.baseline.id,'public-before-detail');
+  check(stable(current)===stable(op.baseline),'BASELINE_DRIFT','Group detail changed since approval.');
+  method='PUT';path+='/'+encodeURIComponent(current.id);
+ }else check(found.length===0,'DUPLICATE_CONFLICT','Public group already exists; no create issued.');
+ const ack=r(method,path,expected,'public-group-save','public',true);
+ check(ack&&typeof ack.id==='string'&&ack.id&&(op.baseline?ack.id===op.baseline.id:!before.some(g=>g.id===ack.id))&&publicGroupMatch(ack,expected),'PUBLIC_GROUP_RECEIPT','Public save receipt differs; reconcile, never retry.');
+ const fresh=match(publicGroups(r,'public-after-list'));
+ check(fresh.length===1&&fresh[0].id===ack.id&&fresh[0].name===expected.name&&fresh[0].description===expected.description,'PUBLIC_GROUP_READBACK','Fresh list does not verify saved group.');
+ const saved=publicGroupDetail(r,ack.id,'public-after-detail');
+ check(publicGroupMatch(saved,expected),'PUBLIC_GROUP_READBACK','Independent detail does not verify exact criteria.');
+ return done(saved,op.baseline?'UPDATED_VERIFIED':'CREATED_VERIFIED');
+}
+
 function discover(model,settings,r){
  check(settings.modules?.length&&settings.modules.every(m=>MODULES.includes(m)),'MODULE_SCOPE','Select a recognized configuration module.');const modules=new Set(settings.modules),inv={questions:[],sets:[],org:[],currencies:[],groups:[],communicationTemplates:[],communicationTypes:[],communicationRequiredMerge:{},communicationLanguages:[]};
  const requested=String(settings.discoveryMode||'AUTO').toUpperCase();check(['AUTO','FULL','TARGETED'].includes(requested),'DISCOVERY_MODE','Choose AUTO, FULL or TARGETED.');const references=model.objects.filter(o=>modules.has(o.module)&&!o.invalid&&o.scope).map(o=>({name:o.name,scope:o.scope})).concat(model.objects.filter(o=>modules.has(o.module)&&o.module==='question_sets').flatMap(o=>o.assignments.map(a=>({name:raw(a.data.title),scope:'library'}))));const targets=[...new Map(references.map(x=>[x.scope+'|'+x.name,x])).values()];const safeTargets=targets.every(t=>t.name===t.name.normalize('NFKC').replace(/[\s\u00a0]+/gu,' ').trim());check(modules.has('question_sets')||requested!=='TARGETED'||safeTargets,'TARGETED_NAME_REVIEW','Use FULL discovery for names containing compatibility characters or irregular whitespace.');const targeted=!modules.has('question_sets')&&safeTargets&&(requested==='TARGETED'||requested==='AUTO'&&targets.length<=25);inv.discoveryMode=targeted?'TARGETED':'FULL';
@@ -217,7 +318,8 @@ function discover(model,settings,r){
   for(let page=0;page<10000;page++){const d=r('GET','/settings/api/screening-questions/library-questions?scope=JOB_SPECIFIC&page='+page+'&size=20',null,'jssq:'+page);check(d&&Array.isArray(d.content)&&d.page===page&&Number.isInteger(d.totalElements)&&d.size>0,'JSSQ_PAGINATION_SCHEMA','Job-specific pagination contract is not established for this tenant.');if(total===null)total=d.totalElements;check(total===d.totalElements,'STALE_INVENTORY','Question count changed during discovery.');for(const q of d.content){check(q.scope==='JOB_SPECIFIC'&&q.id&&!ids.has(q.id),'JSSQ_SCOPE','Invalid or repeated scoped question.');ids.add(q.id);qs.push(q);}if(qs.length===total)break;check(d.content.length>0&&qs.length<total,'JSSQ_PAGINATION_INCOMPLETE','Incomplete job-specific inventory.');}
   inv.questions=inv.questions.filter(q=>q.scope!=='JOB_SPECIFIC').concat(qs.filter(q=>q.deleted!==true));
  }
- if(modules.has('access_groups')){check(settings.internalApproved,'INTERNAL_METHOD_NOT_APPROVED','Permission to use the captured integration must be established.');inv.groups=list(r('GET','/settings/api/permissions/access-groups',null,'group-inventory'),'Access Groups');check(inv.groups.every(g=>g.id&&typeof g.name==='string')&&new Set(inv.groups.map(g=>g.id)).size===inv.groups.length,'GROUP_INVENTORY_SCHEMA','Access Group identities are missing or repeated.');
+ if(publicGroupSelected(settings)){discoverPublicGroups(model,settings,r,inv);}
+ if(modules.has('access_groups')&&!publicGroupSelected(settings)){check(settings.internalApproved,'INTERNAL_METHOD_NOT_APPROVED','Permission to use the captured integration must be established.');inv.groups=list(r('GET','/settings/api/permissions/access-groups',null,'group-inventory'),'Access Groups');check(inv.groups.every(g=>g.id&&typeof g.name==='string')&&new Set(inv.groups.map(g=>g.id)).size===inv.groups.length,'GROUP_INVENTORY_SCHEMA','Access Group identities are missing or repeated.');
   const targets=new Set(model.objects.filter(o=>o.module==='access_groups'&&!o.invalid).map(o=>key(o.name)));
   for(const g of inv.groups)if(targets.has(key(g.name))&&inv.groups.filter(x=>key(x.name)===key(g.name)).length===1){const saved=r('GET','/settings/api/permissions/access-groups/'+encodeURIComponent(g.id),null,'group-detail:'+g.id);check(saved?.id===g.id&&saved.name===g.name&&saved.description===g.description,'GROUP_IDENTITY_READBACK','Access Group list and detail disagree.');Object.assign(g,saved);}
  }
@@ -235,10 +337,10 @@ function discover(model,settings,r){
   inv.communicationRequiredMerge=r('GET','/settings/api/required-merge-fields',null,'communication-required-merge');check(inv.communicationRequiredMerge&&typeof inv.communicationRequiredMerge==='object'&&!Array.isArray(inv.communicationRequiredMerge),'COMMUNICATION_MERGE_SCHEMA','Merge requirements missing.');
   inv.communicationLanguages=list(r('GET',base+'/languages',null,'communication-languages'),'Communication languages').map(x=>x.locale);check(inv.communicationLanguages.every(x=>typeof x==='string'),'COMMUNICATION_LANGUAGES_SCHEMA','Locale dictionary invalid.');
  }
- if(['question_sets','access_groups','application_fields','communication_templates'].some(m=>modules.has(m))){
+ if(['question_sets','application_fields','communication_templates'].some(m=>modules.has(m))||modules.has('access_groups')&&!publicGroupSelected(settings)){
   check(settings.internalApproved,'INTERNAL_METHOD_NOT_APPROVED','Permission to use the captured integration must be established.');
   inv.org=list(r('GET','/backoffice/web/criteria/fields?includeInactive=true&useLegacyCriteriaKeys=true&providePermittedInfo=false',null,'organization-fields'),'Organization fields').filter(f=>f.active===true);
-  const wanted=new Map();for(const o of model.objects.filter(o=>modules.has(o.module)&&!o.invalid&&(['question_sets','access_groups','application_fields','communication_templates'].includes(o.module)))){for(const [k,v] of Object.entries(o.data).filter(([k,v])=>k.startsWith('org:')&&raw(v).trim()&&!allCriterion(v))){try{const id=orgColumn(k.slice(4),inv.org).field.id;if(!wanted.has(id))wanted.set(id,new Set());wanted.get(id).add(o);}catch(_){/* Row-level plan reports unknown/ambiguous fields; never guess a field. */}}}
+  const wanted=new Map();for(const o of model.objects.filter(o=>modules.has(o.module)&&!o.invalid&&(['question_sets','access_groups','application_fields','communication_templates'].includes(o.module))&&!(o.module==='access_groups'&&publicGroupSelected(settings)))){for(const [k,v] of Object.entries(o.data).filter(([k,v])=>k.startsWith('org:')&&raw(v).trim()&&!allCriterion(v))){try{const id=orgColumn(k.slice(4),inv.org).field.id;if(!wanted.has(id))wanted.set(id,new Set());wanted.get(id).add(o);}catch(_){/* Row-level plan reports unknown/ambiguous fields; never guess a field. */}}}
   for(const f of inv.org)if(wanted.has(f.id)){try{f.values=orgValues(r,f);}catch(e){if(!(e instanceof Review)||!/^ORG_/.test(e.code||''))throw e;f.values=null;f.valuesError={code:e.code,message:e.message};if(e.code==='ORG_CURSOR_CONTRACT'){const labels=new Set();for(const o of wanted.get(f.id)){try{for(const label of organizationSearchLabels(o.data,inv.org,f)||[])labels.add(label);}catch(_){/* The affected source row will be rejected by its plan. */}}f.searchResults=[...labels].map(label=>readOrgSearch(r,f,label));}}}
  }
  if(modules.has('question_sets')){
@@ -527,7 +629,7 @@ function resolutionPlan(model,inv,settings,answers,shown){
   }
   for(const [col,v] of Object.entries(o.data||{})){
    if(!col.startsWith('org:')||!raw(v).trim()||allCriterion(v)||typeof v!=='string')continue;
-   let field,mode;try{({field,mode}=orgColumn(col.slice(4),inv.org));}catch{continue;}
+   let field,mode;try{({field,mode}=orgColumn(col.slice(4),o.module==='access_groups'&&inv.publicGroupOrg?inv.publicGroupOrg:inv.org));}catch{continue;}
    if(o.module==='question_sets'&&mode!=='label')continue;
    if(!['auto','label'].includes(mode)||!Array.isArray(field.values)||Object.keys(o.data).some(k=>k!==col&&k.startsWith('org:')&&key(k.slice(4)).startsWith(key(field.label)+' ')))continue;
    const options=field.values.filter(x=>x.id&&key(x.label)===key(v)&&x.active!==false&&!x.deleted&&!x.archived&&x.available!==false).map(x=>({id:x.id,name:x.label,label:x.crossSystemDataCode||x.externalCode||x.code||x.id}));
@@ -745,7 +847,7 @@ function planAdditional(op,inv){const o=op.object;
   op.criteriaResolution=[];op.expected={name:o.name,...n,type,criteria:additionalCriteria(o,inv.org,op.criteriaResolution),requiredMergeFields:req,localeInventoryNotice:n.variants.filter(v=>!inv.communicationLanguages.includes(v.locale)).map(v=>v.locale)};
   op.message='Email template preflight complete; create and independent list content/criteria verification available for eligible generic single-language templates.';
  }else if(o.module==='access_groups'){
-  const matches=(inv.groups||[]).filter(g=>key(g.name)===key(o.name));check(matches.length<=1,'DUPLICATE_CONFLICT','Multiple existing Access Groups share the requested name.');op.baseline=matches[0]||null;op.operation=op.baseline?'UPDATE':'CREATE';op.criteriaResolution=[];op.expected=groupPayload(o,inv.org,op.criteriaResolution);
+  const matches=(inv.groups||[]).filter(g=>key(g.name)===key(o.name));check(matches.length<=1,'DUPLICATE_CONFLICT','Multiple existing Access Groups share the requested name.');op.baseline=matches[0]||null;op.operation=op.baseline?'UPDATE':'CREATE';op.criteriaResolution=[];op.expected=inv.publicGroupOrg?publicGroupPayload(o,inv.publicGroupOrg,op.criteriaResolution):groupPayload(o,inv.org,op.criteriaResolution);
   op.message='Eligible for exact tenant-scoped group write and independent detail criteria verification.';
  }else if(o.module==='job_specific_sets'){
   check(o.assignments.length>0,'MISSING_QUESTION','Provide at least one Job-Specific Question assignment.');
@@ -755,11 +857,12 @@ function planAdditional(op,inv){const o=op.object;
 }
 function additionalReport(op,workbook){return {workbook:raw(workbook).split(/[\\/]/).pop(),worksheet:op.object.source.sheet,sourceRow:op.object.source.row,name:op.name,existingSystemId:op.baseline?.id||null,reason:op.message,errorCategory:op.code,action:'SKIP_AFFECTED_CONFIGURATION',suggestedCorrection:op.message,creationStatus:op.baseline?'EXISTING':'NOT_CREATED',verificationStatus:'NOT_VERIFIED',activationStatus:'NOT_ATTEMPTED',capabilityGate:true,expected:op.expected,criteriaResolution:op.criteriaResolution||null};}
 
-function executionBinding(settings){return {mode:settings.mode,modules:[...settings.modules].sort(),tenantId:settings.tenantId||'',target:settings.target||null,internalApproved:settings.internalApproved===true};}
+function executionBinding(settings){return {mode:settings.mode,modules:[...settings.modules].sort(),tenantId:settings.tenantId||'',target:settings.target||null,internalApproved:settings.internalApproved===true,...(settings.publicApi?{publicApi:true,apiAuthorized:settings.apiAuthorized===true}:{})};}
 function plan(model,inv,settings){const ops=[];for(const o of model.objects.filter(o=>settings.modules.includes(o.module))){let op={object:o,key:o.key,module:o.module,name:o.name,status:'READY',operation:'CREATE',baseline:null};try{
  if(o.omissions?.length)op.notices=o.omissions.slice();
  check(!o.resolutionSkip,'USER_SKIPPED',o.omissions?.length&&!o.assignments.length?'No questions remain after skipping workbook rows.':'Skipped entire item during workbook resolution.');
  check(!o.omittedDependency,'SKIPPED_BRANCH_REFERENCE','A remaining branch references a skipped question. Resolve or omit the related branch before saving.');check(!o.invalid,o.validation?.code||'SOURCE_INVALID',o.validation?.message||'Source rows contain unresolved validation issues.');if(o.standard){op.status='STANDARD_NOT_CREATED';ops.push(op);continue;}
+ if(o.module==='access_groups'&&publicGroupSelected(settings)){planAdditional(op,inv);check(settings.tenantId&&settings.apiAuthorized===true,'PUBLIC_TENANT_AUTH','Confirm the authenticated company and authorized API route.');op.verificationContract='PUBLIC_INDEPENDENT_DETAIL';if(op.baseline){publicGroupScope(op.baseline);check(op.baseline.name===op.name,'GROUP_NAME_CHANGE','Implicit rename is not supported.');if(publicGroupMatch(op.baseline,op.expected))op.status='EXISTING_VERIFIED';else check(settings.mode!=='Create','DUPLICATE_CONFLICT','Existing group differs; use Update.');}else check(settings.mode!=='Update','ACCESS_GROUP_CREATE_MODE','Update does not create missing groups.');ops.push(op);continue;}
  if(o.module==='access_groups'){planAdditional(op,inv);check(settings.mode==='Analyze'||settings.mode==='Create'||settings.mode==='Update','ACCESS_GROUP_CREATE_MODE','Choose an explicit access-group operation.');if(settings.mode!=='Analyze')check(settings.tenantId&&settings.internalApproved===true,'ACCESS_GROUP_TENANT_ID','An authorized exact tenant ID is required for Access Group writes.');op.verificationContract='INDEPENDENT_DETAIL';
   if(op.baseline){check(op.baseline.criteria,'ACCESS_GROUP_UPDATE_CONTRACT','Existing group detail must be retrieved independently before update.');check(op.baseline.name===op.name,'GROUP_NAME_CHANGE','Existing group name differs exactly; implicit rename is not supported.');groupScope(op.baseline,settings.tenantId);if(groupMatch(op.baseline,op.expected,settings.tenantId))op.status='EXISTING_VERIFIED';else check(settings.mode!=='Create','DUPLICATE_CONFLICT','Existing group differs; use Update mode with a fresh approved plan.');}else check(settings.mode!=='Update','ACCESS_GROUP_CREATE_MODE','Update mode will not create a missing group.');
   ops.push(op);continue;}
@@ -869,6 +972,7 @@ function executeCommunication(op,inv,settings,r,reconcileOnly){
  return {status:'CREATED_VERIFIED',recordId:found[0].template.id,record:found[0],message:'Email template created and independently verified from full template list; no email was sent.',creationStatus:'CREATED',verificationStatus:'VERIFIED',activationStatus:'NOT_APPLICABLE'};
 }
 function execute(op,inv,settings,r,reconcileOnly=false){
+ if(op.module==='access_groups'&&publicGroupSelected(settings))return executePublicAccessGroup(op,inv,settings,r,reconcileOnly);
  if(op.module==='access_groups')return executeAccessGroup(op,inv,settings,r,reconcileOnly);
  if(op.module==='communication_templates')return executeCommunication(op,inv,settings,r,reconcileOnly);
  check(!GATED.includes(op.module),'CAPABILITY_GATED','This module lacks an independently verified live write/readback contract. No write dispatched.');
@@ -969,6 +1073,6 @@ function tick(frame){
   }catch(e){if(e instanceof NeedRequest)return {kind:'REQUEST',frame,request:e.request};const op=frame.plan?.ops?.[frame.cursor],wrote=!e.safeBeforeSave&&(frame.reconcile===true||(frame.trace||[]).some(t=>t.request.write));const outcome={key:op?.key,module:op?.module,name:op?.name,operation:op?.operation,source:e.source||op?.object.source,status:wrote?'WRITE_UNCONFIRMED':e.safeBeforeSave?'FAILED_PRE_SAVE':/DUPLICATE/.test(e.code||'')?'DUPLICATE_SKIPPED':/CONFLICT|OVERLAP/.test(e.code||'')?'CONFLICT':'VALIDATION_FAILED',code:e.code||'RUNTIME_ERROR',message:e.message,conflictingConfiguration:e.conflictingConfiguration,conflictingAssignment:e.conflictingAssignment,questionTitle:e.questionTitle,questionId:e.questionId,proposedAttributes:e.proposedAttributes,halt:wrote||/HTTP_(401|403|429)|TENANT_MISMATCH|REPLAY|APPROVED/.test(e.code||'')};if(op?.module==='question_sets')outcome.details=reportDetails(op,frame.inventory,outcome,frame.plan.workbookName);if(['access_groups','communication_templates'].includes(op?.module)){outcome.creationStatus=wrote?'UNCERTAIN':'NOT_CREATED';outcome.details=writeModuleReport(op,frame.plan.workbookName,outcome);}return {kind:op?'OUTCOME':'ERROR',frame,outcome,error:{code:e.code||'RUNTIME_ERROR',message:e.message}};}
 
 }
-const api={resolutionPlan,resolveSetReferences,VERSION,groupPayload,resolveCriteria,Review,token,key,stable,hash,boolean,currency,questionType,answers,parseWorkbook,discover,plan,execute,tick,matchQ,buildSet,equivalent,overlap,orgValues,dependencyView,canonicalCriteria,setConflict,rejectionDelay,validateCompleteSet,reportDetails,aliases:TYPES};
+const api={publicPages,publicOrg,publicCompany,publicGroupPayload,publicGroupMatch,executePublicAccessGroup,resolutionPlan,resolveSetReferences,VERSION,groupPayload,resolveCriteria,Review,token,key,stable,hash,boolean,currency,questionType,answers,parseWorkbook,discover,plan,execute,tick,matchQ,buildSet,equivalent,overlap,orgValues,dependencyView,canonicalCriteria,setConflict,rejectionDelay,validateCompleteSet,reportDetails,aliases:TYPES};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.SRUniversal=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
