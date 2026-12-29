@@ -473,7 +473,6 @@ function resolutionPlan(model,inv,settings,answers,shown){
   if(!selected.has(o.module)||o.invalid)continue;
   if(o.module==='question_sets'){
    const fields=inv.org||[],groups=new Map(),existing=bySet.get(key(o.name))||[];
-   const baseline=existing.length===1?existing[0].orgFieldCriteriaConfiguration?.matchingCriteria||{}:{};
    let unknown=false;
    for(const [col,value] of Object.entries(o.data||{})){
     if(!col.startsWith('org:'))continue;
@@ -487,8 +486,8 @@ function resolutionPlan(model,inv,settings,answers,shown){
    for(const field of fields){
     const cols=groups.get(field)||[],filled=cols.filter(x=>raw(x.value).trim());
     if(!filled.length){
-     if(!unknown&&existing.length<2&&!Object.hasOwn(baseline,field.criteriaKey)&&
-        (cols.length||!allCriterion(o.data.otherOrgFields))&&cols.length<=1)
+     // Default only new sets. Preserve existing scope on update and never mask an unknown header.
+     if(!unknown&&!existing.length&&settings.mode!=='Update'&&(cols.length||!allCriterion(o.data.otherOrgFields)))
       missing.push({field,col:cols[0]?.col||'org:'+field.label});
      continue;
     }
@@ -512,13 +511,9 @@ function resolutionPlan(model,inv,settings,answers,shown){
     }
     if(mapped.some((x,i)=>x!==parts[i]))o.data[col]=JSON.stringify(mapped);
    }
-   if(missing.length){
-    const title=missing.map(x=>x.field.label).join(', ');
-    const choice=ask(o,o,title,'Missing organization fields',[{name:'Use All for these fields only',label:title,all:true}]);
-    if(choice)for(const {field,col} of missing){
-     o.data[col]='All';
-     (o.decisions??=[]).push({col,original:'',choice:{name:'All',id:field.id}});
-    }
+   for(const {field,col} of missing){
+    (o.decisions??=[]).push({col,original:o.data[col]??null,action:'DEFAULT_ALL',choice:{name:'All',id:field.id}});
+    o.data[col]='All';
    }
   }
   for(const [col,v] of Object.entries(o.data||{})){

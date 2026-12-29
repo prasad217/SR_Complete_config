@@ -7,14 +7,14 @@ $dir=@\'
 \'@
 $dir=[IO.Path]::GetFullPath($dir)
 if(!(Test-Path -LiteralPath $dir -PathType Container)){throw \'Run directory missing.\'}
-$runtime=Join-Path $env:LOCALAPPDATA \'SR_Universal\\Runtime\\v1.3.3-q6\'
+$runtime=Join-Path $env:LOCALAPPDATA \'SR_Universal\\Runtime\\v1.3.3-q7\'
 function Get-SRVerifiedFile([string]$Name,[string]$Expected){
  $p=Join-Path $runtime $Name
  if(!(Test-Path -LiteralPath $p -PathType Leaf)){throw (\'Missing runtime file: \'+$Name)}
  if((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant() -ne $Expected){throw (\'Runtime SHA-256 differs: \'+$Name)}
  return $p
 }
-. (Get-SRVerifiedFile \'windows.ps1\' \'b654a33ab5f8a9d6e15231d3e4c5d31a6c60bc148bda5a5312545d644c49ac2f\')
+. (Get-SRVerifiedFile \'windows.ps1\' \'e88490d3f3d0041a1e2709f27063612af067c27c3a6e36568505e28b7fdc6783\')
 function Read-Checkpoint {
  $p=Join-Path $dir \'checkpoint.json\'
  $f=Get-Content -LiteralPath $p -Raw -Encoding UTF8|ConvertFrom-Json
@@ -47,14 +47,14 @@ $dir=@\'
 \'@
 $dir=[IO.Path]::GetFullPath($dir)
 if(!(Test-Path -LiteralPath $dir -PathType Container)){throw \'Run directory missing.\'}
-$runtime=Join-Path $env:LOCALAPPDATA \'SR_Universal\\Runtime\\v1.3.3-q6\'
+$runtime=Join-Path $env:LOCALAPPDATA \'SR_Universal\\Runtime\\v1.3.3-q7\'
 function Get-SRVerifiedFile([string]$Name,[string]$Expected){
  $p=Join-Path $runtime $Name
  if(!(Test-Path -LiteralPath $p -PathType Leaf)){throw (\'Missing runtime file: \'+$Name)}
  if((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant() -ne $Expected){throw (\'Runtime SHA-256 differs: \'+$Name)}
  return $p
 }
-. (Get-SRVerifiedFile \'windows.ps1\' \'b654a33ab5f8a9d6e15231d3e4c5d31a6c60bc148bda5a5312545d644c49ac2f\')
+. (Get-SRVerifiedFile \'windows.ps1\' \'e88490d3f3d0041a1e2709f27063612af067c27c3a6e36568505e28b7fdc6783\')
 function Read-Checkpoint {
  $p=Join-Path $dir \'checkpoint.json\'
  $f=Get-Content -LiteralPath $p -Raw -Encoding UTF8|ConvertFrom-Json
@@ -94,7 +94,7 @@ try{
 }finally{$gz.Dispose()}
 $packet=[Convert]::ToBase64String($mem.ToArray());$mem.Dispose()
 $id=[Guid]::NewGuid().ToString(\'N\')
-$source=[IO.File]::ReadAllText((Get-SRVerifiedFile \'LibraryLookupEngine.js\' \'84e73a9d75265274fbe7d6e2946312cf94d03ca447f9ba7fd9e29c219dda6651\'),[Text.Encoding]::UTF8)
+$source=[IO.File]::ReadAllText((Get-SRVerifiedFile \'LibraryLookupEngine.js\' \'0fb86504050a0c7b4a7bc6a039d3d9638bc955c9d60d43006b18f34d9b243e36\'),[Text.Encoding]::UTF8)
 $marker=\"const frame=decode(\'__SR_FRAME_PACKET__\');\"
 if(!$source.Contains($marker)){throw \'Library adapter marker differs.\'}
 $last=-1;$hash=\'\';$inline=\'\'

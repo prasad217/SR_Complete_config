@@ -71,11 +71,11 @@
   "results/sprint-planning-benchmarks.json": "10ebb1c5066665929e7913d8fc7ed19a7cf5ed13185e6ed1dec822a7b103dd34",
   "results/validation-summary.json": "26e6ee862c7cbfe6d4fff3bc57857e47fa7d23e765a68254573f0be0527c582c",
   "runtime/DispatchRequest.js": "6c1683d482a57007975bc41015de623540726a04a1ff03b5506f4474d3fdcd29",
-  "runtime/LibraryLookupEngine.js": "84e73a9d75265274fbe7d6e2946312cf94d03ca447f9ba7fd9e29c219dda6651",
-  "runtime/SHA256SUMS.json": "895825c6d35dbe15e1df0212573352d09462a7749b3119d625c819dbbe97f588",
+  "runtime/LibraryLookupEngine.js": "0fb86504050a0c7b4a7bc6a039d3d9638bc955c9d60d43006b18f34d9b243e36",
+  "runtime/SHA256SUMS.json": "86660d8e522b4fb36b561cd61fdf1304588ffadb9b40b6fc723944c05f0c302f",
   "runtime/dashboard.html": "bed121d1d2397d2f9c77e38fc782d8af454148a1528795d988c64ad2c8d9f757",
   "runtime/operation-selector.html": "214b4fcf22a0a8e8e94ffcb125ad15bf6ddb510d6a044962cef4d2bfa4631a14",
-  "runtime/windows.ps1": "b654a33ab5f8a9d6e15231d3e4c5d31a6c60bc148bda5a5312545d644c49ac2f",
+  "runtime/windows.ps1": "e88490d3f3d0041a1e2709f27063612af067c27c3a6e36568505e28b7fdc6783",
   "src/browser-adapter.js": "e7fd5c11c591c979f917ec631b50d75db823d27d6e137ea63598f0a3a515b03e",
   "src/dashboard.html": "bed121d1d2397d2f9c77e38fc782d8af454148a1528795d988c64ad2c8d9f757",
   "src/new-module-discovery.js": "38bf93f7b17efe35ed7714dc8ad59c31322937ad549f402fd0a218896d1cd9bc",
@@ -83,8 +83,8 @@
   "src/question-type-aliases.json": "febe21263a4a09b2aed3385834d4f2175a27b4fd0d844720e95affbd8db05a5e",
   "src/read-only-diagnostics.js": "b0311c680ccbd4c8c93efdaad0c524d08227ee4a753f650e40bac2b36b53663e",
   "src/runtime-bridge.js": "093846fd419495305a3ce55f7bcd7cc10195af0764116ed17bcc0eabd606e788",
-  "src/universal.js": "8841f02308e7a8a65af46051c9e4088d957781747954f6b0e8f268032498b5eb",
-  "src/windows.ps1": "b654a33ab5f8a9d6e15231d3e4c5d31a6c60bc148bda5a5312545d644c49ac2f",
+  "src/universal.js": "e0b1943dc488df4215814caf770e529682356426de223c99ffa8f85b3992f675",
+  "src/windows.ps1": "e88490d3f3d0041a1e2709f27063612af067c27c3a6e36568505e28b7fdc6783",
   "templates/AccessGroups_Synthetic.xlsx": "9de181fb90adc3a26f7739668f4d64cdc499efabfca68f0b86d13b4f5e8ce978",
   "templates/Combined_3000.xlsx": "3376a4cba449921be6cae0d5b10616cc17b4d5c5f5a3fae5bc8d1ae527189910",
   "templates/Execution_300.xlsx": "84100c5e469ca7fe1f3b3c4b42b22b5271ef861032aa9aa544beaedb42d6646c",
@@ -142,5 +142,5 @@
   "tests/windows.tests.ps1": "6374e69db4fe500d08513e41324182a5279af7eb642efdf43a4dc2451b0523b6",
   "tests/worker-lock.test.cjs": "85db282488f9b1c034a2a865e0026b117d76a0edf020e532188aec62f5cbd929",
   "tests/set-reference.test.cjs": "d46d93c6ba56e0bb0c9dcba39fda97c79802f546bc58f782169f891e2b1fb082",
-  "tests/interactive-resolution.test.cjs": "4f37eb61d4a08a0b538f9c1db78126caf8dd1cb2bea37c10876a89f5f0977c10"
+  "tests/interactive-resolution.test.cjs": "381a7d592153dace9aefa636b2b893e89325af974419c7b4325aa233e866a619"
 }

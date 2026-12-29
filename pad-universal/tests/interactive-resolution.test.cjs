@@ -141,7 +141,7 @@ test('remaining branch cannot reference a skipped question',()=>{
  U.resolutionPlan(model,inv,settings,['omit']);
  assert.equal(U.plan(model,inv,settings).ops[0].code,'SKIPPED_BRANCH_REFERENCE');
 });
-test('repair one brand in a list and explicitly approve missing criteria on the same page',()=>{
+test('repair one brand in a list and default only missing and blank criteria to All',()=>{
  const field=(label,id)=>({id,criteriaKey:id,label,active:true});
  const brands={...field('Brands','B'),values:[{id:'a',label:'Market'},{id:'b',label:'Townshop'},{id:'c',label:'Town Shop',available:false}]};
  const org=[brands,field('Employee Sub Group','E'),field('Segment','S'),field('Screening Question Set','Q')];
@@ -150,10 +150,9 @@ test('repair one brand in a list and explicitly approve missing criteria on the 
  const o=model.objects.find(o=>o.module==='question_sets');
  o.data={'org:Brands':'Market, Town Shop','org:Segment':''};
  const data=U.resolutionPlan(model,inv,settings);
- assert.equal(data.tasks.length,2);assert.equal(data.tasks[0].options.length,2);
- const ui=page(data),[brand,missing]=ui.d.querySelectorAll('select');
- assert.equal(missing.value,'');ui.d.querySelector('#skip').click();assert.equal(missing.value,'');
- brand.value='org:1';missing.value='org:0';
+ assert.equal(data.tasks.length,1);assert.equal(data.tasks[0].options.length,2);
+ const ui=page(data),brand=ui.d.querySelector('select');
+ brand.value='org:1';
  U.resolutionPlan(model,inv,settings,[...ui.submit()],data);
  const c=U.resolveCriteria(o.data,org);
  assert.deepEqual(c.B.ids,['a','b']);for(const k of ['E','S','Q'])assert.equal(c[k].everyValueSupported,true);
@@ -175,3 +174,26 @@ test('repair typo via live selector, retain valid second value, save and verify'
  assert.equal(result.outcomes[0].status,'CREATED_VERIFIED');
  assert.deepEqual(result.frame.plan.ops[0].expected.orgFieldCriteriaConfiguration.matchingCriteria.COUNTRY.ids,['v1','v2']);
 }));
+
+test('missing, empty and whitespace org criteria save as All without a picker',()=>run(async s=>{
+ await F.drive(U,F.frame(F.workbook([questions()]),{...settings,modules:['screening_questions']}),s);
+ for(const value of [undefined,'','   ']){
+  const header=['Screening Question Set Name','Screening Question Name','Job Ad Type'],row=['Demo','One','Public'];
+  if(value!==undefined){header.push('Org Field: Country');row.push(value);}
+  const book=F.workbook([F.table('Screening Question Sets',header,[row])]);
+  const {frame}=await F.drive(U,F.frame(book,structuredClone(settings)),s,{planOnly:true});
+  assert.equal(frame.phase,'APPROVAL');
+  const op=frame.plan.ops[0];assert.equal(op.status,'READY');
+  assert.deepEqual(op.expected.orgFieldCriteriaConfiguration.matchingCriteria.COUNTRY,{everyValueSupported:true,ids:[]});
+  assert.equal(op.object.decisions.filter(d=>d.action==='DEFAULT_ALL').length,1);
+  if(value==='   '){
+   const result=await F.drive(U,frame,s);assert.equal(result.outcomes[0].status,'CREATED_VERIFIED');
+  }
+ }
+}));
+test('blank organization field on existing set retains exact scope',()=>{
+ const o={name:'A',module:'question_sets',data:{'org:Company':' '},assignments:[],source:{row:1}};
+ const org=[{id:'c',label:'Company',criteriaKey:'C'}],matchingCriteria={C:{everyValueSupported:false,ids:['a']}};
+ U.resolutionPlan({objects:[o]},{org,questions:[],sets:[{name:'A',orgFieldCriteriaConfiguration:{matchingCriteria}}]},{...settings,mode:'Update'});
+ assert.deepEqual(U.resolveCriteria(o.data,org,matchingCriteria),matchingCriteria);
+});
