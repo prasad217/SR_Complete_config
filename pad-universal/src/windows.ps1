@@ -341,15 +341,74 @@ function Write-SRReport($Frame,$Outcome,[string]$DashboardTemplate,[switch]$Fina
         Write-SRAtomic (Join-Path $Frame.runDir 'dashboard.html') $html
     }
 }
+# Called only under admission.guard. A timeout alone cannot settle a write.
+function Retire-SRIdleOwner($Owner,[string]$Path) {
+    $id=[string]$Owner.runId
+    if($id -cnotmatch '^\d{8}_\d{6}_[a-fA-F0-9]{8}$' -or !$Owner.heartbeatUtc){throw "Cannot verify tenant lock owner '$id'. No write dispatched."}
+    $run=Join-Path (Join-Path $env:LOCALAPPDATA 'SR_Universal\Runs') $id
+    $cp=Join-Path $run 'checkpoint.json'
+    $log=Join-Path $run 'journal.jsonl'
+    $now=[DateTime]::UtcNow
+    if(($now-(ConvertTo-SRUtc $Owner.heartbeatUtc)).TotalSeconds -le 120){throw "Run $id was active in the last 120 seconds. Wait for it to finish. No new write dispatched."}
+    try {
+        if($Owner.runDir -ine $run -or !(Test-Path -LiteralPath $cp -PathType Leaf) -or !(Test-Path -LiteralPath $log -PathType Leaf)){throw 'Missing or inconsistent run files.'}
+        foreach($file in @($cp,$log)){
+            if(($now-(Get-Item -LiteralPath $file).LastWriteTimeUtc).TotalSeconds -le 120){throw 'Recent run activity. Wait 120 seconds after the last activity.'}
+        }
+        $state=Get-Content -LiteralPath $cp -Raw -Encoding UTF8|ConvertFrom-Json -ErrorAction Stop
+        if($state.runId -cne $id -or $state.runDir -ine $run -or $state.phase -notin @('APPROVAL','EXECUTE','COMPLETE') -or ($state.workerId -and $state.workerId -cne $Owner.workerId)){throw 'Inconsistent checkpoint identity or phase.'}
+        if($state.reconcile -or @($state.trace|Where-Object{$_.request.write}).Count){throw 'Checkpoint contains a pending write or reconciliation.'}
+        $started=$false;$pending=$false;$cursor=-1
+        foreach($line in [IO.File]::ReadLines($log)){
+            if([string]::IsNullOrWhiteSpace($line)){continue}
+            $entry=ConvertFrom-Json -InputObject $line -ErrorAction Stop
+            if(!$started){
+                if($entry.event -cne 'RUN_STARTED' -or !$entry.settings -or $entry.settings.tenantId -cne $state.settings.tenantId){throw 'Run header mismatch.'}
+                $started=$true
+                continue
+            }
+            switch($entry.event){
+                'WRITE_INTENT' {
+                    if($null -eq $entry.cursor -or ($pending -and $cursor -ne $entry.cursor)){throw 'Unsettled write cursor.'}
+                    $pending=$true;$cursor=$entry.cursor
+                }
+                'REQUEST_RECEIPT' {if($entry.write -and !$pending){throw 'Missing write intent.'}}
+                'OUTCOME' {
+                    $result=$entry.outcome
+                    if(!$result.status -or ($result.halt -and ($pending -or $result.status -ne "VALIDATION_FAILED")) -or $result.status -eq 'WRITE_UNCONFIRMED'){throw "Unresolved outcome $($result.status)."}
+                    if($pending){
+                        if($result.status -notin @('CREATED_VERIFIED','UPDATED_VERIFIED','RECONCILED_VERIFIED','CREATED_INACTIVE') -or !$result.recordId -or $null -eq $state.cursor -or $state.cursor -le $cursor){throw 'A save lacks verified completion.'}
+                        $pending=$false
+                    }
+                }
+                'RESUME' {if($entry.reconcile){$pending=$true}}
+                'ERROR' {}
+                'BATCH_APPROVED' {}
+                default {throw 'Unknown journal entry.'}
+            }
+        }
+        if(!$started -or $pending){throw 'Incomplete journal or unresolved write.'}
+        # Fence a paused worker even after the replacement run finishes.
+        Write-SRAtomic (Join-Path $run 'retired.flag') $now.ToString('o')
+        [IO.File]::Move($Path,($Path+'.'+$id+'.retired'))
+    }catch{throw "Run $id still blocks execution. $($_.Exception.Message) Check the prior run before resuming $cp"}
+}
 function Enter-SRTenantLock($Frame) {
     if(!$Frame.workerId){Set-SRProperty $Frame 'workerId' ([Guid]::NewGuid().ToString('N'))}
     $dir=Join-Path $env:LOCALAPPDATA 'SR_Universal\Locks';[void][IO.Directory]::CreateDirectory($dir)
     $name=([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($(if($Frame.settings.tenantId){$Frame.settings.tenantId}elseif($Frame.settings.target.kind -eq 'VISIBLE_TEST_LABEL'){'NO_ID_TEST_ENVIRONMENT'}else{throw 'Target identity is missing; no execution lock can be acquired.'}))))).Replace('-','')+'.json';$path=Join-Path $dir $name
     $guard=[IO.File]::Open((Join-Path $dir 'admission.guard'),[IO.FileMode]::OpenOrCreate,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None)
     try {
-        $noId=!$Frame.settings.tenantId;foreach($other in Get-ChildItem -LiteralPath $dir -Filter '*.json'){$entry=Get-Content -LiteralPath $other.FullName -Raw|ConvertFrom-Json;if($entry.runId -ne $Frame.runId -and ($noId -or $entry.identityMode -eq 'VISIBLE_TEST_LABEL')){throw 'An unresolved run owns a possible matching target. Resume that run before starting a no-ID or overlapping execution.'}}
-        if(Test-Path -LiteralPath $path){$owner=Get-Content -LiteralPath $path -Raw|ConvertFrom-Json
-            if($owner.runId -ne $Frame.runId){throw 'Another unresolved run owns this tenant. Resume that run.'}
+        if(Test-Path -LiteralPath (Join-Path $Frame.runDir 'retired.flag')){throw 'This idle run was retired. Start fresh with the workbook.'}
+        $noId=!$Frame.settings.tenantId
+        foreach($other in Get-ChildItem -LiteralPath $dir -Filter '*.json'){
+            $entry=Get-Content -LiteralPath $other.FullName -Raw -Encoding UTF8|ConvertFrom-Json
+            if($entry.runId -ne $Frame.runId -and ($other.FullName -ieq $path -or $noId -or $entry.identityMode -eq 'VISIBLE_TEST_LABEL')){
+                Retire-SRIdleOwner $entry $other.FullName
+            }
+        }
+        if(Test-Path -LiteralPath $path){$owner=Get-Content -LiteralPath $path -Raw -Encoding UTF8|ConvertFrom-Json
+            if($owner.runId -ne $Frame.runId){throw 'Tenant owner changed during recovery. No write dispatched.'}
             if($owner.workerId -ne $Frame.workerId){$stale=$owner.heartbeatUtc -and ([DateTime]::UtcNow-(ConvertTo-SRUtc $owner.heartbeatUtc)).TotalSeconds -gt 120
                 if(!$stale -or !$Frame.resumeConfirmedStop){throw 'Another worker owns this run. Stop the prior PAD execution, wait 120 seconds after its last activity, and explicitly resume; no write was dispatched.'}
             }
@@ -359,7 +418,10 @@ function Enter-SRTenantLock($Frame) {
 }
 function Exit-SRTenantLock($Frame) {
     $dir=Join-Path $env:LOCALAPPDATA 'SR_Universal\Locks';if(!(Test-Path -LiteralPath $dir)){return}
-    foreach($file in Get-ChildItem -LiteralPath $dir -Filter '*.json'){$owner=Get-Content -LiteralPath $file.FullName -Raw|ConvertFrom-Json;if($owner.runId -eq $Frame.runId -and $owner.workerId -eq $Frame.workerId){Remove-Item -LiteralPath $file.FullName}}
+    $guard=[IO.File]::Open((Join-Path $dir 'admission.guard'),[IO.FileMode]::OpenOrCreate,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None)
+    try {
+        foreach($file in Get-ChildItem -LiteralPath $dir -Filter '*.json'){$owner=Get-Content -LiteralPath $file.FullName -Raw|ConvertFrom-Json;if($owner.runId -eq $Frame.runId -and $owner.workerId -eq $Frame.workerId){Remove-Item -LiteralPath $file.FullName}}
+    }finally{$guard.Dispose()}
 }
 function Read-SRDirectRequest($Stream,[string]$Authority,[string]$Route) {
     # Bounded HTTP/1.x parser; never follows arbitrary paths or accepts other origins.
@@ -549,7 +611,7 @@ function Invoke-SRProcessTick([string]$TickB64,[string]$DashboardTemplate) {
             if($out.record -and $out.status -in @('CREATED_VERIFIED','UPDATED_VERIFIED','RECONCILED_VERIFIED') -and $out.module -in @('screening_questions','job_specific_questions')){Add-Content -LiteralPath (Join-Path $dir 'verified-questions.jsonl') -Value (ConvertTo-Json -InputObject $out.record -Depth 50 -Compress) -Encoding UTF8;if($frame.inventory){$frame.inventory.questions=@($frame.inventory.questions|Where-Object{$_.id -ne $out.recordId})+@($out.record)}}
             $frame.cursor++;$frame.trace=@();$frame.reconcile=$false;$frame|Add-Member -NotePropertyName objectStartedAt -NotePropertyValue ([DateTime]::UtcNow.ToString('o')) -Force
         }
-        'COMPLETE' {$frame.phase='COMPLETE';Write-SRReport $frame $null $DashboardTemplate -Final;Exit-SRTenantLock $frame;Save-SRCheckpoint $frame;return @{status='COMPLETE';runDir=$dir}}
+        'COMPLETE' {$frame.phase='COMPLETE';Write-SRReport $frame $null $DashboardTemplate -Final;Save-SRCheckpoint $frame;Exit-SRTenantLock $frame;return @{status='COMPLETE';runDir=$dir}}
         default {
             Add-SRJournal $dir @{at=$now;event='ERROR';error=$tick.error}
             if($frame.phase -eq 'EXECUTE'){$full=Expand-SRContext $frame;$op=@($full.plan.ops)[$frame.cursor];if($op){$hadWrite=@($frame.trace|Where-Object{$_.request.write}).Count -gt 0;$out=@{key=$op.key;module=$op.module;name=$op.name;status=if($hadWrite){'WRITE_UNCONFIRMED'}else{'VALIDATION_FAILED'};code=$tick.error.code;message=$tick.error.message;halt=$true};Add-SRJournal $dir @{at=$now;event='OUTCOME';outcome=$out};Write-SRReport $frame $out $DashboardTemplate;Save-SRCheckpoint $frame}}

@@ -72,10 +72,10 @@
   "results/validation-summary.json": "26e6ee862c7cbfe6d4fff3bc57857e47fa7d23e765a68254573f0be0527c582c",
   "runtime/DispatchRequest.js": "6c1683d482a57007975bc41015de623540726a04a1ff03b5506f4474d3fdcd29",
   "runtime/LibraryLookupEngine.js": "800c4c3695f0ca54b5813e109820bfb9684c147ff75fdd2047407c05b27fe13d",
-  "runtime/SHA256SUMS.json": "faa2c0e8a99f1b9bca2f16d5f64bc3dcfb5dcd5d5bcfca039184e5eff684072d",
+  "runtime/SHA256SUMS.json": "08355f6d7980b2835319ec8b19d38584ee75973c32b4a0431725925385067af4",
   "runtime/dashboard.html": "bed121d1d2397d2f9c77e38fc782d8af454148a1528795d988c64ad2c8d9f757",
   "runtime/operation-selector.html": "214b4fcf22a0a8e8e94ffcb125ad15bf6ddb510d6a044962cef4d2bfa4631a14",
-  "runtime/windows.ps1": "a89aceeb2d2c87b5adf8f14ac303b33da2ce89d5aa408f66964f63cc17910a0f",
+  "runtime/windows.ps1": "92e9b03d57b51660f38536173e943c460ebac2c93802ace26057fabf214329a0",
   "src/browser-adapter.js": "e7fd5c11c591c979f917ec631b50d75db823d27d6e137ea63598f0a3a515b03e",
   "src/dashboard.html": "bed121d1d2397d2f9c77e38fc782d8af454148a1528795d988c64ad2c8d9f757",
   "src/new-module-discovery.js": "38bf93f7b17efe35ed7714dc8ad59c31322937ad549f402fd0a218896d1cd9bc",
@@ -84,7 +84,7 @@
   "src/read-only-diagnostics.js": "b0311c680ccbd4c8c93efdaad0c524d08227ee4a753f650e40bac2b36b53663e",
   "src/runtime-bridge.js": "093846fd419495305a3ce55f7bcd7cc10195af0764116ed17bcc0eabd606e788",
   "src/universal.js": "b17eda402d349a29b310a70726e6b03b9b2d6e2dd915af864ad3a27b27f5d99d",
-  "src/windows.ps1": "a89aceeb2d2c87b5adf8f14ac303b33da2ce89d5aa408f66964f63cc17910a0f",
+  "src/windows.ps1": "92e9b03d57b51660f38536173e943c460ebac2c93802ace26057fabf214329a0",
   "templates/AccessGroups_Synthetic.xlsx": "9de181fb90adc3a26f7739668f4d64cdc499efabfca68f0b86d13b4f5e8ce978",
   "templates/Combined_3000.xlsx": "3376a4cba449921be6cae0d5b10616cc17b4d5c5f5a3fae5bc8d1ae527189910",
   "templates/Execution_300.xlsx": "84100c5e469ca7fe1f3b3c4b42b22b5271ef861032aa9aa544beaedb42d6646c",
@@ -142,5 +142,6 @@
   "tests/windows.tests.ps1": "6374e69db4fe500d08513e41324182a5279af7eb642efdf43a4dc2451b0523b6",
   "tests/worker-lock.test.cjs": "85db282488f9b1c034a2a865e0026b117d76a0edf020e532188aec62f5cbd929",
   "tests/set-reference.test.cjs": "d46d93c6ba56e0bb0c9dcba39fda97c79802f546bc58f782169f891e2b1fb082",
-  "tests/interactive-resolution.test.cjs": "381a7d592153dace9aefa636b2b893e89325af974419c7b4325aa233e866a619"
+  "tests/interactive-resolution.test.cjs": "381a7d592153dace9aefa636b2b893e89325af974419c7b4325aa233e866a619",
+  "tests/idle-owner.ps1": "0b96815aa947c3648e83b1c4b7f7531274b849c19fcbc8270ea26c63362c1357"
 }
