@@ -1,6 +1,6 @@
 # Resolve workbook references
 
-Replace WorkbookReader, LibraryLookupEngine, DispatchRequest and ReportEngine together from ../pages in a classic PAD flow. Keep MAIN unchanged. Finish previous work before upgrading and select the workbook for a fresh run. The new pinned runtime uses v1.3.3-q7 alongside prior files.
+Replace WorkbookReader, LibraryLookupEngine, DispatchRequest and ReportEngine together from ../pages in a classic PAD flow. Keep MAIN unchanged. Finish previous work before upgrading and select the workbook for a fresh run. The new pinned runtime uses v1.3.3-q8 alongside prior files.
 
 1. Select Screening Question Sets and Analyze. Chrome must already be signed into the intended tenant. The selector and tenant checks are unchanged.
 2. When references are unresolved, a local browser page opens. Check the target, set, source row, wording and ID. Search by name or text. Suggestions include punctuation/case variants and matching references from the existing set. Suggestions require confirmation. Conflicting explicit IDs remain blocked.
@@ -21,3 +21,7 @@ When the same technical name occurs several times, one exact matching question t
 ## Question set organization checks
 
 New Screening Question Sets automatically use All for missing columns and empty or whitespace-only cells. Approval lists the affected fields. For updates, existing criteria are retained when omitted or blank. Unmatched plain names in complete catalogs can be replaced individually with live values in that field. Other entries in a list are retained. Explicit technical selectors, incomplete catalogs and ambiguous list syntax still require correction. Organization choices require fresh confirmation. A run with no eligible operations reports NO WRITES.
+
+## Inactive screening sets
+
+For a new set, leave Active blank, omit the column or choose No to create it inactive. A potential organization overlap now appears as an informational notice for inactive creation. Check the plan before approving. The flow verifies the saved configuration by ID and leaves it inactive. An identical rerun requires no further save. Same-name conflicts and exact duplicate criteria for the same advertisement type remain blocked. Active = Yes and updates retain strict overlap checks. If a response is uncertain, reconcile the saved ID before retrying.

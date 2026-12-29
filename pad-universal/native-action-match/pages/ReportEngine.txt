@@ -49,14 +49,14 @@ $dir=@\'
 \'@
 $dir=[IO.Path]::GetFullPath($dir)
 if(!(Test-Path -LiteralPath $dir -PathType Container)){throw \'Run directory missing.\'}
-$runtime=Join-Path $env:LOCALAPPDATA \'SR_Universal\\Runtime\\v1.3.3-q7\'
+$runtime=Join-Path $env:LOCALAPPDATA \'SR_Universal\\Runtime\\v1.3.3-q8\'
 function Get-SRVerifiedFile([string]$Name,[string]$Expected){
  $p=Join-Path $runtime $Name
  if(!(Test-Path -LiteralPath $p -PathType Leaf)){throw (\'Missing runtime file: \'+$Name)}
  if((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant() -ne $Expected){throw (\'Runtime SHA-256 differs: \'+$Name)}
  return $p
 }
-. (Get-SRVerifiedFile \'windows.ps1\' \'e88490d3f3d0041a1e2709f27063612af067c27c3a6e36568505e28b7fdc6783\')
+. (Get-SRVerifiedFile \'windows.ps1\' \'a89aceeb2d2c87b5adf8f14ac303b33da2ce89d5aa408f66964f63cc17910a0f\')
 function Read-Checkpoint {
  $p=Join-Path $dir \'checkpoint.json\'
  $f=Get-Content -LiteralPath $p -Raw -Encoding UTF8|ConvertFrom-Json

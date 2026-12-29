@@ -36,7 +36,7 @@ test('mixed batch continues through duplicates, overlap, dependency, branch and 
  const active=table('Activation Failed',['Other'],'Fixtureland 4');active.rows[1].cells.F.value='Yes';
  const dup=table('Conflicting Questions',['Other','Other'],'Fixtureland 6');dup.rows[1].cells.E.value='Yes';
  const r=await run(s,[table('Valid A',['Other'],'Fixtureland 1'),table('Duplicate Org'),table('Overlap',['Other'],'Fixtureland 1;Fixtureland 2'),table('Missing',['Absent'],'Fixtureland 3'),branch('Invalid Branch','Binary','Child','Fixtureland 7'),active,table('Valid After',['Other'],'Fixtureland 5'),table('Existing'),dup,table('Redundant',['Other','Other'],'Fixtureland 8')]);
- const by=Object.fromEntries(r.outcomes.map(o=>[o.name,o]));assert.equal(by['Valid A'].status,'CREATED_VERIFIED');assert.equal(by['Duplicate Org'].status,'DUPLICATE_SKIPPED');assert.equal(by.Overlap.status,'CONFLICT');assert.equal(by.Missing.status,'REVIEW_REQUIRED');assert.equal(by['Invalid Branch'].status,'REVIEW_REQUIRED');assert.equal(by['Activation Failed'].status,'ACTIVATION_FAILED');assert.equal(by['Valid After'].status,'CREATED_VERIFIED');assert.equal(by.Existing.status,'EXISTING_VERIFIED');assert.equal(by['Conflicting Questions'].status,'DUPLICATE_SKIPPED');assert.equal(by.Redundant.details.notices.length,1);assert.equal(s.log.filter(q=>q.tag==='activate-set').length,1);assert(by['Activation Failed'].recordId);
+ const by=Object.fromEntries(r.outcomes.map(o=>[o.name,o]));assert.equal(by['Valid A'].status,'CREATED_VERIFIED');assert.equal(by['Duplicate Org'].status,'DUPLICATE_SKIPPED');assert.equal(by.Overlap.status,'CREATED_VERIFIED');assert.equal(by.Overlap.record.active,false);assert(by.Overlap.details.notices.some(n=>n.category==='INACTIVE_ORG_OVERLAP'));assert.equal(by.Missing.status,'REVIEW_REQUIRED');assert.equal(by['Invalid Branch'].status,'REVIEW_REQUIRED');assert.equal(by['Activation Failed'].status,'ACTIVATION_FAILED');assert.equal(by['Valid After'].status,'CREATED_VERIFIED');assert.equal(by.Existing.status,'EXISTING_VERIFIED');assert.equal(by['Conflicting Questions'].status,'DUPLICATE_SKIPPED');assert.equal(by.Redundant.details.notices.length,1);assert.equal(s.log.filter(q=>q.tag==='activate-set').length,1);assert(by['Activation Failed'].recordId);
  for(const o of r.outcomes){assert.equal(o.details.workbook,'mixed-functional.xlsx');assert(o.details.organization.length);assert(o.details.questions.length);assert(o.details.action);}
  fs.writeFileSync(path.resolve(__dirname,'../results/question-set-mixed-batch.json'),JSON.stringify({version:U.VERSION,syntheticOnly:true,outcomes:r.outcomes},null,2));
  delete s.faults['activate-set'];s.log=[];const rerun=await run(s,[active,table('Valid After',['Other'],'Fixtureland 5')],'Update');assert.equal(rerun.outcomes[0].status,'UPDATED_VERIFIED');assert.equal(rerun.outcomes[0].recordId,by['Activation Failed'].recordId);assert.equal(rerun.outcomes[1].status,'EXISTING_VERIFIED');assert.equal(s.log.filter(q=>q.method==='POST').length,0);
@@ -45,3 +45,29 @@ test('deterministic create validation response is reconciled and skipped without
 for(const character of ['<','>',';'])test('Academy forbidden custom question character '+character+' is reviewed unchanged',()=>{const text='Business '+character+' text';const m=U.parseWorkbook(F.workbook([F.table('Screening Questions',F.QHEAD,[['Fictional',text,'Information Text','No','Custom','','','']])]));assert.equal(m.objects[0].validation.code,'QUESTION_TEXT_CHARACTER');assert.equal(m.objects[0].text,text);});
 test('duplicate canonical org detection takes priority over an earlier potential overlap',()=>{const criterion=(id,all,ids)=>({id,name:id,jobAdType:'PUBLIC',active:false,orgFieldCriteriaConfiguration:{matchingCriteria:{COUNTRY:{everyValueSupported:all,ids}}}});const c=U.setConflict(criterion('target',false,['1']),[criterion('wide',true,[]),criterion('exact',false,['1'])]);assert.equal(c.code,'DUPLICATE_ORG_ASSIGNMENT');assert.equal(c.conflictingConfiguration.allConflicts.length,2);});
 test('unrecognized duplicate header is reported while another valid set continues',()=>tenant(async s=>{const bad=F.table('Malformed',['Set Name','Question Name','Question Name'],[['Bad','Other','Child']]);const r=await run(s,[bad,table('Valid')]);assert.equal(r.outcomes[0].status,'CREATED_VERIFIED');assert(r.frame.plan.issues.some(i=>i.code==='DUPLICATE_HEADER'));}));
+test('new inactive overlapping set saves once, reads back and reruns without a second save',()=>tenant(async s=>{
+ s.state.sets.push({...saved(s),active:true});
+ const sheet=table('Draft',['Other'],'Fixtureland 0;Fixtureland 1');
+ const r=await run(s,[sheet]);
+ assert.equal(r.outcomes[0].status,'CREATED_VERIFIED');
+ assert.equal(r.outcomes[0].details.activationStatus,'INACTIVE');
+ assert.equal(s.state.sets[1].active,false);
+ assert.equal(s.state.sets[0].active,true);
+ assert(s.log.some(q=>q.tag==='verify-set-inactive'));
+ assert.equal((await run(s,[sheet])).outcomes[0].status,'EXISTING_VERIFIED');
+ assert.deepEqual(s.log.filter(q=>q.write).map(q=>[q.tag,q.body.active]),[['write-set',false]]);
+}));
+test('overlap never silently downgrades an active request or allows an exact duplicate',()=>tenant(async s=>{
+ s.state.sets.push({...saved(s),active:true});
+ const active=table('Active',['Other'],'Fixtureland 0;Fixtureland 1');active.rows[1].cells.F.value='Yes';
+ const r=await run(s,[active,table('Exact')]);
+ assert.deepEqual(r.outcomes.map(x=>x.code),['POTENTIAL_ORG_OVERLAP','DUPLICATE_ORG_ASSIGNMENT']);
+ assert.equal(s.log.filter(q=>q.write).length,0);
+}));
+test('inactive overlap with HTTP 422 and saved ID is reconciled once',()=>tenant(async s=>{
+ s.state.sets.push({...saved(s),active:true});s.faults['write-set']='422';
+ const r=await run(s,[table('Draft',['Other'],'Fixtureland 0;Fixtureland 1')]);
+ assert.equal(r.outcomes[0].status,'CREATED_INACTIVE');
+ assert.equal(s.log.filter(q=>q.write).length,1);
+ assert.equal(s.state.sets[1].active,false);
+}));
